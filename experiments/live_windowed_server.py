@@ -30,7 +30,7 @@ def main() -> int:
     engine = FrostASR.from_sherpa_indic(
         str(STT / "models/parismita-en/model.int8.onnx"),
         str(STT / "models/parismita-en/tokens.txt"),
-        threads=1, step_s=1.0, hold_words=2, min_prefix_s=2.0, max_step_s=6.0)
+        threads=1, step_s=2.0, hold_words=2, min_prefix_s=3.0, max_step_s=20.0)
     session = engine.create_session()
     print("READY mode=blackbox_window(en-offline)", file=sys.stderr, flush=True)
     out = sys.stdout

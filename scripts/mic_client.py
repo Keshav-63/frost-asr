@@ -66,29 +66,38 @@ def stream_mic(proc: subprocess.Popen, device, seconds: float, record_out: str =
     t0 = time.time()
     recorded = []
     n = 0
-    with sd.InputStream(samplerate=16000, channels=1, dtype="int16",
-                        device=device, blocksize=CHUNK_SAMPLES) as stream:
-        while True:
-            if seconds > 0 and time.time() - t0 > seconds:
-                break
-            data, _ = stream.read(CHUNK_SAMPLES)
-            x = np.asarray(data, dtype=np.float64).ravel()
-            rms = float(np.sqrt(np.mean(x ** 2))) if len(x) else 0.0
-            n += 1
-            if rms < 40.0:
-                # Silence/noise gate: send digital silence so the server
-                # does not hallucinate words from room noise.
-                out = np.zeros(CHUNK_SAMPLES, dtype=np.int16)
-                gain = 0.0
-            else:
-                gain = min(100.0, 4000.0 / rms)  # AGC toward speech level
-                out = np.clip(x * gain, -32767, 32767).astype(np.int16)
-            if n % 10 == 1:
-                print(f"  [mic] rms={rms:.0f} gain=x{gain:.1f} {'(gated silence)' if gain == 0 else ''}", flush=True)
-            if record_out:
-                recorded.append(out.copy())
-            proc.stdin.write(out.tobytes())
-            proc.stdin.flush()
+    ema_rms = 0.0          # smoothed level for slow AGC (no per-chunk pumping)
+    quiet_chunks = 0       # hangover counter: gate only after ~1 s of quiet
+    try:
+        with sd.InputStream(samplerate=16000, channels=1, dtype="int16",
+                            device=device, blocksize=CHUNK_SAMPLES) as stream:
+            while True:
+                if seconds > 0 and time.time() - t0 > seconds:
+                    break
+                data, _ = stream.read(CHUNK_SAMPLES)
+                x = np.asarray(data, dtype=np.float64).ravel()
+                rms = float(np.sqrt(np.mean(x ** 2))) if len(x) else 0.0
+                n += 1
+                ema_rms = rms if n == 1 else 0.9 * ema_rms + 0.1 * rms
+                if rms < 40.0:
+                    quiet_chunks += 1
+                else:
+                    quiet_chunks = 0
+                if quiet_chunks >= 4:  # ~1.3 s continuous quiet -> digital silence
+                    out = np.zeros(CHUNK_SAMPLES, dtype=np.int16)
+                    gain = 0.0
+                else:
+                    gain = min(30.0, 3000.0 / max(ema_rms, 1.0))
+                    out = np.clip(x * gain, -32767, 32767).astype(np.int16)
+                if n % 10 == 1:
+                    sent_rms = float(np.sqrt(np.mean(out.astype(np.float64) ** 2)))
+                    print(f"  [mic] rms={rms:.0f} ema={ema_rms:.0f} gain=x{gain:.1f} sent_rms={sent_rms:.0f}", flush=True)
+                if record_out:
+                    recorded.append(out.copy())
+                proc.stdin.write(out.tobytes())
+                proc.stdin.flush()
+    except KeyboardInterrupt:
+        pass
     if record_out and recorded:
         audio = np.concatenate(recorded)
         with wave.open(record_out, "wb") as w:
