@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from frost.engine import adaptive_step_s
+from frost.engine import adaptive_step_s, strip_lang_prefix
 
 
 class TestAdaptiveStep(unittest.TestCase):
@@ -23,6 +23,15 @@ class TestAdaptiveStep(unittest.TestCase):
 
     def test_fast_decode_keeps_base(self):
         self.assertEqual(adaptive_step_s(2.0, 0.5), 2.0)
+
+
+class TestStripLangPrefix(unittest.TestCase):
+    def test_strips_henil_prefix(self):
+        self.assertEqual(strip_lang_prefix("hi> नमस्ते दुनिया", "hi>"), "नमस्ते दुनिया")
+
+    def test_noop_without_prefix_or_match(self):
+        self.assertEqual(strip_lang_prefix("hello world", ""), "hello world")
+        self.assertEqual(strip_lang_prefix("hello world", "hi>"), "hello world")
 
 
 if __name__ == "__main__":

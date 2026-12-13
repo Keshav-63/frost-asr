@@ -44,6 +44,13 @@ def _require_deps():
     return np, sherpa_onnx
 
 
+def strip_lang_prefix(text: str, prefix: str) -> str:
+    """Strip a leading language-tag token (e.g. Henil's ``hi>``) if present."""
+    if prefix and text.startswith(prefix):
+        return text[len(prefix):].strip()
+    return text
+
+
 def _resample16k(np, arr, sr: int):
     if sr == 16000:
         return arr
@@ -139,7 +146,9 @@ class _NativeSession(_BaseSession):
         self._stream.accept_waveform(16000, arr)
         while self._rec.is_ready(self._stream):
             self._rec.decode_stream(self._stream)
-        text = self._rec.get_result_all(self._stream).text.replace("▁", " ").strip()
+        text = strip_lang_prefix(
+            self._rec.get_result_all(self._stream).text.replace("▁", " ").strip(),
+            self._engine.lang_prefix)
         if text == self._last_text:
             return []
         self._last_text = text
@@ -154,7 +163,9 @@ class _NativeSession(_BaseSession):
             self._stream.input_finished()
         while self._rec.is_ready(self._stream):
             self._rec.decode_stream(self._stream)
-        text = self._rec.get_result_all(self._stream).text.replace("▁", " ").strip()
+        text = strip_lang_prefix(
+            self._rec.get_result_all(self._stream).text.replace("▁", " ").strip(),
+            self._engine.lang_prefix)
         upd = self._gate.finalize(text)
         self._note_first()
         self._events(upd, final=True)
@@ -225,7 +236,8 @@ class FrostASR:
 
     def __init__(self, *, kind: str, recognizer: Any, step_s: float = 2.0,
                  hold_words: int = 2, min_prefix_s: float = 0.0, max_step_s: float = 20.0,
-                 limitations: list[str] | None = None, ctx_config: dict | None = None) -> None:
+                 limitations: list[str] | None = None, ctx_config: dict | None = None,
+                 lang_prefix: str = "") -> None:
         self.kind = kind
         self._rec = recognizer
         self.step_s = step_s
@@ -234,6 +246,7 @@ class FrostASR:
         self.max_step_s = max_step_s
         self.limitations = limitations or []
         self._ctx = ctx_config or {}
+        self.lang_prefix = lang_prefix
 
     # -- constructors ---------------------------------------------------
     @classmethod
@@ -251,13 +264,15 @@ class FrostASR:
 
     @classmethod
     def from_sherpa_transducer(cls, tokens: str, encoder: str, decoder: str, joiner: str,
-                               threads: int = 1, hold_words: int = 2) -> "FrostASR":
+                               threads: int = 1, hold_words: int = 2,
+                               lang_prefix: str = "") -> "FrostASR":
         _, sherpa_onnx = _require_deps()
         rec = sherpa_onnx.OnlineRecognizer.from_transducer(
             tokens=tokens, encoder=encoder, decoder=decoder, joiner=joiner,
             num_threads=threads, sample_rate=16000, feature_dim=80,
             decoding_method="greedy_search")
         return cls(kind="sherpa-transducer-native", recognizer=rec, hold_words=hold_words,
+                   lang_prefix=lang_prefix,
                    limitations=["native streaming model (not a FROST conversion)"])
 
     @classmethod

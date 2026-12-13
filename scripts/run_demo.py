@@ -32,6 +32,7 @@ def main() -> int:
     ap.add_argument("--left-s", type=float, default=2.0)
     ap.add_argument("--right-s", type=float, default=2.0)
     ap.add_argument("--norm-mode", default="window", choices=["window", "frozen2s"])
+    ap.add_argument("--lang-prefix", default="", help="transducer: strip leading lang token e.g. hi>")
     ap.add_argument("--wav", required=True)
     ap.add_argument("--model", default="")
     ap.add_argument("--tokens", default="")
@@ -63,7 +64,8 @@ def main() -> int:
     elif args.route == "transducer":
         engine = FrostASR.from_sherpa_transducer(args.tokens, args.encoder, args.decoder,
                                                  args.joiner, threads=args.threads,
-                                                 hold_words=args.hold_words)
+                                                 hold_words=args.hold_words,
+                                                 lang_prefix=args.lang_prefix)
     else:
         engine = FrostASR.from_sherpa_zipformer2_ctc(args.tokens, args.model,
                                                      threads=args.threads,
