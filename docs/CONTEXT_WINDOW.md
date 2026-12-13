@@ -110,10 +110,13 @@ which is not comparable. A no-gate direct-sherpa isolation bench
 (`experiments/direct_native.py`, same clips + this repo's normaliser) closed
 the question: **direct CandA 56.55% = through-Frost 56.55%; direct Henil MUCS
 53.18% = through-Frost 53.18% — gate cost on final text is exactly 0.00 pts**
-(`results/direct_{candA,henil}_mucs20.json`). Session-level ctxwin bench via
-`ContextWindowSession` runs ~10× slower than the evaluator path (wall ≈ RTF 1.0
-per clip vs evaluator RTF 0.094; bench died at clip 15/20 without writing JSON)
-— session-path profiling is an open bug, evaluator numbers above unaffected.
+(`results/direct_{candA,henil}_mucs20.json`). Session-level ctxwin bench bug
+**fixed**: the session decoded growing-prefix windows every step plus
+re-extracted the 523 MB frontend per session (RTF 1.37, died clip 15/20).
+Rewritten to evaluator-style fixed grid windows + process-shared resources:
+**session MUCS×20 WER 0.4644 (identical), RTF 0.135** — real-time capable.
+Note: clips shorter than the window commit only at finalize (honest grid
+semantics), so first-commit latency shows None on MUCS.
 Gate holdback still delays first commit ~1.5–2.7 s beyond sherpa's first
 token — tune `hold_words` per route (transducer: 1; CTC: 2).
 

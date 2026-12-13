@@ -63,6 +63,32 @@ def _load_frontend_tensors(nemo_path: str):
     return fb, win
 
 
+_RESOURCE_CACHE: dict = {}
+
+
+def _shared_resources(onnx_path: str, nemo_path: str, tokens_path: str, threads: int):
+    """Process-wide cache for frontend tensors + ORT session + tokens.
+
+    Session creation previously re-extracted the 523 MB .nemo frontend
+    (~14 s) and rebuilt the ORT session per session — catastrophic in
+    benches creating a session per clip. Resources are read-only during
+    inference (ORT sess.run is thread-safe), so sharing is safe.
+    """
+    key = (onnx_path, nemo_path, tokens_path, threads)
+    if key not in _RESOURCE_CACHE:
+        import onnxruntime as ort
+
+        fb, win = _load_frontend_tensors(nemo_path)
+        so = ort.SessionOptions()
+        so.intra_op_num_threads = threads
+        so.inter_op_num_threads = 1
+        sess = ort.InferenceSession(onnx_path, sess_options=so,
+                                    providers=["CPUExecutionProvider"])
+        tokens = [ln.split()[0] for ln in Path(tokens_path).read_text(encoding="utf-8").splitlines() if ln.strip()]
+        _RESOURCE_CACHE[key] = (fb, win, sess, tokens)
+    return _RESOURCE_CACHE[key]
+
+
 class ContextWindowSession:
     mode = "context_window"
 
@@ -76,23 +102,21 @@ class ContextWindowSession:
 
         self._np = np
         self._torch = torch
+        torch.set_num_threads(threads)  # match evaluator; avoid HT oversubscription thrash
         from frost.nemo_conformer import mel_frontend
 
         self._mel_frontend = mel_frontend
-        self._fb, self._win = _load_frontend_tensors(nemo_path)
-        so = ort.SessionOptions()
-        so.intra_op_num_threads = threads
-        so.inter_op_num_threads = 1
-        self._sess = ort.InferenceSession(onnx_path, sess_options=so,
-                                          providers=["CPUExecutionProvider"])
-        self._tokens = [ln.split()[0] for ln in Path(tokens_path).read_text(encoding="utf-8").splitlines() if ln.strip()]
+        self._fb, self._win, self._sess, self._tokens = _shared_resources(
+            onnx_path, nemo_path, tokens_path, threads)
         self.window_s, self.step_s = window_s, step_s
         self.left_enc = int(left_s / 0.04)
         self.right_enc = int(right_s / 0.04)
         self.norm_mode = norm_mode
         self._chunks: list = []
         self._samples_seen = 0
-        self._next_decode_at = int(step_s * 16000)
+        self._next_window_start = 0  # sample offset of next grid window
+        self._last_ids: list[int] = []
+        self._last_start_enc = 0
         self._committed_ids: list[int] = []
         self._next_frame = 0
         self._committed_text = ""
@@ -131,26 +155,24 @@ class ContextWindowSession:
         hindi = logprobs[:, list(range(1536, 1792)) + [5632]]
         return hindi.argmax(-1).tolist()
 
-    def _decode_step(self, final: bool = False) -> list[TokenEvent]:
-        total_samples = self._samples_seen
+    def _decode_window(self, start_sample: int, final: bool) -> list[TokenEvent]:
+        """Decode one grid window [start, start+window) and commit its zone.
+
+        Mirrors the evaluator (indic_context_commit.run_utt): windows on a
+        fixed step grid, commit zone guarded left/right (waived at stream
+        start / EOF window). Previous session decoded growing-prefix windows
+        every step — O(n^2) decode work, ~15x slower than evaluator.
+        """
         win_samples = int(self.window_s * 16000)
-        start_sample = max(0, total_samples - win_samples)
-        # align window start to step grid so enc-frame offsets stay exact
-        step_samples = int(self.step_s * 16000)
-        start_sample = (start_sample // step_samples) * step_samples if step_samples else start_sample
-        ids = self._window_ids(start_sample, total_samples)
+        end_sample = min(start_sample + win_samples, self._samples_seen)
+        ids = self._window_ids(start_sample, end_sample)
+        self._last_ids = ids
         start_enc = start_sample // 640  # 4 mel frames * 160 samples
+        self._last_start_enc = start_enc
         events: list[TokenEvent] = []
         now = time.perf_counter() - self._t0
-        # commit zone — only from FULL windows (or final EOF window):
-        # committing from short early windows commits garbage fragments
-        # decoded with almost no context (observed live in demo).
-        win_samples = int(self.window_s * 16000)
-        full_window = final or (total_samples - start_sample >= win_samples - int(self.step_s * 16000))
         lo = self._next_frame if start_sample == 0 else max(self._next_frame, start_enc + self.left_enc)
         hi = start_enc + len(ids) if final else start_enc + len(ids) - self.right_enc
-        if not full_window:
-            hi = lo  # provisional only this step
         if hi > lo:
             for g in range(lo, min(hi, start_enc + len(ids))):
                 self._committed_ids.append(ids[g - start_enc])
@@ -164,14 +186,35 @@ class ContextWindowSession:
                 if delta:
                     events.append(TokenEvent(token_id="words", text=delta, emit_time_s=now,
                                              stability="committed"))
-        # provisional: committed + latest tail beyond next_frame
-        tail = ids[self._next_frame - start_enc:] if self._next_frame >= start_enc else ids
-        prov_ids = self._committed_ids + list(tail)
-        prov_text = collapse_ids(prov_ids, self._tokens)
-        if prov_text and prov_text != self._committed_text:
-            events.append(TokenEvent(token_id="words", text=prov_text[len(self._committed_text):]
-                                     if prov_text.startswith(self._committed_text) else prov_text,
-                                     emit_time_s=now, stability="provisional"))
+        return events
+
+    def _decode_step(self, final: bool = False) -> list[TokenEvent]:
+        events: list[TokenEvent] = []
+        win_samples = int(self.window_s * 16000)
+        step_samples = int(self.step_s * 16000)
+        while self._next_window_start < self._samples_seen:
+            ws = self._next_window_start
+            we = ws + win_samples
+            if we <= self._samples_seen:
+                events += self._decode_window(ws, final=False)
+                self._next_window_start += step_samples
+            elif final:
+                events += self._decode_window(ws, final=True)
+                self._next_window_start += step_samples
+                break  # EOF window reached; evaluator breaks here too
+            else:
+                break  # partial window not yet fed; wait for more audio
+        # provisional: committed + latest window tail beyond next_frame
+        if self._last_ids:
+            start_enc = self._last_start_enc
+            tail = self._last_ids[self._next_frame - start_enc:] if self._next_frame >= start_enc else self._last_ids
+            prov_ids = self._committed_ids + list(tail)
+            prov_text = collapse_ids(prov_ids, self._tokens)
+            if prov_text and prov_text != self._committed_text:
+                now = time.perf_counter() - self._t0
+                events.append(TokenEvent(token_id="words", text=prov_text[len(self._committed_text):]
+                                         if prov_text.startswith(self._committed_text) else prov_text,
+                                         emit_time_s=now, stability="provisional"))
         return events
 
     # -- public API ---------------------------------------------------------
@@ -210,9 +253,8 @@ class ContextWindowSession:
         self._samples_seen += len(arr)
         self.metrics.audio_duration_s += len(arr) / 16000.0
         self.metrics.new_frames += len(arr)
-        if self._samples_seen < self._next_decode_at:
-            return []
-        self._next_decode_at = self._samples_seen + int(self.step_s * 16000)
+        # Grid windows decode only once fully fed (or at finalize); the
+        # step cadence is inherent in the grid. No partial-window decodes.
         return self._decode_step(final=False)
 
     def finalize(self):

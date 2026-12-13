@@ -54,18 +54,14 @@ class VadSegmentSession:
 
         self._np = np
         self._torch = torch
-        from frost.context_engine import _load_frontend_tensors, collapse_ids
+        from frost.context_engine import _shared_resources, collapse_ids
         from frost.nemo_conformer import mel_frontend
 
         self._collapse_ids = collapse_ids
         self._mel_frontend = mel_frontend
-        self._fb, self._win = _load_frontend_tensors(nemo_path)
-        so = ort.SessionOptions()
-        so.intra_op_num_threads = threads
-        so.inter_op_num_threads = 1
-        self._sess = ort.InferenceSession(onnx_path, sess_options=so,
-                                          providers=["CPUExecutionProvider"])
-        self._tokens = [ln.split()[0] for ln in Path(tokens_path).read_text(encoding="utf-8").splitlines() if ln.strip()]
+        # Shared cache: per-session .nemo extraction costs ~14 s otherwise.
+        self._fb, self._win, self._sess, self._tokens = _shared_resources(
+            onnx_path, nemo_path, tokens_path, threads)
 
         vad_cfg = sherpa_onnx.VadModelConfig()
         vad_cfg.silero_vad.model = vad_model_path
