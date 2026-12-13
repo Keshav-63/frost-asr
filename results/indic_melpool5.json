@@ -1,0 +1,29 @@
+{
+  "evidence_status": "MEASURED-LOCAL (VM, manual replica)",
+  "summary": {
+    "base": {
+      "wer": 0.3444,
+      "cer": 0.375,
+      "enc_s_mean": 14.346,
+      "enc_frames_mean": 191.0
+    },
+    "pool2_post": {
+      "wer": 0.5333,
+      "cer": 0.428,
+      "enc_s_mean": 3.545,
+      "enc_frames_mean": 95.2
+    },
+    "pool2_pre": {
+      "wer": 0.5333,
+      "cer": 0.4258,
+      "enc_s_mean": 1.714,
+      "enc_frames_mean": 95.2
+    },
+    "pool3_post": {
+      "wer": 0.9444,
+      "cer": 0.8814,
+      "enc_s_mean": 0.841,
+      "enc_frames_mean": 63.6
+    }
+  }
+}

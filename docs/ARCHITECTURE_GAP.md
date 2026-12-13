@@ -57,6 +57,7 @@ diff ≤0.06 in published tables = cache is exact.)
 ## 6. Explicitly dead ends (measured or published)
 
 - Per-layer mixed-context surgery (E1 measured: conv surgery collapses at any layer range; attn truncation worst in shallow layers; best deep-only R8 still +9.7% rel).
+- Mel pooling 2x/3x before encoder (measured MUCSx5 replica: pool2 WER 34.4%->53.3% (+55% rel) for ~4x encoder speedup; pool3 collapses to 94.4%). CTC frame budget cannot spare the frames. History-only pooling untested, expected similar cost on committed context quality.
 - Draft+verifier cascade on MUCS (oracle headroom 2.2 pts — below selector noise).
 - Stale-state repair / selective refresh (density 100% deep; stale WER +20% rel @4 s).
 - Zero-shot cache-aware export masks (published mask-transfer: 5.1→29.5–92.7 WER).

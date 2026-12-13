@@ -116,7 +116,10 @@ re-extracted the 523 MB frontend per session (RTF 1.37, died clip 15/20).
 Rewritten to evaluator-style fixed grid windows + process-shared resources:
 **session MUCS×20 WER 0.4644 (identical), RTF 0.135** — real-time capable.
 Note: clips shorter than the window commit only at finalize (honest grid
-semantics), so first-commit latency shows None on MUCS.
+semantics), so first-commit latency shows None on MUCS. Long-file session
+check (demo, W20/S4/L2/R4 on long10_hi): completes cleanly, wall RTF 0.56,
+committed WER **17.60%** (evaluator path 19.1% — per-window mel slicing
+differs slightly), replay 4.4x.
 Gate holdback still delays first commit ~1.5–2.7 s beyond sherpa's first
 token — tune `hold_words` per route (transducer: 1; CTC: 2).
 
