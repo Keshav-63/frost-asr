@@ -52,7 +52,12 @@ class EvidenceGate:
         # spuriously agree on a word or two and must never commit.
         if agree >= max(len(self._committed), self.min_agree_words):
             commit_upto = max(len(self._committed), min(agree, len(words) - self.hold_words))
-            if commit_upto > len(self._committed):
+            # NEVER rewrite the committed prefix: extend only if the new
+            # hypothesis still starts with exactly the committed words.
+            # (Two successive divergent hyps can agree with each other
+            # while disagreeing with committed text -- caught live on
+            # long10_hi where a committed word's spelling later changed.)
+            if commit_upto > len(self._committed) and words[:len(self._committed)] == self._committed:
                 delta_words = words[len(self._committed):commit_upto]
                 self._committed = words[:commit_upto]
                 delta = " ".join(delta_words)

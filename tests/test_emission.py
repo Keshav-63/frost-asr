@@ -54,6 +54,16 @@ class TestEvidenceGate(unittest.TestCase):
         self.assertEqual(g.committed_text, "a b c d")
         self.assertEqual(u.provisional_text, "x y z")
 
+    def test_divergent_agreement_never_rewrites_committed(self):
+        g = EvidenceGate(hold_words=0)
+        g.update("a b c d")
+        g.update("a b c d e")  # commits "a b c d"
+        self.assertEqual(g.committed_text, "a b c d")
+        g.update("a b X d e f")  # diverges inside committed prefix
+        u = g.update("a b X d e f g")  # agrees with the divergent hyp
+        self.assertEqual(u.new_committed_text, "")
+        self.assertEqual(g.committed_text, "a b c d")  # immutable
+
     def test_empty_hypothesis(self):
         g = EvidenceGate()
         u = g.update("")

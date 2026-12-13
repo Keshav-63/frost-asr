@@ -1,0 +1,122 @@
+{
+  "model": "openai/whisper-tiny",
+  "evidence_status": "MEASURED-LOCAL (VM, 1 thread)",
+  "peak_rss_mb": 480.6,
+  "note": "tail wall includes full-mel embedding conv per push (prototype); pos_ratio counts layer tail positions only",
+  "summary": {
+    "0": {
+      "n": 2,
+      "wer": 0.8596,
+      "tail_enc_s_total": 21.8,
+      "full_enc_s_total": 2.7,
+      "enc_speedup_vs_single_full": 0.12,
+      "mean_pos_ratio_per_push": 0.8613
+    },
+    "50": {
+      "n": 2,
+      "wer": 0.193,
+      "tail_enc_s_total": 23.0,
+      "full_enc_s_total": 2.7,
+      "enc_speedup_vs_single_full": 0.12,
+      "mean_pos_ratio_per_push": 0.89
+    },
+    "100": {
+      "n": 2,
+      "wer": 0.1754,
+      "tail_enc_s_total": 23.6,
+      "full_enc_s_total": 2.7,
+      "enc_speedup_vs_single_full": 0.11,
+      "mean_pos_ratio_per_push": 0.9118
+    },
+    "250": {
+      "n": 2,
+      "wer": 0.1754,
+      "tail_enc_s_total": 24.6,
+      "full_enc_s_total": 2.7,
+      "enc_speedup_vs_single_full": 0.11,
+      "mean_pos_ratio_per_push": 0.9506
+    },
+    "None": {
+      "n": 2,
+      "wer": 0.1228,
+      "tail_enc_s_total": 26.6,
+      "full_enc_s_total": 2.7,
+      "enc_speedup_vs_single_full": 0.1,
+      "mean_pos_ratio_per_push": 1.0
+    }
+  },
+  "rows": [
+    {
+      "id": "0001_40631389_215_58_229_71",
+      "ref": "ahh because i love everything aah while doing gardening its a it is a pleasant place where i sit and think about the people and whatever it may be it is a pleasant place where i sit and i usually used to talk with mother family or whatever it may be",
+      "mel_frames": 1414,
+      "full_enc_s": 2.14,
+      "0": {
+        "hyp": "because I love everything.",
+        "maxdiff_vs_full": 14.972965240478516,
+        "tail_enc_s": 17.56,
+        "pos_ratio_vs_full_per_push": 0.7653
+      },
+      "50": {
+        "hyp": "Because I love everything while doing gardening. It is a pleasant place where I sit and think about the people and water it maybe. So it is a pleasant place where I sit and I usually use to talk with mother, family or water it maybe.",
+        "maxdiff_vs_full": 13.773014068603516,
+        "tail_enc_s": 18.63,
+        "pos_ratio_vs_full_per_push": 0.7971
+      },
+      "100": {
+        "hyp": "because I love everything while doing gardening. It is a pleasant place where I sit and think about the people and water it maybe. So it is a pleasant place where I sit and I usually used to talk with mother, family or water it maybe.",
+        "maxdiff_vs_full": 13.5234375,
+        "tail_enc_s": 19.1,
+        "pos_ratio_vs_full_per_push": 0.8266
+      },
+      "250": {
+        "hyp": "Because I love everything while doing gardening. It is a pleasant place where I sit and think about the people and water it maybe. So it is a pleasant place where I sit and I usually used to talk with mother, family or water it maybe.",
+        "maxdiff_vs_full": 2.7252323627471924,
+        "tail_enc_s": 20.11,
+        "pos_ratio_vs_full_per_push": 0.9012
+      },
+      "None": {
+        "hyp": "Because I love everything while doing gardening. It is a pleasant place where I sit and think about the people and water it may be. So it is a pleasant place where I sit and I usually used to talk with mother, family or water it may be.",
+        "maxdiff_vs_full": 0.0,
+        "tail_enc_s": 22.1,
+        "pos_ratio_vs_full_per_push": 1.0
+      }
+    },
+    {
+      "id": "0002_92853068_158_97_161_7",
+      "ref": "i feel more positive and refreshed",
+      "mel_frames": 274,
+      "full_enc_s": 0.52,
+      "0": {
+        "hyp": "I feel more positive.",
+        "maxdiff_vs_full": 6.810793876647949,
+        "tail_enc_s": 4.27,
+        "pos_ratio_vs_full_per_push": 0.9573
+      },
+      "50": {
+        "hyp": "I feel more positive and refreshed.",
+        "maxdiff_vs_full": 2.166256904602051,
+        "tail_enc_s": 4.4,
+        "pos_ratio_vs_full_per_push": 0.983
+      },
+      "100": {
+        "hyp": "I feel more positive and refreshed.",
+        "maxdiff_vs_full": 0.49003690481185913,
+        "tail_enc_s": 4.54,
+        "pos_ratio_vs_full_per_push": 0.997
+      },
+      "250": {
+        "hyp": "I feel more positive and refreshed.",
+        "maxdiff_vs_full": 0.0,
+        "tail_enc_s": 4.51,
+        "pos_ratio_vs_full_per_push": 1.0
+      },
+      "None": {
+        "hyp": "I feel more positive and refreshed.",
+        "maxdiff_vs_full": 0.0,
+        "tail_enc_s": 4.5,
+        "pos_ratio_vs_full_per_push": 1.0
+      }
+    }
+  ]
+}
