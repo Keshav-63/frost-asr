@@ -1,0 +1,18 @@
+{
+  "summary": {
+    "tag": "parakeet110-clip1",
+    "model": "/home/keshav/stt-research/models/parakeet110/sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8/model.int8.onnx",
+    "n": 1,
+    "wer": null,
+    "rtf": 0.0471,
+    "peak_rss_mb": 514.5
+  },
+  "rows": [
+    {
+      "id": "testing_video_english_16k",
+      "audio_s": 43.37,
+      "wall_s": 2.04,
+      "hyp": "This one brand is finally fixing the biggest TV problem we all face.. This is called the Lumo Vision nine. It's a sixty five inch mini LED TV with fifty w loudspeakers, but that's not the crazy part. I I'm sure you'll agree most of the TV's have sluggish UIs and it just takes forever to open an app or even search for something and this happens with not just affordable TVs but even the expensive ones. but this is supposed to fix just that. So this has got three GB lam, a fast sixty four GB DDR four storage and a fast media tech pentonic seven hundred chips. And number the side, this literally does not lag at all. The app's open crazy fast clicks rel just to the moment you press the buttons. So if you've ever used an Apple TV, this comes very close to that. You know what, drop your biggest TV problems and I'll tell you if this fixes that"
+    }
+  ]
+}

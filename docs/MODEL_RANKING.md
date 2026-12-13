@@ -21,6 +21,8 @@ then published WER (labelled, different eval sets — not comparable).
 | 4c | NeMo FastConformer transducer 480ms int8 (csukuangfj) | native streaming | 130 MB | Monsoon×20 | 17.85% | 0.154 | 278 MB | Best native-streaming baseline; first token 1.28 s. Not a Frost conversion — reference ceiling |
 | 4d | Zipformer-EN 2023-06-26 transducer int8 (69 MB) | native streaming | 69 MB | Monsoon×20 | 34.56% | 0.081 | 166 MB | Weak on Indian English despite LibriSpeech 7.81% |
 | 4e | Icefall Zipformer-small CTC int8 (25 MB) | native streaming | 25 MB | Monsoon×20 | 35.69% | 0.052 | 137 MB | Smallest; first token 0.8 s; accuracy poor on accents |
+| 4f | **Parakeet TDT-CTC 110M int8** (sherpa `nemo_ctc` export, 100 MB tar) | offline CTC (logit-compatible) | ~100 MB | Monsoon×20 **8.50%**, clip1 entities LED/UIs/DDR/Pentonic ✓ | 0.038 | 343 MB | **Best EN acoustic model measured here** (vs parismita-en 10.48%). Same ONNX contract (logprobs [T,1025], ×8, per_feature) |
+| 4g | **Frost EN VAD session + Parakeet-110M** | Frost buffered streaming | 100 MB | Monsoon×20 **7.93%** | 0.163 wall | 496 MB | **Best live EN route measured.** Now live-server default (env override to parismita-en) |
 | 5 | Salesken FastConformer streaming sherpa int8 | true streaming | 166 MB | MUCS×20 | 56.55% | 0.055 | 268 MB | Fits + fast, but Hindi-only vocab (4 Latin tokens); weak MUCS |
 | 6 | CandA zipformer2-CTC P3 int8 | true streaming | ~120 MB* | MUCS×20 | 56.55% | 0.059 | 169 MB | Fits; weak MUCS. Gate cost via Frost = 0.00 pts (isolated) |
 

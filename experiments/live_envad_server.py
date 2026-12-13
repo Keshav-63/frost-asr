@@ -12,6 +12,7 @@ Prints COMMIT\\t<text> lines as segments commit and FINAL\\t<committed> at EOF.
 All audio (including silence) is fed through: splicing silence out warps
 timing and starves the VAD (swarm mic audit #3).
 """
+import os
 import sys
 from pathlib import Path
 
@@ -27,9 +28,13 @@ CHUNK_SAMPLES = 5120  # 320 ms @ 16 kHz
 
 
 def main() -> int:
+    # Default EN model: Parakeet TDT-CTC 110M (Monsoon 8.5% offline / 7.93% session,
+    # rescues LED/UIs/DDR/Pentonic acoustically). Override with FROST_EN_MODEL/FROST_EN_TOKENS
+    # (e.g. parismita-en) to revert.
+    _p110 = STT / "models/parakeet110/sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8"
     engine = FrostASR.from_en_vad(
-        str(STT / "models/parismita-en/model.int8.onnx"),
-        str(STT / "models/parismita-en/tokens.txt"),
+        os.environ.get("FROST_EN_MODEL", str(_p110 / "model.int8.onnx")),
+        os.environ.get("FROST_EN_TOKENS", str(_p110 / "tokens.txt")),
         str(STT / "models/silero_vad_v5.onnx"),
         threads=1, min_silence_s=0.5, pad_s=0.4, max_seg_s=15.0)
     session = engine.create_session()

@@ -44,11 +44,13 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=20)
     ap.add_argument("--chunk-ms", type=int, default=320)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--model", default=str(STT / "models/parismita-en/model.int8.onnx"))
+    ap.add_argument("--tokens", default=str(STT / "models/parismita-en/tokens.txt"))
     args = ap.parse_args()
 
     engine = FrostASR.from_en_vad(
-        str(STT / "models/parismita-en/model.int8.onnx"),
-        str(STT / "models/parismita-en/tokens.txt"),
+        args.model,
+        args.tokens,
         str(STT / "models/silero_vad_v5.onnx"),
         threads=1, min_silence_s=0.5, pad_s=0.4, max_seg_s=15.0)
     refs = {r["id"]: r["text"] for r in json.loads(Path(args.refs).read_text(encoding="utf-8"))}
