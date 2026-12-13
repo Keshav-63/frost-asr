@@ -59,20 +59,24 @@ def vad_segments(x, threshold=0.5, min_silence_s=0.5, min_speech_s=0.3, pad_s=0.
     cfg.silero_vad.min_speech_duration = min_speech_s
     cfg.sample_rate = 16000
     vad = sherpa_onnx.VoiceActivityDetector(cfg, buffer_size_in_seconds=300)
-    vad.accept_waveform(x)
+    # Canonical usage: feed in 100 ms chunks (whole-file feed misbehaves).
+    step = 1600
+    for i in range(0, len(x), step):
+        vad.accept_waveform(x[i:i + step])
     vad.flush()
     segs = []
     while not vad.empty():
         s = vad.front  # property in sherpa-onnx python bindings
         vad.pop()
-        segs.append((float(s.start), np.asarray(s.samples, dtype=np.float32)))
-    # s.start is in seconds in sherpa-onnx python bindings
+        # s.start is in SAMPLES (measured: 1941183 for a 121.7 s file)
+        segs.append((int(s.start), np.asarray(s.samples, dtype=np.float32)))
     pad = int(pad_s * 16000)
     out = []
-    for start_s, samples in segs:
-        a = int(start_s * 16000)
-        lo = max(0, a - pad)
-        hi = min(len(x), a + len(samples) + pad)
+    for start_samp, samples in segs:
+        if len(samples) < 1600:
+            continue
+        lo = max(0, start_samp - pad)
+        hi = min(len(x), start_samp + len(samples) + pad)
         out.append((lo / 16000.0, x[lo:hi]))
     return out
 
@@ -114,7 +118,7 @@ def main() -> int:
         s = rec.create_stream()
         s.accept_waveform(16000, sx)
         rec.decode_stream(s)
-        text = rec.get_result(s).text.strip()
+        text = s.result.text.strip()
         dt = time.perf_counter() - t1
         tot_wall += dt
         hyps.append(text)

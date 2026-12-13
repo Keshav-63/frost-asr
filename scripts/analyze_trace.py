@@ -96,6 +96,12 @@ def main(path):
         a = auc(v, labels)
         print(f"{k:>18} AUC={a:.3f}" if a is not None else f"{k:>18} AUC=n/a")
     print(f"wrong words: {n_wrong}, of which low-stability (<0.6 agree): {n_fixable}")
+    inst = feats["instability"]  # >0.4 <=> agree < 0.6
+    low = [l for s, l in zip(inst, labels) if s > 0.4]
+    if low:
+        prec = sum(low) / len(low)
+        print(f"low-stability words: {len(low)} of {len(labels)}; precision(wrong|low)={prec:.2f} "
+              f"recall={sum(low) / max(1, sum(labels)):.2f}")
 
 
 if __name__ == "__main__":
