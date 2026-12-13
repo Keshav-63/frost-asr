@@ -211,7 +211,8 @@ class EnglishVadSegmentSession:
     def __init__(self, recognizer, *, vad_model_path: str,
                  threshold: float = 0.5, min_silence_s: float = 0.5,
                  min_speech_s: float = 0.3, pad_s: float = 0.4,
-                 max_seg_s: float = 15.0, vad_buffer_s: int = 600) -> None:
+                 max_seg_s: float = 15.0, vad_buffer_s: int = 600,
+                 provisional_step_s: float = 1.5, provisional_min_s: float = 1.0) -> None:
         import numpy as np
         import sherpa_onnx
 
@@ -226,6 +227,8 @@ class EnglishVadSegmentSession:
         self._vad = sherpa_onnx.VoiceActivityDetector(vad_cfg, buffer_size_in_seconds=vad_buffer_s)
         self.pad_samp = int(pad_s * 16000)
         self.max_seg_samp = int(max_seg_s * 16000)
+        self._prov_step_samp = int(provisional_step_s * 16000)
+        self._prov_min_samp = int(provisional_min_s * 16000)
         self._chunks: deque = deque()  # (start_samp, arr) absolute-indexed
         self._samples_seen = 0
         self._decoded_up_to = 0
@@ -234,8 +237,38 @@ class EnglishVadSegmentSession:
         self.metrics = StreamMetrics()
         self._t0 = time.perf_counter()
         self._finalized = False
+        self._next_prov_at = self._prov_min_samp
+        self._prov_span_start = 0
+        self._last_prov_text = ""
 
     # -- internals --------------------------------------------------------
+    def _maybe_provisional(self, events: list[TokenEvent]) -> None:
+        """Segment-local provisional decode (phase-2, bounded by max_seg_s).
+
+        Decodes only the current open segment [decoded_up_to, samples_seen]
+        -- cost independent of session length. Emitted as a replace-in-place
+        snapshot (stability='provisional'); never committed, superseded by
+        the whole-segment decode at segment end. Cadence adapts to measured
+        decode duration (skip-if-late: next check is samples_seen-based)."""
+        if self._decoded_up_to != self._prov_span_start:
+            self._prov_span_start = self._decoded_up_to
+            self._last_prov_text = ""
+        span = self._samples_seen - self._decoded_up_to
+        if span < self._prov_min_samp or self._samples_seen < self._next_prov_at:
+            return
+        t0 = time.perf_counter()
+        text = self._decode_range(self._decoded_up_to, self._samples_seen)
+        dt = time.perf_counter() - t0
+        step = max(self._prov_step_samp, int(1.5 * dt * 16000))
+        self._next_prov_at = self._samples_seen + min(step, int(4.0 * 16000))
+        if text and text != self._last_prov_text:
+            self._last_prov_text = text
+            events.append(TokenEvent(token_id="words", text=text,
+                                     emit_time_s=time.perf_counter() - self._t0,
+                                     start_time_s=self._decoded_up_to / 16000.0,
+                                     end_time_s=self._samples_seen / 16000.0,
+                                     stability="provisional"))
+
     def _slice(self, lo: int, hi: int):
         np = self._np
         parts = [a[max(0, lo - s): min(len(a), hi - s)]
@@ -311,7 +344,7 @@ class EnglishVadSegmentSession:
             "max_seg_s": self.max_seg_samp / 16000.0,
             "limitations": ["en_vad_segment: commit at segment end (latency ~= segment length)",
                             "hard force-cut at max_seg_s on pause-free speech",
-                            "text-level sherpa decode per segment; no provisionals"],
+                            "segment-local provisionals between commits (replace-in-place snapshots)"],
         }
 
     @property
@@ -335,6 +368,7 @@ class EnglishVadSegmentSession:
         events: list[TokenEvent] = []
         self._drain_vad_segments(events)
         self._force_cut(events)
+        self._maybe_provisional(events)
         self._prune()
         return events
 
