@@ -1,0 +1,153 @@
+{
+  "evidence_status": "MEASURED-LOCAL (VM)",
+  "summary": {
+    "n_segments": 17,
+    "audio_s": 72.8,
+    "wer": 0.6434,
+    "rtf": 0.0936,
+    "seg_dur_median_s": 2.89,
+    "seg_dur_max_s": 8.13,
+    "n_overlong": 0,
+    "peak_rss_mb": 370.5
+  },
+  "hyp": "सो द क्वेश्शन इज वॉट्स योर फेवरेट फेस्टिवल हाउ डिड यू सेलिब्रेट योर लास्ट फेस्टिवल वॉट डू यू फील अबाउट दैट हाउ डिट यू सेलिब्रेट योर लास्ट फेस्टिवल आई सेलिब्रेट माय लास्ट फेस्टिवल विद माय डॉटर और जो मेरी डॉटर है उसको बहुत पसंद है दिवाली एंड ऐज़ शी लव स्क्रेकर्स येस आई डू वॉचिंग सीरीज़ एंड ये यू पी में आता है व्ट काइंड ऑफ फ़ूड डू यू लाइक कैन यू टेल मी अबाउट योर फेवरेट डैश ये मेरे सारे फेवरेट फूड्स हैं वहाँ पर वर्थ स एंड आ एव ऑलसो विज़िटड द बीचस ऑफ अंडमान आन्यक बा पर उन्होंने हिम्मत नहीं हारी ये गुफा उन लोगों के लिए है जो दोस्ती में प्यार में और साथ में हमेशा रहते हैं चिंटू औरर राजू ने इस राज को समझा और इसके बाद से उनकी दोस्ती और मजबूत हो गई",
+  "ref": "So the question is what's your favourite festival? How did you celebrate your last festival? What do you feel about tha? How did you celebrate your last festival? I celebrate my last festival with my daughter और जो मेरी daughter है उसको बहुत पसंद है diwali and as she loves crackers. Yes I do watching series. and ये यूपी में आता है What kind of food do you like? Can you tell me about your favourite dish? ये मेरे सारे favourite foods फूड्स हैं and वहां पर worth seeing and I have also visited the beaches of Andaman and Nicobar. As they walked through the jungle यह गुफा उन लोगों के लिए है जो दोस्ती में प्यार में और साथ में हमेशा रहते हैं चिंटू और राजू ने इस राज को समझा और इसके बाद से उनकी दोस्ती और मजबूत हो गई",
+  "rows": [
+    {
+      "seg": 0,
+      "start_s": 0.0,
+      "dur_s": 8.13,
+      "wall_s": 0.81,
+      "hyp": "सो द क्वेश्शन इज वॉट्स योर फेवरेट फेस्टिवल हाउ डिड यू सेलिब्रेट योर लास्ट फेस्टिवल वॉट डू यू फील अबाउट दैट",
+      "overlong": false
+    },
+    {
+      "seg": 1,
+      "start_s": 8.47,
+      "dur_s": 7.28,
+      "wall_s": 0.68,
+      "hyp": "हाउ डिट यू सेलिब्रेट योर लास्ट फेस्टिवल आई सेलिब्रेट माय लास्ट फेस्टिवल विद माय डॉटर",
+      "overlong": false
+    },
+    {
+      "seg": 2,
+      "start_s": 16.05,
+      "dur_s": 2.89,
+      "wall_s": 0.27,
+      "hyp": "और जो मेरी डॉटर है उसको",
+      "overlong": false
+    },
+    {
+      "seg": 3,
+      "start_s": 19.06,
+      "dur_s": 2.38,
+      "wall_s": 0.22,
+      "hyp": "बहुत पसंद है दिवाली",
+      "overlong": false
+    },
+    {
+      "seg": 4,
+      "start_s": 21.56,
+      "dur_s": 2.76,
+      "wall_s": 0.29,
+      "hyp": "एंड ऐज़ शी लव स्क्रेकर्स",
+      "overlong": false
+    },
+    {
+      "seg": 5,
+      "start_s": 24.66,
+      "dur_s": 3.18,
+      "wall_s": 0.35,
+      "hyp": "येस आई डू वॉचिंग सीरीज़",
+      "overlong": false
+    },
+    {
+      "seg": 6,
+      "start_s": 28.25,
+      "dur_s": 2.8,
+      "wall_s": 0.26,
+      "hyp": "एंड ये यू पी में आता है",
+      "overlong": false
+    },
+    {
+      "seg": 7,
+      "start_s": 31.35,
+      "dur_s": 2.38,
+      "wall_s": 0.22,
+      "hyp": "व्ट काइंड ऑफ फ़ूड डू यू लाइक",
+      "overlong": false
+    },
+    {
+      "seg": 8,
+      "start_s": 33.85,
+      "dur_s": 2.8,
+      "wall_s": 0.25,
+      "hyp": "कैन यू टेल मी अबाउट योर फेवरेट डैश",
+      "overlong": false
+    },
+    {
+      "seg": 9,
+      "start_s": 37.05,
+      "dur_s": 3.5,
+      "wall_s": 0.31,
+      "hyp": "ये मेरे सारे फेवरेट फूड्स हैं",
+      "overlong": false
+    },
+    {
+      "seg": 10,
+      "start_s": 40.85,
+      "dur_s": 1.29,
+      "wall_s": 0.12,
+      "hyp": "वहाँ पर",
+      "overlong": false
+    },
+    {
+      "seg": 11,
+      "start_s": 42.65,
+      "dur_s": 1.29,
+      "wall_s": 0.12,
+      "hyp": "वर्थ स",
+      "overlong": false
+    },
+    {
+      "seg": 12,
+      "start_s": 44.47,
+      "dur_s": 3.85,
+      "wall_s": 0.35,
+      "hyp": "एंड आ एव ऑलसो विज़िटड द बीचस ऑफ अंडमान",
+      "overlong": false
+    },
+    {
+      "seg": 13,
+      "start_s": 48.57,
+      "dur_s": 1.26,
+      "wall_s": 0.12,
+      "hyp": "आन्यक बा",
+      "overlong": false
+    },
+    {
+      "seg": 14,
+      "start_s": 50.65,
+      "dur_s": 7.69,
+      "wall_s": 0.73,
+      "hyp": "पर उन्होंने हिम्मत नहीं हारी",
+      "overlong": false
+    },
+    {
+      "seg": 15,
+      "start_s": 58.97,
+      "dur_s": 5.96,
+      "wall_s": 0.56,
+      "hyp": "ये गुफा उन लोगों के लिए है जो दोस्ती में प्यार में और साथ में हमेशा",
+      "overlong": false
+    },
+    {
+      "seg": 16,
+      "start_s": 65.17,
+      "dur_s": 7.15,
+      "wall_s": 0.68,
+      "hyp": "रहते हैं चिंटू औरर राजू ने इस राज को समझा और इसके बाद से उनकी दोस्ती और मजबूत हो गई",
+      "overlong": false
+    }
+  ]
+}
