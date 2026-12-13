@@ -85,8 +85,13 @@ committed text byte-identical, WER 56.55% both before and after
 (`results/engine_candA_mucs20{,_gatefix}.json`). The 46.4% figure came from
 the prior session's matra-stripping normaliser (`frost/wer.py` docstring),
 which is not comparable. A no-gate direct-sherpa isolation bench
-(`experiments/direct_native.py`, same clips + this repo's normaliser) was run
-on the VM to close the question — see results/direct_candA_mucs20.json.
+(`experiments/direct_native.py`, same clips + this repo's normaliser) closed
+the question: **direct CandA 56.55% = through-Frost 56.55%; direct Henil MUCS
+53.18% = through-Frost 53.18% — gate cost on final text is exactly 0.00 pts**
+(`results/direct_{candA,henil}_mucs20.json`). Session-level ctxwin bench via
+`ContextWindowSession` runs ~10× slower than the evaluator path (wall ≈ RTF 1.0
+per clip vs evaluator RTF 0.094; bench died at clip 15/20 without writing JSON)
+— session-path profiling is an open bug, evaluator numbers above unaffected.
 Gate holdback still delays first commit ~1.5–2.7 s beyond sherpa's first
 token — tune `hold_words` per route (transducer: 1; CTC: 2).
 

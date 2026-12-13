@@ -1,0 +1,46 @@
+# Model Ranking for THIS VM (1-core / 842 MiB / 2.7 GB disk free)
+
+Systematic hunt (HF API index + monid web search, Dec 2026) ranked by:
+fits-this-VM first (download ≤ ~1 GB, peak RSS ≤ ~750 MB, 1-thread RTF ≤ 1),
+then measured WER here (same clips, `frost.wer` normaliser — marks kept),
+then published WER (labelled, different eval sets — not comparable).
+
+## Measured on this VM (same normaliser unless noted)
+
+| # | Model | Mode | Size | Bench | WER | RTF | RSS | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Henil indic-lekhan 640 ms int8 transducer | true streaming | 28 MB | smoke-hi×20 (pure Hindi) | **20.26%** | 0.032 | 126 MB | **Best pure-Hindi true streaming.** First commit (gate) 3.5 s fed; sherpa first token ~0.8 s |
+| 1b | Henil (same) | true streaming | 28 MB | MUCS×20 (Hinglish) | 53.18% | 0.032 | 126 MB | Indic-only BPE (no Latin tokens) — loses on Hinglish |
+| 2 | IndicConformer hi sherpa int8 + ctxwin (W12/S2) | buffered window | 188 MB | MUCS×20 | **46.44%** | 0.094 | — | **Best accuracy route, no training.** ≈ offline (49.44% whole-utt) by construction on short clips |
+| 2b | IndicConformer + ctxwin W20/S4 | buffered window | 188 MB | long10_hi 121.7 s | 19.1% | 0.52 | bounded | Streams long-form to completion (offline ref 9.98%; old prefix engine died >60 s) |
+| 3 | Yassharth indicconformer-hi-edge int8 | offline | 177 MB | MUCS×20 | 49.06% | 0.083 | — | Drop-in offline alternative, no streaming gain |
+| 4 | CandB zipformer transducer (en-IN) | true streaming | ~70 MB | Monsoon×20 | 23.51% | 0.034 | 209 MB | English only |
+| 5 | Salesken FastConformer streaming sherpa int8 | true streaming | 166 MB | MUCS×20 | 56.55% | 0.055 | 268 MB | Fits + fast, but Hindi-only vocab (4 Latin tokens); weak MUCS |
+| 6 | CandA zipformer2-CTC P3 int8 | true streaming | ~120 MB* | MUCS×20 | 56.55% | 0.059 | 169 MB | Fits; weak MUCS. Gate cost via Frost = 0.00 pts (isolated) |
+
+\* sherpa int8 export dir total incl. fp32 torch checkpoint is 848 MB on disk; int8 onnx alone is far smaller.
+
+## Hunt results — new candidates (browser HF-API index + monid search)
+
+| # | Model (HF id) | Mode / output script | Size | Published WER (source) | Fits VM? | Status |
+|---|---|---|---|---|---|---|
+| 7 | `csukuangfj/sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02` | offline CTC, multi-lang | 238 MB | — (card minimal) | Yes | **Bench running** (MUCS×20 + smoke-hi×20) |
+| 8 | `parismitaglobalsolutions/.../hi-hinglish-swift` (Oriserve Whisper-base FT) | offline Whisper, **romanized Latin Hinglish** | 153 MB | FLEURS-H 35.1% · CV 38.7% · IndicVoices 65.2% (parismita card) | Yes | **Bench running** — note: Latin output vs Devanagari refs ⇒ WER not directly comparable; judged on sample hyps + CS-FLEURS |
+| 9 | `.../hi-hinglish-apex` = `daxpatel235/sherpa-onnx-whisper-hindi2hinglish-apex-int8` (Oriserve Whisper-Large-V3-Turbo FT) | offline Whisper, romanized Latin | 988 MB | FLEURS-H 29.8% · CV 36.0% · IV 47.6% (parismita card) | **No — RAM**: int8 weights alone 1.04 GB > 842 MiB | Excluded on this VM; revisit only on bigger hardware |
+| 10 | `ARTPARK-IISc/Vaani-FastConformer-Hindi` (.nemo) | NeMo CTC (offline) | 1673 MB | FLEURS-hi 10.3% (fp32) | **No — gated + oversized**; sherpa online export (628 MB) claims ~1.5 GB peak RSS | Excluded: gated download + RAM |
+| 11 | `schamp007/vaani-fastconformer-hindi-gguf` Q5_K_M | transcribe.cpp GGUF | 365 MB | FLEURS-hi 35 clips: 10.9% | **No — gated** (manual approval) | Excluded unless access granted |
+| 12 | `ARTPARK-IISc/whisper-small-vaani-hindi` | transformers fp32 | 923 MB | — | No (needs ONNX/CT2 export work) | Deferred; parismita `whisper-multilingual-swift` (stock whisper-small, 357 MB) is the ready-made equivalent if wanted |
+| 13 | `Vengadanathan/hindi-hinglish-zipformer-ctc-streaming` | icefall torch | 494 MB | — | n/a | = CandA source weights (`model_p3_epoch15_avg8.pt`); sherpa int8 already on VM (#6) |
+| 14 | `salesken/Hindi-FastConformer-Streaming-ASR` (.nemo) | NeMo streaming | — | — | n/a |betterflow sherpa export already measured (#5) |
+| 15 | Nemotron-3.5 0.6B sherpa int8 (on VM) | true streaming RNNT | — | strong externally | **No — compute**: RTF 26–32 measured here | Excluded on this VM |
+| 16 | SenseVoice sherpa / Moonshine v2 | streaming-capable | small | — | Yes size-wise | **No Hindi** support — excluded by language |
+
+## Ranking for this VM (after hunt benches land)
+
+1. **Pure-Hindi dictation (true streaming): Henil** — 20.26% smoke-hi, RTF 0.032, 126 MB RSS. Nothing else measured is close on pure Hindi.
+2. **Best accuracy incl. long-form (buffered): IndicConformer + ctxwin** — 46.44% MUCS / 19.1% long-form, no training. VAD hybrid (queued) targets the long-form gap vs offline 9.98%.
+3. **Latin-Hinglish dictation: Swift** *(pending bench)* — if romanized output is acceptable, 153 MB fits easily; Apex is the accurate sibling but RAM-infeasible here.
+4. **Dolphin-small** *(pending bench)* — multi-lang CTC 238 MB; becomes a candidate only if MUCS/smoke WER beats 49–53% region.
+5. Backups: Yassharth (offline), CandB (English). Weak: CandA/Salesken (56.55% MUCS).
+
+Dead on this hardware (measured or by fit): Nemotron (RTF), Apex + Vaani sherpa (RAM), Vaani GGUF (gated), SenseVoice/Moonshine (no Hindi).
