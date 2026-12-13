@@ -54,21 +54,28 @@ def reader_thread(proc: subprocess.Popen, itn: bool = False) -> None:
     prov_words: list[str] = []
     line_open = False  # provisional live line currently on screen
 
+    prev_len = 0
+
     def render(shown_words: list[str]) -> None:
-        nonlocal line_open
+        nonlocal line_open, prev_len
         width = shutil.get_terminal_size((80, 20)).columns
         line = "    " + " ".join(shown_words)
         if len(line) > width - 1:
             line = "..." + line[-(width - 4):]  # tail view, ASCII-safe
-        sys.stdout.write("\r\x1b[K" + line)
+        # Plain carriage-return redraw + space padding (no ANSI escapes):
+        # works in classic PowerShell/conhost as well as Windows Terminal.
+        pad = " " * max(0, prev_len - len(line))
+        sys.stdout.write("\r" + line + pad)
         sys.stdout.flush()
+        prev_len = max(prev_len, len(line))
         line_open = True
 
     def end_line() -> None:
-        nonlocal line_open
+        nonlocal line_open, prev_len
         if line_open:
             print(flush=True)
             line_open = False
+            prev_len = 0
 
     for raw in proc.stdout:
         line = raw.decode("utf-8", "replace").rstrip("\n")
