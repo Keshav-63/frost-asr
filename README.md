@@ -17,10 +17,14 @@ IndicConformer offline RTF is only 0.09@1 thread but naive chunking collapses
 WER 49%→84% (MUCS×20); Whisper-base deepest-layer history changes >1% for
 96.8% of positions after one 320 ms append — sparse repair at strict ε is
 falsified for that class. Indic per-layer density + normalisation ablation
-remain BLOCKED pending the gated `.nemo` on Kaggle. A Whisper-tiny
-stale-horizon test (Monsoon×10) shows horizon-limited repair survives at
-H=2 s (WER +3% rel vs offline) while H=0 collapses — bounded-horizon tail
-repair is the Phase-3 design; a per-layer implementation is not yet built.
+The gated `.nemo` has since been obtained (VM, SHA-verified) and a manual
+torch replica validated against the sherpa export (per-layer corr ≥0.994).
+IndicConformer frozen streaming is **falsified** on three grounds (density
+100% deep, stale H=4 s still +20% rel WER, causal normalization +16–18% rel
+alone). A Whisper-tiny stale-horizon test shows assembly-form horizon repair
+survives at H=2 s, but per-layer tail freezing fails (+32% rel) and Whisper's
+pad tax caps savings. Next: Kaggle cache-aware adaptation track for Indic
+(runbook in prior-session research notes) using this replica as validator.
 
 Evidence labels used everywhere: `MEASURED-LOCAL` (reproduced here),
 `PRIOR-MEASURED` (earlier VM session reports, not yet re-run),

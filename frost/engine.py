@@ -52,6 +52,19 @@ def _resample16k(np, arr, sr: int):
     return np.interp(idx, np.arange(len(arr)), arr).astype(np.float32)
 
 
+def adaptive_step_s(base_step_s: float, last_decode_s: float, max_step_s: float = 20.0) -> float:
+    """Next windowed re-decode interval.
+
+    Prefix re-decode cost grows with buffered audio; a fixed step falls
+    behind real-time and queues unboundedly on long-form input (observed
+    live: 5 s step on a 122 s buffer). Stretch the step to just above the
+    last measured decode duration, clamped to [base_step_s, max_step_s].
+    """
+    if last_decode_s <= 0:
+        return base_step_s
+    return min(max_step_s, max(base_step_s, last_decode_s * 1.1))
+
+
 class _BaseSession:
     mode = "unknown"
 
@@ -161,15 +174,18 @@ class _WindowedSession(_BaseSession):
         self._next_decode_at = int(max(engine.step_s, engine.min_prefix_s) * 16000)
         self._replayed_s = 0.0
         self._last_hyp = ""
+        self._last_decode_s = 0.0
 
     def _decode_buffer(self) -> str:
         np, _ = _require_deps()
+        t0 = time.perf_counter()
         arr = np.concatenate(self._chunks) if self._chunks else np.zeros(0, dtype=np.float32)
         self._replayed_s += len(arr) / 16000.0
         self._metrics.reused_frames += len(arr)
         stream = self._rec.create_stream()
         stream.accept_waveform(16000, arr)
         self._rec.decode_stream(stream)
+        self._last_decode_s = time.perf_counter() - t0
         return stream.result.text.strip()
 
     @property
@@ -186,7 +202,8 @@ class _WindowedSession(_BaseSession):
         self._metrics.new_frames += len(arr)
         if self._samples_seen < self._next_decode_at:
             return []
-        self._next_decode_at = self._samples_seen + int(self._engine.step_s * 16000)
+        step = adaptive_step_s(self._engine.step_s, self._last_decode_s, self._engine.max_step_s)
+        self._next_decode_at = self._samples_seen + int(step * 16000)
         hyp = self._decode_buffer()
         if hyp == self._last_hyp:
             return []
@@ -207,26 +224,27 @@ class FrostASR:
     """Engine factory. Construction loads the sherpa model immediately."""
 
     def __init__(self, *, kind: str, recognizer: Any, step_s: float = 2.0,
-                 hold_words: int = 2, min_prefix_s: float = 0.0,
+                 hold_words: int = 2, min_prefix_s: float = 0.0, max_step_s: float = 20.0,
                  limitations: list[str] | None = None) -> None:
         self.kind = kind
         self._rec = recognizer
         self.step_s = step_s
         self.hold_words = hold_words
         self.min_prefix_s = min_prefix_s
+        self.max_step_s = max_step_s
         self.limitations = limitations or []
 
     # -- constructors ---------------------------------------------------
     @classmethod
     def from_sherpa_indic(cls, model: str, tokens: str, threads: int = 1,
                           step_s: float = 2.0, hold_words: int = 2,
-                          min_prefix_s: float = 3.0) -> "FrostASR":
+                          min_prefix_s: float = 3.0, max_step_s: float = 20.0) -> "FrostASR":
         _, sherpa_onnx = _require_deps()
         rec = sherpa_onnx.OfflineRecognizer.from_nemo_ctc(
             model=model, tokens=tokens, num_threads=threads,
             decoding_method="greedy_search", provider="cpu")
         return cls(kind="indic-offline-windowed", recognizer=rec, step_s=step_s,
-                   hold_words=hold_words, min_prefix_s=min_prefix_s,
+                   hold_words=hold_words, min_prefix_s=min_prefix_s, max_step_s=max_step_s,
                    limitations=["blackbox_window: growing-prefix re-decode, NOT encode-once",
                                 "per_feature utterance normalisation inside offline export"])
 

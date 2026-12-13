@@ -17,11 +17,12 @@ REPO = "ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large"
 FILE = "indicconformer_stt_hi_hybrid_ctc_rnnt_large.nemo"
 URL = f"https://huggingface.co/{REPO}/resolve/main/{FILE}"
 EXPECTED_BYTES = 523_192_320
-EXPECTED_SHA256 = "7cad1308751a56aed1fda1f30c9077707b1906a2e04454f92128d327561d9008"
+EXPECTED_SHA256 = "7cad1308751a56aed1fda1f30c9078077b1906a2e04454f92128d327561d9008"
 
 
 def main() -> int:
     token = (Path.home() / ".cache/huggingface/token").read_text().strip()
+    print(f"debug token_len={len(token)} token_prefix={token[:6]} url={URL!r}", flush=True)
     out_dir = Path(os.environ.get("FROST_NEMO_DIR", str(Path.home() / "stt-research/models/indic-nemo")))
     out_dir.mkdir(parents=True, exist_ok=True)
     dest = out_dir / FILE

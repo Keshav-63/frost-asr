@@ -97,10 +97,10 @@ control needs the streaming/chunked encoder API, deferred.
 
 | Criterion | IndicConformer | Whisper-base (proxy) |
 |---|---|---|
-| Dense change >80% @ε=1% | UNKNOWN (blocked) | **FIRES (96.8%)** |
-| Stale-cache WER collapse | naive proxy collapses (+71% rel @2 s) | **H=0 collapses (75% WER); H=100 (2 s) within +3% rel — see §6** |
+| Dense change >80% @ε=1% | **FIRES (100% >5% at layer 16, all buckets)** | **FIRES (96.8%)** |
+| Stale-cache WER collapse | **H=100 (4 s) still +20% rel; H=0 104% WER** | **H=0 collapses (75% WER); H=100 (2 s) within +3% rel — see §6** |
 | Offline RTF ≥1 | does not fire (0.09) | encoder-only probe 2.4 s/utt fwd — not a system RTF |
-| Normalisation substitution | UNKNOWN (blocked, `per_feature`) | n/a (fixed mel) |
+| Normalisation substitution | **causal stats +16–18% rel alone bust budget** | n/a (fixed mel) |
 
 **Conclusion:** `frozen_reflow` as *sparse* repair is falsified for
 Whisper-class fixed-window encoders at strict tolerance; horizon-limited
@@ -141,11 +141,44 @@ flips, not a trend.
 Updated verdict: strict sparse repair dead; **bounded-horizon (≥2 s) tail
 repair is the surviving frozen hypothesis** and the Phase-3 engine design.
 
+## 7. IndicConformer verdict (manual replica, `.nemo` obtained + validated)
+
+Replica (`frost/nemo_conformer.py`) validated vs sherpa ONNX: per-layer
+corr ≥0.994, argmax agree 98% (residual = INT8 noise). Key fixes found by
+stage-wise localization vs ONNX intermediates: pre-encode conv layout is
+(time, freq); encoder input scale √512 (`/pos_enc/Mul`); layer order
+FF1→Attn→Conv→FF2; rel-pos table over signed distances with NeMo scoring
+`((q+u)·k + (q+v)·R[−d]) / √d`.
+
+**Density** (MUCS×5, append 320 ms): layer-0 far-field change is small
+(global-norm: 1.5% mean, 0.4% >5%), but depth amplifies catastrophically —
+layer 16 far-field mean rel-L2 36% (global-norm) / 27% (prefix-renorm),
+**100% of positions >5% at every bucket**. Selective repair is dead for
+this encoder.
+
+**Stale-assembly WER** (MUCS×10, manual fp32; offline full = 36.0%):
+H=0: 103.7% · H=12 (0.5 s): 78.7% · H=25 (1 s): 60.3% · H=50 (2 s): 49.3%
+(+37% rel) · **H=100 (4 s): 43.4% (+20% rel)** — fails the +10% gate even
+at a 4 s horizon (Whisper-tiny assembly passed at 2 s by contrast).
+
+**Normalization ablation** (offline-full, MUCS×10): per_feature 36.0% ·
+none 100% (collapse) · frozen-2s-stats 41.9% (+16% rel) · causal-running
+42.7% (+18% rel). Online normalization alone busts the WER budget before
+any attention effect.
+
+**Verdict: frozen-weight streaming of IndicConformer is falsified on three
+independent grounds** (density, stale WER, normalization). The gated
+adaptation track (cache-aware chunk fine-tune on Kaggle, per prior
+`RESEARCH_NEMO_INDIC_STREAMING.md` runbook) is the path to usable Hindi
+streaming; the replica built here becomes its validation harness
+(frame-exact streaming checks vs `cache_aware_stream_step`).
+
 ## Next experiments (priority order)
 
-1. Whisper-base stale-horizon (limit 5, RSS-risk) or tiny×20 to firm up H curve.
-2. Kaggle: Indic `.nemo` → per-layer density + normalisation ablation (val split).
-3. Phase-3 engine: per-layer tail recompute (last 2 s) with frozen prefix
-   states; measure true compute saving vs prefix-redecode assembly simulation.
-4. Long-form sliding cost on `long10_hi.wav`: where windowed baselines break.
-5. True causal-mode density control via streaming encoder API (Candidate A).
+1. Kaggle adaptation runbook (user-run GPU): transplant encoder + Hindi CTC
+   slice, chunked-limited attention + causal conv + `normalize=NA`,
+   adapters/LoRA + head, sherpa `OnlineNeMoCtcModel` export.
+2. Whisper consistent-window recompute prototype (assembly-consistent snapshotting).
+3. Long-form sliding cost on `long10_hi.wav` with adaptive-step windowed engine
+   (v1 prefix-redecode thrashes RAM beyond ~60 s prefixes on 842 MiB — measured).
+4. True causal-mode density control via streaming encoder API (Candidate A).
