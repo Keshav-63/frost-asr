@@ -82,7 +82,8 @@ def _sinusoid_table(length: int, dim: int, device, mode: str = "interleaved",
 
 def _rel_attention(layer_sd: dict, x: torch.Tensor, scale_mode: str = "div_only",
                    rel_sign: int = -1, sinusoid_mode: str = "interleaved",
-                   use_u: bool = True, use_v: bool = True) -> torch.Tensor:
+                   use_u: bool = True, use_v: bool = True,
+                   right_ctx: int | None = None) -> torch.Tensor:
     """Transformer-XL-style rel-pos attention (NeMo MultiHeadAttention).
 
     x: (T, D) single utterance (batch folded into time-major ops).
@@ -141,6 +142,8 @@ def _rel_attention(layer_sd: dict, x: torch.Tensor, scale_mode: str = "div_only"
                 q_v = q_v * math.sqrt(dh)
             score = (torch.einsum("hqd,hkd->hqk", q_u, k)
                      + torch.einsum("hqd,hqkd->hqk", q_v, Rrel)) / math.sqrt(dh)
+        if right_ctx is not None:
+            score = score.masked_fill((kpos - qpos) > right_ctx, -1e4)
         attn = torch.softmax(score, dim=-1)
         outs.append(torch.einsum("hqk,hkd->hqd", attn, v))
     att = torch.cat(outs, dim=1)  # H,T,dh
@@ -160,14 +163,19 @@ def _ffn(sd: dict, prefix: str, x: torch.Tensor, act: str = "swish") -> torch.Te
     return F.linear(h, sd[f"{prefix}.linear2.weight"], sd[f"{prefix}.linear2.bias"])
 
 
-def _conv_module(sd: dict, x: torch.Tensor) -> torch.Tensor:
+def _conv_module(sd: dict, x: torch.Tensor, conv_mode: str = "sym") -> torch.Tensor:
     # x: (T, D)
     h = x.T.unsqueeze(0)  # 1,D,T
     h = F.conv1d(h, sd["conv.pointwise_conv1.weight"], sd["conv.pointwise_conv1.bias"])
     a, b = h.chunk(2, dim=1)
     h = a * torch.sigmoid(b)  # GLU
-    h = F.conv1d(h, sd["conv.depthwise_conv.weight"], sd["conv.depthwise_conv.bias"],
-                 padding=CONV_KERNEL // 2, groups=D_MODEL)
+    if conv_mode == "causal":
+        h = F.pad(h, (CONV_KERNEL - 1, 0))
+        h = F.conv1d(h, sd["conv.depthwise_conv.weight"], sd["conv.depthwise_conv.bias"],
+                     padding=0, groups=D_MODEL)
+    else:
+        h = F.conv1d(h, sd["conv.depthwise_conv.weight"], sd["conv.depthwise_conv.bias"],
+                     padding=CONV_KERNEL // 2, groups=D_MODEL)
     h = F.batch_norm(h, sd["conv.batch_norm.running_mean"], sd["conv.batch_norm.running_var"],
                      sd["conv.batch_norm.weight"], sd["conv.batch_norm.bias"], False, 0.0, 1e-5)
     h = F.silu(h)
@@ -179,7 +187,8 @@ def conformer_layer(sd: dict, x: torch.Tensor, keep: list | None = None, layer_i
                     scale_mode: str = "div_only", ffn_act: str = "swish",
                     layer_order: str = "attn_first", rel_sign: int = -1,
                     sinusoid_mode: str = "interleaved", use_u: bool = True,
-                    use_v: bool = True) -> torch.Tensor:
+                    use_v: bool = True, attn_right: int | None = None,
+                    conv_mode: str = "sym") -> torch.Tensor:
     """One NeMo ConformerLayer. If keep is not None, append output copy."""
     residual = x
     x = _ffn(sd, "feed_forward1", _ln(sd, "norm_feed_forward1", x), act=ffn_act)
@@ -188,10 +197,11 @@ def conformer_layer(sd: dict, x: torch.Tensor, keep: list | None = None, layer_i
     def _attn_block(inp):
         xn = _ln(sd, "norm_self_att", inp)
         return inp + _rel_attention(sd, xn, scale_mode=scale_mode, rel_sign=rel_sign,
-                                     sinusoid_mode=sinusoid_mode, use_u=use_u, use_v=use_v)
+                                     sinusoid_mode=sinusoid_mode, use_u=use_u, use_v=use_v,
+                                     right_ctx=attn_right)
 
     def _conv_block(inp):
-        return inp + _conv_module(sd, _ln(sd, "norm_conv", inp))
+        return inp + _conv_module(sd, _ln(sd, "norm_conv", inp), conv_mode=conv_mode)
 
     if layer_order == "attn_first":
         x = _attn_block(x)
@@ -238,12 +248,20 @@ def encoder_forward(sd: dict, mel: torch.Tensor, keep: list | None = None,
                     scale_mode: str = "div_only", input_scale: float = math.sqrt(D_MODEL),
                     ffn_act: str = "swish", layer_order: str = "attn_first",
                     rel_sign: int = -1, sinusoid_mode: str = "interleaved",
-                    use_u: bool = True, use_v: bool = True) -> torch.Tensor:
-    """mel (80,T) -> encoder output (T4,512); optionally record per-layer outs."""
+                    use_u: bool = True, use_v: bool = True,
+                    attn_right: int | None = None, conv_mode: str = "sym",
+                    trunc_from: int = 0, trunc_to: int = N_LAYERS) -> torch.Tensor:
+    """mel (80,T) -> encoder output (T4,512); optionally record per-layer outs.
+
+    attn_right/conv_mode truncation applies only to layers in [trunc_from, trunc_to).
+    """
     x = pre_encode(mel, sd) * input_scale
     for i in range(N_LAYERS):
         prefix = {k[len(f"layers.{i}."):]: v for k, v in sd.items() if k.startswith(f"layers.{i}.")}
+        in_range = trunc_from <= i < trunc_to
         x = conformer_layer(prefix, x, keep=keep, layer_idx=i, scale_mode=scale_mode,
                             ffn_act=ffn_act, layer_order=layer_order, rel_sign=rel_sign,
-                            sinusoid_mode=sinusoid_mode, use_u=use_u, use_v=use_v)
+                            sinusoid_mode=sinusoid_mode, use_u=use_u, use_v=use_v,
+                            attn_right=attn_right if in_range else None,
+                            conv_mode=conv_mode if in_range else "sym")
     return x
