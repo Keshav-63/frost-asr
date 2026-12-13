@@ -88,6 +88,8 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--threshold", type=float, default=0.5)
     ap.add_argument("--min-silence-s", type=float, default=0.5)
+    ap.add_argument("--min-speech-s", type=float, default=0.3)
+    ap.add_argument("--pad-s", type=float, default=0.15)
     ap.add_argument("--max-seg-s", type=float, default=20.0,
                     help="segments longer than this are flagged (not split in v1)")
     args = ap.parse_args()
@@ -101,7 +103,8 @@ def main() -> int:
     x = read_wav16(args.wav_file)
     dur = len(x) / 16000.0
     t0 = time.perf_counter()
-    segs = vad_segments(x, threshold=args.threshold, min_silence_s=args.min_silence_s)
+    segs = vad_segments(x, threshold=args.threshold, min_silence_s=args.min_silence_s,
+                        min_speech_s=args.min_speech_s, pad_s=args.pad_s)
     vad_s = time.perf_counter() - t0
     print(f"[vad] {len(segs)} segments, vad_time={vad_s:.2f}s", flush=True)
     for i, (st, sx) in enumerate(segs):
