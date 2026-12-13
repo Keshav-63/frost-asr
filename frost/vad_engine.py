@@ -21,6 +21,7 @@ Deps (numpy/torch/sherpa_onnx/onnxruntime) are VM-side, imported lazily.
 from __future__ import annotations
 
 import time
+from collections import deque
 from pathlib import Path
 
 from frost.types import StreamMetrics, TokenEvent
@@ -188,5 +189,166 @@ class VadSegmentSession:
             # Tail with no complete VAD segment: decode as final segment.
             if self._samples_seen - self._decoded_up_to >= int(0.3 * 16000):
                 self._commit_range(self._decoded_up_to, self._samples_seen, events)
+            self.metrics.compute_time_s = time.perf_counter() - self._t0
+        return FinalResult(self._committed_text, self._committed_text, self.mode, self.metrics)
+
+
+class EnglishVadSegmentSession:
+    """Text-level VAD-segment session for sherpa offline recognizers (English).
+
+    Same streaming semantics as VadSegmentSession (Silero server-side, decode
+    once per completed segment, immutable append commits, force-cut bound) but
+    decode is one sherpa OfflineRecognizer pass per segment -- no torch, no
+    .nemo frontend, no vocab masking. Buffer is a pruned deque: retained audio
+    <= max_seg + pad + one push chunk (~1 MB), vs the Hindi class retaining
+    the whole session. No provisionals in v1; no EvidenceGate (disjoint
+    segment texts would stall it -- append_segment_text gives the same
+    immutability invariant with zero holdback).
+    """
+
+    mode = "en_vad_segment"
+
+    def __init__(self, recognizer, *, vad_model_path: str,
+                 threshold: float = 0.5, min_silence_s: float = 0.5,
+                 min_speech_s: float = 0.3, pad_s: float = 0.4,
+                 max_seg_s: float = 15.0, vad_buffer_s: int = 600) -> None:
+        import numpy as np
+        import sherpa_onnx
+
+        self._np = np
+        self._rec = recognizer  # shared OfflineRecognizer (engine-owned)
+        vad_cfg = sherpa_onnx.VadModelConfig()
+        vad_cfg.silero_vad.model = vad_model_path
+        vad_cfg.silero_vad.threshold = threshold
+        vad_cfg.silero_vad.min_silence_duration = min_silence_s
+        vad_cfg.silero_vad.min_speech_duration = min_speech_s
+        vad_cfg.sample_rate = 16000
+        self._vad = sherpa_onnx.VoiceActivityDetector(vad_cfg, buffer_size_in_seconds=vad_buffer_s)
+        self.pad_samp = int(pad_s * 16000)
+        self.max_seg_samp = int(max_seg_s * 16000)
+        self._chunks: deque = deque()  # (start_samp, arr) absolute-indexed
+        self._samples_seen = 0
+        self._decoded_up_to = 0
+        self._committed_text = ""
+        self._decoded_s = 0.0
+        self.metrics = StreamMetrics()
+        self._t0 = time.perf_counter()
+        self._finalized = False
+
+    # -- internals --------------------------------------------------------
+    def _slice(self, lo: int, hi: int):
+        np = self._np
+        parts = [a[max(0, lo - s): min(len(a), hi - s)]
+                 for s, a in self._chunks if s < hi and s + len(a) > lo]
+        return np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)
+
+    def _prune(self) -> None:
+        cut = self._decoded_up_to - self.pad_samp
+        while self._chunks and self._chunks[0][0] + len(self._chunks[0][1]) <= cut:
+            self._chunks.popleft()
+
+    def _decode_range(self, lo: int, hi: int) -> str:
+        seg = self._slice(lo, hi)
+        self._decoded_s += len(seg) / 16000.0
+        self.metrics.reused_frames += len(seg)
+        if len(seg) < 1600:  # <0.1 s: nothing decodable
+            return ""
+        s = self._rec.create_stream()
+        s.accept_waveform(16000, seg)
+        self._rec.decode_stream(s)
+        return s.result.text.strip()
+
+    def _commit_range(self, lo: int, hi: int, events: list[TokenEvent]) -> None:
+        if hi <= lo:
+            return
+        # Pad clamped inside [decoded_up_to, samples_seen]: prevents
+        # re-decoding the previous segment's tail (duplicate words) --
+        # text-level decode of overlapping speech would emit them again.
+        dlo = max(self._decoded_up_to, lo - self.pad_samp)
+        dhi = min(self._samples_seen, hi + self.pad_samp)
+        text = self._decode_range(dlo, dhi)
+        self._decoded_up_to = max(self._decoded_up_to, hi)
+        new_full, delta = append_segment_text(self._committed_text, text)
+        self._committed_text = new_full
+        if delta:
+            now = time.perf_counter() - self._t0
+            if self.metrics.first_token_latency_ms is None:
+                self.metrics.first_token_latency_ms = now * 1000.0
+            events.append(TokenEvent(token_id="words", text=delta, emit_time_s=now,
+                                     start_time_s=lo / 16000.0, end_time_s=hi / 16000.0,
+                                     stability="committed"))
+
+    def _drain_vad_segments(self, events: list[TokenEvent]) -> None:
+        while not self._vad.empty():
+            seg = self._vad.front  # property; .start is in SAMPLES
+            self._vad.pop()
+            start = int(seg.start)
+            end = start + len(seg.samples)
+            if end <= self._decoded_up_to:
+                continue
+            self._commit_range(max(start, self._decoded_up_to), end, events)
+
+    def _force_cut(self, events: list[TokenEvent]) -> None:
+        while self._samples_seen - self._decoded_up_to >= self.max_seg_samp:
+            self._commit_range(self._decoded_up_to,
+                               self._decoded_up_to + self.max_seg_samp, events)
+
+    # -- public API ---------------------------------------------------------
+    @property
+    def committed_text(self) -> str:
+        return self._committed_text
+
+    @property
+    def certificate(self) -> dict:
+        return {
+            "mode": self.mode,
+            "encode_once": False,
+            "exact_supported": False,
+            "black_box_supported": True,
+            "native_streaming_supported": False,
+            "replayed_audio_s": self._decoded_s,
+            "pad_s": self.pad_samp / 16000.0,
+            "max_seg_s": self.max_seg_samp / 16000.0,
+            "limitations": ["en_vad_segment: commit at segment end (latency ~= segment length)",
+                            "hard force-cut at max_seg_s on pause-free speech",
+                            "text-level sherpa decode per segment; no provisionals"],
+        }
+
+    @property
+    def replay_ratio(self) -> float:
+        a = self.metrics.audio_duration_s
+        return self._decoded_s / a if a > 0 else 0.0
+
+    def push_audio(self, samples, sample_rate: int = 16000) -> list[TokenEvent]:
+        np = self._np
+        arr = np.asarray(samples, dtype=np.float32)
+        if sample_rate != 16000:
+            n_out = int(round(len(arr) * 16000 / sample_rate))
+            idx = np.linspace(0, len(arr) - 1, n_out)
+            arr = np.interp(idx, np.arange(len(arr)), arr).astype(np.float32)
+        self._chunks.append((self._samples_seen, arr))
+        self._samples_seen += len(arr)
+        self.metrics.audio_duration_s += len(arr) / 16000.0
+        self.metrics.new_frames += len(arr)
+        for i in range(0, len(arr), 1600):  # canonical <=100 ms VAD feeding
+            self._vad.accept_waveform(arr[i:i + 1600])
+        events: list[TokenEvent] = []
+        self._drain_vad_segments(events)
+        self._force_cut(events)
+        self._prune()
+        return events
+
+    def finalize(self):
+        from frost.engine import FinalResult
+
+        if not self._finalized:
+            self._finalized = True
+            events: list[TokenEvent] = []
+            self._vad.flush()
+            self._drain_vad_segments(events)
+            self._force_cut(events)
+            if self._samples_seen - self._decoded_up_to >= int(0.3 * 16000):
+                self._commit_range(self._decoded_up_to, self._samples_seen, events)
+            self._prune()
             self.metrics.compute_time_s = time.perf_counter() - self._t0
         return FinalResult(self._committed_text, self._committed_text, self.mode, self.metrics)

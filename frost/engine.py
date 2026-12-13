@@ -321,7 +321,31 @@ class FrostASR:
                                    min_silence_s=min_silence_s, min_speech_s=min_speech_s,
                                    pad_s=pad_s, max_seg_s=max_seg_s, threads=threads))
 
+    @classmethod
+    def from_en_vad(cls, model: str, tokens: str, vad_model_path: str,
+                    threads: int = 1, threshold: float = 0.5,
+                    min_silence_s: float = 0.5, min_speech_s: float = 0.3,
+                    pad_s: float = 0.4, max_seg_s: float = 15.0) -> "FrostASR":
+        """English VAD-segment session: sherpa OfflineRecognizer decode per
+        completed Silero segment (text-level), immutable segment commits.
+        Bounded decode cost (no growing-prefix lag)."""
+        _, sherpa_onnx = _require_deps()
+        rec = sherpa_onnx.OfflineRecognizer.from_nemo_ctc(
+            model=model, tokens=tokens, num_threads=threads,
+            decoding_method="greedy_search", provider="cpu")
+        return cls(kind="en-vad-segment", recognizer=rec,
+                   limitations=["en_vad_segment: commit at segment end (latency ~= segment length)",
+                                "hard force-cut at max_seg_s on pause-free speech",
+                                "text-level sherpa decode per segment; no provisionals"],
+                   ctx_config=dict(vad_model_path=vad_model_path, threshold=threshold,
+                                   min_silence_s=min_silence_s, min_speech_s=min_speech_s,
+                                   pad_s=pad_s, max_seg_s=max_seg_s))
+
     def create_session(self):
+        if self.kind == "en-vad-segment":
+            from frost.vad_engine import EnglishVadSegmentSession
+
+            return EnglishVadSegmentSession(self._rec, **self._ctx)
         if self.kind == "indic-vad-segment":
             from frost.vad_engine import VadSegmentSession
 

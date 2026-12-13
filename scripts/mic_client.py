@@ -24,10 +24,10 @@ import numpy as np
 CHUNK_SAMPLES = 5120  # 320 ms @ 16 kHz
 
 
-def spawn_server() -> subprocess.Popen:
+def spawn_server(script: str = "live_envad_server.py") -> subprocess.Popen:
     key = str(Path.home() / ".ssh" / "keshav-dev-vm_key.pem")
     remote = ("cd ~/frost-asr && PYTHONPATH=$HOME/frost-asr "
-              "~/stt-research/venv/bin/python experiments/live_windowed_server.py")
+              f"~/stt-research/venv/bin/python experiments/{script}")
     return subprocess.Popen(
         ["ssh", "-i", key, "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
          "keshav@20.2.88.156", remote],
@@ -142,7 +142,8 @@ def _refresh_index(sd, chosen: dict) -> int:
     return chosen["index"]
 
 
-def stream_mic(proc: subprocess.Popen, device, seconds: float, record_out: str = "") -> None:
+def stream_mic(proc: subprocess.Popen, device, seconds: float, record_out: str = "",
+               fixed_gain: float = 4.0) -> None:
     import sounddevice as sd
 
     idx = device
@@ -168,11 +169,12 @@ def stream_mic(proc: subprocess.Popen, device, seconds: float, record_out: str =
                 rms = float(np.sqrt(np.mean(x ** 2))) if len(x) else 0.0
                 n += 1
                 ema_rms = rms if n == 1 else 0.9 * ema_rms + 0.1 * rms
-                # v3 fix (swarm): NEVER zero chunks or splice silence out --
-                # the offline model/VAD need real silence; gating destroyed
-                # quiet phonemes and time-warped the stream. Smooth AGC only.
+                # Swarm fix: no adaptive gain at all. EMA AGC pegged to x30 at
+                # every onset (clipping) and pumped between chunks; the model
+                # per-feature-normalizes level anyway. Fixed gain only, never
+                # zero chunks (silence must reach the server intact).
                 quiet_chunks = quiet_chunks + 1 if rms < 40.0 else 0
-                gain = min(30.0, 3000.0 / max(ema_rms, 1.0))
+                gain = fixed_gain
                 out = np.clip(x * gain, -32767, 32767).astype(np.int16)
                 if n % 10 == 1:
                     sent_rms = float(np.sqrt(np.mean(out.astype(np.float64) ** 2)))
@@ -223,6 +225,9 @@ def main() -> int:
     ap.add_argument("--device", type=int, default=-1, help="sounddevice input index (-1=auto-select headset WASAPI 16k > default)")
     ap.add_argument("--device-name", default="", help="substring of device name, case-insensitive (e.g. 'pTron')")
     ap.add_argument("--record-out", default="", help="mic mode: save exactly-sent audio to this wav (diagnosis)")
+    ap.add_argument("--gain", type=float, default=4.0, help="mic mode: FIXED gain (no AGC; default 4.0)")
+    ap.add_argument("--server", choices=["envad", "windowed"], default="envad",
+                    help="VM session: envad=VAD-segments (default), windowed=prefix re-decode")
     args = ap.parse_args()
 
     chosen = None
@@ -237,7 +242,7 @@ def main() -> int:
                       f"hostapi={chosen['hostapi_name']} sr={chosen['default_samplerate']:.0f}", flush=True)
         except Exception as e:  # noqa: BLE001
             print(f"  [mic] device auto-select failed ({e}); falling back to index/default", flush=True)
-    proc = spawn_server()
+    proc = spawn_server("live_envad_server.py" if args.server == "envad" else "live_windowed_server.py")
     t = threading.Thread(target=reader_thread, args=(proc,), daemon=True)
     t.start()
     try:
@@ -245,7 +250,7 @@ def main() -> int:
             stream_wav(proc, args.wav, args.realtime)
         else:
             stream_mic(proc, chosen if chosen is not None else (None if args.device < 0 else args.device),
-                       args.seconds, record_out=args.record_out)
+                       args.seconds, record_out=args.record_out, fixed_gain=args.gain)
     except KeyboardInterrupt:
         print("\nStopping — finalizing session...", flush=True)
     finally:

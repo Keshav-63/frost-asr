@@ -103,6 +103,28 @@ class TestEvidenceGate(unittest.TestCase):
         self.assertTrue(g.committed_text.startswith("w0 w1 w2."))
         self.assertEqual(u.new_committed_text, "tailone tailtwo")
 
+    def test_punct_flip_last_committed_token_finalize(self):
+        # Gate audit case: last committed token flips "d." -> "d" in final
+        # hyp. Keys make it an exact prefix; tail must append, not drop.
+        g = EvidenceGate(hold_words=0)
+        g.update("a b c d.")
+        g.update("a b c d. e")
+        self.assertEqual(g.committed_text, "a b c d.")
+        u = g.finalize("a b c d e f")
+        self.assertEqual(u.new_committed_text, "e f")
+        self.assertEqual(g.committed_text, "a b c d. e f")
+
+    def test_alternating_punct_flips_stay_in_tail_mode(self):
+        # gardening. -> gardening flip must NOT degrade provisional to the
+        # full hypothesis, and commits must keep advancing on repeats.
+        g = EvidenceGate(hold_words=0)
+        g.update("we love gardening. today")
+        g.update("we love gardening. today and")
+        self.assertEqual(g.committed_text, "we love gardening. today")
+        u = g.update("we love gardening today and more")
+        self.assertEqual(u.provisional_text, "more")  # tail, not full hyp
+        self.assertTrue(g.committed_text.endswith("and"))
+
     def test_empty_hypothesis(self):
         g = EvidenceGate()
         u = g.update("")
