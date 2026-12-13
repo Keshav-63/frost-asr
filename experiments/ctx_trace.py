@@ -125,6 +125,7 @@ def main() -> int:
     ap.add_argument("--refs", default=str(HOME / "stt-research/data/bench/mucs_refs.json"))
     ap.add_argument("--tokens", default=str(HOME / "stt-research/models/parismita/tokens.txt"))
     ap.add_argument("--limit", type=int, default=20)
+    ap.add_argument("--wav-file", default="", help="single wav override (long-form; refs dict form)")
     ap.add_argument("--window-s", type=float, default=12.0)
     ap.add_argument("--step-s", type=float, default=2.0)
     ap.add_argument("--left-s", type=float, default=2.0)
@@ -138,8 +139,12 @@ def main() -> int:
 
     fb, window = load_frontend()
     tokens = [ln.split()[0] for ln in Path(args.tokens).read_text(encoding="utf-8").splitlines() if ln.strip()]
-    refs = {r["id"]: r["text"] for r in json.loads(Path(args.refs).read_text(encoding="utf-8"))}
-    wavs = sorted(Path(args.wav_dir).glob("*.wav"))[: args.limit]
+    refs_raw = json.loads(Path(args.refs).read_text(encoding="utf-8"))
+    if isinstance(refs_raw, dict):
+        refs = {Path(args.wav_file).stem if args.wav_file else "long": refs_raw.get("text", "")}
+    else:
+        refs = {r["id"]: r["text"] for r in refs_raw}
+    wavs = [Path(args.wav_file)] if args.wav_file else sorted(Path(args.wav_dir).glob("*.wav"))[: args.limit]
 
     import onnxruntime as ort
     sess = ort.InferenceSession(str(ONNX), providers=["CPUExecutionProvider"])

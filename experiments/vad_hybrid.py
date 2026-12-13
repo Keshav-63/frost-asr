@@ -63,7 +63,7 @@ def vad_segments(x, threshold=0.5, min_silence_s=0.5, min_speech_s=0.3, pad_s=0.
     vad.flush()
     segs = []
     while not vad.empty():
-        s = vad.front()
+        s = vad.front  # property in sherpa-onnx python bindings
         vad.pop()
         segs.append((float(s.start), np.asarray(s.samples, dtype=np.float32)))
     # s.start is in seconds in sherpa-onnx python bindings

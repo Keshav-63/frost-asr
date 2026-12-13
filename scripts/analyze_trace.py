@@ -34,14 +34,14 @@ def word_spans(pieces, spans):
     for piece, (a, b) in zip(pieces, spans):
         if piece.startswith("▁"):
             if cur:
-                words.append((" ".join(cur), f0, prev_b))
+                words.append(("".join(cur), f0, prev_b))
             cur, f0 = [], a
         if f0 is None:
             f0 = a
         cur.append(piece.replace("▁", ""))
         prev_b = b
     if cur:
-        words.append((" ".join(cur), f0, prev_b))
+        words.append(("".join(cur), f0, prev_b))
     return words
 
 
