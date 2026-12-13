@@ -212,7 +212,7 @@ class EnglishVadSegmentSession:
                  threshold: float = 0.5, min_silence_s: float = 0.5,
                  min_speech_s: float = 0.3, pad_s: float = 0.4,
                  max_seg_s: float = 15.0, vad_buffer_s: int = 600,
-                 provisional_step_s: float = 1.5, provisional_min_s: float = 1.0) -> None:
+                 provisional_step_s: float = 0.75, provisional_min_s: float = 0.6) -> None:
         import numpy as np
         import sherpa_onnx
 
