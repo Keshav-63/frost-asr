@@ -49,19 +49,107 @@ def reader_thread(proc: subprocess.Popen) -> None:
             print(f"[{ts}] {line}", flush=True)
 
 
+HEADSET_PATTERNS = [
+    (("ptron", "ptr"), 100),
+    (("headset",), 80),
+    (("hands-free", "hands free"), 70),
+    (("hands",), 60),
+    (("bluetooth", "hfp"), 50),
+    (("tws", "buds", "headphone"), 40),
+]
+
+
+def _headset_score(name_low: str) -> int:
+    return max((s for pats, s in HEADSET_PATTERNS if any(p in name_low for p in pats)), default=0)
+
+
+def _enumerate_inputs(sd):
+    apis = sd.query_hostapis()
+    default_idx = sd.default.device[0]
+    out = []
+    for d in sd.query_devices():
+        if d["max_input_channels"] <= 0:
+            continue
+        e = dict(d)
+        e["hostapi_name"] = apis[d["hostapi"]]["name"]
+        hl = e["hostapi_name"].lower()
+        e["is_wasapi"] = "wasapi" in hl
+        e["is_mme"] = "mme" in hl
+        e["is_16k"] = int(round(d["default_samplerate"])) == 16000
+        e["is_default"] = d["index"] == default_idx
+        e["headset_score"] = _headset_score(d["name"].lower())
+        e["triple"] = (d["name"].strip().lower(), hl, int(round(d["default_samplerate"])))
+        out.append(e)
+    return out
+
+
+def _rank_inputs(sd, explicit_index: int = -1, name_hint: str = "") -> list[dict]:
+    """Ordered mic candidates: name-hint > explicit index > WASAPI-16k headset
+    > WASAPI headset > MME headset > other headset > system default.
+    Device indices are unstable across enumerations — callers must not trust
+    a persisted index; resolve by triple at open time (_refresh_index)."""
+    devs = _enumerate_inputs(sd)
+    print("  input devices:")
+    for e in devs:
+        flags = (" <-- DEFAULT" if e["is_default"] else "") + \
+                (f" <-- HEADSET score={e['headset_score']}" if e["headset_score"] else "")
+        print(f"  input[{e['index']}] {e['name']} hostapi={e['hostapi_name']} "
+              f"sr={e['default_samplerate']:.0f} in={e['max_input_channels']}{flags}", flush=True)
+
+    def tier(e):
+        if e["is_wasapi"] and e["is_16k"]:
+            return 1
+        if e["is_wasapi"]:
+            return 2
+        if e["is_mme"]:
+            return 3
+        return 4
+
+    def key(e):
+        return (tier(e), -e["headset_score"], 0 if e["is_16k"] else 1, e["index"])
+
+    ranked: list[dict] = []
+    if name_hint:
+        hits = sorted((e for e in devs if name_hint.lower() in e["name"].lower()), key=key)
+        if hits:
+            ranked += hits
+        else:
+            print(f"  [mic] WARNING: no device matches --device-name={name_hint!r}; falling back to auto", flush=True)
+    if explicit_index >= 0:
+        hit = next((e for e in devs if e["index"] == explicit_index), None)
+        if hit:
+            ranked.insert(0, hit)
+            print(f"  [mic] WARNING: --device {explicit_index} resolved to name={hit['name']!r} "
+                  f"hostapi={hit['hostapi_name']!r} sr={hit['default_samplerate']:.0f}; "
+                  f"indices are unstable — prefer --device-name or auto", flush=True)
+        else:
+            print(f"  [mic] WARNING: --device {explicit_index} is not a valid input; falling back to auto", flush=True)
+    ranked += sorted((e for e in devs if e["headset_score"] > 0), key=key)
+    ranked += [e for e in devs if e["is_default"]]
+    seen, uniq = set(), []
+    for e in ranked:
+        if e["index"] not in seen:
+            seen.add(e["index"])
+            uniq.append(e)
+    return uniq
+
+
+def _refresh_index(sd, chosen: dict) -> int:
+    for e in _enumerate_inputs(sd):
+        if e["triple"] == chosen["triple"]:
+            return e["index"]
+    print(f"  [mic] WARNING: chosen device triple {chosen['triple']} vanished; using stale index {chosen['index']}", flush=True)
+    return chosen["index"]
+
+
 def stream_mic(proc: subprocess.Popen, device, seconds: float, record_out: str = "") -> None:
     import sounddevice as sd
 
-    # Diagnostics up front: list input devices so a wrong/low-gain device is visible.
-    try:
-        default_idx = sd.default.device[0]
-        for d in sd.query_devices():
-            if d["max_input_channels"] > 0:
-                mark = " <-- default" if d["index"] == default_idx else ""
-                print(f"  input[{d['index']}] {d['name']} sr={d['default_samplerate']:.0f}{mark}", flush=True)
-    except Exception as e:  # noqa: BLE001
-        print(f"  (device list failed: {e})", flush=True)
-
+    idx = device
+    if isinstance(device, dict):
+        idx = _refresh_index(sd, device)
+        print(f"  [mic] opening input[{idx}] {device['name']!r} hostapi={device['hostapi_name']} "
+              f"native_sr={device['default_samplerate']:.0f}", flush=True)
     print("Opening microphone... speak now (Ctrl+C to stop).", flush=True)
     t0 = time.time()
     recorded = []
@@ -70,7 +158,8 @@ def stream_mic(proc: subprocess.Popen, device, seconds: float, record_out: str =
     quiet_chunks = 0       # hangover counter: gate only after ~1 s of quiet
     try:
         with sd.InputStream(samplerate=16000, channels=1, dtype="int16",
-                            device=device, blocksize=CHUNK_SAMPLES) as stream:
+                            device=idx, blocksize=CHUNK_SAMPLES) as stream:
+            print(f"  [mic] stream open: actual_sr={stream.samplerate}", flush=True)
             while True:
                 if seconds > 0 and time.time() - t0 > seconds:
                     break
@@ -79,19 +168,16 @@ def stream_mic(proc: subprocess.Popen, device, seconds: float, record_out: str =
                 rms = float(np.sqrt(np.mean(x ** 2))) if len(x) else 0.0
                 n += 1
                 ema_rms = rms if n == 1 else 0.9 * ema_rms + 0.1 * rms
-                if rms < 40.0:
-                    quiet_chunks += 1
-                else:
-                    quiet_chunks = 0
-                if quiet_chunks >= 4:  # ~1.3 s continuous quiet -> digital silence
-                    out = np.zeros(CHUNK_SAMPLES, dtype=np.int16)
-                    gain = 0.0
-                else:
-                    gain = min(30.0, 3000.0 / max(ema_rms, 1.0))
-                    out = np.clip(x * gain, -32767, 32767).astype(np.int16)
+                # v3 fix (swarm): NEVER zero chunks or splice silence out --
+                # the offline model/VAD need real silence; gating destroyed
+                # quiet phonemes and time-warped the stream. Smooth AGC only.
+                quiet_chunks = quiet_chunks + 1 if rms < 40.0 else 0
+                gain = min(30.0, 3000.0 / max(ema_rms, 1.0))
+                out = np.clip(x * gain, -32767, 32767).astype(np.int16)
                 if n % 10 == 1:
                     sent_rms = float(np.sqrt(np.mean(out.astype(np.float64) ** 2)))
-                    print(f"  [mic] rms={rms:.0f} ema={ema_rms:.0f} gain=x{gain:.1f} sent_rms={sent_rms:.0f}", flush=True)
+                    print(f"  [mic] rms={rms:.0f} ema={ema_rms:.0f} gain=x{gain:.1f} sent_rms={sent_rms:.0f}"
+                          f"{' (quiet)' if quiet_chunks >= 4 else ''}", flush=True)
                 if record_out:
                     recorded.append(out.copy())
                 proc.stdin.write(out.tobytes())
@@ -134,10 +220,23 @@ def main() -> int:
     ap.add_argument("--wav", default="", help="test mode: stream this wav instead of mic")
     ap.add_argument("--realtime", action="store_true", help="wav mode: pace chunks in real time")
     ap.add_argument("--seconds", type=float, default=0.0, help="mic mode: stop after N seconds (0=until Ctrl+C)")
-    ap.add_argument("--device", type=int, default=-1, help="sounddevice input index (-1=default)")
+    ap.add_argument("--device", type=int, default=-1, help="sounddevice input index (-1=auto-select headset WASAPI 16k > default)")
+    ap.add_argument("--device-name", default="", help="substring of device name, case-insensitive (e.g. 'pTron')")
     ap.add_argument("--record-out", default="", help="mic mode: save exactly-sent audio to this wav (diagnosis)")
     args = ap.parse_args()
 
+    chosen = None
+    if not args.wav:
+        try:
+            import sounddevice as _sd
+
+            cands = _rank_inputs(_sd, args.device, args.device_name)
+            chosen = cands[0] if cands else None
+            if chosen is not None:
+                print(f"  [mic] selected input[{chosen['index']}] {chosen['name']!r} "
+                      f"hostapi={chosen['hostapi_name']} sr={chosen['default_samplerate']:.0f}", flush=True)
+        except Exception as e:  # noqa: BLE001
+            print(f"  [mic] device auto-select failed ({e}); falling back to index/default", flush=True)
     proc = spawn_server()
     t = threading.Thread(target=reader_thread, args=(proc,), daemon=True)
     t.start()
@@ -145,8 +244,8 @@ def main() -> int:
         if args.wav:
             stream_wav(proc, args.wav, args.realtime)
         else:
-            stream_mic(proc, None if args.device < 0 else args.device, args.seconds,
-                       record_out=args.record_out)
+            stream_mic(proc, chosen if chosen is not None else (None if args.device < 0 else args.device),
+                       args.seconds, record_out=args.record_out)
     except KeyboardInterrupt:
         print("\nStopping — finalizing session...", flush=True)
     finally:
