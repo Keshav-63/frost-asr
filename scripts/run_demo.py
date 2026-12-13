@@ -5,6 +5,8 @@ Routes (VM paths via flags):
   --route indic        IndicConformer offline export (blackbox_window)
   --route transducer   Candidate B sherpa bundle (native_streaming)
   --route zipformer2   Candidate A sherpa export (native_streaming)
+  --route ctxwin       IndicConformer context-window commit (buffered)
+  --route vad          IndicConformer VAD-segment hybrid (best long-form)
 
 Example:
   python scripts/run_demo.py --route indic \
@@ -25,9 +27,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--route", choices=["indic", "transducer", "zipformer2", "ctxwin"], required=True)
-    ap.add_argument("--onnx", default="", help="ctxwin: sherpa graph path")
-    ap.add_argument("--nemo", default="", help="ctxwin: .nemo path (frontend tensors)")
+    ap.add_argument("--route", choices=["indic", "transducer", "zipformer2", "ctxwin", "vad"], required=True)
+    ap.add_argument("--onnx", default="", help="ctxwin/vad: sherpa graph path")
+    ap.add_argument("--nemo", default="", help="ctxwin/vad: .nemo path (frontend tensors)")
+    ap.add_argument("--vad-model", default="", help="vad: silero VAD onnx path")
+    ap.add_argument("--min-silence-s", type=float, default=0.5, help="vad: segment split silence")
+    ap.add_argument("--pad-s", type=float, default=0.4, help="vad: context pad around segments")
     ap.add_argument("--window-s", type=float, default=12.0)
     ap.add_argument("--left-s", type=float, default=2.0)
     ap.add_argument("--right-s", type=float, default=2.0)
@@ -61,6 +66,11 @@ def main() -> int:
             args.onnx, args.nemo, args.tokens, window_s=args.window_s, step_s=args.step_s,
             left_s=args.left_s, right_s=args.right_s, norm_mode=args.norm_mode,
             threads=args.threads)
+    elif args.route == "vad":
+        engine = FrostASR.from_indic_vad(
+            args.onnx, args.nemo, args.tokens, args.vad_model,
+            min_silence_s=args.min_silence_s, pad_s=args.pad_s,
+            threads=args.threads)
     elif args.route == "transducer":
         engine = FrostASR.from_sherpa_transducer(args.tokens, args.encoder, args.decoder,
                                                  args.joiner, threads=args.threads,
@@ -91,8 +101,8 @@ def main() -> int:
             else:
                 print(f"[demo] t={fed:5.2f}s provisional {ev.text!r}", flush=True)
         # invariant: session committed text must equal what we assembled
-        # (ctxwin deltas are suffixes of a collapsed stream; skip assembly assert there)
-        if args.route != "ctxwin":
+        # (ctxwin/vad deltas carry their own separators; skip assembly assert there)
+        if args.route not in ("ctxwin", "vad"):
             assert session.committed_text == committed_seen, (session.committed_text, committed_seen)
     final = session.finalize()
     wall = time.perf_counter() - t0
