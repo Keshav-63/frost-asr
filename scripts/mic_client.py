@@ -37,7 +37,7 @@ def spawn_server(script: str = "live_envad_server.py") -> subprocess.Popen:
 TOKEN_DELAY_S = 0.05  # visual token-by-token drip for appended provisional words
 
 
-def reader_thread(proc: subprocess.Popen) -> None:
+def reader_thread(proc: subprocess.Popen, itn: bool = False) -> None:
     """Chat-style live rendering (Claude/Codex STT-button pattern).
 
     COMMIT lines are permanent (printed once). The provisional is ONE live
@@ -93,6 +93,10 @@ def reader_thread(proc: subprocess.Popen) -> None:
         elif line.startswith("FINAL"):
             end_line()
             print(f"[{ts}] FINAL: {line[6:]}", flush=True)
+            if itn:
+                from frost.view.itn import itn_view
+
+                print(f"[{ts}] FINAL-ITN: {itn_view(line[6:].strip())}", flush=True)
         else:
             end_line()
             print(f"[{ts}] {line}", flush=True)
@@ -276,6 +280,7 @@ def main() -> int:
     ap.add_argument("--device-name", default="", help="substring of device name, case-insensitive (e.g. 'pTron')")
     ap.add_argument("--record-out", default="", help="mic mode: save exactly-sent audio to this wav (diagnosis)")
     ap.add_argument("--gain", type=float, default=4.0, help="mic mode: FIXED gain (no AGC; default 4.0)")
+    ap.add_argument("--itn", action="store_true", help="also print ITN view of FINAL (numbers/units; committed text unchanged)")
     ap.add_argument("--server", choices=["v2", "envad", "windowed"], default="envad",
                     help="VM session: envad=VAD-segments (production default, H2 fallback), v2=stream_v2 grid+fusion (experimental), windowed=prefix re-decode")
     args = ap.parse_args()
@@ -294,7 +299,7 @@ def main() -> int:
             print(f"  [mic] device auto-select failed ({e}); falling back to index/default", flush=True)
     proc = spawn_server({"v2": "live_v2_server.py", "envad": "live_envad_server.py",
                          "windowed": "live_windowed_server.py"}[args.server])
-    t = threading.Thread(target=reader_thread, args=(proc,), daemon=True)
+    t = threading.Thread(target=reader_thread, args=(proc,), kwargs={"itn": args.itn}, daemon=True)
     t.start()
     try:
         if args.wav:

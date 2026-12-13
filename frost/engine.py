@@ -396,7 +396,42 @@ class FrostASR:
                                    lm_alpha=lm_alpha, ws_boost=ws_boost,
                                    threads=threads, telemetry_path=telemetry_path))
 
+    @classmethod
+    def from_hi_stream_v2(cls, onnx_path: str, frontend_path: str, tokens_path: str,
+                          window_s: float = 12.0, step_s: float = 1.6, l_ctx_s: float = 3.0,
+                          norm_mode: str = "N0", fusion: str = "F0",
+                          drop_frames: int = 16, full_frames: int = 32,
+                          r_min_frames: int = 32, r_force_frames: int = 100,
+                          pause_blank_frames: int = 12, pause_right_frames: int = 8,
+                          force_after_s: float = 6.0, beam_width: int = 16,
+                          lm_alpha: float = 0.0, ws_boost: float = None,
+                          threads: int = 1, telemetry_path: str = None) -> "FrostASR":
+        """Hindi stream-v2 session: IndicConformer via shared ORT resources +
+        frontend artifact; Hindi logit slice (offset 1536, blank local 256),
+        subsampling x4 (40 ms frames). Frame counts double the EN defaults
+        at equal seconds (r_min 32f=1.28s, pause 12f=0.48s)."""
+        from frost.context_engine import BLANK257, HINDI_CLASS_SLICE, HINDI_OFFSET
+
+        return cls(kind="hi-stream-v2", recognizer=None, step_s=step_s,
+                   limitations=["stream_v2: grid-window fusion + frontier commits; NOT encode-once",
+                                "commit lag bounded by right guard + agreement + force timer"],
+                   ctx_config=dict(onnx_path=onnx_path, frontend_path=frontend_path,
+                                   tokens_path=tokens_path, window_s=window_s, step_s=step_s,
+                                   l_ctx_s=l_ctx_s, norm_mode=norm_mode, fusion=fusion,
+                                   drop_frames=drop_frames, full_frames=full_frames,
+                                   r_min_frames=r_min_frames, r_force_frames=r_force_frames,
+                                   pause_blank_frames=pause_blank_frames,
+                                   pause_right_frames=pause_right_frames,
+                                   force_after_s=force_after_s, beam_width=beam_width,
+                                   lm_alpha=lm_alpha, ws_boost=ws_boost,
+                                   blank_id=5632, subsampling=4,
+                                   threads=threads, telemetry_path=telemetry_path))
+
     def create_session(self):
+        if self.kind == "hi-stream-v2":
+            from frost.stream.session_v2 import StreamSessionV2
+
+            return StreamSessionV2(**self._ctx)
         if self.kind == "en-stream-v2":
             from frost.stream.session_v2 import StreamSessionV2
 

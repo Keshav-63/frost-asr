@@ -45,15 +45,24 @@ def main() -> int:
     ap.add_argument("--fusion", default="F0")
     ap.add_argument("--norm-mode", default="N0")
     ap.add_argument("--ws-boost", type=float, default=5.0)
+    ap.add_argument("--lang", choices=["en", "hi"], default="en")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
-    engine = FrostASR.from_en_stream_v2(
-        str(STT / "models/parismita-en/model.int8.onnx"),
-        str(STT / "models/frontend_hi.pt"),
-        str(STT / "models/parismita-en/tokens.txt"),
-        threads=1, fusion=args.fusion, norm_mode=args.norm_mode,
-        ws_boost=(None if args.ws_boost < 0 else args.ws_boost))
+    if args.lang == "hi":
+        engine = FrostASR.from_hi_stream_v2(
+            str(STT / "models/parismita/hi/model.int8.onnx"),
+            str(STT / "models/frontend_hi.pt"),
+            str(STT / "models/parismita/tokens.txt"),
+            threads=1, fusion=args.fusion, norm_mode=args.norm_mode,
+            ws_boost=None)  # TECH_PACK is English; Hindi WS deferred
+    else:
+        engine = FrostASR.from_en_stream_v2(
+            str(STT / "models/parismita-en/model.int8.onnx"),
+            str(STT / "models/frontend_hi.pt"),
+            str(STT / "models/parismita-en/tokens.txt"),
+            threads=1, fusion=args.fusion, norm_mode=args.norm_mode,
+            ws_boost=(None if args.ws_boost < 0 else args.ws_boost))
     refs_raw = json.loads(Path(args.refs).read_text(encoding="utf-8"))
     if args.wav_file:
         wavs = [Path(args.wav_file)]
