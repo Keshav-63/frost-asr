@@ -1,0 +1,33 @@
+{
+  "evidence_status": "MEASURED-LOCAL (VM solo ORT logits)",
+  "stage": "test",
+  "lm_corpus": [
+    "docs/FROST_COMPLETE.md",
+    "docs/FROST_V2_SPEC.md",
+    "docs/FROST_V3_INNOVATIONS.md",
+    "docs/CONTEXT_WINDOW.md",
+    "docs/MODEL_RANKING.md",
+    "docs/PHASE1_FALSIFICATION.md"
+  ],
+  "lm_vocab": 1569,
+  "configs": [
+    "greedy",
+    "chosen_beam_lm_ws"
+  ],
+  "summary": {
+    "greedy": {
+      "wer": 0.1288,
+      "n_ref_clips": 5,
+      "false_accepts": 0,
+      "clip1_entities": null,
+      "clip1_text": ""
+    },
+    "chosen_beam_lm_ws": {
+      "wer": 0.1288,
+      "n_ref_clips": 5,
+      "false_accepts": 0,
+      "clip1_entities": null,
+      "clip1_text": ""
+    }
+  }
+}

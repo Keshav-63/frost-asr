@@ -1,0 +1,327 @@
+{
+  "evidence_status": "MEASURED-LOCAL (VM solo ORT logits)",
+  "stage": "dev",
+  "lm_corpus": [
+    "docs/FROST_COMPLETE.md",
+    "docs/FROST_V2_SPEC.md",
+    "docs/FROST_V3_INNOVATIONS.md",
+    "docs/CONTEXT_WINDOW.md",
+    "docs/MODEL_RANKING.md",
+    "docs/PHASE1_FALSIFICATION.md"
+  ],
+  "lm_vocab": 1569,
+  "configs": [
+    "greedy",
+    "beam",
+    "beam_lm_a0.3",
+    "beam_lm_a0.7",
+    "beam_lm_a1.0",
+    "greedy_ws_b5",
+    "greedy_ws_b10",
+    "greedy_ws_b20"
+  ],
+  "summary": {
+    "greedy": {
+      "wer": 0.1481,
+      "n_ref_clips": 5,
+      "false_accepts": 0,
+      "clip1_entities": {
+        "mini LED": {
+          "correct_present": false,
+          "wrong_present": []
+        },
+        "UIs": {
+          "correct_present": false,
+          "wrong_present": [
+            "U eyes"
+          ]
+        },
+        "50-watt": {
+          "correct_present": false,
+          "wrong_present": [
+            "fifty word"
+          ]
+        },
+        "DDR": {
+          "correct_present": true,
+          "wrong_present": [
+            "GBDI"
+          ]
+        },
+        "MediaTek Pentonic": {
+          "correct_present": false,
+          "wrong_present": [
+            "pentonic sever"
+          ]
+        },
+        "Loomio Vision Nine": {
+          "correct_present": false,
+          "wrong_present": [
+            "Lumo"
+          ]
+        }
+      },
+      "clip1_text": "This one brand is finally fixing the biggest TV problem we all face. This is called the Lumo Vision Nine. It's a sixty five inch miniial ity TV with fifty word loud speakpeers, but that's not the crazy part. I'm sure you willll agree. mosts of the TVs have sluggish U eyes and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs but even t"
+    },
+    "beam": {
+      "wer": 0.1111,
+      "n_ref_clips": 5,
+      "false_accepts": 0,
+      "clip1_entities": {
+        "mini LED": {
+          "correct_present": false,
+          "wrong_present": []
+        },
+        "UIs": {
+          "correct_present": false,
+          "wrong_present": [
+            "U eyes"
+          ]
+        },
+        "50-watt": {
+          "correct_present": false,
+          "wrong_present": [
+            "fifty word"
+          ]
+        },
+        "DDR": {
+          "correct_present": true,
+          "wrong_present": [
+            "GBDI"
+          ]
+        },
+        "MediaTek Pentonic": {
+          "correct_present": false,
+          "wrong_present": [
+            "pentonic sever"
+          ]
+        },
+        "Loomio Vision Nine": {
+          "correct_present": false,
+          "wrong_present": [
+            "Lumo"
+          ]
+        }
+      },
+      "clip1_text": "This one brand is finally fixing the biggest TV problem we all face. This is called the Lumo Vision Nine. It's a sixty five inch miniial ity TV with fifty word loud speakpeakers, but that's not the crazy part. I'm sure you willll agree. most of the TVs have sluggish U eyes and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs but even "
+    },
+    "beam_lm_a0.3": {
+      "wer": 0.1481,
+      "n_ref_clips": 5,
+      "false_accepts": 0,
+      "clip1_entities": {
+        "mini LED": {
+          "correct_present": false,
+          "wrong_present": []
+        },
+        "UIs": {
+          "correct_present": true,
+          "wrong_present": []
+        },
+        "50-watt": {
+          "correct_present": false,
+          "wrong_present": [
+            "fifty word"
+          ]
+        },
+        "DDR": {
+          "correct_present": true,
+          "wrong_present": [
+            "GBDI"
+          ]
+        },
+        "MediaTek Pentonic": {
+          "correct_present": false,
+          "wrong_present": [
+            "pentonic sever"
+          ]
+        },
+        "Loomio Vision Nine": {
+          "correct_present": false,
+          "wrong_present": [
+            "Lumo"
+          ]
+        }
+      },
+      "clip1_text": "This one brand is finally fixing the biggest TV problem we all face. This called the LumoVision Nine. It's a sixty five inch miniialityTV with fifty word loudspeers, but that's not the crazy part. I'mre you'll agree. most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs but even the expensive ones. But"
+    },
+    "beam_lm_a0.7": {
+      "wer": 0.2593,
+      "n_ref_clips": 5,
+      "false_accepts": 0,
+      "clip1_entities": {
+        "mini LED": {
+          "correct_present": false,
+          "wrong_present": []
+        },
+        "UIs": {
+          "correct_present": false,
+          "wrong_present": []
+        },
+        "50-watt": {
+          "correct_present": false,
+          "wrong_present": []
+        },
+        "DDR": {
+          "correct_present": true,
+          "wrong_present": [
+            "GBDI"
+          ]
+        },
+        "MediaTek Pentonic": {
+          "correct_present": false,
+          "wrong_present": []
+        },
+        "Loomio Vision Nine": {
+          "correct_present": false,
+          "wrong_present": [
+            "Lumo"
+          ]
+        }
+      },
+      "clip1_text": "This one brand is finally fixing the biggest TV problem we all face.'sedLumoVisionNine.'s sixty five inch miniialityTV fiftyloudspeers, but that's not the crazy part.'mre'll.st theVs sluggishIs, it takes forever open an app or even search for something. And this happenst affordableVs, even the expensive ones. But this is supposed to fix that. this has three GBDI,astty fourBDDROtrage, fast mediachp"
+    },
+    "beam_lm_a1.0": {
+      "wer": 0.6296,
+      "n_ref_clips": 5,
+      "false_accepts": 0,
+      "clip1_entities": {
+        "mini LED": {
+          "correct_present": false,
+          "wrong_present": []
+        },
+        "UIs": {
+          "correct_present": false,
+          "wrong_present": []
+        },
+        "50-watt": {
+          "correct_present": false,
+          "wrong_present": []
+        },
+        "DDR": {
+          "correct_present": true,
+          "wrong_present": []
+        },
+        "MediaTek Pentonic": {
+          "correct_present": false,
+          "wrong_present": []
+        },
+        "Loomio Vision Nine": {
+          "correct_present": false,
+          "wrong_present": [
+            "Lumo"
+          ]
+        }
+      },
+      "clip1_text": "This brand'lyxing,gestV face.'sedLumoVisionNine.'stychminniialityTVftyloudspeers,'srazy.'mre'll.stTVs sluggishIs,sever open app search for something.stffordableVs,ensives.' supposedx.sreBDI,asttyBDDROtrage,astmdiachpentonicverhips,s,terally'g.pp'srazy,ast,lickssment pressedtons.'veappleTV, comes close to.dop'gestTVs,.'llxes."
+    },
+    "greedy_ws_b5": {
+      "wer": 0.1481,
+      "n_ref_clips": 5,
+      "false_accepts": 0,
+      "clip1_entities": {
+        "mini LED": {
+          "correct_present": false,
+          "wrong_present": []
+        },
+        "UIs": {
+          "correct_present": false,
+          "wrong_present": [
+            "U eyes"
+          ]
+        },
+        "50-watt": {
+          "correct_present": false,
+          "wrong_present": [
+            "fifty word"
+          ]
+        },
+        "DDR": {
+          "correct_present": true,
+          "wrong_present": [
+            "GBDI"
+          ]
+        },
+        "MediaTek Pentonic": {
+          "correct_present": true,
+          "wrong_present": []
+        },
+        "Loomio Vision Nine": {
+          "correct_present": true,
+          "wrong_present": []
+        }
+      },
+      "clip1_text": "This one brand is finally fixing the biggest TV problem we all face. This is called the Loomio Vision Nine. It's a sixty five inch miniial ity TV with fifty word loud speakpeers, but that's not the crazy part. I'm sure you willll agree. mosts of the TVs have sluggish U eyes and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs but even"
+    },
+    "greedy_ws_b10": {
+      "wer": 0.1605,
+      "n_ref_clips": 5,
+      "false_accepts": 2,
+      "clip1_entities": {
+        "mini LED": {
+          "correct_present": false,
+          "wrong_present": []
+        },
+        "UIs": {
+          "correct_present": false,
+          "wrong_present": [
+            "U eyes"
+          ]
+        },
+        "50-watt": {
+          "correct_present": false,
+          "wrong_present": [
+            "fifty word"
+          ]
+        },
+        "DDR": {
+          "correct_present": true,
+          "wrong_present": [
+            "GBDI"
+          ]
+        },
+        "MediaTek Pentonic": {
+          "correct_present": false,
+          "wrong_present": []
+        },
+        "Loomio Vision Nine": {
+          "correct_present": true,
+          "wrong_present": []
+        }
+      },
+      "clip1_text": "This one brand is finally fixing the biggest TV problem we all face. This is called Loomio Vision Nine. It's a sixty five inch miniial ity TV with fifty word watt speakpeers, but that's not the crazy part. I'm sure you willll watt mosts of the TVs have sluggish U eyes and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs but even the e"
+    },
+    "greedy_ws_b20": {
+      "wer": 0.8272,
+      "n_ref_clips": 5,
+      "false_accepts": 58,
+      "clip1_entities": {
+        "mini LED": {
+          "correct_present": true,
+          "wrong_present": []
+        },
+        "UIs": {
+          "correct_present": false,
+          "wrong_present": []
+        },
+        "50-watt": {
+          "correct_present": false,
+          "wrong_present": []
+        },
+        "DDR": {
+          "correct_present": true,
+          "wrong_present": []
+        },
+        "MediaTek Pentonic": {
+          "correct_present": false,
+          "wrong_present": []
+        },
+        "Loomio Vision Nine": {
+          "correct_present": true,
+          "wrong_present": []
+        }
+      },
+      "clip1_text": "watt watt brand watt finally fixing watt biggest TV watt watt watt face. watt watt watt Loomio Vision Nine. watt a watt five watt miniial mini LED with fifty watt loud watt LED that's watt the watt watt I'm watt you willll watt watt watt watt watt watt sluggish watt eyes watt watt watt watt watt to open watt watt watt watt watt watt something. watt watt watt watt not watt watt watt but watt watt w"
+    }
+  }
+}
