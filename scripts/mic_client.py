@@ -276,8 +276,8 @@ def main() -> int:
     ap.add_argument("--device-name", default="", help="substring of device name, case-insensitive (e.g. 'pTron')")
     ap.add_argument("--record-out", default="", help="mic mode: save exactly-sent audio to this wav (diagnosis)")
     ap.add_argument("--gain", type=float, default=4.0, help="mic mode: FIXED gain (no AGC; default 4.0)")
-    ap.add_argument("--server", choices=["v2", "envad", "windowed"], default="v2",
-                    help="VM session: v2=stream_v2 grid+fusion (default), envad=VAD-segments, windowed=prefix re-decode")
+    ap.add_argument("--server", choices=["v2", "envad", "windowed"], default="envad",
+                    help="VM session: envad=VAD-segments (production default, H2 fallback), v2=stream_v2 grid+fusion (experimental), windowed=prefix re-decode")
     args = ap.parse_args()
 
     chosen = None

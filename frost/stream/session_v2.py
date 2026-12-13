@@ -39,6 +39,7 @@ class StreamSessionV2:
                  pause_blank_frames: int = 6, pause_right_frames: int = 4,
                  force_after_s: float = 6.0,
                  beam_width: int = 16, lm_alpha: float = 0.0, lm=None,
+                 provisional_step_s: float = 0.75, provisional_min_s: float = 0.6,
                  ws_boost: float | None = None,
                  blank_id: int | None = None, subsampling: int = 8,
                  threads: int = 1, telemetry_path: str | None = None) -> None:
@@ -82,6 +83,10 @@ class StreamSessionV2:
         self._wave_cache: np.ndarray | None = None
         self._samples_seen = 0
         self._next_start = 0
+        self._prov_step_samp = int(provisional_step_s * 16000)
+        self._prov_min_samp = int(provisional_min_s * 16000)
+        self._next_ghost_at = self._prov_min_samp
+        self._last_decoded_range: tuple[int, int] | None = None
         self._last_window_text = ""
         self._last_prov_text = ""
         self.metrics = StreamMetrics()
@@ -118,7 +123,31 @@ class StreamSessionV2:
             self._tele.flush()
 
     # -- window decode ------------------------------------------------------
-    def _decode_window(self, start_samp: int, end_samp: int, final: bool) -> None:
+    def _decode_trailing_ghost(self) -> bool:
+        """Decode the trailing partial window [fed-W, fed] (grid-aligned
+        start) for ghost/provisional liveness before the first full grid
+        window completes. Cost bounded by W; frames enter the fuser with
+        normal edge weights (right-edge frames drop out of commits)."""
+        if self._samples_seen < self._prov_min_samp or self._samples_seen < self._next_ghost_at:
+            return False
+        step = self.grid.step_samples
+        # Cap ghost span at 6 s: display-only decode, cost-bounded duty cycle.
+        start = max(0, self._samples_seen - int(6.0 * 16000))
+        start = (start // step) * step
+        end = self._samples_seen
+        if end - start < 1600 or (start, end) == self._last_decoded_range:
+            return False
+        t0 = time.perf_counter()
+        self._decode_window(start, end, final=False, add_to_fuser=False)
+        dt = time.perf_counter() - t0
+        nxt = max(self._prov_step_samp, int(2.0 * dt * 16000))
+        self._next_ghost_at = self._samples_seen + min(nxt, int(4.0 * 16000))
+        return True
+
+    def _decode_window(self, start_samp: int, end_samp: int, final: bool,
+                       add_to_fuser: bool = True) -> None:
+        if add_to_fuser:
+            self._last_decoded_range = (start_samp, end_samp)
         np, torch = self._np, self._torch
         wave = self._wave()
         buf_start = self._buf_start()
@@ -136,7 +165,8 @@ class StreamSessionV2:
         m = logp.max(axis=-1, keepdims=True)
         logp = logp - (m + np.log(np.exp(logp - m).sum(axis=-1, keepdims=True)))
         start_enc = start_samp // self.frame_samples
-        self.fuser.add_window(logp, start_enc, final_partial=final)
+        if add_to_fuser:
+            self.fuser.add_window(logp, start_enc, final_partial=final)
         self._replayed_s = getattr(self, "_replayed_s", 0.0) + (end_samp - start_samp) / 16000.0
         self.metrics.reused_frames += (end_samp - start_samp)
         # ghost text from newest window alone (greedy collapse)
@@ -174,6 +204,15 @@ class StreamSessionV2:
         from frost.decode.prefix_beam import decode_prefix, prefix_beam_search
 
         events: list[TokenEvent] = []
+        emit_s = time.perf_counter() - self._t0
+        # Ghost first: newest-window text displays even before any full grid
+        # window has fused coverage (trailing ghost decodes are display-only
+        # and never enter the fuser).
+        if self._last_window_text and self._last_window_text != self._last_ghost:
+            events.append(self.emitter.provisional(
+                self._last_window_text, self.controller.frontier * self.frame_s,
+                self._samples_seen / 16000.0, emit_s, ghost=True))
+            self._last_ghost = self._last_window_text
         covered = self.fuser.covered_range()
         if covered is None:
             return events
@@ -203,13 +242,6 @@ class StreamSessionV2:
         f_frame, forced = self.controller.frontier_for(hi, words, runs, now_audio, self.frame_s)
         emit_s = time.perf_counter() - self._t0
 
-        # ghost: newest window text (small right guard by construction)
-        if self._last_window_text and self._last_window_text != self._last_ghost:
-            ev = self.emitter.provisional(self._last_window_text,
-                                          lo * self.frame_s, hi * self.frame_s,
-                                          emit_s, ghost=True)
-            events.append(ev)
-            self._last_ghost = self._last_window_text
         # provisional: active-region beam hypothesis (never committed)
         best, _ = prefix_beam_search(fused, self._tokens, self.blank,
                                      beam_width=self.beam_width,
@@ -291,7 +323,9 @@ class StreamSessionV2:
         self.metrics.audio_duration_s += len(arr) / 16000.0
         self.metrics.new_frames += len(arr)
         events: list[TokenEvent] = []
-        if self._decode_ready_windows(final=False):
+        decoded = self._decode_ready_windows(final=False)
+        ghosted = self._decode_trailing_ghost()
+        if decoded or ghosted:
             events += self._active_step(final=False)
         self._prune()
         return events

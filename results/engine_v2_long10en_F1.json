@@ -1,0 +1,32 @@
+{
+  "summary": {
+    "route": "en_stream_v2",
+    "fusion": "F1",
+    "norm_mode": "N0",
+    "ws_boost": 5.0,
+    "n": 1,
+    "wer_committed": 0.096,
+    "rtf_wall": 0.5225,
+    "first_prov_fed_s_median": 0.64,
+    "first_commit_fed_s_median": 12.16,
+    "lag_p50_s": 3.28,
+    "lag_p95_s": 4.08,
+    "forced_total": 0,
+    "peak_rss_mb": 546.0
+  },
+  "rows": [
+    {
+      "id": "long10_en",
+      "audio_s": 101.24,
+      "wall_s": 52.89,
+      "first_prov_fed_s": 0.64,
+      "first_commit_fed_s": 12.16,
+      "n_prov": 253,
+      "lag_p50": 3.28,
+      "lag_p95": 4.08,
+      "forced": 0,
+      "replay_ratio": 14.933,
+      "hyp": "He hoped there would be stew for dinner, turnips and carrots and bruised potatoes, and fat mutton pieces to be ladled out in thick, peppered, flour fattened The Rector did not ask for a catechism to hear the lesson The phrase and the day and the scene harmonniized in Do not, therefore, think that the Gothic school is an easy The crampness and the poverty are all Oh, 'tis the 'tiis attery in my seeing, And my great mind most keingly drinks it up. mine eye well knows what with his gust is greening, and to his palate doth prepare the cup. If it be poisoned, 'tis the lesser That mine eye loves it, and doth Well, if I don't know who she was in love with, I know who he Beholding it, Hester was constrained to rush towards the child, to pursue the little elf in the flight which she invariably , to snatch her to her bosom, with a close pressure and earnest kisses, not so much from overflowing love as to assure herself that pearl was flesh and blood, and not utterly l accordingly ran to the bow window at the further end of the hall, and looked along the vista of a garden walk, carpeted with closely shaven grass, and bordered with some rude and immature attempt at I am afraid I don't know much about the Land of Oz."
+    }
+  ]
+}
