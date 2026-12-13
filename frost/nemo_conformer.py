@@ -170,9 +170,31 @@ def _conv_module(sd: dict, x: torch.Tensor, conv_mode: str = "sym") -> torch.Ten
     a, b = h.chunk(2, dim=1)
     h = a * torch.sigmoid(b)  # GLU
     if conv_mode == "causal":
+        # NeMo [30,0] left-only padding, same weights (lag-shift variant C(a))
         h = F.pad(h, (CONV_KERNEL - 1, 0))
         h = F.conv1d(h, sd["conv.depthwise_conv.weight"], sd["conv.depthwise_conv.bias"],
                      padding=0, groups=D_MODEL)
+    elif conv_mode == "trunc":
+        # Centre-aligned truncation C(b): keep taps lags -15..0 (16 of 31)
+        w = sd["conv.depthwise_conv.weight"][:, :, : CONV_KERNEL // 2 + 1]
+        h = F.pad(h, (CONV_KERNEL // 2, 0))
+        h = F.conv1d(h, w, sd["conv.depthwise_conv.bias"], padding=0, groups=D_MODEL)
+    elif conv_mode.startswith("dcc"):
+        # Recipe B: within-chunk future only; left cache carried across chunks.
+        chunk = int(conv_mode[3:])
+        w = sd["conv.depthwise_conv.weight"]
+        b = sd["conv.depthwise_conv.bias"]
+        outs = []
+        T = h.shape[-1]
+        for s in range(0, T, chunk):
+            e = min(T, s + chunk)
+            left = h[:, :, max(0, s - CONV_KERNEL // 2):e]
+            if s - CONV_KERNEL // 2 < 0:
+                left = F.pad(left, (CONV_KERNEL // 2 - s, 0))
+            seg = F.pad(left, (0, CONV_KERNEL // 2))
+            y = F.conv1d(seg, w, b, padding=0, groups=D_MODEL)
+            outs.append(y[:, :, CONV_KERNEL // 2: CONV_KERNEL // 2 + (e - s)])
+        h = torch.cat(outs, dim=-1)
     else:
         h = F.conv1d(h, sd["conv.depthwise_conv.weight"], sd["conv.depthwise_conv.bias"],
                      padding=CONV_KERNEL // 2, groups=D_MODEL)

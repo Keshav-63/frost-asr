@@ -1,0 +1,71 @@
+# Architecture Gap Analysis — Offline Conformer → Streaming (no training)
+
+Synthesis of: measured replica results (this repo), NeMo/icefall/sherpa source
+reverse-engineering, and 15 research agents (simul-whisper, emission policies,
+continual transformers, cache-aware export, HF model hunts, quantization,
+confidence policies, VAD design, speculative cascade, per-layer surgery).
+
+## 1. Why Zipformer streams and offline Conformer does not (one line)
+
+Zipformer **trains** under the exact chunk masks/causal convs it decodes with —
+its inference cache is a truncation of its training graph. An offline Conformer
+trains with full bidirectional attention, symmetric conv padding, and
+utterance-level normalization, so every streaming conversion trick is a
+distribution shift, not a reparameterization. (Icefall Zipformer2 source:
+`_get_attn_mask` chunk sampling per batch; `ChunkCausalDepthwiseConv1d`;
+`streaming_forward` caches K/V + conv per stack; simulated-vs-chunkwise WER
+diff ≤0.06 in published tables = cache is exact.)
+
+## 2. Component-by-component state requirements
+
+| Component | Streaming state needed for exactness | Offline-trained problem |
+|---|---|---|
+| Mel frontend (STFT) | Overlap buffer (win−hop), hop phase counter | Center-padding at stream start differs; frame-exact with delay + overlap-save |
+| Per-feature normalization | Running/global stats — **not causal** | Utterance stats unknowable; causal substitutes measured +16–18% rel WER alone |
+| Subsampling convs | Left cache (kernel−1 frames) + stride phase; Zipformer ConvNeXt: 3-frame delay baked in | Symmetric padding trained; phase anchored at utterance start |
+| Depthwise conv (k=31) | Post-GLU delay line, 15 frames/layer (symmetric) or 30 (causal); BN must be **eval** (per-chunk train BN = different function) | Right taps trained on future; compounding 15×17=255 frames right reach |
+| Rel-pos attention | KV cache + rel-pos table offset bookkeeping (`rel_shift`); NeMo table from signed distances, scoring `((q+u)·k+(q+v)·R[−d])/√d` | Full-utterance softmax calibration; masking renormalizes → shift at every layer |
+| FFN / LN / pointwise | None (per-frame) | Streamable exactly |
+| CTC greedy head | 1 int (`prev_id` derived from tokens + trailing blanks) + frame offset | Exact chunk-incremental; tail flush mandatory |
+| CTC beam | Per-beam scores/hash/last_label/lengths | Exact iff full state carried, no boundary pruning |
+| RNNT/TDT | Predictor recurrent state + decoder_out, per hyp | Any repaired frame invalidates all later emissions; **do not stream RNNT head under repair** |
+| Whisper decoder | Self-KV cache exact; cross-KV invalidated by encoder changes | Encoder itself non-incremental (30 s pad + abs pos) |
+
+## 3. Gap list (fatal vs recoverable)
+
+- **G1 attention mask training** — FATAL zero-shot at low latency; buffered recompute mitigates.
+- **G2 symmetric conv** — FATAL inference-only causalization (NeMo `[30,0]` = lag-shift corruption; centre-truncation discards 48% taps). DCC inference-only = unpublished, expected severe.
+- **G5 left-context truncation** — models never trained with mid-sequence starts; sinks help LLMs, unproven frozen ASR.
+- **G9 utterance normalization** — causal substitutes measured +16–18% rel (Indic); rolling-window stats reduce but don't eliminate (window norm in ctxwin).
+- **Recoverable exactly-with-delay:** conv delay lines (Recipe A: emit only after 255 frames queued — exact but 10 s latency), frontend overlap-save, pointwise ops, CTC greedy state.
+- **Recoverable approximately:** buffered window recompute (ctxwin — measured frontier), VAD-segment decode (natural boundaries ≈ training conditions), LA-2/emission policies on windowed decodes.
+
+## 4. The four candidate engines (ranked by measured evidence here)
+
+1. **Context-window commit** (built, `frost/context_engine.py`): short clips ≈offline WER @RTF 0.09; long-form 19.1% @RTF 0.52 (W20/S4). Latency seconds.
+2. **Native streaming models** (built, engine v1): Henil (pure Hindi 20.3% smoke, RTF 0.033), Candidate-A Zipformer2 (Hinglish 46.4% MUCS, RTF 0.058). Sub-second, worse WER.
+3. **Speculative cascade** (designed, not built): draft (Henil/Zipformer) provisional + Indic verifier per segment with SELECT rule. Oracle headroom test first — on MUCS verifier ≈ draft WER, so selection (not replacement) is the only sane form. RTF_total ≈ 0.09–0.17 derived.
+4. **Mixed-context surgery (E1, queued):** stream shallow layers (chunk-capped), buffer deep layers. Ceiling: k=8 streamed ⇒ ≤1.84× saving vs window recompute; k≥12 needed for ≥3× but drift risk highest there. Conv compounding (15/layer) likely dominates the apparent depth effect — E1 disentangles attn vs conv truncation per layer range.
+
+## 5. What would actually close the gap (ranked by expected accuracy/compute)
+
+1. **Buffered/VAD hybrid** (agents' consensus #1): VAD segments commit (natural boundaries, silence = free right context), ctxwin partials inside long segments. Expected long-form WER ≈ segment-offline (11–16% reasoned) at replay ~2–3×.
+2. **Confidence-gated commitment** (Selective-Lookahead transplant): LA-2 ∧ entropy ∧ edge-guard, budget B=1–2. Published: matches static-best WER at ~1/3 median latency (AED system); CTC entropy aggregates beat max-prob ~2× for wrong-word detection (Laptev). First experiment = offline trace-replay diagnostic on MUCS (signal AUC for fixable tokens) — no harness rewrite needed.
+3. **History token merging** (quantization agent's only ≥1.28× measured trick): merge history frames harder than current (20%/layer history, 10% current in A-ToMe long-form config). CTC frame-budget risk (Indic ~1.3–1.7 frames/char) — probe with app-level mel pooling first.
+4. **Per-layer mixed context (E1→E5):** only if E1 shows shallow truncation is near-free.
+
+## 6. Explicitly dead ends (measured or published)
+
+- Stale-state repair / selective refresh (density 100% deep; stale WER +20% rel @4 s).
+- Zero-shot cache-aware export masks (published mask-transfer: 5.1→29.5–92.7 WER).
+- Continual Transformers stacked (authors: exactness breaks; ≤4% compute at T=250).
+- INT4 MatMulNBits on x86 (measured slower than INT8), layer skipping frozen (multi-point WER blowup), magnitude pruning (0× latency).
+- Simul-Whisper on Whisper-base (needs torch cross-attention hooks + trained CIF; Base is worst case +37% rel).
+
+## 7. Immediate experiment queue
+
+1. **E1 per-layer truncation** (`experiments/indic_layer_trunc.py`, ready): attn-right {0,8,32} × conv {causal, trunc, dcc16, dcc32} × layer ranges {all, <5, ≥12} → argmax agreement + WER. Decides M1 schedule feasibility.
+2. **Engine bench with/without Frost** (running): same clips via FrostASR sessions vs direct sherpa.
+3. **Oracle cascade test:** per-segment draft-vs-verifier oracle selection headroom on MUCS (go/no-go for cascade build).
+4. **Trace-replay confidence diagnostic:** entropy/LA signals vs fixable-token labels on cached window traces.
+5. **VAD+ctxwin hybrid prototype** on long10/MUCS-cont streams with boundary-WER attribution.

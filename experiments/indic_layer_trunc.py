@@ -26,11 +26,14 @@ CONFIGS = [
     ("attnR8_all", dict(attn_right=8)),
     ("attnR32_all", dict(attn_right=32)),
     ("convCausal_all", dict(conv_mode="causal")),
-    ("attnR8+convCausal_all", dict(attn_right=8, conv_mode="causal")),
+    ("convTrunc_all", dict(conv_mode="trunc")),
+    ("convDCC16_all", dict(conv_mode="dcc16")),
+    ("convDCC32_all", dict(conv_mode="dcc32")),
+    ("attnR8+convTrunc_all", dict(attn_right=8, conv_mode="trunc")),
     ("attnR8_deep>=12", dict(attn_right=8, trunc_from=12)),
     ("attnR8_shallow<5", dict(attn_right=8, trunc_to=5)),
-    ("convCausal_deep>=12", dict(conv_mode="causal", trunc_from=12)),
-    ("convCausal_shallow<5", dict(conv_mode="causal", trunc_to=5)),
+    ("convTrunc_deep>=12", dict(conv_mode="trunc", trunc_from=12)),
+    ("convTrunc_shallow<5", dict(conv_mode="trunc", trunc_to=5)),
 ]
 
 
