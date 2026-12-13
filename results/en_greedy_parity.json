@@ -1,0 +1,233 @@
+{
+  "evidence_status": "MEASURED-LOCAL (VM solo ORT vs sherpa tokens)",
+  "aggregate_token_match": 0.95575,
+  "n_clips": 20,
+  "exact_clips": 8,
+  "rows": [
+    {
+      "id": "0000_61956435_109_02_110_52",
+      "sherpa_tokens": 3,
+      "ort_tokens": 3,
+      "matched": 2,
+      "match": 0.6667,
+      "exact": false,
+      "sherpa_sample": [
+        " No",
+        " no",
+        " experience"
+      ],
+      "ort_sample": [
+        "▁no",
+        "▁experience",
+        "."
+      ]
+    },
+    {
+      "id": "0001_40631389_215_58_229_71",
+      "sherpa_tokens": 71,
+      "ort_tokens": 72,
+      "matched": 69,
+      "match": 0.9583,
+      "exact": false,
+      "sherpa_sample": [
+        " because",
+        " I",
+        " love",
+        " everything",
+        " while",
+        " do",
+        "ing",
+        " g",
+        "ard",
+        "en",
+        "ing",
+        "."
+      ],
+      "ort_sample": [
+        "▁because",
+        "▁I",
+        "▁love",
+        "▁everything",
+        "▁while",
+        "▁do",
+        "ing",
+        "▁g",
+        "ard",
+        "ing",
+        ".",
+        "▁It"
+      ]
+    },
+    {
+      "id": "0002_92853068_158_97_161_7",
+      "sherpa_tokens": 11,
+      "ort_tokens": 11,
+      "matched": 11,
+      "match": 1.0,
+      "exact": true,
+      "sherpa_sample": [
+        " I",
+        " feel",
+        " more",
+        " positive",
+        " and",
+        " re",
+        "f",
+        "re",
+        "sh",
+        "ed",
+        "."
+      ],
+      "ort_sample": [
+        "▁I",
+        "▁feel",
+        "▁more",
+        "▁positive",
+        "▁and",
+        "▁re",
+        "f",
+        "re",
+        "sh",
+        "ed",
+        "."
+      ]
+    },
+    {
+      "id": "0003_19563647_160_02_165_06",
+      "sherpa_tokens": 15,
+      "ort_tokens": 15,
+      "matched": 15,
+      "match": 1.0,
+      "exact": true
+    },
+    {
+      "id": "0004_43833698_427_08_433_35",
+      "sherpa_tokens": 24,
+      "ort_tokens": 26,
+      "matched": 24,
+      "match": 0.9231,
+      "exact": false
+    },
+    {
+      "id": "0005_08047575_378_18_385_35",
+      "sherpa_tokens": 17,
+      "ort_tokens": 18,
+      "matched": 17,
+      "match": 0.9444,
+      "exact": false
+    },
+    {
+      "id": "0006_47200382_205_38_216_81",
+      "sherpa_tokens": 42,
+      "ort_tokens": 42,
+      "matched": 42,
+      "match": 1.0,
+      "exact": true
+    },
+    {
+      "id": "0007_66369442_286_44_300_93",
+      "sherpa_tokens": 72,
+      "ort_tokens": 75,
+      "matched": 68,
+      "match": 0.9067,
+      "exact": false
+    },
+    {
+      "id": "0008_26391886_420_12_434_58",
+      "sherpa_tokens": 71,
+      "ort_tokens": 73,
+      "matched": 71,
+      "match": 0.9726,
+      "exact": false
+    },
+    {
+      "id": "0009_75550572_577_86_579_6",
+      "sherpa_tokens": 5,
+      "ort_tokens": 5,
+      "matched": 5,
+      "match": 1.0,
+      "exact": true
+    },
+    {
+      "id": "0010_01094833_20_28_22_41",
+      "sherpa_tokens": 9,
+      "ort_tokens": 10,
+      "matched": 8,
+      "match": 0.8,
+      "exact": false
+    },
+    {
+      "id": "0011_04668653_77_64_86_25",
+      "sherpa_tokens": 35,
+      "ort_tokens": 35,
+      "matched": 35,
+      "match": 1.0,
+      "exact": true
+    },
+    {
+      "id": "0012_28867328_21_93_24_39",
+      "sherpa_tokens": 14,
+      "ort_tokens": 15,
+      "matched": 14,
+      "match": 0.9333,
+      "exact": false
+    },
+    {
+      "id": "0013_55795297_100_05_101_34",
+      "sherpa_tokens": 4,
+      "ort_tokens": 4,
+      "matched": 4,
+      "match": 1.0,
+      "exact": true
+    },
+    {
+      "id": "0014_51796123_40_2_43_26",
+      "sherpa_tokens": 14,
+      "ort_tokens": 16,
+      "matched": 14,
+      "match": 0.875,
+      "exact": false
+    },
+    {
+      "id": "0015_41085536_62_82_76_35",
+      "sherpa_tokens": 59,
+      "ort_tokens": 59,
+      "matched": 59,
+      "match": 1.0,
+      "exact": true
+    },
+    {
+      "id": "0016_40596424_380_97_383_76",
+      "sherpa_tokens": 10,
+      "ort_tokens": 10,
+      "matched": 9,
+      "match": 0.9,
+      "exact": false
+    },
+    {
+      "id": "0017_03085604_391_83_404_7",
+      "sherpa_tokens": 49,
+      "ort_tokens": 47,
+      "matched": 47,
+      "match": 0.9592,
+      "exact": false
+    },
+    {
+      "id": "0018_54187778_124_11_128_55",
+      "sherpa_tokens": 15,
+      "ort_tokens": 16,
+      "matched": 15,
+      "match": 0.9375,
+      "exact": false
+    },
+    {
+      "id": "0019_38947627_659_82_663_96",
+      "sherpa_tokens": 11,
+      "ort_tokens": 11,
+      "matched": 11,
+      "match": 1.0,
+      "exact": true
+    }
+  ],
+  "gate_G1_0995": false
+}

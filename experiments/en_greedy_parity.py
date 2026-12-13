@@ -90,15 +90,24 @@ def main() -> int:
         with torch.no_grad():
             mel = mel_frontend(torch.from_numpy(x), fb, win, normalize="per_feature")
         ort_toks = ort_tokens(sess, mel, tokens, blank)
-        sm = SequenceMatcher(None, sherpa_tokens, ort_toks, autojunk=False)
+
+        def norm(toks):
+            return [t.strip().lstrip("▁").casefold() for t in toks]
+
+        sherpa_n, ort_n = norm(sherpa_tokens), norm(ort_toks)
+        sm = SequenceMatcher(None, sherpa_n, ort_n, autojunk=False)
         matched = sum(n for _, _, n in sm.get_matching_blocks())
         denom = max(len(sherpa_tokens), len(ort_toks), 1)
         tot_match += matched
         tot_max += denom
-        rows.append({"id": wav.stem, "sherpa_tokens": len(sherpa_tokens),
-                     "ort_tokens": len(ort_toks), "matched": int(matched),
-                     "match": round(matched / denom, 4), "exact": sherpa_tokens == ort_toks})
-        print(f"[parity] {wav.stem} match={matched/denom:.4f} exact={sherpa_tokens == ort_toks}", flush=True)
+        row = {"id": wav.stem, "sherpa_tokens": len(sherpa_tokens),
+               "ort_tokens": len(ort_toks), "matched": int(matched),
+               "match": round(matched / denom, 4), "exact": sherpa_n == ort_n}
+        if len(rows) < 3:
+            row["sherpa_sample"] = sherpa_tokens[:12]
+            row["ort_sample"] = ort_toks[:12]
+        rows.append(row)
+        print(f"[parity] {wav.stem} match={matched/denom:.4f} exact={sherpa_n == ort_n}", flush=True)
     agg = tot_match / max(tot_max, 1)
     payload = {"evidence_status": "MEASURED-LOCAL (VM solo ORT vs sherpa tokens)",
                "aggregate_token_match": round(agg, 5), "n_clips": len(rows),
