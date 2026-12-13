@@ -55,6 +55,16 @@ session = engine.create_session()   # push_audio / finalize / certificate
 Demo: `scripts/run_demo.py --route ctxwin ...` prints provisional/commit events
 with the immutability invariant asserted by the gate tests (25/25 unit tests).
 
+## Candidate sweep (HF hunt, measured on this VM where noted)
+
+| Candidate | Type | MUCS×20 / bench | RTF 1-core | Verdict |
+|---|---|---|---|---|
+| Salesken FastConformer streaming (betterflow sherpa int8 166 MB) | true online NeMo-CTC | WER 56.6% (first token 1.3 s fed) | 0.055 | Works unpatched on sherpa 2.0.4, but Hindi-only vocab (4 Latin tokens) — poor Hinglish. Not better than Candidate A. |
+| Yassharth indicconformer-hi-ctc-edge (int8 177 MB) | offline sherpa CTC | WER 49.1% | 0.083 | ≈ parismita export (49.4%); smaller Hindi-sliced vocab. Drop-in offline replacement, no streaming gain. |
+| SraVaani sherpa online (628 MB) | true online NeMo-CTC | vaani-hi 29.6% (card) | peak RSS ~1.5 GB claimed | **Does not fit 842 MiB VM** — not tested here. Best online Hindi WER found; revisit only on bigger hardware. |
+| Nemotron-3.5 sherpa int8 160 ms (already on VM) | true streaming RNNT | prior-session measure | RTF 26–32 on this VM | Infeasible here despite external laptop reports (~0.14). |
+| Candidate A Zipformer2-CTC P3 (betterflow-hindi-streaming-ctc = same weights) | true online sherpa | MUCS 46.4% (prior) | 0.058 | Best true-streaming Hinglish option on this hardware today. |
+
 ## Honest positioning
 
 - Short-utterance dictation (≤12 s): ≈offline quality, RTF ~0.1, first commit
