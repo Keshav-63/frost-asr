@@ -26,9 +26,12 @@ def _align_suffix_end(committed: list[str], words: list[str]) -> int | None:
     sm = SequenceMatcher(None, committed, words, autojunk=False)
     blocks = [(i, j, n) for i, j, n in sm.get_matching_blocks() if n > 0]
     total_matched = sum(n for _, _, n in blocks)
-    # Require near-total alignment (allow one flipped word) plus a block
-    # ending exactly at the committed suffix.
-    if total_matched < len(committed) - 1:
+    # Require near-total alignment plus a block ending exactly at the
+    # committed suffix. Tolerance scales: max(1, len//8) flipped words --
+    # live English hyps flip punctuation tokens ("gardening." vs
+    # "gardening") several times per sentence (caught in live demo:
+    # finalize dropped the whole tail sentence).
+    if total_matched < len(committed) - max(1, len(committed) // 8):
         return None
     for i, j, n in blocks:
         if i + n == len(committed):

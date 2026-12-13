@@ -87,6 +87,22 @@ class TestEvidenceGate(unittest.TestCase):
         self.assertEqual(g.committed_text, "a b c d e f")
         self.assertEqual(u.new_committed_text, "e f")
 
+    def test_finalize_alignment_tolerates_punctuation_flips(self):
+        # Live-English regression: committed words gained sentence-final
+        # periods in an earlier hyp; final hyp lost them (2 flips in 24
+        # words). Finalize must still append the tail after alignment.
+        base = [f"w{i}" for i in range(24)]
+        committed_words = list(base)
+        committed_words[2] += "."
+        committed_words[5] += "."
+        g = EvidenceGate(hold_words=0)
+        g.update(" ".join(committed_words))
+        g.update(" ".join(committed_words + ["tailone"]))
+        self.assertEqual(g.committed_text, " ".join(committed_words))
+        u = g.finalize(" ".join(base + ["tailone", "tailtwo"]))
+        self.assertTrue(g.committed_text.startswith("w0 w1 w2."))
+        self.assertEqual(u.new_committed_text, "tailone tailtwo")
+
     def test_empty_hypothesis(self):
         g = EvidenceGate()
         u = g.update("")
