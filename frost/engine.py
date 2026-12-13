@@ -225,7 +225,7 @@ class FrostASR:
 
     def __init__(self, *, kind: str, recognizer: Any, step_s: float = 2.0,
                  hold_words: int = 2, min_prefix_s: float = 0.0, max_step_s: float = 20.0,
-                 limitations: list[str] | None = None) -> None:
+                 limitations: list[str] | None = None, ctx_config: dict | None = None) -> None:
         self.kind = kind
         self._rec = recognizer
         self.step_s = step_s
@@ -233,6 +233,7 @@ class FrostASR:
         self.min_prefix_s = min_prefix_s
         self.max_step_s = max_step_s
         self.limitations = limitations or []
+        self._ctx = ctx_config or {}
 
     # -- constructors ---------------------------------------------------
     @classmethod
@@ -269,7 +270,30 @@ class FrostASR:
         return cls(kind="sherpa-zipformer2ctc-native", recognizer=rec, hold_words=hold_words,
                    limitations=["native streaming model (not a FROST conversion)"])
 
-    def create_session(self) -> _BaseSession:
+    @classmethod
+    def from_indic_context_window(cls, onnx_path: str, nemo_path: str, tokens_path: str,
+                                  window_s: float = 12.0, step_s: float = 2.0,
+                                  left_s: float = 2.0, right_s: float = 2.0,
+                                  norm_mode: str = "window", threads: int = 1) -> "FrostASR":
+        """Context-window commit engine (buffered overlap-and-commit).
+
+        No training, no stale state: the unchanged offline graph re-decodes
+        a sliding window; frames commit only with >=left_s left and
+        >=right_s right context. See frost/context_engine.py.
+        """
+        return cls(kind="indic-context-window", recognizer=None, step_s=step_s,
+                   limitations=["context_window: window/step x compute, NOT encode-once",
+                                "commit latency ~= right_s + step_s + window decode"],
+                   ctx_config=dict(onnx_path=onnx_path, nemo_path=nemo_path,
+                                   tokens_path=tokens_path, window_s=window_s, step_s=step_s,
+                                   left_s=left_s, right_s=right_s, norm_mode=norm_mode,
+                                   threads=threads))
+
+    def create_session(self):
+        if self.kind == "indic-context-window":
+            from frost.context_engine import ContextWindowSession
+
+            return ContextWindowSession(**self._ctx)
         if self.kind == "indic-offline-windowed":
             return _WindowedSession(self, self._rec)
         return _NativeSession(self, self._rec)

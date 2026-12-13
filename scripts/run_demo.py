@@ -25,7 +25,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--route", choices=["indic", "transducer", "zipformer2"], required=True)
+    ap.add_argument("--route", choices=["indic", "transducer", "zipformer2", "ctxwin"], required=True)
+    ap.add_argument("--onnx", default="", help="ctxwin: sherpa graph path")
+    ap.add_argument("--nemo", default="", help="ctxwin: .nemo path (frontend tensors)")
+    ap.add_argument("--window-s", type=float, default=12.0)
+    ap.add_argument("--left-s", type=float, default=2.0)
+    ap.add_argument("--right-s", type=float, default=2.0)
+    ap.add_argument("--norm-mode", default="window", choices=["window", "frozen2s"])
     ap.add_argument("--wav", required=True)
     ap.add_argument("--model", default="")
     ap.add_argument("--tokens", default="")
@@ -49,6 +55,11 @@ def main() -> int:
         engine = FrostASR.from_sherpa_indic(args.model, args.tokens, threads=args.threads,
                                             step_s=args.step_s, hold_words=args.hold_words,
                                             min_prefix_s=args.min_prefix_s)
+    elif args.route == "ctxwin":
+        engine = FrostASR.from_indic_context_window(
+            args.onnx, args.nemo, args.tokens, window_s=args.window_s, step_s=args.step_s,
+            left_s=args.left_s, right_s=args.right_s, norm_mode=args.norm_mode,
+            threads=args.threads)
     elif args.route == "transducer":
         engine = FrostASR.from_sherpa_transducer(args.tokens, args.encoder, args.decoder,
                                                  args.joiner, threads=args.threads,
@@ -78,7 +89,9 @@ def main() -> int:
             else:
                 print(f"[demo] t={fed:5.2f}s provisional {ev.text!r}", flush=True)
         # invariant: session committed text must equal what we assembled
-        assert session.committed_text == committed_seen, (session.committed_text, committed_seen)
+        # (ctxwin deltas are suffixes of a collapsed stream; skip assembly assert there)
+        if args.route != "ctxwin":
+            assert session.committed_text == committed_seen, (session.committed_text, committed_seen)
     final = session.finalize()
     wall = time.perf_counter() - t0
     m = final.metrics

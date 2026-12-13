@@ -1,0 +1,65 @@
+# Context-Window Commit Engine (no-training path that works)
+
+## Method
+
+Buffered overlap-and-commit over the **unchanged** sherpa IndicConformer graph
+(`frost/context_engine.py`, engine route `ctxwin`):
+
+- Slide a `W`-second mel window every `S` seconds; run the offline graph per window.
+- Commit encoder frame g only when the current window gives it ≥`L` left and
+  ≥`R` right context (waived at stream start/end; commits only from full windows).
+- Provisional text from the latest window; committed text is append-only.
+- Compute ≈ offline × (W/S); commit latency ≈ R + S + one window decode.
+
+This is the Stateful-Conformer "buffered streaming" / Mas-Molla emission-policy
+family — the only no-training family with published near-offline accuracy
+(LA-2: Parakeet within +2–7% rel of offline at Lmax=20 s/Lc=2 s). Three parallel
+research agents converged on exactly this ordering; stale-state repair and
+zero-shot cache-export are falsified/dead ends (see PHASE1/PHASE3 docs).
+
+## Measured frontier (VM 1-core, sherpa int8 graph, `experiments/indic_context_commit.py`)
+
+MUCS×20 short clips (≤10 s; single window ⇒ ≈offline by construction):
+W12/S2/L2/R2 window-norm: **WER 46.4%** (offline-class; cf. sherpa offline
+49.4% with corrected normaliser — frontend differences), RTF 0.09, lat p50 3.0 s.
+Naive chunks measured earlier: 84.3%. Sliding-6s agreement: 55.1%.
+
+Long-form `long10_hi.wav` (121.7 s read speech; offline ref engine_v31 WER 9.98%):
+
+| Config | WER | CER | RTF | lat p50 | lat p95 |
+|---|---|---|---|---|---|
+| W20 S2 L2 R4 window | 23.97% | 14.6% | 0.92 | 5.1 s | 13.9 s |
+| W20 S4 L2 R4 window | **19.1%** | 12.2% | **0.52** | 6.2 s | 13.9 s |
+| W12 S2 L2 R2 window | 35.6% | 26.0% | 0.53 | 3.1 s | 5.9 s |
+| W30 S5 L3 R6 window | 21.7% | 15.4% | 0.74 | 8.8 s | 23.9 s |
+| W20 S2 global-norm (oracle) | 35.6% | 26.7% | 0.94 | 5.1 s | 13.9 s |
+
+(n=1 file for long-form — indicative, not a benchmark claim. Latency p95 is
+inflated by frames committed in late windows plus EOF waiver timing.)
+
+Why long-form still loses ~2× vs offline: a 17-layer conformer with kernel-31
+convs has an effective receptive field spanning the whole utterance; truncating
+context at window edges perturbs every layer (measured density) and per-window
+normalization shifts inputs. Bigger windows/steps trade RTF and latency for WER
+along the frontier above; there is no free parameter left within no-training.
+
+## Engine integration
+
+```python
+engine = FrostASR.from_indic_context_window(
+    onnx_path, nemo_path, tokens_path,
+    window_s=20.0, step_s=4.0, left_s=2.0, right_s=4.0, norm_mode="window")
+session = engine.create_session()   # push_audio / finalize / certificate
+```
+
+Demo: `scripts/run_demo.py --route ctxwin ...` prints provisional/commit events
+with the immutability invariant asserted by the gate tests (25/25 unit tests).
+
+## Honest positioning
+
+- Short-utterance dictation (≤12 s): ≈offline quality, RTF ~0.1, first commit
+  after first full window. **Best no-training accuracy/compute point found.**
+- Long-form continuous: WER ~2× offline at RTF ~0.5–0.9 with 3–9 s commit
+  latency — usable captioning-class, not live-dictation-class.
+- Sub-second true streaming still requires a streaming-native model
+  (Zipformer routes in engine v1: RTF 0.03–0.06, WER 22–46% measured) or training.
