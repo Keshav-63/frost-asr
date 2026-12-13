@@ -49,19 +49,54 @@ def reader_thread(proc: subprocess.Popen) -> None:
             print(f"[{ts}] {line}", flush=True)
 
 
-def stream_mic(proc: subprocess.Popen, device, seconds: float) -> None:
+def stream_mic(proc: subprocess.Popen, device, seconds: float, record_out: str = "") -> None:
     import sounddevice as sd
+
+    # Diagnostics up front: list input devices so a wrong/low-gain device is visible.
+    try:
+        default_idx = sd.default.device[0]
+        for d in sd.query_devices():
+            if d["max_input_channels"] > 0:
+                mark = " <-- default" if d["index"] == default_idx else ""
+                print(f"  input[{d['index']}] {d['name']} sr={d['default_samplerate']:.0f}{mark}", flush=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"  (device list failed: {e})", flush=True)
 
     print("Opening microphone... speak now (Ctrl+C to stop).", flush=True)
     t0 = time.time()
+    recorded = []
+    n = 0
     with sd.InputStream(samplerate=16000, channels=1, dtype="int16",
                         device=device, blocksize=CHUNK_SAMPLES) as stream:
         while True:
             if seconds > 0 and time.time() - t0 > seconds:
                 break
             data, _ = stream.read(CHUNK_SAMPLES)
-            proc.stdin.write(np.asarray(data, dtype=np.int16).tobytes())
+            x = np.asarray(data, dtype=np.float64).ravel()
+            rms = float(np.sqrt(np.mean(x ** 2))) if len(x) else 0.0
+            n += 1
+            if rms < 40.0:
+                # Silence/noise gate: send digital silence so the server
+                # does not hallucinate words from room noise.
+                out = np.zeros(CHUNK_SAMPLES, dtype=np.int16)
+                gain = 0.0
+            else:
+                gain = min(100.0, 4000.0 / rms)  # AGC toward speech level
+                out = np.clip(x * gain, -32767, 32767).astype(np.int16)
+            if n % 10 == 1:
+                print(f"  [mic] rms={rms:.0f} gain=x{gain:.1f} {'(gated silence)' if gain == 0 else ''}", flush=True)
+            if record_out:
+                recorded.append(out.copy())
+            proc.stdin.write(out.tobytes())
             proc.stdin.flush()
+    if record_out and recorded:
+        audio = np.concatenate(recorded)
+        with wave.open(record_out, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(16000)
+            w.writeframes(audio.tobytes())
+        print(f"  [mic] saved sent audio -> {record_out} ({len(audio)/16000:.1f}s)", flush=True)
 
 
 def stream_wav(proc: subprocess.Popen, wav_path: str, realtime: bool) -> None:
@@ -91,6 +126,7 @@ def main() -> int:
     ap.add_argument("--realtime", action="store_true", help="wav mode: pace chunks in real time")
     ap.add_argument("--seconds", type=float, default=0.0, help="mic mode: stop after N seconds (0=until Ctrl+C)")
     ap.add_argument("--device", type=int, default=-1, help="sounddevice input index (-1=default)")
+    ap.add_argument("--record-out", default="", help="mic mode: save exactly-sent audio to this wav (diagnosis)")
     args = ap.parse_args()
 
     proc = spawn_server()
@@ -100,7 +136,8 @@ def main() -> int:
         if args.wav:
             stream_wav(proc, args.wav, args.realtime)
         else:
-            stream_mic(proc, None if args.device < 0 else args.device, args.seconds)
+            stream_mic(proc, None if args.device < 0 else args.device, args.seconds,
+                       record_out=args.record_out)
     except KeyboardInterrupt:
         print("\nStopping — finalizing session...", flush=True)
     finally:

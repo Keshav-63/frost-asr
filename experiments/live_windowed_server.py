@@ -42,8 +42,8 @@ def main() -> int:
         if len(data) % 2:
             data = data[:-1]
         arr = np.frombuffer(data, dtype=np.int16).astype(np.float32) / 32768.0
-        if len(arr) == 0:
-            continue
+        if len(arr) == 0 or not np.any(arr):
+            continue  # client silence gate: never decode digital silence
         for ev in session.push_audio(arr, 16000):
             tag = "COMMIT" if ev.stability == "committed" else "PROV"
             out.write(f"{tag}\t{ev.text}\n")
