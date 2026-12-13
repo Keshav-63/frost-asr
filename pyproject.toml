@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "frost-asr"
+version = "0.1.0"
+description = "FROST-ASR: frozen-weight streaming conversion research runtime (falsification-first)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+# Core package is stdlib-only so contracts/WER run anywhere.
+# Heavy backends (torch, sherpa-onnx, transformers) are VM/Kaggle-only extras;
+# exact installed versions are recorded in results/environment.json.
+dependencies = []
+
+[project.optional-dependencies]
+vm = ["numpy", "soundfile", "sherpa-onnx", "jiwer", "onnxruntime"]
+torch = ["torch", "transformers", "numpy", "soundfile"]
+
+[tool.setuptools.packages.find]
+include = ["frost*"]

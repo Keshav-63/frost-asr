@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+# model weights must never enter git
+*.onnx
+*.pt
+*.pth
+*.nemo
+*.bin
+*.gguf
+*.safetensors
+# secrets
+*token*.txt
+*.pem
+.env
