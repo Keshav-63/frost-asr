@@ -1,0 +1,252 @@
+"""FROST-ASR engine v1: one session API over honest execution modes.
+
+Modes (see StreamabilityReport via ``session.certificate``):
+  * ``native_streaming`` — sherpa-onnx OnlineRecognizer (transducer or
+    Zipformer2-CTC). True incremental encode-once inside sherpa; FROST adds
+    the provisional/committed emission gate. These models were trained for
+    streaming; FROST does not claim to have converted them.
+  * ``blackbox_window`` — IndicConformer offline sherpa export re-decoded on
+    growing prefixes every `step_s`. NOT encode-once: replayed audio seconds
+    are counted in metrics and surfaced in the certificate.
+
+Heavy deps (numpy, sherpa_onnx) are imported lazily so this module imports
+on a bare stdlib machine; constructing a sherpa backend without them fails
+with a clear message.
+"""
+
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass
+from typing import Any
+
+from frost.emission import EvidenceGate
+from frost.types import StreamMetrics, TokenEvent
+
+
+@dataclass(frozen=True)
+class FinalResult:
+    text: str
+    committed_text: str
+    mode: str
+    metrics: StreamMetrics
+
+
+def _require_deps():
+    try:
+        import numpy as np
+        import sherpa_onnx
+    except ImportError as e:  # pragma: no cover - exercised on bare machines
+        raise RuntimeError(
+            "sherpa backend requires numpy + sherpa_onnx "
+            "(run on the VM venv: ~/stt-research/venv)"
+        ) from e
+    return np, sherpa_onnx
+
+
+def _resample16k(np, arr, sr: int):
+    if sr == 16000:
+        return arr
+    n_out = int(round(len(arr) * 16000 / sr))
+    idx = np.linspace(0, len(arr) - 1, n_out)
+    return np.interp(idx, np.arange(len(arr)), arr).astype(np.float32)
+
+
+class _BaseSession:
+    mode = "unknown"
+
+    def __init__(self, engine: "FrostASR") -> None:
+        self._engine = engine
+        self._gate = EvidenceGate(hold_words=engine.hold_words)
+        self._metrics = StreamMetrics()
+        self._t_start = time.perf_counter()
+        self._event_seq = 0
+
+    # -- events ---------------------------------------------------------
+    def _events(self, gate_update, *, final: bool = False) -> list[TokenEvent]:
+        now = time.perf_counter() - self._t_start
+        out: list[TokenEvent] = []
+        if gate_update.new_committed_text:
+            out.append(TokenEvent(token_id="words", text=gate_update.new_committed_text,
+                                  emit_time_s=now, stability="committed"))
+            self._event_seq += 1
+        if gate_update.provisional_text or final:
+            out.append(TokenEvent(token_id="words", text=gate_update.provisional_text,
+                                  emit_time_s=now, stability="provisional"))
+            self._event_seq += 1
+        return out
+
+    @property
+    def metrics(self) -> StreamMetrics:
+        m = self._metrics
+        m.compute_time_s = time.perf_counter() - self._t_start
+        return m
+
+    def _note_first(self) -> None:
+        if self._metrics.first_token_latency_ms is None and self._gate.committed_text:
+            self._metrics.first_token_latency_ms = (time.perf_counter() - self._t_start) * 1000.0
+
+    @property
+    def committed_text(self) -> str:
+        return self._gate.committed_text
+
+    @property
+    def certificate(self) -> dict:
+        return {
+            "mode": self.mode,
+            "encode_once": self.mode == "native_streaming",
+            "exact_supported": False,
+            "black_box_supported": self.mode == "blackbox_window",
+            "native_streaming_supported": self.mode == "native_streaming",
+            "replayed_audio_s": getattr(self, "_replayed_s", 0.0),
+            "limitations": self._engine.limitations,
+        }
+
+    def push_audio(self, samples, sample_rate: int = 16000) -> list[TokenEvent]:  # pragma: no cover
+        raise NotImplementedError
+
+    def finalize(self) -> FinalResult:  # pragma: no cover
+        raise NotImplementedError
+
+
+class _NativeSession(_BaseSession):
+    mode = "native_streaming"
+
+    def __init__(self, engine: "FrostASR", rec) -> None:
+        super().__init__(engine)
+        self._rec = rec
+        self._stream = rec.create_stream()
+        self._last_text = ""
+
+    def push_audio(self, samples, sample_rate: int = 16000) -> list[TokenEvent]:
+        np, _ = _require_deps()
+        arr = _resample16k(np, np.asarray(samples, dtype=np.float32), sample_rate)
+        self._metrics.audio_duration_s += len(arr) / 16000.0
+        self._metrics.new_frames += len(arr)
+        self._stream.accept_waveform(16000, arr)
+        while self._rec.is_ready(self._stream):
+            self._rec.decode_stream(self._stream)
+        text = self._rec.get_result_all(self._stream).text.replace("▁", " ").strip()
+        if text == self._last_text:
+            return []
+        self._last_text = text
+        upd = self._gate.update(text)
+        self._note_first()
+        return self._events(upd)
+
+    def finalize(self) -> FinalResult:
+        np, _ = _require_deps()
+        self._stream.accept_waveform(16000, np.zeros(int(0.5 * 16000), dtype=np.float32))
+        if hasattr(self._stream, "input_finished"):
+            self._stream.input_finished()
+        while self._rec.is_ready(self._stream):
+            self._rec.decode_stream(self._stream)
+        text = self._rec.get_result_all(self._stream).text.replace("▁", " ").strip()
+        upd = self._gate.finalize(text)
+        self._note_first()
+        self._events(upd, final=True)
+        return FinalResult(text, self.committed_text, self.mode, self.metrics)
+
+
+class _WindowedSession(_BaseSession):
+    mode = "blackbox_window"
+
+    def __init__(self, engine: "FrostASR", rec) -> None:
+        super().__init__(engine)
+        self._rec = rec
+        self._chunks: list = []
+        self._samples_seen = 0
+        self._next_decode_at = int(engine.step_s * 16000)
+        self._replayed_s = 0.0
+        self._last_hyp = ""
+
+    def _decode_buffer(self) -> str:
+        np, _ = _require_deps()
+        arr = np.concatenate(self._chunks) if self._chunks else np.zeros(0, dtype=np.float32)
+        self._replayed_s += len(arr) / 16000.0
+        self._metrics.reused_frames += len(arr)
+        stream = self._rec.create_stream()
+        stream.accept_waveform(16000, arr)
+        self._rec.decode_stream(stream)
+        return stream.result.text.strip()
+
+    @property
+    def replay_ratio(self) -> float:
+        a = self._metrics.audio_duration_s
+        return self._replayed_s / a if a > 0 else 0.0
+
+    def push_audio(self, samples, sample_rate: int = 16000) -> list[TokenEvent]:
+        np, _ = _require_deps()
+        arr = _resample16k(np, np.asarray(samples, dtype=np.float32), sample_rate)
+        self._chunks.append(arr)
+        self._samples_seen += len(arr)
+        self._metrics.audio_duration_s += len(arr) / 16000.0
+        self._metrics.new_frames += len(arr)
+        if self._samples_seen < self._next_decode_at:
+            return []
+        self._next_decode_at = self._samples_seen + int(self._engine.step_s * 16000)
+        hyp = self._decode_buffer()
+        if hyp == self._last_hyp:
+            return []
+        self._last_hyp = hyp
+        upd = self._gate.update(hyp)
+        self._note_first()
+        return self._events(upd)
+
+    def finalize(self) -> FinalResult:
+        hyp = self._decode_buffer()
+        upd = self._gate.finalize(hyp)
+        self._note_first()
+        self._events(upd, final=True)
+        return FinalResult(hyp, self.committed_text, self.mode, self.metrics)
+
+
+class FrostASR:
+    """Engine factory. Construction loads the sherpa model immediately."""
+
+    def __init__(self, *, kind: str, recognizer: Any, step_s: float = 2.0,
+                 hold_words: int = 2, limitations: list[str] | None = None) -> None:
+        self.kind = kind
+        self._rec = recognizer
+        self.step_s = step_s
+        self.hold_words = hold_words
+        self.limitations = limitations or []
+
+    # -- constructors ---------------------------------------------------
+    @classmethod
+    def from_sherpa_indic(cls, model: str, tokens: str, threads: int = 1,
+                          step_s: float = 2.0, hold_words: int = 2) -> "FrostASR":
+        _, sherpa_onnx = _require_deps()
+        rec = sherpa_onnx.OfflineRecognizer.from_nemo_ctc(
+            model=model, tokens=tokens, num_threads=threads,
+            decoding_method="greedy_search", provider="cpu")
+        return cls(kind="indic-offline-windowed", recognizer=rec, step_s=step_s,
+                   hold_words=hold_words,
+                   limitations=["blackbox_window: growing-prefix re-decode, NOT encode-once",
+                                "per_feature utterance normalisation inside offline export"])
+
+    @classmethod
+    def from_sherpa_transducer(cls, tokens: str, encoder: str, decoder: str, joiner: str,
+                               threads: int = 1, hold_words: int = 2) -> "FrostASR":
+        _, sherpa_onnx = _require_deps()
+        rec = sherpa_onnx.OnlineRecognizer.from_transducer(
+            tokens=tokens, encoder=encoder, decoder=decoder, joiner=joiner,
+            num_threads=threads, sample_rate=16000, feature_dim=80,
+            decoding_method="greedy_search")
+        return cls(kind="sherpa-transducer-native", recognizer=rec, hold_words=hold_words,
+                   limitations=["native streaming model (not a FROST conversion)"])
+
+    @classmethod
+    def from_sherpa_zipformer2_ctc(cls, tokens: str, model: str,
+                                   threads: int = 1, hold_words: int = 2) -> "FrostASR":
+        _, sherpa_onnx = _require_deps()
+        rec = sherpa_onnx.OnlineRecognizer.from_zipformer2_ctc(
+            tokens=tokens, model=model, num_threads=threads,
+            sample_rate=16000, feature_dim=80, decoding_method="greedy_search")
+        return cls(kind="sherpa-zipformer2ctc-native", recognizer=rec, hold_words=hold_words,
+                   limitations=["native streaming model (not a FROST conversion)"])
+
+    def create_session(self) -> _BaseSession:
+        if self.kind == "indic-offline-windowed":
+            return _WindowedSession(self, self._rec)
+        return _NativeSession(self, self._rec)

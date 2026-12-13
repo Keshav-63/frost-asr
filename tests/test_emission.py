@@ -1,0 +1,48 @@
+"""Pure tests for the evidence gate (no sherpa/numpy needed)."""
+
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from frost.emission import EvidenceGate
+
+
+class TestEvidenceGate(unittest.TestCase):
+    def test_commit_requires_agreement_and_holdback(self):
+        g = EvidenceGate(hold_words=2)
+        u1 = g.update("hello world this is")
+        self.assertEqual(u1.new_committed_text, "")  # no agreement yet
+        u2 = g.update("hello world this is a test")
+        # agreement = 4 words; commit_upto = min(agree, len-hold) = min(4, 4) = 4
+        self.assertEqual(u2.new_committed_text, "hello world this is")
+        self.assertEqual(u2.committed_text, "hello world this is")
+        self.assertEqual(u2.provisional_text, "a test")
+
+    def test_committed_never_shrinks_on_divergence(self):
+        g = EvidenceGate(hold_words=0)
+        g.update("a b c")
+        g.update("a b c d")  # commits a b c
+        self.assertEqual(g.committed_text, "a b c")
+        u = g.update("a x y z")  # diverges inside committed prefix
+        self.assertEqual(g.committed_text, "a b c")  # unchanged
+        self.assertEqual(u.new_committed_text, "")
+        self.assertEqual(u.provisional_text, "a x y z")  # surfaced, not hidden
+
+    def test_finalize_commits_tail(self):
+        g = EvidenceGate(hold_words=2)
+        g.update("one two three")
+        u = g.finalize("one two three four")
+        self.assertEqual(u.committed_text, "one two three four")
+        self.assertEqual(u.new_committed_text, "one two three four")
+
+    def test_empty_hypothesis(self):
+        g = EvidenceGate()
+        u = g.update("")
+        self.assertEqual(u.committed_text, "")
+        self.assertEqual(u.provisional_text, "")
+
+
+if __name__ == "__main__":
+    unittest.main()

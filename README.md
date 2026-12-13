@@ -7,7 +7,11 @@ modifies those trees or any original checkpoint weights.
 
 ## Status (honest maturity)
 
-**Phase 0–1 done (partial); Phase 3 gated.** No streaming engine exists yet.
+**Phase 0–1 done (partial); engine v1 built; Phase 3 (reflow) gated.**
+`FrostASR` session API exists (`frost/engine.py`, see `docs/ENGINE_V1.md`):
+native-streaming sherpa routes commit word-by-word encode-once; the Indic
+route is an honestly-labelled `blackbox_window` (prefix re-decode, replay
+counted) — **not** frozen encode-once conversion.
 Phase-1 results (`docs/PHASE1_FALSIFICATION.md`, MEASURED-LOCAL on the VM):
 IndicConformer offline RTF is only 0.09@1 thread but naive chunking collapses
 WER 49%→84% (MUCS×20); Whisper-base deepest-layer history changes >1% for
@@ -22,7 +26,8 @@ Evidence labels used everywhere: `MEASURED-LOCAL` (reproduced here),
 
 ## Layout
 
-- `frost/` — stdlib-only core contracts (`types.py`) + WER/CER (`wer.py`)
+- `frost/` — core contracts (`types.py`), WER/CER (`wer.py`), evidence gate (`emission.py`), sherpa session engine (`engine.py`, lazy deps)
+- `scripts/run_demo.py` — feed a wav through `FrostASR` in chunks, print events/metrics
 - `experiments/indic_arms.py` — IndicConformer sherpa WER arms (VM): offline / naive-chunk / sliding-window
 - `experiments/probe_density_whisper.py` — per-layer repair-density probe on a Whisper encoder (VM)
 - `scripts/audit_vm.py` — read-only VM audit → `artifacts/model_inventory.json`, `results/environment.json`
