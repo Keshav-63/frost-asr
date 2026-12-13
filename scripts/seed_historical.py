@@ -44,7 +44,7 @@ ROWS = [
     ["indicconformer-hi sherpa int8 offline (parismita export)", "hi Devanagari", "FLEURS-hi", "test?", "126",
      "project-normaliser", "sherpa OfflineRecognizer.from_nemo_ctc greedy", "0.065", "", "0.23 route-level", "",
      "keshav-dev-vm", "", "Desktop/stt-inference/RUNBOOK.md:52",
-     "PRIOR-MEASURED-UNVERIFIED-SPLIT", "RUNBOOK says x126; exact split/normaliser to re-verify in Phase 1. Do NOT compare across scripts."],
+     "PRIOR-MEASURED-UNVERIFIED-SPLIT", "RUNBOOK says x126; exact split/normaliser to re-verify in Phase 1. Historical normaliser stripped Devanagari combining marks (see frost/wer.py). Do NOT compare across scripts."],
     ["nemotron-3.5-asr-streaming-0.6b sherpa int8", "multilingual", "chunk-feed bench", "", "",
      "-", "160ms chunks", "", "", "26-32", "1",
      "keshav-dev-vm 1c 842MiB", "~5s compute per 160ms chunk", "Desktop/stt-inference/docs/REPORT_V18_STREAMING_CANDIDATES_TEST.md:60-62",

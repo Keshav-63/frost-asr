@@ -1,0 +1,48 @@
+{
+  "evidence_status": "MEASURED-LOCAL",
+  "vm_hostname_expected": "keshav-dev-vm",
+  "model_dir_bytes": {
+    "abhishek-base-hinglish": 81458176,
+    "ct2-base-multi": 147888066,
+    "ct2-small-hindi": 487101575,
+    "ct2-tiny-hindi": 79092059,
+    "ct2-tiny-multi": 78208741,
+    "ggml": 351521661,
+    "gguf": 1303439223,
+    "parakeet.cpp": 273680800,
+    "parismita": 648772456,
+    "phonon": 163515518,
+    "sherpa": 3977999737,
+    "silero_vad_v5.onnx": 2313101,
+    "streaming-en-indian": 70903115,
+    "streaming-hi-hinglish": 848266755,
+    "whisper.cpp": 303824169
+  },
+  "nemo_files_found": [],
+  "hashed_artifacts": {
+    "indic-sherpa-int8": {
+      "path": "models/parismita/hi/model.int8.onnx",
+      "sha256": "915c71e04dd7e5378a4057fdebb252b3a587188e4e99db6d7ce0909ad5ad05fa",
+      "bytes": 197595593
+    },
+    "indic-tokens": {
+      "path": "models/parismita/tokens.txt",
+      "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2",
+      "bytes": 67605
+    },
+    "candidate-a-zipformer2-pt": {
+      "path": "models/streaming-hi-hinglish/model_p3_epoch15_avg8.pt",
+      "sha256": "37837f75bbfad00bb758639584e6267ec45d20a725dde40e8ea02b74ff82f8b1",
+      "bytes": 258894662
+    },
+    "candidate-a-tokens": {
+      "path": "models/streaming-hi-hinglish/tokens.txt",
+      "sha256": "800fa1703a555fe52fbd8271f1b3764c5911a94cd16e3b618333118aadd75771",
+      "bytes": 659
+    }
+  },
+  "notes": [
+    "No .nemo expected: gated AI4Bharat checkpoint not present on VM (Phase 1 blocker).",
+    "Hashes are of the exported int8/pt artifacts actually on disk, not the HF .nemo."
+  ]
+}

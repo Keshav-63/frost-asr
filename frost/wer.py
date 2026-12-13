@@ -1,8 +1,12 @@
-"""Dependency-free WER/CER with the project's historical normaliser.
+"""Dependency-free WER/CER.
 
-Normaliser matches ``smoke_sherpa_offline.py`` in the prior session
-(NFKC, lowercase, punctuation to space) so new numbers are comparable
-with REPORT_V18 / RUNBOOK figures. Corpus WER sums per-utterance edits.
+Normaliser: NFKC, lowercase, punctuation/symbols to space — but Unicode
+combining marks (category M*, e.g. Devanagari matras/virama) are KEPT.
+The prior session's ``smoke_sherpa_offline.normalize`` used ``[^\\w\\s]``,
+which silently strips combining marks (`हिंदी` -> `ह द`); historical
+REPORT_V18/RUNBOOK numbers therefore used that older convention and are
+not bit-comparable with numbers from this module. Corpus WER sums
+per-utterance edits.
 """
 
 from __future__ import annotations
@@ -13,8 +17,11 @@ import unicodedata
 
 def normalize(text: str) -> str:
     text = unicodedata.normalize("NFKC", text).lower()
-    text = re.sub(r"[^\w\s]", " ", text, flags=re.UNICODE)
-    return re.sub(r"\s+", " ", text).strip()
+    kept = [
+        ch if (ch.isspace() or unicodedata.category(ch)[0] in "LMN") else " "
+        for ch in text
+    ]
+    return re.sub(r"\s+", " ", "".join(kept)).strip()
 
 
 def _edit_distance(ref: list[str], hyp: list[str]) -> int:
