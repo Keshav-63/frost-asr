@@ -117,11 +117,25 @@ per clip vs evaluator RTF 0.094; bench died at clip 15/20 without writing JSON)
 Gate holdback still delays first commit ~1.5–2.7 s beyond sherpa's first
 token — tune `hold_words` per route (transducer: 1; CTC: 2).
 
+## Route selection (measured complementarity)
+
+Second long file `long_hi3` (36.8 s) flips the ranking: ctxwin W20/S4 gets
+**6.33%** (window covers most of the file) vs VAD-segment 18.99% (pad 0.4;
+a 1.76 s fragment segment injects junk words; segment merging does not fix
+it — 18.99% at min-seg 4/7). Frame-level segment-context commit
+(`experiments/vad_frame_hybrid.py`, decode ±4 s context, commit core frames)
+lands between (hi3 11.4%) but loses on long10 (19.5% vs plain VAD 12.36%;
+segment-norm variant collapses to 36.7%) — boundary frame-slicing cuts
+tokens mid-piece. **Dominated on both files; not adopted.**
+
+Guidance: utterances ≲40 s or pause-free dense speech → ctxwin; long-form
+with natural pauses → VAD-segment. Both routes are built (`ctxwin`, `vad`).
+
 ## Honest positioning
 
 - Short-utterance dictation (≤12 s): ≈offline quality, RTF ~0.1, first commit
   after first full window. **Best no-training accuracy/compute point found.**
-- Long-form continuous: WER ~2× offline at RTF ~0.5–0.9 with 3–9 s commit
-  latency — usable captioning-class, not live-dictation-class.
+- Long-form continuous: VAD route 12.4–13.9% (offline 10.0%) at RTF ~0.09–0.17
+  with segment-length commit latency — captioning/dictation usable.
 - Sub-second true streaming still requires a streaming-native model
   (Zipformer routes in engine v1: RTF 0.03–0.06, WER 22–46% measured) or training.

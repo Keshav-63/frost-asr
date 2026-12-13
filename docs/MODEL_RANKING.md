@@ -13,6 +13,8 @@ then published WER (labelled, different eval sets — not comparable).
 | 1b | Henil (same) | true streaming | 28 MB | MUCS×20 (Hinglish) | 53.18% | 0.032 | 126 MB | Indic-only BPE (no Latin tokens) — loses on Hinglish |
 | 2 | IndicConformer hi sherpa int8 + ctxwin (W12/S2) | buffered window | 188 MB | MUCS×20 | **46.44%** | 0.094 | — | **Best accuracy route, no training.** ≈ offline (49.44% whole-utt) by construction on short clips |
 | 2b | IndicConformer + ctxwin W20/S4 | buffered window | 188 MB | long10_hi 121.7 s | 19.1% | 0.52 | bounded | Streams long-form to completion (offline ref 9.98%; old prefix engine died >60 s) |
+| 2c | IndicConformer + ctxwin W20/S4 | buffered window | 188 MB | long_hi3 36.8 s | **6.33%** | 0.58 | bounded | **Best on ≤40 s files** (window ≈ whole file). VAD-segment gets 18.99% here — route by length (see CONTEXT_WINDOW §Route selection) |
+| 2d | IndicConformer + VAD-segment (pad 0.4) | segment decode | 188 MB | long10_hi 121.7 s | **12.36%** | 0.09 | 416 MB | **Best long-form**: beats ctxwin 19.1% @ 0.52; session route 13.86% streaming (`frost/vad_engine.py`) |
 | 3 | Yassharth indicconformer-hi-edge int8 | offline | 177 MB | MUCS×20 | 49.06% | 0.083 | — | Drop-in offline alternative, no streaming gain |
 | 4 | CandB zipformer transducer (en-IN) | true streaming | ~70 MB | Monsoon×20 | 23.51% | 0.034 | 209 MB | English only |
 | 5 | Salesken FastConformer streaming sherpa int8 | true streaming | 166 MB | MUCS×20 | 56.55% | 0.055 | 268 MB | Fits + fast, but Hindi-only vocab (4 Latin tokens); weak MUCS |
