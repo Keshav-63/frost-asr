@@ -70,13 +70,36 @@ def vad_segments(x, threshold=0.5, min_silence_s=0.5, min_speech_s=0.3, pad_s=0.
         vad.pop()
         # s.start is in SAMPLES (measured: 1941183 for a 121.7 s file)
         segs.append((int(s.start), np.asarray(s.samples, dtype=np.float32)))
-    pad = int(pad_s * 16000)
+    # Return raw (start_samp, end_samp) ranges; padding/merging happen in caller.
+    return [(st, st + len(sm)) for st, sm in segs if len(sm) >= 1600]
+
+
+def merge_short_ranges(ranges, min_samp):
+    """Merge ranges shorter than min_samp into the NEXT range (last into prev).
+
+    Short segments decode to junk insertions (measured on long_hi3: a 1.76 s
+    segment produced spurious words). Joint decode of merged ranges restores
+    context. Audio between merged ranges (the silence gap) is included.
+    """
+    if min_samp <= 0 or len(ranges) <= 1:
+        return ranges
+    merged = []
+    cur_s, cur_e = ranges[0]
+    for s, e in ranges[1:]:
+        if e - cur_s < min_samp:
+            cur_e = e
+        else:
+            merged.append((cur_s, cur_e))
+            cur_s, cur_e = s, e
+    merged.append((cur_s, cur_e))
+    return merged
+
+
+def apply_pad(x, ranges, pad_samp):
     out = []
-    for start_samp, samples in segs:
-        if len(samples) < 1600:
-            continue
-        lo = max(0, start_samp - pad)
-        hi = min(len(x), start_samp + len(samples) + pad)
+    for s, e in ranges:
+        lo = max(0, s - pad_samp)
+        hi = min(len(x), e + pad_samp)
         out.append((lo / 16000.0, x[lo:hi]))
     return out
 
@@ -90,6 +113,8 @@ def main() -> int:
     ap.add_argument("--min-silence-s", type=float, default=0.5)
     ap.add_argument("--min-speech-s", type=float, default=0.3)
     ap.add_argument("--pad-s", type=float, default=0.15)
+    ap.add_argument("--min-seg-s", type=float, default=0.0,
+                    help="merge decode ranges shorter than this into the next range")
     ap.add_argument("--max-seg-s", type=float, default=20.0,
                     help="segments longer than this are flagged (not split in v1)")
     args = ap.parse_args()
@@ -103,8 +128,10 @@ def main() -> int:
     x = read_wav16(args.wav_file)
     dur = len(x) / 16000.0
     t0 = time.perf_counter()
-    segs = vad_segments(x, threshold=args.threshold, min_silence_s=args.min_silence_s,
-                        min_speech_s=args.min_speech_s, pad_s=args.pad_s)
+    ranges = vad_segments(x, threshold=args.threshold, min_silence_s=args.min_silence_s,
+                          min_speech_s=args.min_speech_s, pad_s=args.pad_s)
+    ranges = merge_short_ranges(ranges, int(args.min_seg_s * 16000))
+    segs = apply_pad(x, ranges, int(args.pad_s * 16000))
     vad_s = time.perf_counter() - t0
     print(f"[vad] {len(segs)} segments, vad_time={vad_s:.2f}s", flush=True)
     for i, (st, sx) in enumerate(segs):
