@@ -1,0 +1,133 @@
+{
+  "summary": {
+    "kind": "whisper",
+    "tag": "hinglish-swift",
+    "n": 20,
+    "wer": 0.8876,
+    "cer": 0.7302,
+    "rtf": 0.1795,
+    "peak_rss_mb": 481.8
+  },
+  "rows": [
+    {
+      "id": "598753_406yMKxIdSDHRf8H_0000",
+      "audio_s": 8.0,
+      "wall_s": 1.23,
+      "hyp": "Labor office impress par slide master aur slide design ke is spoken tutorial mein aapka svaagat hai."
+    },
+    {
+      "id": "598753_406yMKxIdSDHRf8H_0001",
+      "audio_s": 7.0,
+      "wall_s": 1.14,
+      "hyp": "Is tutorial mein ham sikhenge ki slides ke lie backgrounds, layout kaise laagoo karen. Yahaan"
+    },
+    {
+      "id": "598753_406yMKxIdSDHRf8H_0002",
+      "audio_s": 9.0,
+      "wall_s": 1.48,
+      "hyp": "Ham apne operating system ke roop mein JNU Linux aur labor office suit version 3.3 0.4 ka upyog kar rahe hain."
+    },
+    {
+      "id": "598753_406yMKxIdSDHRf8H_0003",
+      "audio_s": 8.0,
+      "wall_s": 1.73,
+      "hyp": "Background, slide par laagoo kie gae sabhi rangon aur prabhaavon ko udghrt karta hai. Jo vishay vastu ke pichhe maujood hai."
+    },
+    {
+      "id": "598753_406yMKxIdSDHRf8H_0004",
+      "audio_s": 6.0,
+      "wall_s": 1.22,
+      "hyp": "Liber Offices Impress mein kai background options hain jo behtar prastutiyaan banaane mein aapki madad."
+    },
+    {
+      "id": "598753_406yMKxIdSDHRf8H_0005",
+      "audio_s": 4.0,
+      "wall_s": 0.88,
+      "hyp": "Karte hain. Aap bhi apne khud ke custom background bana sakte hain."
+    },
+    {
+      "id": "598753_406yMKxIdSDHRf8H_0006",
+      "audio_s": 6.0,
+      "wall_s": 0.77,
+      "hyp": "Sample impress dot otp prastuti kholen."
+    },
+    {
+      "id": "598753_406yMKxIdSDHRf8H_0007",
+      "audio_s": 4.0,
+      "wall_s": 0.67,
+      "hyp": "Apni prastuti ke lie custom background banaen."
+    },
+    {
+      "id": "598753_406yMKxIdSDHRf8H_0008",
+      "audio_s": 5.0,
+      "wall_s": 0.91,
+      "hyp": "Ham is background ko prastuti ki sabhi slides mein bhi laagoo karenge."
+    },
+    {
+      "id": "598753_406yMKxIdSDHRf8H_0009",
+      "audio_s": 5.0,
+      "wall_s": 0.84,
+      "hyp": "Ham is background ko banaane ke lie slide master option ka istemaal karenge."
+    },
+    {
+      "id": "598753_406yMKxIdSDHRf8H_0010",
+      "audio_s": 6.0,
+      "wall_s": 1.22,
+      "hyp": "Master slide par kiya gaya koi bhi parivartan prastuti ke sabhi slides ke lie laagoo hota hai."
+    },
+    {
+      "id": "598753_406yMKxIdSDHRf8H_0011",
+      "audio_s": 7.0,
+      "wall_s": 1.13,
+      "hyp": "Main menu se view par click karen. Master chunen aur slide master par click karen. Master slide."
+    },
+    {
+      "id": "598753_406yMKxIdSDHRf8H_0012",
+      "audio_s": 2.0,
+      "wall_s": 0.57,
+      "hyp": "Pradarshit hoti hai. Dhyaan den"
+    },
+    {
+      "id": "598753_406yMKxIdSDHRf8H_0013",
+      "audio_s": 10.0,
+      "wall_s": 1.85,
+      "hyp": "Ki master view toolbar bhi dikhai deta hai. Aap iska upyog master pages taiyaar, delete aur naam parivartan karne ke lie kar sakte hain."
+    },
+    {
+      "id": "598753_406yMKxIdSDHRf8H_0014",
+      "audio_s": 4.0,
+      "wall_s": 0.69,
+      "hyp": "Dhyaan den ki ve donon slides ab dikha"
+    },
+    {
+      "id": "598753_406yMKxIdSDHRf8H_0015",
+      "audio_s": 6.0,
+      "wall_s": 1.24,
+      "hyp": "De rahi hain. Yahaan do master pages hain jinka is paristhiti mein upyog kiya gaya hai. Task"
+    },
+    {
+      "id": "598753_406yMKxIdSDHRf8H_0016",
+      "audio_s": 4.0,
+      "wall_s": 0.77,
+      "hyp": "PAN mein master pages par click karen. Field is prshth."
+    },
+    {
+      "id": "598753_406yMKxIdSDHRf8H_0017",
+      "audio_s": 7.0,
+      "wall_s": 1.12,
+      "hyp": "Mein istemaal kie master slides prashikshan karta hai. Master slide template jaisi hai."
+    },
+    {
+      "id": "598753_406yMKxIdSDHRf8H_0018",
+      "audio_s": 3.0,
+      "wall_s": 0.54,
+      "hyp": "Aap yahaan formatting preferences set kar"
+    },
+    {
+      "id": "598753_406yMKxIdSDHRf8H_0019",
+      "audio_s": 7.0,
+      "wall_s": 1.17,
+      "hyp": "Sakte hain jo baad mein, prastuti mein sabhi slides par laagoo kie jaate hain."
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "summary": {
+    "kind": "whisper",
+    "tag": "hinglish-swift",
+    "n": 20,
+    "wer": 0.7736,
+    "cer": 0.6105,
+    "rtf": 0.1649,
+    "peak_rss_mb": 528.0
+  },
+  "rows": [
+    {
+      "id": "0000_hin_1889_AD",
+      "audio_s": 6.48,
+      "wall_s": 1.33,
+      "hyp": "Isne hamen train, car aur isi prakaar ke kai any transportation devices die hain."
+    },
+    {
+      "id": "0001_hin_1791_AD",
+      "audio_s": 5.46,
+      "wall_s": 0.86,
+      "hyp": "Chizon ko defense na karen marking ya scratching graphity karke structures par."
+    },
+    {
+      "id": "0002_hin_1867_AD",
+      "audio_s": 11.52,
+      "wall_s": 1.83,
+      "hyp": "Paudhe oxygen banaate hain jiska upyog humans breath mein karte hain aur ve carbon dioxide lete hain jo humans excel yaani sansh chhote hain."
+    },
+    {
+      "id": "0003_hin_1730_AD",
+      "audio_s": 17.34,
+      "wall_s": 3.06,
+      "hyp": "Inter district station jo nadi ke us baar hai, se din bhar buses chalti hai. Haalaanki zyaadaatar khaaskar east aur jaakar ghoomtaang ki or jaane vaali buses subah 06:30 aur 07:30 ke bit jaati hai."
+    },
+    {
+      "id": "0004_hin_1956_AD",
+      "audio_s": 13.98,
+      "wall_s": 2.2,
+      "hyp": "Saamaan ko transport karne ke lie ships ka istemaal karna options ke ek sire se doosre sire tak large maatra mein logon aur saamaan ko move karne ka by far sabse efficient tarika hai."
+    },
+    {
+      "id": "0005_hin_2000_AD",
+      "audio_s": 15.48,
+      "wall_s": 2.83,
+      "hyp": "Agar aap winter mein northern Baltic ko paar karte hain to aapko cabin location ki jaanch karni hogi. As ice se guzarne par jo log sabse zyaada affected hain unhen kaaphi bhaiyaanak shor mahsoos hoga."
+    },
+    {
+      "id": "0006_hin_1877_AD",
+      "audio_s": 16.44,
+      "wall_s": 2.48,
+      "hyp": "Vartamaan Senator aur Argentina ki pratham mahila krshna for nindes decorsion ne kal sharm bonus series se 50 kilometer 31 mile door shahar laapta mein apne presidential candidacy ki ghoshana ki."
+    },
+    {
+      "id": "0007_hin_1821_AD",
+      "audio_s": 7.74,
+      "wall_s": 1.2,
+      "hyp": "Mastishp pathology aur behavior ke beach correlation vaidyaanikon ko unke research mein support karta hai."
+    },
+    {
+      "id": "0008_hin_1851_AD",
+      "audio_s": 8.88,
+      "wall_s": 1.53,
+      "hyp": "Chir current samudr tat par lagkar lautne vaali rhoom ka pravaah hota hai. Often ek chittaan ya similar padaarth do."
+    },
+    {
+      "id": "0009_hin_1846_AD",
+      "audio_s": 11.1,
+      "wall_s": 1.79,
+      "hyp": "The aspect ratio of is praaroop sabse saral whole number anupaat praapt karne ke lie baarah se divide karna ko islie 3 is to 2 kaha jaata hai."
+    },
+    {
+      "id": "0010_hin_1723_AD",
+      "audio_s": 14.16,
+      "wall_s": 1.94,
+      "hyp": "In 18 89 yah harber ek infamous naval stand off ka side tha jab Germany, US aur Britain ke saath ships ne is harber se leave karne se inkaar kar diya tha."
+    },
+    {
+      "id": "0011_hin_1881_AD",
+      "audio_s": 9.9,
+      "wall_s": 1.6,
+      "hyp": "Asal mein field trip saajha karna yaatra par vichaar karne aur future classes ke saath experience share karne ka ek shaandaar tarika hai."
+    },
+    {
+      "id": "0012_hin_1860_AD",
+      "audio_s": 6.72,
+      "wall_s": 1.16,
+      "hyp": "Raajyapaal ke kaaryaalay ne bataaya ki ghaayalon mein se unnis police officers the."
+    },
+    {
+      "id": "0013_hin_1868_AD",
+      "audio_s": 13.44,
+      "wall_s": 2.54,
+      "hyp": "Vahi spectrum ka doosra shira koi vyakti Morphs into an unrecognizable individual jo mahsoos karta hai ki use team mein sab kuchh badal dena chaahie aur use apne hisaab se banaana chaahie."
+    },
+    {
+      "id": "0014_hin_1949_AD",
+      "audio_s": 8.1,
+      "wall_s": 1.35,
+      "hyp": "The term bag ka upyog ki to vidyaaniyon dvaara ek formal sense mein is group of insects ke lie kiya jaata hai."
+    },
+    {
+      "id": "0015_hin_1890_AD",
+      "audio_s": 10.38,
+      "wall_s": 1.46,
+      "hyp": "Adhikaansh modern research telescopes door, daraaj ke kshetron mein favorable atmospheric conditions ke saath enormous facilities hain."
+    },
+    {
+      "id": "0016_hin_1765_AD",
+      "audio_s": 10.92,
+      "wall_s": 1.86,
+      "hyp": "15 37 mein asunshiyon ki sthaapna ke baad se parae hue apne svadeshi charitr aur identity ko banae rakhane mein kaamyaab raha hai."
+    },
+    {
+      "id": "0017_hin_1798_AD",
+      "audio_s": 12.84,
+      "wall_s": 2.05,
+      "hyp": "Iske shuruaati dinon mein the show ko keval lambe samay tak chalne vaali internet radio site, talking at radio, a site focused on talk radio par feature kiya gaya tha."
+    },
+    {
+      "id": "0018_hin_1694_AD",
+      "audio_s": 9.48,
+      "wall_s": 1.71,
+      "hyp": "Bachchon ko kai vajhon se foster care mein rakha jaata hai jinmen neglect, abuse, aur yahaan tak ki extortion karna bhi shaamil hai."
+    },
+    {
+      "id": "0019_hin_1975_AD",
+      "audio_s": 8.76,
+      "wall_s": 1.36,
+      "hyp": "Vatican city ki population lagabhag 800 hai. Yah world ka sabse kam population vaala sabse chhota independent nation hai."
+    }
+  ]
+}

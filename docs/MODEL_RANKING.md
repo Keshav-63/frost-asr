@@ -24,8 +24,8 @@ then published WER (labelled, different eval sets — not comparable).
 
 | # | Model (HF id) | Mode / output script | Size | Published WER (source) | Fits VM? | Status |
 |---|---|---|---|---|---|---|
-| 7 | `csukuangfj/sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02` | offline CTC, multi-lang | 238 MB | — (card minimal) | Yes | **Bench running** (MUCS×20 + smoke-hi×20) |
-| 8 | `parismitaglobalsolutions/.../hi-hinglish-swift` (Oriserve Whisper-base FT) | offline Whisper, **romanized Latin Hinglish** | 153 MB | FLEURS-H 35.1% · CV 38.7% · IndicVoices 65.2% (parismita card) | Yes | **Bench running** — note: Latin output vs Devanagari refs ⇒ WER not directly comparable; judged on sample hyps + CS-FLEURS |
+| 7 | `csukuangfj/sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02` | offline CTC, multi-lang | 238 MB | — (card minimal) | Yes | **Measured dead**: MUCS×20 WER **82.4%**, RTF 1.08, RSS 407 MB (`results/dolphin_small_mucs20.json`). Hyps fragmentary/empty on tutorial speech; smoke-hi partial clips were coherent but RTF ~1 kills it vs Henil. (First clips' wall times inflated by an orphan bench competing for CPU — hyp content unaffected.) |
+| 8 | `parismitaglobalsolutions/.../hi-hinglish-swift` (Oriserve Whisper-base FT) | offline Whisper, **romanized Latin Hinglish** | 153 MB | FLEURS-H 35.1% · CV 38.7% · IndicVoices 65.2% (parismita card) | Yes | **Measured**: MUCS×20 WER 88.8% vs Devanagari refs (**script mismatch**, not quality); transliterated-ref approx (`scripts/translit_score.py`, scheme-limited): WER ~62.9% / CER 27.8%. CS-FLEURS×20: 77.4% raw, translit ~57.4% / CER 14.2%. RTF 0.17–0.18, RSS 482–528 MB. Sample hyps are coherent romanized Hinglish. Best Latin-output option that fits; comparable only in Latin space. |
 | 9 | `.../hi-hinglish-apex` = `daxpatel235/sherpa-onnx-whisper-hindi2hinglish-apex-int8` (Oriserve Whisper-Large-V3-Turbo FT) | offline Whisper, romanized Latin | 988 MB | FLEURS-H 29.8% · CV 36.0% · IV 47.6% (parismita card) | **No — RAM**: int8 weights alone 1.04 GB > 842 MiB | Excluded on this VM; revisit only on bigger hardware |
 | 10 | `ARTPARK-IISc/Vaani-FastConformer-Hindi` (.nemo) | NeMo CTC (offline) | 1673 MB | FLEURS-hi 10.3% (fp32) | **No — gated + oversized**; sherpa online export (628 MB) claims ~1.5 GB peak RSS | Excluded: gated download + RAM |
 | 11 | `schamp007/vaani-fastconformer-hindi-gguf` Q5_K_M | transcribe.cpp GGUF | 365 MB | FLEURS-hi 35 clips: 10.9% | **No — gated** (manual approval) | Excluded unless access granted |
@@ -39,8 +39,8 @@ then published WER (labelled, different eval sets — not comparable).
 
 1. **Pure-Hindi dictation (true streaming): Henil** — 20.26% smoke-hi, RTF 0.032, 126 MB RSS. Nothing else measured is close on pure Hindi.
 2. **Best accuracy incl. long-form (buffered): IndicConformer + ctxwin** — 46.44% MUCS / 19.1% long-form, no training. VAD hybrid (queued) targets the long-form gap vs offline 9.98%.
-3. **Latin-Hinglish dictation: Swift** *(pending bench)* — if romanized output is acceptable, 153 MB fits easily; Apex is the accurate sibling but RAM-infeasible here.
-4. **Dolphin-small** *(pending bench)* — multi-lang CTC 238 MB; becomes a candidate only if MUCS/smoke WER beats 49–53% region.
+3. **Latin-Hinglish dictation: Swift** — measured: fits (153 MB, RSS ~0.5 GB, RTF 0.18), romanized output coherent (translit CER 14% on CS-FLEURS, scheme-limited). Apex is the more accurate sibling (published FLEURS-H 29.8%) but RAM-infeasible here.
+4. ~~Dolphin-small~~ — measured 82.4% MUCS @ RTF 1.08. Dead.
 5. Backups: Yassharth (offline), CandB (English). Weak: CandA/Salesken (56.55% MUCS).
 
 Dead on this hardware (measured or by fit): Nemotron (RTF), Apex + Vaani sherpa (RAM), Vaani GGUF (gated), SenseVoice/Moonshine (no Hindi).
