@@ -12,6 +12,28 @@ silent rewrite).
 from __future__ import annotations
 
 from dataclasses import dataclass
+from difflib import SequenceMatcher
+
+
+def _align_suffix_end(committed: list[str], words: list[str]) -> int | None:
+    """Hyp index just past the committed suffix if it aligns contiguously.
+
+    Finds a matching block ending exactly at committed's end (allowing
+    interior spelling edits). Returns hyp index j+n, or None.
+    """
+    if not committed:
+        return 0
+    sm = SequenceMatcher(None, committed, words, autojunk=False)
+    blocks = [(i, j, n) for i, j, n in sm.get_matching_blocks() if n > 0]
+    total_matched = sum(n for _, _, n in blocks)
+    # Require near-total alignment (allow one flipped word) plus a block
+    # ending exactly at the committed suffix.
+    if total_matched < len(committed) - 1:
+        return None
+    for i, j, n in blocks:
+        if i + n == len(committed):
+            return j + n
+    return None
 
 
 def _common_prefix(a: list[str], b: list[str]) -> int:
@@ -48,20 +70,35 @@ class EvidenceGate:
         agree = _common_prefix(words, self._prev_words)
         self._prev_words = words
         delta = ""
+        align_end: int | None = None
         # Require a minimum agreed prefix: short fragment hypotheses can
         # spuriously agree on a word or two and must never commit.
         if agree >= max(len(self._committed), self.min_agree_words):
             commit_upto = max(len(self._committed), min(agree, len(words) - self.hold_words))
-            # NEVER rewrite the committed prefix: extend only if the new
-            # hypothesis still starts with exactly the committed words.
-            # (Two successive divergent hyps can agree with each other
-            # while disagreeing with committed text -- caught live on
-            # long10_hi where a committed word's spelling later changed.)
+            # NEVER rewrite the committed prefix. Two extension paths:
+            # (a) exact prefix match; (b) alignment: hyp diverges inside the
+            # committed region (spelling flip) but its suffix aligns with
+            # committed's end -- append only the NEW tail words, keeping
+            # committed words byte-identical. Without (b) a single flipped
+            # spelling stalls all future commits (caught live on long10_hi
+            # and CandA engine bench: committed WER 56.6% vs direct 46.4%).
             if commit_upto > len(self._committed) and words[:len(self._committed)] == self._committed:
                 delta_words = words[len(self._committed):commit_upto]
                 self._committed = words[:commit_upto]
                 delta = " ".join(delta_words)
-        if words[:len(self._committed)] == self._committed:
+                align_end = commit_upto
+            elif self._committed:
+                h_end = _align_suffix_end(self._committed, words)
+                if h_end is not None:
+                    ext = commit_upto - len(self._committed)
+                    new_words = words[h_end:h_end + ext]
+                    if new_words:
+                        self._committed = self._committed + new_words
+                        delta = " ".join(new_words)
+                        align_end = h_end + len(new_words)
+        if align_end is not None:
+            provisional = " ".join(words[align_end:])
+        elif words[:len(self._committed)] == self._committed:
             provisional = " ".join(words[len(self._committed):])
         else:
             provisional = hyp_text.strip()  # divergence: surface full hyp
@@ -75,6 +112,11 @@ class EvidenceGate:
         self._prev_words = words
         if words[:len(self._committed)] == self._committed:
             delta_words = words[len(self._committed):]
+            self._committed = self._committed + delta_words
+            return GateUpdate(" ".join(delta_words), self.committed_text, "")
+        h_end = _align_suffix_end(self._committed, words)
+        if h_end is not None and h_end < len(words):
+            delta_words = words[h_end:]
             self._committed = self._committed + delta_words
             return GateUpdate(" ".join(delta_words), self.committed_text, "")
         return GateUpdate("", self.committed_text, hyp_text.strip())

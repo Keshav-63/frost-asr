@@ -61,8 +61,31 @@ class TestEvidenceGate(unittest.TestCase):
         self.assertEqual(g.committed_text, "a b c d")
         g.update("a b X d e f")  # diverges inside committed prefix
         u = g.update("a b X d e f g")  # agrees with the divergent hyp
-        self.assertEqual(u.new_committed_text, "")
-        self.assertEqual(g.committed_text, "a b c d")  # immutable
+        # Committed prefix is NEVER rewritten ("a b c d" intact); the
+        # alignment path may only APPEND new tail words after it.
+        self.assertTrue(g.committed_text.startswith("a b c d"))
+        self.assertEqual(u.new_committed_text, "e f")
+        self.assertEqual(g.committed_text, "a b c d e f")
+
+    def test_alignment_extension_after_spelling_flip(self):
+        g = EvidenceGate(hold_words=0)
+        g.update("a b c d")
+        g.update("a b c d e")  # commits "a b c d"
+        self.assertEqual(g.committed_text, "a b c d")
+        g.update("a b X d e f")  # diverges at third word: no commit yet
+        u = g.update("a b X d e f g")  # agrees with divergent hyp -> align + extend
+        # committed prefix byte-identical (c kept), new tail e f appended
+        self.assertEqual(g.committed_text, "a b c d e f")
+        self.assertEqual(u.new_committed_text, "e f")
+        self.assertEqual(u.provisional_text, "g")
+
+    def test_finalize_alignment_appends_tail(self):
+        g = EvidenceGate(hold_words=0)
+        g.update("a b c d")
+        g.update("a b c d e")
+        u = g.finalize("a b X d e f")
+        self.assertEqual(g.committed_text, "a b c d e f")
+        self.assertEqual(u.new_committed_text, "e f")
 
     def test_empty_hypothesis(self):
         g = EvidenceGate()
