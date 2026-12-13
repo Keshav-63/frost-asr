@@ -1,0 +1,277 @@
+{
+  "evidence_status": "MEASURED-LOCAL (VM, ORT graph direct)",
+  "wav": "/tmp/testing_video_english_16k.wav",
+  "greedy_text": "This one brand is finally fixing the biggest TV problem we all face. This is called the Lumo Vision Nine. It's a sixty five inch miniial ity TV with fifty word loud speakpeers, but that's not the crazy part. I'm sure you willll agree. mosts of the TVs have sluggish U eyes and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs but even the expensive ones. But this is supposed to fix just that. So this has got three GBDI, a fast sixty four GBDDR four storage and a fast media tech pentonic several chips and a numbers of said, this literally does not lag at all. The app's open crazy, fast, clicks just to the moment you press the buttons. If you' ever used an Apple TV, this comes very close to that. You want drop your biggest TV problems, and I'll tell you if this fixes that.",
+  "entities": [
+    {
+      "entity": "LED",
+      "wrong_words": [
+        "ity"
+      ],
+      "frames": [
+        118,
+        122
+      ],
+      "time_s": [
+        9.44,
+        9.76
+      ],
+      "correct_path": [
+        {
+          "piece": "▁le",
+          "in_vocab": true,
+          "max_prob": 0.0002
+        },
+        {
+          "piece": "d",
+          "in_vocab": true,
+          "max_prob": 0.0006
+        }
+      ],
+      "path_geomean_prob": 0.0003,
+      "min_piece_prob": 0.0002
+    },
+    {
+      "entity": "UIs",
+      "wrong_words": [
+        "U",
+        "eyes"
+      ],
+      "frames": [
+        191,
+        198
+      ],
+      "time_s": [
+        15.28,
+        15.84
+      ],
+      "correct_path": [
+        {
+          "piece": "▁",
+          "in_vocab": true,
+          "max_prob": 0.0016
+        },
+        {
+          "piece": "u",
+          "in_vocab": true,
+          "max_prob": 0.0014
+        },
+        {
+          "piece": "is",
+          "in_vocab": true,
+          "max_prob": 0.02
+        }
+      ],
+      "path_geomean_prob": 0.0036,
+      "min_piece_prob": 0.0014
+    },
+    {
+      "entity": "50-watt",
+      "wrong_words": [
+        "fifty",
+        "word"
+      ],
+      "frames": [
+        129,
+        138
+      ],
+      "time_s": [
+        10.32,
+        11.04
+      ],
+      "correct_path": [
+        {
+          "piece": "▁",
+          "in_vocab": true,
+          "max_prob": 0.0009
+        },
+        {
+          "piece": "<missing:50>",
+          "in_vocab": false,
+          "max_prob": 0.0
+        },
+        {
+          "piece": "▁wa",
+          "in_vocab": true,
+          "max_prob": 0.04
+        },
+        {
+          "piece": "t",
+          "in_vocab": true,
+          "max_prob": 0.1028
+        },
+        {
+          "piece": "t",
+          "in_vocab": true,
+          "max_prob": 0.1028
+        }
+      ],
+      "path_geomean_prob": 0.0248,
+      "min_piece_prob": 0.0009
+    },
+    {
+      "entity": "MediaTek Pentonic",
+      "wrong_words": [
+        "media"
+      ],
+      "frames": [
+        359,
+        364
+      ],
+      "time_s": [
+        28.72,
+        29.12
+      ],
+      "correct_path": [
+        {
+          "piece": "▁me",
+          "in_vocab": true,
+          "max_prob": 0.8598
+        },
+        {
+          "piece": "d",
+          "in_vocab": true,
+          "max_prob": 0.841
+        },
+        {
+          "piece": "ia",
+          "in_vocab": true,
+          "max_prob": 0.9565
+        },
+        {
+          "piece": "te",
+          "in_vocab": true,
+          "max_prob": 0.0016
+        },
+        {
+          "piece": "k",
+          "in_vocab": true,
+          "max_prob": 0.0
+        },
+        {
+          "piece": "▁p",
+          "in_vocab": true,
+          "max_prob": 0.0011
+        },
+        {
+          "piece": "ent",
+          "in_vocab": true,
+          "max_prob": 0.0001
+        },
+        {
+          "piece": "on",
+          "in_vocab": true,
+          "max_prob": 0.0
+        },
+        {
+          "piece": "ic",
+          "in_vocab": true,
+          "max_prob": 0.0007
+        }
+      ],
+      "path_geomean_prob": 0.0004,
+      "min_piece_prob": 0.0
+    },
+    {
+      "entity": "MediaTek Pentonic",
+      "wrong_words": [
+        "pentonic"
+      ],
+      "frames": [
+        367,
+        374
+      ],
+      "time_s": [
+        29.36,
+        29.92
+      ],
+      "correct_path": [
+        {
+          "piece": "▁me",
+          "in_vocab": true,
+          "max_prob": 0.0
+        },
+        {
+          "piece": "d",
+          "in_vocab": true,
+          "max_prob": 0.0028
+        },
+        {
+          "piece": "ia",
+          "in_vocab": true,
+          "max_prob": 0.0
+        },
+        {
+          "piece": "te",
+          "in_vocab": true,
+          "max_prob": 0.0001
+        },
+        {
+          "piece": "k",
+          "in_vocab": true,
+          "max_prob": 0.0001
+        },
+        {
+          "piece": "▁p",
+          "in_vocab": true,
+          "max_prob": 0.7648
+        },
+        {
+          "piece": "ent",
+          "in_vocab": true,
+          "max_prob": 0.4591
+        },
+        {
+          "piece": "on",
+          "in_vocab": true,
+          "max_prob": 0.9686
+        },
+        {
+          "piece": "ic",
+          "in_vocab": true,
+          "max_prob": 0.9901
+        }
+      ],
+      "path_geomean_prob": 0.0006,
+      "min_piece_prob": 0.0
+    },
+    {
+      "entity": "Loomio",
+      "wrong_words": [
+        "Lumo"
+      ],
+      "frames": [
+        85,
+        91
+      ],
+      "time_s": [
+        6.8,
+        7.28
+      ],
+      "correct_path": [
+        {
+          "piece": "▁lo",
+          "in_vocab": true,
+          "max_prob": 0.0118
+        },
+        {
+          "piece": "om",
+          "in_vocab": true,
+          "max_prob": 0.0243
+        },
+        {
+          "piece": "i",
+          "in_vocab": true,
+          "max_prob": 0.0858
+        },
+        {
+          "piece": "o",
+          "in_vocab": true,
+          "max_prob": 0.9672
+        }
+      ],
+      "path_geomean_prob": 0.0698,
+      "min_piece_prob": 0.0118
+    }
+  ]
+}

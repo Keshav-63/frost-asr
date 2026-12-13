@@ -1,0 +1,614 @@
+{
+  "evidence_status": "MEASURED-LOCAL (VM, ORT graph direct, Hindi fb/win frontend)",
+  "wav": "/tmp/testing_video_english_16k.wav",
+  "duration_s": 43.37,
+  "mel_s": 0.51,
+  "graph_run_s": 26.33,
+  "vocab_size": 1025,
+  "blank_id": 1024,
+  "frame_s": 0.08,
+  "greedy_text": "This one brand is finally fixing the biggest TV problem we all face. This is called the Lumo Vision Nine. It's a sixty five inch miniial ity TV with fifty word loud speakpeers, but that's not the crazy part. I'm sure you willll agree. mosts of the TVs have sluggish U eyes and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs but even the expensive ones. But this is supposed to fix just that. So this has got three GBDI, a fast sixty four GBDDR four storage and a fast media tech pentonic several chips and a numbers of said, this literally does not lag at all. The app's open crazy, fast, clicks just to the moment you press the buttons. If you' ever used an Apple TV, this comes very close to that. You want drop your biggest TV problems, and I'll tell you if this fixes that.",
+  "occurrences": [
+    {
+      "word_index": 17,
+      "wrong_word": "Lumo",
+      "frames": [
+        85,
+        91
+      ],
+      "time_s": [
+        6.8,
+        7.28
+      ],
+      "peak_frame": 90,
+      "top5_at_peak": [
+        {
+          "token": "o",
+          "prob": 0.9672
+        },
+        {
+          "token": "▁of",
+          "prob": 0.0173
+        },
+        {
+          "token": "O",
+          "prob": 0.0026
+        },
+        {
+          "token": "<blk>",
+          "prob": 0.0025
+        },
+        {
+          "token": "a",
+          "prob": 0.0015
+        }
+      ],
+      "top5_by_span_max": [
+        {
+          "token": "o",
+          "max_prob": 0.9672
+        },
+        {
+          "token": "<blk>",
+          "max_prob": 0.7849
+        },
+        {
+          "token": "▁",
+          "max_prob": 0.7076
+        },
+        {
+          "token": "L",
+          "max_prob": 0.6566
+        },
+        {
+          "token": "um",
+          "max_prob": 0.5491
+        }
+      ],
+      "correct_candidates": [
+        {
+          "token": "▁Loomio",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        },
+        {
+          "token": "Loomio",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        }
+      ],
+      "correct_present": false
+    },
+    {
+      "word_index": 26,
+      "wrong_word": "ity",
+      "frames": [
+        118,
+        122
+      ],
+      "time_s": [
+        9.44,
+        9.76
+      ],
+      "peak_frame": 120,
+      "top5_at_peak": [
+        {
+          "token": "ity",
+          "prob": 0.763
+        },
+        {
+          "token": "D",
+          "prob": 0.0459
+        },
+        {
+          "token": "▁",
+          "prob": 0.0356
+        },
+        {
+          "token": "V",
+          "prob": 0.0315
+        },
+        {
+          "token": "T",
+          "prob": 0.0198
+        }
+      ],
+      "top5_by_span_max": [
+        {
+          "token": "<blk>",
+          "max_prob": 0.8847
+        },
+        {
+          "token": "ity",
+          "max_prob": 0.763
+        },
+        {
+          "token": "▁",
+          "max_prob": 0.6132
+        },
+        {
+          "token": "D",
+          "max_prob": 0.0527
+        },
+        {
+          "token": "V",
+          "max_prob": 0.0315
+        }
+      ],
+      "correct_candidates": [
+        {
+          "token": "▁LED",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        },
+        {
+          "token": "LED",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        },
+        {
+          "token": "▁led",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        },
+        {
+          "token": "led",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        }
+      ],
+      "correct_present": false
+    },
+    {
+      "word_index": 29,
+      "wrong_word": "fifty",
+      "frames": [
+        129,
+        133
+      ],
+      "time_s": [
+        10.32,
+        10.64
+      ],
+      "peak_frame": 129,
+      "top5_at_peak": [
+        {
+          "token": "▁fi",
+          "prob": 0.9989
+        },
+        {
+          "token": "▁six",
+          "prob": 0.0003
+        },
+        {
+          "token": "▁F",
+          "prob": 0.0002
+        },
+        {
+          "token": "▁th",
+          "prob": 0.0001
+        },
+        {
+          "token": "<blk>",
+          "prob": 0.0
+        }
+      ],
+      "top5_by_span_max": [
+        {
+          "token": "▁fi",
+          "max_prob": 0.9989
+        },
+        {
+          "token": "ft",
+          "max_prob": 0.9979
+        },
+        {
+          "token": "y",
+          "max_prob": 0.9902
+        },
+        {
+          "token": "<blk>",
+          "max_prob": 0.3084
+        },
+        {
+          "token": "te",
+          "max_prob": 0.0057
+        }
+      ],
+      "correct_candidates": [
+        {
+          "token": "▁50",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        },
+        {
+          "token": "50",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        }
+      ],
+      "correct_present": false
+    },
+    {
+      "word_index": 30,
+      "wrong_word": "word",
+      "frames": [
+        133,
+        138
+      ],
+      "time_s": [
+        10.64,
+        11.04
+      ],
+      "peak_frame": 133,
+      "top5_at_peak": [
+        {
+          "token": "▁word",
+          "prob": 0.6261
+        },
+        {
+          "token": "▁war",
+          "prob": 0.2421
+        },
+        {
+          "token": "▁wa",
+          "prob": 0.04
+        },
+        {
+          "token": "▁world",
+          "prob": 0.0305
+        },
+        {
+          "token": "▁W",
+          "prob": 0.01
+        }
+      ],
+      "top5_by_span_max": [
+        {
+          "token": "<blk>",
+          "max_prob": 0.9484
+        },
+        {
+          "token": "▁word",
+          "max_prob": 0.6261
+        },
+        {
+          "token": "▁war",
+          "max_prob": 0.2421
+        },
+        {
+          "token": "▁lo",
+          "max_prob": 0.1544
+        },
+        {
+          "token": "d",
+          "max_prob": 0.1462
+        }
+      ],
+      "correct_candidates": [
+        {
+          "token": "▁watt",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        },
+        {
+          "token": "watt",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        },
+        {
+          "token": "▁W",
+          "in_vocab": true,
+          "max_prob_over_span": 0.01
+        },
+        {
+          "token": "W",
+          "in_vocab": true,
+          "max_prob_over_span": 0.0
+        }
+      ],
+      "correct_present": true
+    },
+    {
+      "word_index": 50,
+      "wrong_word": "U",
+      "frames": [
+        191,
+        194
+      ],
+      "time_s": [
+        15.28,
+        15.52
+      ],
+      "peak_frame": 191,
+      "top5_at_peak": [
+        {
+          "token": "▁U",
+          "prob": 0.984
+        },
+        {
+          "token": "▁EU",
+          "prob": 0.0057
+        },
+        {
+          "token": "▁E",
+          "prob": 0.0017
+        },
+        {
+          "token": "▁",
+          "prob": 0.0016
+        },
+        {
+          "token": "<blk>",
+          "prob": 0.0012
+        }
+      ],
+      "top5_by_span_max": [
+        {
+          "token": "▁U",
+          "max_prob": 0.984
+        },
+        {
+          "token": "<blk>",
+          "max_prob": 0.9477
+        },
+        {
+          "token": ".",
+          "max_prob": 0.0714
+        },
+        {
+          "token": "'",
+          "max_prob": 0.0061
+        },
+        {
+          "token": ",",
+          "max_prob": 0.006
+        }
+      ],
+      "correct_candidates": [
+        {
+          "token": "▁UI",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        },
+        {
+          "token": "UI",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        },
+        {
+          "token": "▁ui",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        },
+        {
+          "token": "ui",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        }
+      ],
+      "correct_present": false
+    },
+    {
+      "word_index": 51,
+      "wrong_word": "eyes",
+      "frames": [
+        194,
+        198
+      ],
+      "time_s": [
+        15.52,
+        15.84
+      ],
+      "peak_frame": 194,
+      "top5_at_peak": [
+        {
+          "token": "▁eye",
+          "prob": 0.6347
+        },
+        {
+          "token": "I",
+          "prob": 0.2725
+        },
+        {
+          "token": "▁I",
+          "prob": 0.0487
+        },
+        {
+          "token": "Y",
+          "prob": 0.0079
+        },
+        {
+          "token": "<blk>",
+          "prob": 0.007
+        }
+      ],
+      "top5_by_span_max": [
+        {
+          "token": "<blk>",
+          "max_prob": 0.9426
+        },
+        {
+          "token": "s",
+          "max_prob": 0.9299
+        },
+        {
+          "token": "▁eye",
+          "max_prob": 0.6347
+        },
+        {
+          "token": ",",
+          "max_prob": 0.2987
+        },
+        {
+          "token": "I",
+          "max_prob": 0.2725
+        }
+      ],
+      "correct_candidates": [
+        {
+          "token": "▁UIs",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        },
+        {
+          "token": "UIs",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        }
+      ],
+      "correct_present": false
+    },
+    {
+      "word_index": 103,
+      "wrong_word": "media",
+      "frames": [
+        359,
+        364
+      ],
+      "time_s": [
+        28.72,
+        29.12
+      ],
+      "peak_frame": 359,
+      "top5_at_peak": [
+        {
+          "token": "▁me",
+          "prob": 0.8598
+        },
+        {
+          "token": "▁M",
+          "prob": 0.1216
+        },
+        {
+          "token": "m",
+          "prob": 0.0026
+        },
+        {
+          "token": "M",
+          "prob": 0.0024
+        },
+        {
+          "token": "▁im",
+          "prob": 0.0018
+        }
+      ],
+      "top5_by_span_max": [
+        {
+          "token": "ia",
+          "max_prob": 0.9565
+        },
+        {
+          "token": "▁me",
+          "max_prob": 0.8598
+        },
+        {
+          "token": "d",
+          "max_prob": 0.841
+        },
+        {
+          "token": "<blk>",
+          "max_prob": 0.8205
+        },
+        {
+          "token": "ed",
+          "max_prob": 0.1243
+        }
+      ],
+      "correct_candidates": [
+        {
+          "token": "▁Media",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        },
+        {
+          "token": "Media",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        },
+        {
+          "token": "▁media",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        }
+      ],
+      "correct_present": false
+    },
+    {
+      "word_index": 105,
+      "wrong_word": "pentonic",
+      "frames": [
+        367,
+        374
+      ],
+      "time_s": [
+        29.36,
+        29.92
+      ],
+      "peak_frame": 372,
+      "top5_at_peak": [
+        {
+          "token": "ic",
+          "prob": 0.9901
+        },
+        {
+          "token": "c",
+          "prob": 0.0022
+        },
+        {
+          "token": ",",
+          "prob": 0.0009
+        },
+        {
+          "token": "<blk>",
+          "prob": 0.0009
+        },
+        {
+          "token": "tic",
+          "prob": 0.0008
+        }
+      ],
+      "top5_by_span_max": [
+        {
+          "token": "ic",
+          "max_prob": 0.9901
+        },
+        {
+          "token": "on",
+          "max_prob": 0.9686
+        },
+        {
+          "token": "<blk>",
+          "max_prob": 0.7995
+        },
+        {
+          "token": "▁p",
+          "max_prob": 0.7648
+        },
+        {
+          "token": "ent",
+          "max_prob": 0.4591
+        }
+      ],
+      "correct_candidates": [
+        {
+          "token": "▁Pentonic",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        },
+        {
+          "token": "Pentonic",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        },
+        {
+          "token": "▁pentonic",
+          "in_vocab": false,
+          "max_prob_over_span": 0.0
+        }
+      ],
+      "correct_present": false
+    }
+  ],
+  "note": "correct_present = some candidate token has max prob >= 0.01 somewhere in the wrong word's span"
+}
