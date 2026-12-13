@@ -37,6 +37,23 @@ class TestEvidenceGate(unittest.TestCase):
         self.assertEqual(u.committed_text, "one two three four")
         self.assertEqual(u.new_committed_text, "one two three four")
 
+    def test_single_word_agreement_never_commits(self):
+        g = EvidenceGate(hold_words=0)
+        g.update("garbage one two")
+        u = g.update("garbage three four five")
+        self.assertEqual(u.new_committed_text, "")
+        self.assertEqual(g.committed_text, "")
+
+    def test_finalize_divergence_keeps_committed(self):
+        g = EvidenceGate(hold_words=0)
+        g.update("a b c d")
+        g.update("a b c d e")  # commits a b c d (agree=4)
+        self.assertEqual(g.committed_text, "a b c d")
+        u = g.finalize("x y z")
+        self.assertEqual(u.new_committed_text, "")
+        self.assertEqual(g.committed_text, "a b c d")
+        self.assertEqual(u.provisional_text, "x y z")
+
     def test_empty_hypothesis(self):
         g = EvidenceGate()
         u = g.update("")

@@ -1,0 +1,101 @@
+{
+  "model": "openai/whisper-tiny",
+  "horizons_enc_frames": [
+    "0",
+    "25",
+    "50",
+    "100",
+    "250",
+    "None"
+  ],
+  "evidence_status": "MEASURED-LOCAL (VM, 1 thread)",
+  "peak_rss_mb": 495.4,
+  "summary_wer": {
+    "0": {
+      "n": 2,
+      "wer": 0.1228
+    },
+    "25": {
+      "n": 2,
+      "wer": 0.1228
+    },
+    "50": {
+      "n": 2,
+      "wer": 0.1228
+    },
+    "100": {
+      "n": 2,
+      "wer": 0.1228
+    },
+    "250": {
+      "n": 2,
+      "wer": 0.1228
+    },
+    "None": {
+      "n": 2,
+      "wer": 0.1228
+    }
+  },
+  "rows": [
+    {
+      "id": "0001_40631389_215_58_229_71",
+      "ref": "ahh because i love everything aah while doing gardening its a it is a pleasant place where i sit and think about the people and whatever it may be it is a pleasant place where i sit and i usually used to talk with mother family or whatever it may be",
+      "mel_frames": 1414,
+      "enc_s": 24.8,
+      "0": {
+        "hyp": "Because I love everything while doing gardening. It is a pleasant place where I sit and think about the people and water it may be. So it is a pleasant place where I sit and I usually used to talk with mother, family or water it may be.",
+        "enc_mean_rel_vs_full": 0.0
+      },
+      "25": {
+        "hyp": "Because I love everything while doing gardening. It is a pleasant place where I sit and think about the people and water it may be. So it is a pleasant place where I sit and I usually used to talk with mother, family or water it may be.",
+        "enc_mean_rel_vs_full": 0.0
+      },
+      "50": {
+        "hyp": "Because I love everything while doing gardening. It is a pleasant place where I sit and think about the people and water it may be. So it is a pleasant place where I sit and I usually used to talk with mother, family or water it may be.",
+        "enc_mean_rel_vs_full": 0.0
+      },
+      "100": {
+        "hyp": "Because I love everything while doing gardening. It is a pleasant place where I sit and think about the people and water it may be. So it is a pleasant place where I sit and I usually used to talk with mother, family or water it may be.",
+        "enc_mean_rel_vs_full": 0.0
+      },
+      "250": {
+        "hyp": "Because I love everything while doing gardening. It is a pleasant place where I sit and think about the people and water it may be. So it is a pleasant place where I sit and I usually used to talk with mother, family or water it may be.",
+        "enc_mean_rel_vs_full": 0.0
+      },
+      "None": {
+        "hyp": "Because I love everything while doing gardening. It is a pleasant place where I sit and think about the people and water it may be. So it is a pleasant place where I sit and I usually used to talk with mother, family or water it may be.",
+        "enc_mean_rel_vs_full": 0.0
+      }
+    },
+    {
+      "id": "0002_92853068_158_97_161_7",
+      "ref": "i feel more positive and refreshed",
+      "mel_frames": 274,
+      "enc_s": 4.6,
+      "0": {
+        "hyp": "I feel more positive and refreshed.",
+        "enc_mean_rel_vs_full": 0.0
+      },
+      "25": {
+        "hyp": "I feel more positive and refreshed.",
+        "enc_mean_rel_vs_full": 0.0
+      },
+      "50": {
+        "hyp": "I feel more positive and refreshed.",
+        "enc_mean_rel_vs_full": 0.0
+      },
+      "100": {
+        "hyp": "I feel more positive and refreshed.",
+        "enc_mean_rel_vs_full": 0.0
+      },
+      "250": {
+        "hyp": "I feel more positive and refreshed.",
+        "enc_mean_rel_vs_full": 0.0
+      },
+      "None": {
+        "hyp": "I feel more positive and refreshed.",
+        "enc_mean_rel_vs_full": 0.0
+      }
+    }
+  ]
+}

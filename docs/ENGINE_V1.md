@@ -30,11 +30,13 @@ Demo: `python scripts/run_demo.py --route indic|transducer|zipformer2 --wav ...`
 | Zipformer-Transducer B | `native_streaming` | Yes (sherpa) | Monsoon 14.1 s | 0.038 | after 2.9 s fed | 0 |
 | Zipformer2-CTC A | `native_streaming` | Yes (sherpa) | MUCS 8 s | 0.060 | after 1.6 s fed | 0 |
 
-\* Windowed-prefix hyps at 2–4 s are unstable fragments, so the agreement
-gate commits nothing until hypotheses stabilize. Known v1 weakness; fixes to
-try: minimum prefix duration before gating, 3-hypothesis agreement, larger
-`hold_words`. Final windowed transcript still equals offline-quality text
-(prefix re-decode at finalize).
+\* Windowed-prefix hyps at 2–4 s are unstable fragments. Gate hardened after
+a live bug (two fragments spuriously agreed on one garbage word and committed
+it): now `min_prefix_s=3` before first decode and `min_agree_words=3` before
+any commit, and finalize never appends a divergent hyp onto committed text.
+On MUCS clip 0000 commits still land at finalize (intermediate prefix hyps
+oscillate), but committed text is never polluted. Try next: 3-hyp agreement,
+larger `hold_words`.
 
 ## Emission gate (`frost/emission.py`, unit-tested pure logic)
 

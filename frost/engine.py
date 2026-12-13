@@ -156,7 +156,9 @@ class _WindowedSession(_BaseSession):
         self._rec = rec
         self._chunks: list = []
         self._samples_seen = 0
-        self._next_decode_at = int(engine.step_s * 16000)
+        # Don't gate on ultra-short prefixes: their decodes are unstable
+        # fragments that poison agreement. First decode at min_prefix_s.
+        self._next_decode_at = int(max(engine.step_s, engine.min_prefix_s) * 16000)
         self._replayed_s = 0.0
         self._last_hyp = ""
 
@@ -205,23 +207,26 @@ class FrostASR:
     """Engine factory. Construction loads the sherpa model immediately."""
 
     def __init__(self, *, kind: str, recognizer: Any, step_s: float = 2.0,
-                 hold_words: int = 2, limitations: list[str] | None = None) -> None:
+                 hold_words: int = 2, min_prefix_s: float = 0.0,
+                 limitations: list[str] | None = None) -> None:
         self.kind = kind
         self._rec = recognizer
         self.step_s = step_s
         self.hold_words = hold_words
+        self.min_prefix_s = min_prefix_s
         self.limitations = limitations or []
 
     # -- constructors ---------------------------------------------------
     @classmethod
     def from_sherpa_indic(cls, model: str, tokens: str, threads: int = 1,
-                          step_s: float = 2.0, hold_words: int = 2) -> "FrostASR":
+                          step_s: float = 2.0, hold_words: int = 2,
+                          min_prefix_s: float = 3.0) -> "FrostASR":
         _, sherpa_onnx = _require_deps()
         rec = sherpa_onnx.OfflineRecognizer.from_nemo_ctc(
             model=model, tokens=tokens, num_threads=threads,
             decoding_method="greedy_search", provider="cpu")
         return cls(kind="indic-offline-windowed", recognizer=rec, step_s=step_s,
-                   hold_words=hold_words,
+                   hold_words=hold_words, min_prefix_s=min_prefix_s,
                    limitations=["blackbox_window: growing-prefix re-decode, NOT encode-once",
                                 "per_feature utterance normalisation inside offline export"])
 

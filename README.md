@@ -17,8 +17,10 @@ IndicConformer offline RTF is only 0.09@1 thread but naive chunking collapses
 WER 49%→84% (MUCS×20); Whisper-base deepest-layer history changes >1% for
 96.8% of positions after one 320 ms append — sparse repair at strict ε is
 falsified for that class. Indic per-layer density + normalisation ablation
-remain BLOCKED pending the gated `.nemo` on Kaggle. Next gate is a WER-level
-stale-horizon test before any reflow engine is built.
+remain BLOCKED pending the gated `.nemo` on Kaggle. A Whisper-tiny
+stale-horizon test (Monsoon×10) shows horizon-limited repair survives at
+H=2 s (WER +3% rel vs offline) while H=0 collapses — bounded-horizon tail
+repair is the Phase-3 design; a per-layer implementation is not yet built.
 
 Evidence labels used everywhere: `MEASURED-LOCAL` (reproduced here),
 `PRIOR-MEASURED` (earlier VM session reports, not yet re-run),

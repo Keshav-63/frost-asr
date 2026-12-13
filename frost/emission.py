@@ -31,10 +31,11 @@ class GateUpdate:
 class EvidenceGate:
     """Commit words only from agreed prefixes, minus a held-back tail."""
 
-    def __init__(self, hold_words: int = 2) -> None:
-        if hold_words < 0:
-            raise ValueError("hold_words must be >= 0")
+    def __init__(self, hold_words: int = 2, min_agree_words: int = 3) -> None:
+        if hold_words < 0 or min_agree_words < 1:
+            raise ValueError("hold_words must be >= 0 and min_agree_words >= 1")
         self.hold_words = hold_words
+        self.min_agree_words = min_agree_words
         self._committed: list[str] = []
         self._prev_words: list[str] = []
 
@@ -47,7 +48,9 @@ class EvidenceGate:
         agree = _common_prefix(words, self._prev_words)
         self._prev_words = words
         delta = ""
-        if agree >= len(self._committed):
+        # Require a minimum agreed prefix: short fragment hypotheses can
+        # spuriously agree on a word or two and must never commit.
+        if agree >= max(len(self._committed), self.min_agree_words):
             commit_upto = max(len(self._committed), min(agree, len(words) - self.hold_words))
             if commit_upto > len(self._committed):
                 delta_words = words[len(self._committed):commit_upto]
@@ -60,12 +63,13 @@ class EvidenceGate:
         return GateUpdate(delta, self.committed_text, provisional)
 
     def finalize(self, hyp_text: str) -> GateUpdate:
-        """Commit everything remaining in the final hypothesis."""
+        """Commit the remaining tail if the final hypothesis extends the
+        committed prefix; on divergence keep committed text untouched and
+        surface the full final hypothesis as provisional."""
         words = hyp_text.split()
+        self._prev_words = words
         if words[:len(self._committed)] == self._committed:
             delta_words = words[len(self._committed):]
-        else:
-            delta_words = words
-        self._committed = self._committed + delta_words
-        self._prev_words = words
-        return GateUpdate(" ".join(delta_words), self.committed_text, "")
+            self._committed = self._committed + delta_words
+            return GateUpdate(" ".join(delta_words), self.committed_text, "")
+        return GateUpdate("", self.committed_text, hyp_text.strip())

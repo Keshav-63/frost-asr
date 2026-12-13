@@ -98,7 +98,7 @@ control needs the streaming/chunked encoder API, deferred.
 | Criterion | IndicConformer | Whisper-base (proxy) |
 |---|---|---|
 | Dense change >80% @ε=1% | UNKNOWN (blocked) | **FIRES (96.8%)** |
-| Stale-cache WER collapse | naive proxy collapses (+71% rel @2 s) | untested at WER level |
+| Stale-cache WER collapse | naive proxy collapses (+71% rel @2 s) | **H=0 collapses (75% WER); H=100 (2 s) within +3% rel — see §6** |
 | Offline RTF ≥1 | does not fire (0.09) | encoder-only probe 2.4 s/utt fwd — not a system RTF |
 | Normalisation substitution | UNKNOWN (blocked, `per_feature`) | n/a (fixed mel) |
 
@@ -111,11 +111,41 @@ The gated adaptation track (cache-aware fine-tune per
 `RESEARCH_NEMO_INDIC_STREAMING.md`) is now the leading path to usable Hindi
 streaming; frozen work continues only behind the Phase-3 WER-level gate.
 
+## 6. Stale-horizon WER test — Whisper-tiny (added after first verdict)
+
+`experiments/stale_horizon_whisper.py` (Monsoon, 10 valid utts, greedy decode,
+1 thread, peak RSS 561 MB). Encoder outputs from growing prefixes are
+assembled with positions older than horizon H frozen; the decoder then
+generates from the assembled output. (Assembly bug found+fixed during smoke:
+initial version silently unfroze the prefix — `scripts/debug_stale.py`
+records the before/after; results above are from the fixed assembly.)
+
+| H (enc frames / seconds) | WER | vs offline |
+|---|---|---|
+| 0 (freeze at first touch) | 0.7542 | collapse (early-EOS truncations) |
+| 25 (0.5 s) | 0.2288 | +74% rel |
+| 50 (1 s) | 0.1653 | +26% rel |
+| **100 (2 s)** | **0.1356** | **+3% rel — inside gate** |
+| 250 (5 s) | 0.1695 | non-monotonic small-n flips |
+| None (offline) | 0.1314 | reference |
+
+Interpretation: horizon-limited repair **survives at WER level** for
+Whisper-tiny at H≈2 s — the decoder tolerates far-field stale drift, and
+per-utterance encoder drift decreases monotonically with H (e.g. utt1
+mean-rel 0.205 → 0.029 → 0). Caveats: tiny (4 layers) not base (6) or Indic
+(17); greedy not beam; n=10; assembled states mix final-layer outputs from
+different prefix runs (a real engine must recompute the tail per-layer —
+Phase 3 build, cost unmeasured). H=250 non-monotonicity is small-n token
+flips, not a trend.
+
+Updated verdict: strict sparse repair dead; **bounded-horizon (≥2 s) tail
+repair is the surviving frozen hypothesis** and the Phase-3 engine design.
+
 ## Next experiments (priority order)
 
-1. Kaggle: Indic `.nemo` → per-layer density + normalisation ablation (val split).
-2. Whisper stale-horizon WER test: freeze encoder states older than H ∈ {1,2,5 s},
-   decode, vs offline — does far-field 4% drift hurt WER?
-3. Long-form sliding cost on `long10_hi.wav` (600 s-class): where windowed
-   baselines actually break down.
-4. True causal-mode density control via streaming encoder API (Candidate A).
+1. Whisper-base stale-horizon (limit 5, RSS-risk) or tiny×20 to firm up H curve.
+2. Kaggle: Indic `.nemo` → per-layer density + normalisation ablation (val split).
+3. Phase-3 engine: per-layer tail recompute (last 2 s) with frozen prefix
+   states; measure true compute saving vs prefix-redecode assembly simulation.
+4. Long-form sliding cost on `long10_hi.wav`: where windowed baselines break.
+5. True causal-mode density control via streaming encoder API (Candidate A).

@@ -35,6 +35,7 @@ def main() -> int:
     ap.add_argument("--threads", type=int, default=1)
     ap.add_argument("--chunk-ms", type=int, default=320)
     ap.add_argument("--step-s", type=float, default=2.0, help="indic windowed re-decode step")
+    ap.add_argument("--min-prefix-s", type=float, default=3.0, help="indic: first decode at this prefix length")
     ap.add_argument("--hold-words", type=int, default=2)
     ap.add_argument("--ref", default="")
     args = ap.parse_args()
@@ -46,7 +47,8 @@ def main() -> int:
 
     if args.route == "indic":
         engine = FrostASR.from_sherpa_indic(args.model, args.tokens, threads=args.threads,
-                                            step_s=args.step_s, hold_words=args.hold_words)
+                                            step_s=args.step_s, hold_words=args.hold_words,
+                                            min_prefix_s=args.min_prefix_s)
     elif args.route == "transducer":
         engine = FrostASR.from_sherpa_transducer(args.tokens, args.encoder, args.decoder,
                                                  args.joiner, threads=args.threads,
