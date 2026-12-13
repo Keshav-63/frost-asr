@@ -27,23 +27,48 @@ from frost.types import StreamMetrics, TokenEvent
 
 HINDI_OFFSET = 1536
 BLANK257 = 256
+HINDI_CLASS_SLICE = tuple(range(1536, 1792)) + (5632,)
+EN_OFFSET = 0
+EN_BLANK_LOCAL = 1024
+EN_CLASS_SLICE = tuple(range(1025))
 
 
-def collapse_ids(ids257: list[int], tokens: list[str]) -> str:
-    """CTC-collapse 257-class ids (0..255 tokens, 256 blank) to text."""
+def enc_frame_s(subsampling: int) -> float:
+    return subsampling * 0.01
+
+
+def samples_per_enc_frame(subsampling: int) -> int:
+    return 160 * subsampling
+
+
+def enc_frames(seconds: float, subsampling: int) -> int:
+    return int(seconds / enc_frame_s(subsampling))
+
+
+def collapse_ids(ids257: list[int], tokens: list[str], *, offset: int = HINDI_OFFSET,
+                 blank: int = BLANK257) -> str:
+    """CTC-collapse local ids (0..N-2 tokens, N-1 blank) to text."""
     pieces, prev = [], None
     for i in ids257:
-        if i != prev and i != BLANK257:
-            pieces.append(tokens[HINDI_OFFSET + i])
+        if i != prev and i != blank:
+            pieces.append(tokens[offset + i])
         prev = i
     return "".join(pieces).replace("▁", " ").strip()
 
 
-def _load_frontend_tensors(nemo_path: str):
+def _load_frontend_tensors(nemo_path: str | None = None, frontend_path: str | None = None):
+    import torch
+
+    if frontend_path is not None:
+        sd = torch.load(frontend_path, map_location="cpu", weights_only=True)
+        fb = sd["preprocessor.featurizer.fb"].float().clone()
+        win = sd["preprocessor.featurizer.window"].float().clone()
+        del sd
+        return fb, win
+    if nemo_path is None:
+        raise ValueError("exactly one of nemo_path / frontend_path required")
     import tarfile
     import tempfile
-
-    import torch
 
     with tempfile.TemporaryDirectory() as td:
         ckpt = Path(td) / "model_weights.ckpt"
@@ -66,7 +91,8 @@ def _load_frontend_tensors(nemo_path: str):
 _RESOURCE_CACHE: dict = {}
 
 
-def _shared_resources(onnx_path: str, nemo_path: str, tokens_path: str, threads: int):
+def _shared_resources(onnx_path: str, nemo_path: str | None, tokens_path: str, threads: int = 1,
+                      *, frontend_path: str | None = None):
     """Process-wide cache for frontend tensors + ORT session + tokens.
 
     Session creation previously re-extracted the 523 MB .nemo frontend
@@ -74,11 +100,13 @@ def _shared_resources(onnx_path: str, nemo_path: str, tokens_path: str, threads:
     benches creating a session per clip. Resources are read-only during
     inference (ORT sess.run is thread-safe), so sharing is safe.
     """
-    key = (onnx_path, nemo_path, tokens_path, threads)
+    if (nemo_path is None) == (frontend_path is None):
+        raise ValueError("exactly one of nemo_path / frontend_path required")
+    key = (onnx_path, "pt" if frontend_path else "nemo", frontend_path or nemo_path, tokens_path, threads)
     if key not in _RESOURCE_CACHE:
         import onnxruntime as ort
 
-        fb, win = _load_frontend_tensors(nemo_path)
+        fb, win = _load_frontend_tensors(nemo_path=nemo_path, frontend_path=frontend_path)
         so = ort.SessionOptions()
         so.intra_op_num_threads = threads
         so.inter_op_num_threads = 1
@@ -92,10 +120,13 @@ def _shared_resources(onnx_path: str, nemo_path: str, tokens_path: str, threads:
 class ContextWindowSession:
     mode = "context_window"
 
-    def __init__(self, *, onnx_path: str, nemo_path: str, tokens_path: str,
+    def __init__(self, *, onnx_path: str, nemo_path: str | None = None, tokens_path: str,
                  window_s: float = 12.0, step_s: float = 2.0,
                  left_s: float = 2.0, right_s: float = 2.0,
-                 norm_mode: str = "window", threads: int = 1) -> None:
+                 norm_mode: str = "window", threads: int = 1,
+                 frontend_path: str | None = None, offset: int = HINDI_OFFSET,
+                 blank_local: int = BLANK257, class_slice=None,
+                 subsampling: int = 4) -> None:
         import numpy as np
         import onnxruntime as ort
         import torch
@@ -106,11 +137,25 @@ class ContextWindowSession:
         from frost.nemo_conformer import mel_frontend
 
         self._mel_frontend = mel_frontend
+        if class_slice is None:
+            class_slice = HINDI_CLASS_SLICE
+        if subsampling <= 0 or blank_local != len(class_slice) - 1:
+            raise ValueError("blank_local must be last index of class_slice; subsampling must be > 0")
+        if int(step_s * 16000) % samples_per_enc_frame(subsampling) or \
+                int(window_s * 16000) % samples_per_enc_frame(subsampling):
+            raise ValueError("window_s/step_s must align to the encoder frame grid "
+                             "(multiples of frame_s seconds)")
+        self.offset = offset
+        self.blank_local = blank_local
+        self._class_idx = list(class_slice)
+        self.subsampling = subsampling
+        self.frame_s = enc_frame_s(subsampling)
+        self.samples_per_frame = samples_per_enc_frame(subsampling)
         self._fb, self._win, self._sess, self._tokens = _shared_resources(
-            onnx_path, nemo_path, tokens_path, threads)
+            onnx_path, nemo_path, tokens_path, threads, frontend_path=frontend_path)
         self.window_s, self.step_s = window_s, step_s
-        self.left_enc = int(left_s / 0.04)
-        self.right_enc = int(right_s / 0.04)
+        self.left_enc = enc_frames(left_s, subsampling)
+        self.right_enc = enc_frames(right_s, subsampling)
         self.norm_mode = norm_mode
         self._chunks: list = []
         self._samples_seen = 0
@@ -128,7 +173,7 @@ class ContextWindowSession:
 
     # -- internals --------------------------------------------------------
     def _window_ids(self, start_sample: int, end_sample: int) -> list[int]:
-        """Decode waveform segment -> Hindi-masked argmax ids (257-class)."""
+        """Decode waveform segment -> class-sliced argmax ids (local indices)."""
         np, torch = self._np, self._torch
         seg = np.concatenate(self._chunks)[start_sample:end_sample]
         self._replayed_s += len(seg) / 16000.0
@@ -152,8 +197,8 @@ class ContextWindowSession:
         outs = self._sess.run(None, feed)
         logprobs = max((o for o in outs if isinstance(o, np.ndarray) and o.dtype.kind == "f"),
                        key=lambda o: o.size)[0]
-        hindi = logprobs[:, list(range(1536, 1792)) + [5632]]
-        return hindi.argmax(-1).tolist()
+        sliced = logprobs[:, self._class_idx]
+        return sliced.argmax(-1).tolist()
 
     def _decode_window(self, start_sample: int, final: bool) -> list[TokenEvent]:
         """Decode one grid window [start, start+window) and commit its zone.
@@ -167,7 +212,7 @@ class ContextWindowSession:
         end_sample = min(start_sample + win_samples, self._samples_seen)
         ids = self._window_ids(start_sample, end_sample)
         self._last_ids = ids
-        start_enc = start_sample // 640  # 4 mel frames * 160 samples
+        start_enc = start_sample // self.samples_per_frame
         self._last_start_enc = start_enc
         events: list[TokenEvent] = []
         now = time.perf_counter() - self._t0
@@ -177,7 +222,8 @@ class ContextWindowSession:
             for g in range(lo, min(hi, start_enc + len(ids))):
                 self._committed_ids.append(ids[g - start_enc])
             self._next_frame = max(self._next_frame, min(hi, start_enc + len(ids)))
-            new_text = collapse_ids(self._committed_ids, self._tokens)
+            new_text = collapse_ids(self._committed_ids, self._tokens,
+                                    offset=self.offset, blank=self.blank_local)
             if new_text != self._committed_text:
                 delta = new_text[len(self._committed_text):] if new_text.startswith(self._committed_text) else new_text
                 self._committed_text = new_text
@@ -209,7 +255,8 @@ class ContextWindowSession:
             start_enc = self._last_start_enc
             tail = self._last_ids[self._next_frame - start_enc:] if self._next_frame >= start_enc else self._last_ids
             prov_ids = self._committed_ids + list(tail)
-            prov_text = collapse_ids(prov_ids, self._tokens)
+            prov_text = collapse_ids(prov_ids, self._tokens,
+                                     offset=self.offset, blank=self.blank_local)
             if prov_text and prov_text != self._committed_text:
                 now = time.perf_counter() - self._t0
                 events.append(TokenEvent(token_id="words", text=prov_text[len(self._committed_text):]
@@ -232,7 +279,8 @@ class ContextWindowSession:
             "native_streaming_supported": False,
             "replayed_audio_s": self._replayed_s,
             "window_s": self.window_s, "step_s": self.step_s,
-            "left_s": self.left_enc * 0.04, "right_s": self.right_enc * 0.04,
+            "left_s": self.left_enc * self.frame_s, "right_s": self.right_enc * self.frame_s,
+            "subsampling": self.subsampling, "frame_s": self.frame_s, "offset": self.offset,
             "limitations": ["context_window: bounded-window re-decode, NOT encode-once",
                             "commit latency ~= right_s + step_s + window decode"],
         }

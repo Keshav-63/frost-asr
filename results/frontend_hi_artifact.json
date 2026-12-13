@@ -1,0 +1,14 @@
+{
+  "artifact_path": "/home/keshav/stt-research/models/frontend_hi.pt",
+  "artifact_sha256": "42abd24dcfd94591f818d9763b8df379476c46c5660b3757144003cd39136ee9",
+  "source_nemo_sha256": "7cad1308751a56aed1fda1f30c9078077b1906a2e04454f92128d327561d9008",
+  "fb_shape": [
+    1,
+    80,
+    257
+  ],
+  "window_shape": [
+    400
+  ],
+  "equal_after_reload": true
+}

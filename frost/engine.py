@@ -289,7 +289,10 @@ class FrostASR:
     def from_indic_context_window(cls, onnx_path: str, nemo_path: str, tokens_path: str,
                                   window_s: float = 12.0, step_s: float = 2.0,
                                   left_s: float = 2.0, right_s: float = 2.0,
-                                  norm_mode: str = "window", threads: int = 1) -> "FrostASR":
+                                  norm_mode: str = "window", threads: int = 1,
+                                  frontend_path: str = None, offset: int = 1536,
+                                  blank_local: int = 256, class_slice=None,
+                                  subsampling: int = 4) -> "FrostASR":
         """Context-window commit engine (buffered overlap-and-commit).
 
         No training, no stale state: the unchanged offline graph re-decodes
@@ -302,7 +305,9 @@ class FrostASR:
                    ctx_config=dict(onnx_path=onnx_path, nemo_path=nemo_path,
                                    tokens_path=tokens_path, window_s=window_s, step_s=step_s,
                                    left_s=left_s, right_s=right_s, norm_mode=norm_mode,
-                                   threads=threads))
+                                   threads=threads, frontend_path=frontend_path,
+                                   offset=offset, blank_local=blank_local,
+                                   class_slice=class_slice, subsampling=subsampling))
 
     @classmethod
     def from_indic_vad(cls, onnx_path: str, nemo_path: str, tokens_path: str,
@@ -341,7 +346,35 @@ class FrostASR:
                                    min_silence_s=min_silence_s, min_speech_s=min_speech_s,
                                    pad_s=pad_s, max_seg_s=max_seg_s))
 
+    @classmethod
+    def from_en_context_window(cls, onnx_path: str, frontend_path: str, tokens_path: str,
+                               window_s: float = 12.0, step_s: float = 2.0,
+                               left_s: float = 2.0, right_s: float = 2.0,
+                               norm_mode: str = "window", threads: int = 1) -> "FrostASR":
+        """English context-window session (frame-level ctxwin port).
+
+        Frontend tensors come from an extracted artifact (e.g. Hindi .nemo
+        fb/win — proven to reproduce the EN sherpa transcript exactly);
+        EN graph: subsampling x8 (80 ms frames), blank=1024 (last class),
+        offset 0 over the full 1025-class output. See P1 plan."""
+        from frost.context_engine import EN_BLANK_LOCAL, EN_CLASS_SLICE, EN_OFFSET
+
+        return cls(kind="en-context-window", recognizer=None, step_s=step_s,
+                   limitations=["context_window: window/step x compute, NOT encode-once",
+                                "commit latency ~= right_s + step_s + window decode"],
+                   ctx_config=dict(onnx_path=onnx_path, nemo_path=None,
+                                   frontend_path=frontend_path,
+                                   tokens_path=tokens_path, window_s=window_s, step_s=step_s,
+                                   left_s=left_s, right_s=right_s, norm_mode=norm_mode,
+                                   threads=threads, offset=EN_OFFSET,
+                                   blank_local=EN_BLANK_LOCAL,
+                                   class_slice=EN_CLASS_SLICE, subsampling=8))
+
     def create_session(self):
+        if self.kind == "en-context-window":
+            from frost.context_engine import ContextWindowSession
+
+            return ContextWindowSession(**self._ctx)
         if self.kind == "en-vad-segment":
             from frost.vad_engine import EnglishVadSegmentSession
 
