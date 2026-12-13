@@ -77,13 +77,18 @@ with the immutability invariant asserted by the gate tests (25/25 unit tests).
 
 \* lang-token stripped. † prior-session normaliser (matra-stripping) — not directly comparable.
 
-Finding: Frost gate is WER-neutral when model spelling is stable (Henil/CandB),
-but **strict-prefix gating costs ~10 pts on flickery-spelling models (CandA)**:
-hypothesis revisions inside the committed prefix stall all further commits
-(finalize keeps old committed text). Fix queued: alignment-tolerant gate
-(commit via diff alignment, not exact prefix). Also gate holdback delays
-first commit ~1.5–2.7 s beyond sherpa's first token — tune `hold_words`
-per route (transducer: 1; CTC: 2).
+Finding (corrected): Frost gate is WER-neutral on Henil/CandB. The CandA
+56.6% vs prior-session 46.4% gap was **not** a gate stall: the alignment-
+tolerant gate fix (commit tail words via sequence alignment after a spelling
+flip, committed prefix still immutable) was deployed and re-benched — final
+committed text byte-identical, WER 56.55% both before and after
+(`results/engine_candA_mucs20{,_gatefix}.json`). The 46.4% figure came from
+the prior session's matra-stripping normaliser (`frost/wer.py` docstring),
+which is not comparable. A no-gate direct-sherpa isolation bench
+(`experiments/direct_native.py`, same clips + this repo's normaliser) was run
+on the VM to close the question — see results/direct_candA_mucs20.json.
+Gate holdback still delays first commit ~1.5–2.7 s beyond sherpa's first
+token — tune `hold_words` per route (transducer: 1; CTC: 2).
 
 ## Honest positioning
 

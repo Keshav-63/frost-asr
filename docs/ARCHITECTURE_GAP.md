@@ -44,18 +44,20 @@ diff ≤0.06 in published tables = cache is exact.)
 
 1. **Context-window commit** (built, `frost/context_engine.py`): short clips ≈offline WER @RTF 0.09; long-form 19.1% @RTF 0.52 (W20/S4). Latency seconds.
 2. **Native streaming models** (built, engine v1): Henil (pure Hindi 20.3% smoke, RTF 0.033), Candidate-A Zipformer2 (Hinglish 46.4% MUCS, RTF 0.058). Sub-second, worse WER.
-3. **Speculative cascade** (designed, not built): draft (Henil/Zipformer) provisional + Indic verifier per segment with SELECT rule. Oracle headroom test first — on MUCS verifier ≈ draft WER, so selection (not replacement) is the only sane form. RTF_total ≈ 0.09–0.17 derived.
-4. **Mixed-context surgery (E1, queued):** stream shallow layers (chunk-capped), buffer deep layers. Ceiling: k=8 streamed ⇒ ≤1.84× saving vs window recompute; k≥12 needed for ≥3× but drift risk highest there. Conv compounding (15/layer) likely dominates the apparent depth effect — E1 disentangles attn vs conv truncation per layer range.
+3. **Speculative cascade** — **falsified on MUCS by oracle test** (`scripts/oracle_cascade.py`, MUCS×20): Henil draft 53.2%, Indic offline verifier 49.4%, per-utterance oracle selection only **47.2%** — 2.2 pts max headroom is below selector noise. Selection (not replacement) was the only sane form; even perfect selection isn't worth the second model.
+4. **Mixed-context surgery (E1, measured — falsified):** per-layer truncation on the validated replica (MUCS×5): deep-only attnR8 is least-bad (+9.7% rel WER, agree 0.919) but shallow attnR8 costs +42% rel (inverse of the stream-shallow hypothesis), and **every conv surgery (causal/trunc/DCC16/32) collapses WER to 90–100% at any layer range**. Conv right-reach compounding (15×17) dominates; no near-free truncation exists to schedule on. See PHASE1 §8.
 
 ## 5. What would actually close the gap (ranked by expected accuracy/compute)
 
 1. **Buffered/VAD hybrid** (agents' consensus #1): VAD segments commit (natural boundaries, silence = free right context), ctxwin partials inside long segments. Expected long-form WER ≈ segment-offline (11–16% reasoned) at replay ~2–3×.
 2. **Confidence-gated commitment** (Selective-Lookahead transplant): LA-2 ∧ entropy ∧ edge-guard, budget B=1–2. Published: matches static-best WER at ~1/3 median latency (AED system); CTC entropy aggregates beat max-prob ~2× for wrong-word detection (Laptev). First experiment = offline trace-replay diagnostic on MUCS (signal AUC for fixable tokens) — no harness rewrite needed.
 3. **History token merging** (quantization agent's only ≥1.28× measured trick): merge history frames harder than current (20%/layer history, 10% current in A-ToMe long-form config). CTC frame-budget risk (Indic ~1.3–1.7 frames/char) — probe with app-level mel pooling first.
-4. **Per-layer mixed context (E1→E5):** only if E1 shows shallow truncation is near-free.
+4. ~~Per-layer mixed context~~ — **E1 measured the opposite**: shallow truncation is the most damaging; conv surgery collapses everywhere. Dead (PHASE1 §8).
 
 ## 6. Explicitly dead ends (measured or published)
 
+- Per-layer mixed-context surgery (E1 measured: conv surgery collapses at any layer range; attn truncation worst in shallow layers; best deep-only R8 still +9.7% rel).
+- Draft+verifier cascade on MUCS (oracle headroom 2.2 pts — below selector noise).
 - Stale-state repair / selective refresh (density 100% deep; stale WER +20% rel @4 s).
 - Zero-shot cache-aware export masks (published mask-transfer: 5.1→29.5–92.7 WER).
 - Continual Transformers stacked (authors: exactness breaks; ≤4% compute at T=250).
@@ -64,8 +66,9 @@ diff ≤0.06 in published tables = cache is exact.)
 
 ## 7. Immediate experiment queue
 
-1. **E1 per-layer truncation** (`experiments/indic_layer_trunc.py`, ready): attn-right {0,8,32} × conv {causal, trunc, dcc16, dcc32} × layer ranges {all, <5, ≥12} → argmax agreement + WER. Decides M1 schedule feasibility.
-2. **Engine bench with/without Frost** (running): same clips via FrostASR sessions vs direct sherpa.
-3. **Oracle cascade test:** per-segment draft-vs-verifier oracle selection headroom on MUCS (go/no-go for cascade build).
+1. ~~E1 per-layer truncation~~ — **done, falsified** (PHASE1 §8). No schedule to build.
+2. ~~Engine bench with/without Frost~~ — **done** (CONTEXT_WINDOW §with-Frost): gate WER-neutral on stable models; CandA gap traced to prior-session normalizer, isolation bench (`experiments/direct_native.py`) run on VM.
+3. ~~Oracle cascade test~~ — **done, falsified**: 2.2 pts headroom (see §4.3).
 4. **Trace-replay confidence diagnostic:** entropy/LA signals vs fixable-token labels on cached window traces.
 5. **VAD+ctxwin hybrid prototype** on long10/MUCS-cont streams with boundary-WER attribution.
+6. **History token-merging probe:** app-level mel pooling on replica (CTC frame-budget risk measured before any engine work).

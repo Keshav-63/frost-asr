@@ -1,0 +1,502 @@
+[
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0000",
+    "text": "लिबर ऑफिस impress पर slide master और slide design के इस spoken tutorial में आपका स्वागत है",
+    "duration_s": 8.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0001",
+    "text": "इस tutorial में हम यह सीखेंगे कि slides के लिए backgrounds लेआउट कैसे लागू करें",
+    "duration_s": 7.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0002",
+    "text": "यहाँ हम अपने operating system के रूप में gnu/लिनक्स और लिबर ऑफिस suite version 334 का उपयोग कर रहे हैं",
+    "duration_s": 9.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0003",
+    "text": "background slide पर लागू किये गये सभी रंगों और प्रभावों को उद्घृत करता है जो विषयवस्तु के पीछे मौजूद हैं",
+    "duration_s": 8.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0004",
+    "text": "लिबर ऑफिस impress में कई background options हैं जो बेहतर प्रस्तुतियाँ बनाने में आपकी मदद करते हैं",
+    "duration_s": 6.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0005",
+    "text": "आप भी अपने खुद़ के custom backgrounds बना सकते हैं",
+    "duration_s": 4.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0006",
+    "text": "sampleimpress odp प्रस्तुति खोलें",
+    "duration_s": 6.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0007",
+    "text": "अपनी प्रस्तुति के लिए custom background बनाएँ",
+    "duration_s": 4.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0008",
+    "text": "हम इस background को प्रस्तुति की सभी slides में भी लागू करेंगे",
+    "duration_s": 5.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0009",
+    "text": "हम इस background को बनाने के लिए slide master option का इस्तेमाल करेंगे",
+    "duration_s": 5.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0010",
+    "text": "master slide पर किया गया कोई भी परिवर्तन प्रस्तुति के सभी slides के लिए लागू होता है",
+    "duration_s": 6.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0011",
+    "text": "main menu से view पर click करें master चुनें और slide master पर click करें",
+    "duration_s": 7.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0012",
+    "text": "master slide प्रदर्शित होती है",
+    "duration_s": 2.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0013",
+    "text": "ध्यान दें कि master view toolbar भी दिखाई देंता है आप इसका उपयोग master pages तैयार डिलीट और नाम परिवर्तन करने के लिए कर सकते हैं",
+    "duration_s": 10.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0014",
+    "text": "ध्यान दें कि वे दोनों slides अब दिखाई दे रही हैं",
+    "duration_s": 4.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0015",
+    "text": "यहाँ दो master pages हैं जिनका इस प्रस्तुति में उपयोग किया गया है",
+    "duration_s": 6.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0016",
+    "text": "tasks pane में master pages पर click करें",
+    "duration_s": 4.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0017",
+    "text": "field इस प्रस्तुति में इस्तेमाल किये master slides प्रदर्शित करता है",
+    "duration_s": 7.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0018",
+    "text": "master slide template जैसी है",
+    "duration_s": 3.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0019",
+    "text": "आप यहाँ formatting प्रिफरेंसेस set कर सकते हैं जो बाद में प्रस्तुति में सभी slides पर लागू किये जाते हैं",
+    "duration_s": 7.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0020",
+    "text": "पहले slides pane से slide 1 चुनें",
+    "duration_s": 5.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0021",
+    "text": "इस प्रस्तुति पर सफेद background लागू करें",
+    "duration_s": 4.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0022",
+    "text": "main menu से format पर click करें और page पर click करें",
+    "duration_s": 5.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0023",
+    "text": "page setup dialog box प्रदर्शित होता है",
+    "duration_s": 3.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0024",
+    "text": "background टैब पर click करें",
+    "duration_s": 3.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0025",
+    "text": "fill dropdown menu से bitmap option चुनें",
+    "duration_s": 6.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0026",
+    "text": "options की सूची से blank चुनें और ok click करें",
+    "duration_s": 5.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0027",
+    "text": "slide में अब सफेद background है",
+    "duration_s": 3.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0028",
+    "text": "ध्यान दें कि मौजूदा text color background के सामने बहुत अच्छी तरह से दिखाई नहीं दे रहा है",
+    "duration_s": 6.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0029",
+    "text": "हमेशा ऐसा रंग चुनें जो उसके background के सामने साफ़ दिखाई दे",
+    "duration_s": 5.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0030",
+    "text": "text का रंग काले में बदलें यह सफेद background के सामने text को स्पष्ट रूप से दिखाई देने लायक बनायेगा",
+    "duration_s": 9.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0031",
+    "text": "पहले text चुनें",
+    "duration_s": 3.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0032",
+    "text": "main menu से format पर click करें और character चुनें",
+    "duration_s": 4.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0033",
+    "text": "character dialog box प्रदर्शित होता है",
+    "duration_s": 3.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0034",
+    "text": "character dialog box से font effects टैब पर click करें",
+    "duration_s": 6.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0035",
+    "text": "font color dropdown से black चुनें",
+    "duration_s": 4.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0036",
+    "text": "ok पर click करें",
+    "duration_s": 3.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0037",
+    "text": "अब text काले रंग में है",
+    "duration_s": 3.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0038",
+    "text": "अब रंग को slide पर लागू करें",
+    "duration_s": 3.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0039",
+    "text": "context menu के लिए slide पर right click करें और slide और page setup पर click करें",
+    "duration_s": 6.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0040",
+    "text": "fill dropdown menu से color option चुनें blue 8 चुनें और ok पर click करें",
+    "duration_s": 9.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0041",
+    "text": "ध्यान दें कि जो हमने हल्का नीला रंग चुना है वह slide पर लागू हो गया है",
+    "duration_s": 6.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0042",
+    "text": "इस tutorial को रोकें और यह नियतकार्य करें एक नयी master slide तैयार करें और background के रूप में लालरंग लागू करें",
+    "duration_s": 10.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0043",
+    "text": "add सीखते हैं कि इस प्रस्तुति में अन्य डिजाइन एलिमेन्ट्स कैसे जोड़ें",
+    "duration_s": 5.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0044",
+    "text": "उदाहरणस्वरूप आप अपनी प्रस्तुति में एक logo जोड़ सकते हैं",
+    "duration_s": 4.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0045",
+    "text": "अपनी screen के नीचे basic shapes toolbar को देखें",
+    "duration_s": 5.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0046",
+    "text": "आप इसका उपयोग विभिन्न बुनियादी आकार बनाने के लिए कर सकते हैं जैसे वृत्त समचतुर्भुज squares आयत त्रिकोण और अंडाकार वृत्त",
+    "duration_s": 10.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0047",
+    "text": "slide के टाइटल क्षेत्र में एक आयत बनाएँ",
+    "duration_s": 5.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0048",
+    "text": "basic shapes toolbar से rectangle पर click करें",
+    "duration_s": 4.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0049",
+    "text": "अब टाइटल क्षेत्र में slide के ऊपर के बाएँ कोने पर cursor ले जाएँ",
+    "duration_s": 6.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0050",
+    "text": "आप capital i के साथ plus sign देखेंगे",
+    "duration_s": 5.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0051",
+    "text": "बायाँmouse button पकड़कर रखें और एक छोटा आयत बनाने के लिए drag करें",
+    "duration_s": 5.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0052",
+    "text": "अब mouse button छोड़ें",
+    "duration_s": 3.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0053",
+    "text": "आपने आयत बना लिया है",
+    "duration_s": 3.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0054",
+    "text": "आयत में आठ handles पर ध्यान दें",
+    "duration_s": 3.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0055",
+    "text": "handles या control प्वॉइन्ट्स छोटे नीले squares हैं जो चुनित object के स्लाइड्स पर दिखाई दे रहे हैं",
+    "duration_s": 8.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0056",
+    "text": "हम आयत के आकार को समायोजित करने के लिए इन control प्वॉइन्टस का उपयोग कर सकते हैं",
+    "duration_s": 5.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0057",
+    "text": "जैसे ही आप control point पर अपना cursor घुमाते हैं cursor एक doublesided arrow में परिवर्तित होता है",
+    "duration_s": 7.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0058",
+    "text": "यह दिशा इंगित करता है जिसमें control point moved आकार में हेरफेर करने के लिए स्थानांतरित किया जा सकता है",
+    "duration_s": 7.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0059",
+    "text": "इस आयत का विस्तार करें ताकि वह टाइटल area को पूरी तरह से ढ़क ले",
+    "duration_s": 8.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0060",
+    "text": "हम इन आकारों को भी format कर सकते हैं!",
+    "duration_s": 3.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0061",
+    "text": "context menu देखने के लिए आयत पर right click करें",
+    "duration_s": 4.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0062",
+    "text": "यहाँ आप आयत को बदलने के लिए विभिन्न options को चुन सकते हैं",
+    "duration_s": 5.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0063",
+    "text": "area पर click करें area dialog box प्रदर्शित होता है",
+    "duration_s": 6.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0064",
+    "text": "fill field में dropdown menu से color चुनें",
+    "duration_s": 5.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0065",
+    "text": "magenta 4 चुनें और ok पर click करें",
+    "duration_s": 4.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0066",
+    "text": "आयत का रंग बदल गया है",
+    "duration_s": 4.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0067",
+    "text": "आयत ने अब text को कवर कर दिया है",
+    "duration_s": 3.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0068",
+    "text": "text को दर्शनीय बनाने के लिए पहले आयत चुनें",
+    "duration_s": 4.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0069",
+    "text": "context menu खोलने के लिए अब right click करें",
+    "duration_s": 4.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0070",
+    "text": "arrange और फिर send to back पर click करें",
+    "duration_s": 4.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0071",
+    "text": "text पुनः दिखाई the रहा है",
+    "duration_s": 4.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0072",
+    "text": "यहाँ आयत text के पीछे चला गया है",
+    "duration_s": 3.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0073",
+    "text": "tasks pane में master पेज के preview पर click करें",
+    "duration_s": 5.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0074",
+    "text": "right click करें और apply to all slides चुनें",
+    "duration_s": 4.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0075",
+    "text": "close master view button पर क्लिक करके master view बंद करें",
+    "duration_s": 5.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0076",
+    "text": "अब master में the हुए formatting परिवर्तनों को प्रस्तुति के सभी slides में लागू कर दिया है",
+    "duration_s": 7.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0077",
+    "text": "ध्यान दें कि आयत भी सभी पेजेस में प्रदर्शित होता है",
+    "duration_s": 6.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0078",
+    "text": "अब slide की लेआउट को बदलना सीखते हैं",
+    "duration_s": 4.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0079",
+    "text": "लेआउट्स क्या हैं  लेआउट slide templates हैं जो प्लेसहोल्डर के साथ content की स्थिति के लिए पहले से ही formatted हैं",
+    "duration_s": 9.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0080",
+    "text": "slide लेआउट देखने के लिए दाएँ panel से layouts पर click करें",
+    "duration_s": 6.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0081",
+    "text": "impress में मौजूद लेआउट्स प्रदर्शित होते हैं",
+    "duration_s": 3.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0082",
+    "text": "लेआउट thumbnails देखें यह आपको लेआउट लागू करने के बाद slide कैसे दिखाई देगी है इसकी जानकारी देता है",
+    "duration_s": 9.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0083",
+    "text": "यहाँ टाइटल और twocolumns फॉर्मेट के साथ लेआउट्स हैं लेआउट जहाँ आप text तीन columns में रख सकते हैं आदि",
+    "duration_s": 8.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0084",
+    "text": "यहाँ रिक्तलेआउट भी हैं आप अपने slide में एक रिक्तलेआउट दे सकते हैं और फिर अपने खुद के लेआउट बना सकते हैं",
+    "duration_s": 8.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0085",
+    "text": "slide में लेआउट लागू करें",
+    "duration_s": 3.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0086",
+    "text": "potential alternatives slide चुनें और पूरा text डिलीट करें",
+    "duration_s": 8.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0087",
+    "text": "अब दायीँ ओर के लेआउट pane से title 2 content over content चुनें",
+    "duration_s": 8.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0088",
+    "text": "अब slide में the text boxes और टाइटल area हैं",
+    "duration_s": 5.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0089",
+    "text": "ध्यान दें कि जो आयत हमने master पेज का उपयोग करके प्रविष्ट किया था अब भी दिख रहा है",
+    "duration_s": 6.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0090",
+    "text": "यह आयत केवल master slide का उपयोग करके संपादित किया जा सकता है",
+    "duration_s": 5.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0091",
+    "text": "master slide में settings किसी भी formatting परिवर्तन या slides पर लागू लेआउट में override करता है",
+    "duration_s": 8.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0092",
+    "text": "अब इन boxes में content प्रविष्ट करें",
+    "duration_s": 4.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0093",
+    "text": "पहले text box में type करें : strategy 1 pro: low cost con: slow action",
+    "duration_s": 9.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0094",
+    "text": "दूसरे text box में type करें : strategy 2 con: high cost pro: fast action",
+    "duration_s": 12.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0095",
+    "text": "तीसरे text box में type करें : due to lack of funds strategy 1 is better",
+    "duration_s": 8.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0096",
+    "text": "आप इसी तरह लेआउट के प्रकार चुन सकते हैं जो आपकी प्रस्तुति के लिए सबसे अनुकूल है",
+    "duration_s": 6.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0097",
+    "text": "यहाँ यह tutorial समाप्त होता है इस tutorial में हमने सीखा कि slides के लिए backgrounds लेआउट्स कैसे लागू करें",
+    "duration_s": 9.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0098",
+    "text": "यहाँ आपके लिए एक नियतकार्य है",
+    "duration_s": 2.0
+  },
+  {
+    "id": "598753_406yMKxIdSDHRf8H_0099",
+    "text": "एक नयी master slide बनाएँ",
+    "duration_s": 3.0
+  }
+]

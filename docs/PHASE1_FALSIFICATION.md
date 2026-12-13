@@ -173,6 +173,34 @@ adaptation track (cache-aware chunk fine-tune on Kaggle, per prior
 streaming; the replica built here becomes its validation harness
 (frame-exact streaming checks vs `cache_aware_stream_step`).
 
+## 8. Per-layer truncation surgery (E1 — falsified)
+
+`experiments/indic_layer_trunc.py` on the validated replica (MUCS×5, fp32;
+base/offline WER 34.44%). Attention right-context truncated per layer range
+(`attnR{k}`, mask `attn_right=k` encoder frames) and depthwise-conv surgery
+(causal re-padding / centre-truncation / double-centre-chunk DCC16/32):
+
+| Config | argmax agree | WER | vs base |
+|---|---|---|---|
+| attnR0 all layers | 0.801 | 60.0% | +74% rel |
+| attnR8 all | 0.821 | 43.3% | +26% rel |
+| attnR32 all | 0.908 | 40.0% | +16% rel |
+| attnR8 shallow (<5) | 0.846 | 48.9% | +42% rel |
+| **attnR8 deep (≥12)** | **0.919** | **37.8%** | **+9.7% rel (best)** |
+| conv causal (all) | 0.682 | 100.0% | collapse |
+| conv trunc (all) | 0.041 | 100.0% | collapse |
+| conv DCC16 / DCC32 (all) | 0.615 / 0.663 | 91.1% / 90.0% | collapse |
+| conv trunc deep/shallow | 0.610 / 0.672 | 94.4% / 97.8% | collapse |
+
+Verdict: **mixed-context per-layer surgery is falsified.** (a) Every conv
+modification collapses WER to ≥90% at any layer range — the trained symmetric
+padding is load-bearing everywhere. (b) Attention truncation damage is
+*worst in shallow layers* (+42% rel for <5) — the inverse of the
+"stream shallow, buffer deep" hypothesis; the least-bad config (deep-only
+R8) still costs +9.7% rel at n=5 and saves nothing on the conv path, whose
+15-frames/layer right reach (×17 layers) dominates the receptive field.
+No layer range gives a near-free truncation to build a schedule on.
+
 ## Next experiments (priority order)
 
 1. Kaggle adaptation runbook (user-run GPU): transplant encoder + Hindi CTC

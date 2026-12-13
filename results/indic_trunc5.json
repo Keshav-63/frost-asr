@@ -1,0 +1,71 @@
+{
+  "evidence_status": "MEASURED-LOCAL (VM, manual replica)",
+  "summary": {
+    "base": {
+      "argmax_agree_mean": 1.0,
+      "hidden_mean_rel_mean": 0.0,
+      "wer": 0.3444
+    },
+    "attnR0_all": {
+      "argmax_agree_mean": 0.8014,
+      "hidden_mean_rel_mean": 0.6661,
+      "wer": 0.6
+    },
+    "attnR8_all": {
+      "argmax_agree_mean": 0.8213,
+      "hidden_mean_rel_mean": 0.5742,
+      "wer": 0.4333
+    },
+    "attnR32_all": {
+      "argmax_agree_mean": 0.908,
+      "hidden_mean_rel_mean": 0.4143,
+      "wer": 0.4
+    },
+    "convCausal_all": {
+      "argmax_agree_mean": 0.6823,
+      "hidden_mean_rel_mean": 1.0612,
+      "wer": 1.0
+    },
+    "convTrunc_all": {
+      "argmax_agree_mean": 0.0409,
+      "hidden_mean_rel_mean": 1.3456,
+      "wer": 1.0
+    },
+    "convDCC16_all": {
+      "argmax_agree_mean": 0.6153,
+      "hidden_mean_rel_mean": 1.0793,
+      "wer": 0.9111
+    },
+    "convDCC32_all": {
+      "argmax_agree_mean": 0.6629,
+      "hidden_mean_rel_mean": 0.9645,
+      "wer": 0.9
+    },
+    "attnR8+convTrunc_all": {
+      "argmax_agree_mean": 0.1771,
+      "hidden_mean_rel_mean": 1.348,
+      "wer": 1.0
+    },
+    "attnR8_deep>=12": {
+      "argmax_agree_mean": 0.9191,
+      "hidden_mean_rel_mean": 0.3273,
+      "wer": 0.3778
+    },
+    "attnR8_shallow<5": {
+      "argmax_agree_mean": 0.8455,
+      "hidden_mean_rel_mean": 0.421,
+      "wer": 0.4889
+    },
+    "convTrunc_deep>=12": {
+      "argmax_agree_mean": 0.6099,
+      "hidden_mean_rel_mean": 0.9469,
+      "wer": 0.9444
+    },
+    "convTrunc_shallow<5": {
+      "argmax_agree_mean": 0.6723,
+      "hidden_mean_rel_mean": 1.0599,
+      "wer": 0.9778
+    }
+  },
+  "note": "agree/rel are per-utterance means (frame-weighted within utt approx)"
+}

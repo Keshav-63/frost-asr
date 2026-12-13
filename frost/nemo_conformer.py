@@ -193,7 +193,8 @@ def _conv_module(sd: dict, x: torch.Tensor, conv_mode: str = "sym") -> torch.Ten
                 left = F.pad(left, (CONV_KERNEL // 2 - s, 0))
             seg = F.pad(left, (0, CONV_KERNEL // 2))
             y = F.conv1d(seg, w, b, padding=0, groups=D_MODEL)
-            outs.append(y[:, :, CONV_KERNEL // 2: CONV_KERNEL // 2 + (e - s)])
+            # y[p] is centered at global frame s+p (left history included in seg)
+            outs.append(y[:, :, : e - s])
         h = torch.cat(outs, dim=-1)
     else:
         h = F.conv1d(h, sd["conv.depthwise_conv.weight"], sd["conv.depthwise_conv.bias"],
