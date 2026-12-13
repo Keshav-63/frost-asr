@@ -47,11 +47,13 @@ on test5 (0.0) — small-n (5 clips) noise; treat beam gain as unproven.
   α0.7/1.0 catastrophic). Frozen α=0. LM kill rule for this corpus applies;
   revisit only with a real general-English corpus (P2 corpus upgrade, not tuning).
 
-## Quick win (spec §9) — status
-Decoder drop-in for EnglishVadSegmentSession is NOT done in this phase commit:
-the spotter needs frame spans (available in session via recognizer? sherpa text
-path has no frames). Correct integration point is the P3 logit session
-(`stream/session_v2.py`) or EN ctxwin frame path — tracked in P3, not faked here.
+## Quick win (spec §9) — status: IMPLEMENTED, MEASURED WORSE, not production
+Logit drop-in landed in `EnglishVadSegmentSession` (beam + CTC-WS per segment,
+`from_en_vad_logit`, server `FROST_EN_DECODER=logit` opt-in) and benched with
+Parakeet-110M on Monsoon×20: **WER 9.63% @ RTF 0.314** vs sherpa-text session
+**7.93%** (`results/engine_envadlogit_parakeet_monsoon20.json`). The torch
+frontend tax (+~2 pts, see P1) outweighs beam+WS gains. Production default
+stays sherpa-text; revisit after the kaldi-exact frontend (P3 C2) closes parity.
 
 ## Next step
 P3 streaming shell (grid windows, frontend N0/N1/N2 incl. kaldi-parity fix,

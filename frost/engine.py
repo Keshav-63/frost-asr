@@ -427,7 +427,31 @@ class FrostASR:
                                    blank_id=5632, subsampling=4,
                                    threads=threads, telemetry_path=telemetry_path))
 
+    @classmethod
+    def from_en_vad_logit(cls, onnx_path: str, frontend_path: str, tokens_path: str,
+                          vad_model_path: str, threads: int = 1, threshold: float = 0.5,
+                          min_silence_s: float = 0.5, min_speech_s: float = 0.3,
+                          pad_s: float = 0.4, max_seg_s: float = 15.0,
+                          ws_boost: float = 5.0, beam_width: int = 16) -> "FrostASR":
+        """English VAD session with logit-level decode (beam + CTC-WS spotter
+        per segment) instead of sherpa text decode. Decoder stack drop-in
+        from P2/B0b; commits remain segment-final whole decodes."""
+        return cls(kind="en-vad-logit", recognizer=None,
+                   limitations=["en_vad_logit: commit at segment end (latency ~= segment length)",
+                                "hard force-cut at max_seg_s on pause-free speech",
+                                "logit beam+WS decode per segment"],
+                   ctx_config=dict(recognizer=None, vad_model_path=vad_model_path,
+                                   threshold=threshold, min_silence_s=min_silence_s,
+                                   min_speech_s=min_speech_s, pad_s=pad_s,
+                                   max_seg_s=max_seg_s, onnx_path=onnx_path,
+                                   frontend_path=frontend_path, tokens_path=tokens_path,
+                                   ws_boost=ws_boost, beam_width=beam_width, threads=threads))
+
     def create_session(self):
+        if self.kind == "en-vad-logit":
+            from frost.vad_engine import EnglishVadSegmentSession
+
+            return EnglishVadSegmentSession(**self._ctx)
         if self.kind == "hi-stream-v2":
             from frost.stream.session_v2 import StreamSessionV2
 

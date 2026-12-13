@@ -208,16 +208,37 @@ class EnglishVadSegmentSession:
 
     mode = "en_vad_segment"
 
-    def __init__(self, recognizer, *, vad_model_path: str,
+    def __init__(self, recognizer=None, *, vad_model_path: str,
                  threshold: float = 0.5, min_silence_s: float = 0.5,
                  min_speech_s: float = 0.3, pad_s: float = 0.4,
                  max_seg_s: float = 15.0, vad_buffer_s: int = 600,
-                 provisional_step_s: float = 0.75, provisional_min_s: float = 0.6) -> None:
+                 provisional_step_s: float = 0.75, provisional_min_s: float = 0.6,
+                 onnx_path: str | None = None, frontend_path: str | None = None,
+                 tokens_path: str | None = None, ws_boost: float | None = None,
+                 beam_width: int = 16, threads: int = 1) -> None:
         import numpy as np
         import sherpa_onnx
 
         self._np = np
-        self._rec = recognizer  # shared OfflineRecognizer (engine-owned)
+        self._rec = recognizer  # shared OfflineRecognizer (engine-owned); None in logit mode
+        self._logit = onnx_path is not None
+        self._ws_boost = ws_boost
+        self._beam_width = beam_width
+        self._ws_paths = None
+        self._tokens = None
+        self._fb = self._win = self._sess = None
+        if self._logit:
+            from frost.context_engine import _shared_resources
+
+            self._fb, self._win, self._sess, self._tokens = _shared_resources(
+                onnx_path, None, tokens_path, threads, frontend_path=frontend_path)
+            self._blank = len(self._tokens) - 1
+            self._in_name = self._sess.get_inputs()[0].name
+            self._len_name = self._sess.get_inputs()[1].name
+            if ws_boost is not None:
+                from frost.decode.hotwords import TECH_PACK, hotword_paths
+
+                self._ws_paths = hotword_paths(TECH_PACK, self._tokens)
         vad_cfg = sherpa_onnx.VadModelConfig()
         vad_cfg.silero_vad.model = vad_model_path
         vad_cfg.silero_vad.threshold = threshold
@@ -257,7 +278,7 @@ class EnglishVadSegmentSession:
         if span < self._prov_min_samp or self._samples_seen < self._next_prov_at:
             return
         t0 = time.perf_counter()
-        text = self._decode_range(self._decoded_up_to, self._samples_seen)
+        text = self._decode_range(self._decoded_up_to, self._samples_seen, provisional=True)
         dt = time.perf_counter() - t0
         step = max(self._prov_step_samp, int(1.5 * dt * 16000))
         self._next_prov_at = self._samples_seen + min(step, int(4.0 * 16000))
@@ -280,16 +301,52 @@ class EnglishVadSegmentSession:
         while self._chunks and self._chunks[0][0] + len(self._chunks[0][1]) <= cut:
             self._chunks.popleft()
 
-    def _decode_range(self, lo: int, hi: int) -> str:
+    def _decode_range(self, lo: int, hi: int, provisional: bool = False) -> str:
         seg = self._slice(lo, hi)
         self._decoded_s += len(seg) / 16000.0
         self.metrics.reused_frames += len(seg)
         if len(seg) < 1600:  # <0.1 s: nothing decodable
             return ""
+        if self._logit:
+            return self._decode_range_logit(seg, provisional)
         s = self._rec.create_stream()
         s.accept_waveform(16000, seg)
         self._rec.decode_stream(s)
         return s.result.text.strip()
+
+    def _decode_range_logit(self, seg, provisional: bool = False) -> str:
+        """ORT frame decode: beam (alpha=0) + CTC-WS spotter for commits;
+        greedy argmax collapse for provisionals (cheap, display-only)."""
+        import torch
+
+        from frost.decode.ctc_ws import greedy_word_spans, spot_hotwords
+        from frost.decode.prefix_beam import decode_prefix, prefix_beam_search
+        from frost.nemo_conformer import mel_frontend
+
+        np = self._np
+        wave = torch.from_numpy(np.asarray(seg, dtype=np.float32))
+        with torch.no_grad():
+            mel = mel_frontend(wave, self._fb, self._win, normalize="per_feature")
+        outs = self._sess.run(None, {self._in_name: mel.numpy()[None].astype(np.float32),
+                                     self._len_name: np.array([mel.shape[1]], dtype=np.int64)})
+        logp = max((o for o in outs if isinstance(o, np.ndarray) and o.dtype.kind == "f"),
+                   key=lambda o: o.size)[0].astype(np.float64)
+        m = logp.max(axis=-1, keepdims=True)
+        logp = logp - (m + np.log(np.exp(logp - m).sum(axis=-1, keepdims=True)))
+        ids = logp.argmax(-1)
+        if provisional:
+            words = greedy_word_spans(ids.tolist(), self._tokens, self._blank)
+            return " ".join(w["text"] for w in words)
+        best, _ = prefix_beam_search(logp, self._tokens, self._blank,
+                                     beam_width=self._beam_width, alpha=0.0)
+        text = decode_prefix(best, self._tokens)
+        if self._ws_paths:
+            words = greedy_word_spans(ids.tolist(), self._tokens, self._blank)
+            texts, acc = spot_hotwords(logp, words, self._ws_paths, self._blank,
+                                       boost=self._ws_boost, margin=0.0)
+            if acc:
+                text = " ".join(texts)
+        return text
 
     def _commit_range(self, lo: int, hi: int, events: list[TokenEvent]) -> None:
         if hi <= lo:

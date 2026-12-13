@@ -46,13 +46,21 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--model", default=str(STT / "models/parismita-en/model.int8.onnx"))
     ap.add_argument("--tokens", default=str(STT / "models/parismita-en/tokens.txt"))
+    ap.add_argument("--logit", action="store_true", help="logit beam+WS decode per segment (frontend_hi.pt)")
+    ap.add_argument("--frontend", default=str(STT / "models/frontend_hi.pt"))
     args = ap.parse_args()
 
-    engine = FrostASR.from_en_vad(
-        args.model,
-        args.tokens,
-        str(STT / "models/silero_vad_v5.onnx"),
-        threads=1, min_silence_s=0.5, pad_s=0.4, max_seg_s=15.0)
+    if args.logit:
+        engine = FrostASR.from_en_vad_logit(
+            args.model, args.frontend, args.tokens,
+            str(STT / "models/silero_vad_v5.onnx"),
+            threads=1, min_silence_s=0.5, pad_s=0.4, max_seg_s=15.0, ws_boost=5.0)
+    else:
+        engine = FrostASR.from_en_vad(
+            args.model,
+            args.tokens,
+            str(STT / "models/silero_vad_v5.onnx"),
+            threads=1, min_silence_s=0.5, pad_s=0.4, max_seg_s=15.0)
     refs = {r["id"]: r["text"] for r in json.loads(Path(args.refs).read_text(encoding="utf-8"))}
     wavs = sorted(Path(args.wav_dir).glob("*.wav"))[: args.limit]
     chunk_n = int(16000 * args.chunk_ms / 1000)

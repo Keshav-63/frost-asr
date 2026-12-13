@@ -32,13 +32,23 @@ def main() -> int:
     # rescues LED/UIs/DDR/Pentonic acoustically). Override with FROST_EN_MODEL/FROST_EN_TOKENS
     # (e.g. parismita-en) to revert.
     _p110 = STT / "models/parakeet110/sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8"
-    engine = FrostASR.from_en_vad(
-        os.environ.get("FROST_EN_MODEL", str(_p110 / "model.int8.onnx")),
-        os.environ.get("FROST_EN_TOKENS", str(_p110 / "tokens.txt")),
-        str(STT / "models/silero_vad_v5.onnx"),
-        threads=1, min_silence_s=0.5, pad_s=0.4, max_seg_s=15.0)
+    _model = os.environ.get("FROST_EN_MODEL", str(_p110 / "model.int8.onnx"))
+    _tokens = os.environ.get("FROST_EN_TOKENS", str(_p110 / "tokens.txt"))
+    _vad = str(STT / "models/silero_vad_v5.onnx")
+    if os.environ.get("FROST_EN_DECODER", "text") == "logit":
+        # Logit drop-in: beam + CTC-WS per segment (B0b frozen config).
+        engine = FrostASR.from_en_vad_logit(
+            _model, os.environ.get("FROST_FRONTEND", str(STT / "models/frontend_hi.pt")),
+            _tokens, _vad, threads=1, min_silence_s=0.5, pad_s=0.4, max_seg_s=15.0,
+            ws_boost=5.0)
+        _mode = "en_vad_logit"
+    else:
+        engine = FrostASR.from_en_vad(
+            _model, _tokens, _vad,
+            threads=1, min_silence_s=0.5, pad_s=0.4, max_seg_s=15.0)
+        _mode = "en_vad_segment"
     session = engine.create_session()
-    print("READY mode=en_vad_segment(en-offline)", file=sys.stderr, flush=True)
+    print(f"READY mode={_mode}(en-offline)", file=sys.stderr, flush=True)
     out = sys.stdout
     buf = sys.stdin.buffer
     while True:
