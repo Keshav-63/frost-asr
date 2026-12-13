@@ -34,19 +34,69 @@ def spawn_server(script: str = "live_envad_server.py") -> subprocess.Popen:
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=None, bufsize=0)
 
 
+TOKEN_DELAY_S = 0.05  # visual token-by-token drip for appended provisional words
+
+
 def reader_thread(proc: subprocess.Popen) -> None:
+    """Chat-style live rendering (Claude/Codex STT-button pattern).
+
+    COMMIT lines are permanent (printed once). The provisional is ONE live
+    line redrawn in place on every server snapshot: new words drip in
+    token-by-token, revisions overwrite the same line (carriage-return +
+    clear-to-EOL) instead of appending repeated full texts to scrollback.
+    Long provisionals show a tail view (last terminal-width chars); the
+    full text becomes permanent at COMMIT."""
+    import shutil
+
     assert proc.stdout is not None
+    prov_words: list[str] = []
+    line_open = False  # provisional live line currently on screen
+
+    def render(shown_words: list[str]) -> None:
+        nonlocal line_open
+        width = shutil.get_terminal_size((80, 20)).columns
+        line = "    " + " ".join(shown_words)
+        if len(line) > width - 1:
+            line = "..." + line[-(width - 4):]  # tail view, ASCII-safe
+        sys.stdout.write("\r\x1b[K" + line)
+        sys.stdout.flush()
+        line_open = True
+
+    def end_line() -> None:
+        nonlocal line_open
+        if line_open:
+            print(flush=True)
+            line_open = False
+
     for raw in proc.stdout:
         line = raw.decode("utf-8", "replace").rstrip("\n")
         ts = time.strftime("%H:%M:%S")
         if line.startswith("COMMIT"):
-            print(f"[{ts}] *** COMMIT *** {line[7:]}", flush=True)
+            end_line()
+            print(f"[{ts}] *** COMMIT *** {line[7:].strip()}", flush=True)
+            prov_words = []
         elif line.startswith("PROV"):
-            print(f"[{ts}]     provisional {line[5:]}", flush=True)
+            payload = line[5:].strip()
+            if not payload:
+                continue
+            words = payload.split()
+            k = 0
+            while k < min(len(words), len(prov_words)) and words[k] == prov_words[k]:
+                k += 1
+            if len(words) <= k:
+                render(words)  # pure shrink/revision: redraw once
+            else:
+                for i in range(k, len(words)):
+                    render(words[:i + 1])  # token-by-token in-place drip
+                    time.sleep(TOKEN_DELAY_S)
+            prov_words = words
         elif line.startswith("FINAL"):
+            end_line()
             print(f"[{ts}] FINAL: {line[6:]}", flush=True)
         else:
+            end_line()
             print(f"[{ts}] {line}", flush=True)
+    end_line()
 
 
 HEADSET_PATTERNS = [
@@ -179,7 +229,7 @@ def stream_mic(proc: subprocess.Popen, device, seconds: float, record_out: str =
                 if n % 10 == 1:
                     sent_rms = float(np.sqrt(np.mean(out.astype(np.float64) ** 2)))
                     print(f"  [mic] rms={rms:.0f} ema={ema_rms:.0f} gain=x{gain:.1f} sent_rms={sent_rms:.0f}"
-                          f"{' (quiet)' if quiet_chunks >= 4 else ''}", flush=True)
+                          f"{' (quiet)' if quiet_chunks >= 4 else ''}", file=sys.stderr, flush=True)
                 if record_out:
                     recorded.append(out.copy())
                 proc.stdin.write(out.tobytes())
