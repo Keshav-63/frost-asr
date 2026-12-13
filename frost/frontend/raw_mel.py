@@ -42,15 +42,17 @@ def _frames(wave: np.ndarray, fb: np.ndarray, window: np.ndarray,
     need_lo = HOP * f0 - WIN // 2 - buffer_start
     need_hi = HOP * f1 + WIN // 2 - buffer_start
     seg = wave[max(0, need_lo):need_hi]
-    # left reflect pad only if request reaches stream start (buffer_start==0)
-    left_pad = 0
-    if need_lo < 0 and buffer_start == 0:
-        left_pad = -need_lo
-        seg = np.pad(seg, (left_pad, 0), mode="reflect" if len(seg) > 1 else "edge")
-    right_pad = 0
-    if need_hi > len(wave) and buffer_start == 0:
-        right_pad = need_hi - len(wave)
-        seg = np.pad(seg, (0, right_pad), mode="reflect" if len(seg) > 1 else "edge")
+    # Pad both sides to exact coverage [need_lo, need_hi): reflect at true
+    # stream edges (buffer_start==0 on the left; wave end == stream end on
+    # the right is indistinguishable here and reflect is torch's centre-pad
+    # mode), edge otherwise (missing retained context — those frames sit in
+    # the fuser drop zone, so values don't affect commits).
+    left_missing = max(0, -need_lo)
+    target_len = need_hi - need_lo
+    right_missing = max(0, target_len - left_missing - len(seg))
+    if left_missing or right_missing:
+        mode = "reflect" if (buffer_start == 0 and len(seg) > 1) else "edge"
+        seg = np.pad(seg, (left_missing, right_missing), mode=mode)
     # seg is constructed to start exactly at frame f0's window start
     # (padding compensates the clipped context), so frames are hop-spaced.
     starts = HOP * np.arange(n_out)
