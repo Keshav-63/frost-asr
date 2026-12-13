@@ -53,10 +53,15 @@ caps savings on short audio regardless.
 
 ## IndicConformer (.nemo) status
 
-HF token received from user, stored only at VM `~/.cache/huggingface/token`
-(600). Token valid (whoami 200). Repo tree confirms
-`indicconformer_stt_hi_hybrid_rnnt_large.nemo` (523,192,320 B) but resolve
-returns 404 → **gated access not yet granted to this account**. User action
-required: open the repo page logged into the token-owning account and click
-"Agree and access repository". Download + config/density probe follows
-automatically after grant. (`scripts/hf_check.py` re-verifies in seconds.)
+HF saga (diagnosed; download in progress): browser-confirmed grant
+("You have been granted access") for account `keshavsuthar`; two classic
+READ tokens and raw HTTP/Range requests got 404 "Entry not found" while
+occasional plain GETs returned 200 — HF gated-Xet edge ACL flapping.
+A fine-grained token (`frost-asr-fg`, created in-browser with "Read
+contents of gated repos you can access" + this repo explicitly selected)
+is stored only at VM `~/.cache/huggingface/token` (600).
+`scripts/hf_fetch_loop.py` runs unattended on the VM: probe→stream→
+size/SHA-256-verify (`7cad1308…`, 523,192,320 B) into
+`~/stt-research/models/indic-nemo/`. On landing:
+`scripts/extract_nemo_config.py` dumps `model_config.yaml`, then the
+density + normalisation probes follow.
