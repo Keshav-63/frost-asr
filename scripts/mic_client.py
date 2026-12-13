@@ -19,6 +19,8 @@ import time
 import wave
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 import numpy as np
 
 CHUNK_SAMPLES = 5120  # 320 ms @ 16 kHz
