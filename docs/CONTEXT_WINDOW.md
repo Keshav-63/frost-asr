@@ -43,6 +43,28 @@ context at window edges perturbs every layer (measured density) and per-window
 normalization shifts inputs. Bigger windows/steps trade RTF and latency for WER
 along the frontier above; there is no free parameter left within no-training.
 
+## VAD-segment hybrid (better long-form path, measured)
+
+Segment the stream at silence boundaries (Silero VAD), decode each segment
+whole with the unchanged offline graph (per-segment utterance stats +
+bidirectional context inside the segment; trailing silence is free right
+context), commit at segment end (`frost/vad_engine.py`, route `vad`).
+Long-form `long10_hi` (121.7 s; offline ref 9.98%):
+
+| Method | WER | RTF (compute) | Notes |
+|---|---|---|---|
+| ctxwin W20/S4/L2/R4 | 19.1% | 0.52 | best static-window config |
+| VAD pad 0.15 | 14.61% | 0.087 | 13 segments, median 6.9 s |
+| **VAD pad 0.4** | **12.36%** | **0.092** | best grid point |
+| VAD pad 0.7 / ms0.8+pad0.4 | 13.11% | 0.09–0.099 | no further gain |
+| VAD min-silence 0.3 | 21.72% | 0.085 | shorter segments hurt |
+| **Session (streaming pushes, pad 0.4)** | **13.86%** | 0.17 wall | `results/engine_vad_long10_pad04.json`; 12 commits, first at 9.3 s fed, RSS 550 MB |
+
+Remaining gap to offline (12.4 vs 10.0): boundary splits (a word cut across
+segments) and short-segment stats noise. Commit latency ≈ segment length
+(1–16 s here) — worse than ctxwin's ~2–6 s for short segments, far better
+accuracy/compute. Force-cut at 20 s bounds pause-free speech.
+
 ## Engine integration
 
 ```python

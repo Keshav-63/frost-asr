@@ -304,7 +304,28 @@ class FrostASR:
                                    left_s=left_s, right_s=right_s, norm_mode=norm_mode,
                                    threads=threads))
 
+    @classmethod
+    def from_indic_vad(cls, onnx_path: str, nemo_path: str, tokens_path: str,
+                       vad_model_path: str, min_silence_s: float = 0.5,
+                       min_speech_s: float = 0.3, pad_s: float = 0.4,
+                       max_seg_s: float = 20.0, threads: int = 1) -> "FrostASR":
+        """VAD-segment hybrid: decode whole silence-bounded segments with the
+        unchanged offline Indic graph; commit at segment end. Measured
+        long-form (121.7 s): WER 12.36% @ RTF 0.09 (pad 0.4) vs ctxwin
+        19.1% @ 0.52; offline ref 9.98%."""
+        return cls(kind="indic-vad-segment", recognizer=None,
+                   limitations=["vad_segment: commit latency ~= segment length",
+                                "hard force-cut at max_seg_s on pause-free speech"],
+                   ctx_config=dict(onnx_path=onnx_path, nemo_path=nemo_path,
+                                   tokens_path=tokens_path, vad_model_path=vad_model_path,
+                                   min_silence_s=min_silence_s, min_speech_s=min_speech_s,
+                                   pad_s=pad_s, max_seg_s=max_seg_s, threads=threads))
+
     def create_session(self):
+        if self.kind == "indic-vad-segment":
+            from frost.vad_engine import VadSegmentSession
+
+            return VadSegmentSession(**self._ctx)
         if self.kind == "indic-context-window":
             from frost.context_engine import ContextWindowSession
 

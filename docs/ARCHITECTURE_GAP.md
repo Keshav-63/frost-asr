@@ -49,7 +49,7 @@ diff ≤0.06 in published tables = cache is exact.)
 
 ## 5. What would actually close the gap (ranked by expected accuracy/compute)
 
-1. **Buffered/VAD hybrid** (agents' consensus #1): VAD segments commit (natural boundaries, silence = free right context), ctxwin partials inside long segments. Expected long-form WER ≈ segment-offline (11–16% reasoned) at replay ~2–3×.
+1. **Buffered/VAD hybrid** — **measured, wins**: long10_hi WER **12.36% @ RTF 0.09** (pad 0.4) vs ctxwin 19.1% @ 0.52, offline 9.98%. Session route built (`frost/vad_engine.py`): 13.86% streaming pushes. See CONTEXT_WINDOW §VAD.
 2. **Confidence-gated commitment** (Selective-Lookahead transplant): LA-2 ∧ entropy ∧ edge-guard, budget B=1–2. Published: matches static-best WER at ~1/3 median latency (AED system); CTC entropy aggregates beat max-prob ~2× for wrong-word detection (Laptev). First experiment = offline trace-replay diagnostic on MUCS (signal AUC for fixable tokens) — no harness rewrite needed.
 3. **History token merging** (quantization agent's only ≥1.28× measured trick): merge history frames harder than current (20%/layer history, 10% current in A-ToMe long-form config). CTC frame-budget risk (Indic ~1.3–1.7 frames/char) — probe with app-level mel pooling first.
 4. ~~Per-layer mixed context~~ — **E1 measured the opposite**: shallow truncation is the most damaging; conv surgery collapses everywhere. Dead (PHASE1 §8).
@@ -70,5 +70,5 @@ diff ≤0.06 in published tables = cache is exact.)
 2. ~~Engine bench with/without Frost~~ — **done** (CONTEXT_WINDOW §with-Frost): gate WER-neutral on stable models; CandA gap traced to prior-session normalizer, isolation bench (`experiments/direct_native.py`) run on VM.
 3. ~~Oracle cascade test~~ — **done, falsified**: 2.2 pts headroom (see §4.3).
 4. **Trace-replay confidence diagnostic:** entropy/LA signals vs fixable-token labels on cached window traces.
-5. **VAD+ctxwin hybrid prototype** on long10/MUCS-cont streams with boundary-WER attribution.
+5. ~~VAD+ctxwin hybrid prototype~~ — **done**: VAD-segment decode measured (12.36% long10_hi); session route built + benched (13.86%). Boundary-split errors are the residual; ctxwin-inside-segment for >20 s segments is the remaining refinement (force-cut currently hard-splits).
 6. **History token-merging probe:** app-level mel pooling on replica (CTC frame-budget risk measured before any engine work).
