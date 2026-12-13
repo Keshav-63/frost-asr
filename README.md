@@ -7,13 +7,14 @@ modifies those trees or any original checkpoint weights.
 
 ## Status (honest maturity)
 
-**Phase 0–1 in progress.** No streaming engine exists yet. The first job is to
-test the load-bearing assumption of the blueprint
-(`FROST_ASR_Research_Blueprint.md`, 2026-12-13): *do frozen, globally-contextual
-encoders tolerate partial context with sparse repair?* If the Phase-1 kill
-criteria fire, `frozen_reflow` is abandoned for that model and the gated
-adaptation track (cache-aware fine-tune, see prior `RESEARCH_NEMO_INDIC_STREAMING.md`)
-becomes the path. See `docs/ENVIRONMENT_AUDIT.md`.
+**Phase 0–1 done (partial); Phase 3 gated.** No streaming engine exists yet.
+Phase-1 results (`docs/PHASE1_FALSIFICATION.md`, MEASURED-LOCAL on the VM):
+IndicConformer offline RTF is only 0.09@1 thread but naive chunking collapses
+WER 49%→84% (MUCS×20); Whisper-base deepest-layer history changes >1% for
+96.8% of positions after one 320 ms append — sparse repair at strict ε is
+falsified for that class. Indic per-layer density + normalisation ablation
+remain BLOCKED pending the gated `.nemo` on Kaggle. Next gate is a WER-level
+stale-horizon test before any reflow engine is built.
 
 Evidence labels used everywhere: `MEASURED-LOCAL` (reproduced here),
 `PRIOR-MEASURED` (earlier VM session reports, not yet re-run),

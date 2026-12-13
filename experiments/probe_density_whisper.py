@@ -37,11 +37,28 @@ import torch
 SR, N_FFT, HOP, N_MELS = 16000, 400, 160, 80
 
 
+def resample_to_16k(arr: np.ndarray, sr: int) -> np.ndarray:
+    if sr == SR:
+        return arr
+    import math
+
+    g = math.gcd(int(sr), SR)
+    up, down = SR // g, int(sr) // g
+    try:
+        from scipy.signal import resample_poly
+
+        return resample_poly(arr, up, down).astype(np.float32)
+    except ImportError:
+        n_out = int(round(len(arr) * SR / sr))
+        idx = np.linspace(0, len(arr) - 1, n_out)
+        return np.interp(idx, np.arange(len(arr)), arr).astype(np.float32)
+
+
 def log_mel(arr: np.ndarray, sr: int) -> torch.Tensor:
-    if sr != SR:  # simple decimation guard; bench data is 16kHz
-        raise ValueError(f"expected {SR} Hz wav, got {sr}")
+    arr = resample_to_16k(np.asarray(arr, dtype=np.float32), int(sr))
+    sr = SR
     x = torch.from_numpy(np.asarray(arr, dtype=np.float32))
-    x = torch.nn.functional.pad(x, (0, N_FFT // 2), mode="reflect")
+    x = torch.nn.functional.pad(x.unsqueeze(0), (0, N_FFT // 2), mode="reflect").squeeze(0)
     window = torch.hann_window(N_FFT)
     stft = torch.stft(x, N_FFT, HOP, window=window, return_complex=True)
     mags = stft[..., :-1].abs() ** 2
@@ -103,7 +120,12 @@ def load_encoder(model_name: str):
 
     print(f"[probe] loading {model_name} (encoder only) ...", flush=True)
     t0 = time.perf_counter()
-    full = AutoModel.from_pretrained(model_name, dtype=torch.float32, low_cpu_mem_usage=True)
+    try:
+        # transformers>=5 defaults to optional kernels; the CPU VM has none.
+        full = AutoModel.from_pretrained(model_name, dtype=torch.float32,
+                                         low_cpu_mem_usage=True, use_kernels=False)
+    except TypeError:
+        full = AutoModel.from_pretrained(model_name, dtype=torch.float32, low_cpu_mem_usage=True)
     # transformers WhisperModel exposes .encoder; be defensive about layout.
     enc = getattr(full, "encoder", None)
     if enc is None and hasattr(full, "model"):
@@ -134,25 +156,33 @@ def load_encoder(model_name: str):
 BUCKETS = [(0, 5), (5, 15), (15, 40), (40, 100), (100, 10**9)]  # encoder-frame distance from cut
 
 
-def probe_one(enc, mel: torch.Tensor, cut_mel: int, append_mel: int) -> list[dict]:
-    """Compare hidden states of prefix [:cut] vs [:cut+append]."""
-    mel_a = mel[:, :cut_mel].unsqueeze(0)
-    mel_b = mel[:, :cut_mel + append_mel].unsqueeze(0)
+def _pad3000(seg: torch.Tensor, floor: float) -> torch.Tensor:
+    """Whisper's fixed 30s window: pad mel to 3000 frames with the floor value
+    (transformers v5 hard-requires length 3000; this matches zero-pad training)."""
+    if seg.shape[1] >= 3000:
+        return seg[:, :3000].unsqueeze(0)
+    pad = torch.full((1, N_MELS, 3000 - seg.shape[1]), floor)
+    return torch.cat([seg.unsqueeze(0), pad], dim=2)
+
+
+def probe_one(enc, mel: torch.Tensor, cut_mel: int, append_mel: int, floor: float) -> list[dict]:
+    """Compare hidden states of prefix [:cut] vs [:cut+append] (both 30s-padded)."""
+    mel_a = _pad3000(mel[:, :cut_mel], floor)
+    mel_b = _pad3000(mel[:, :cut_mel + append_mel], floor)
+    n_old_enc = max(1, cut_mel // 2)  # encoder conv stride 2
     with torch.no_grad():
         out_a = enc(mel_a, output_hidden_states=True)
         out_b = enc(mel_b, output_hidden_states=True)
     ha, hb = out_a.hidden_states, out_b.hidden_states
     rows = []
     for layer, (a, b) in enumerate(zip(ha, hb)):
-        a0 = a[0].float()  # (T_enc_a, d)
-        b0 = b[0, : a0.shape[0]].float()
-        if a0.shape != b0.shape:
-            n = min(a0.shape[0], b0.shape[0])
-            a0, b0 = a0[:n], b0[:n]
+        n_old = min(n_old_enc, a[0].shape[0], b[0].shape[0])
+        a0 = a[0, :n_old].float()  # only pre-cut encoder positions
+        b0 = b[0, :n_old].float()
         denom = a0.norm(dim=-1).clamp(min=1e-9)
         rel = (a0 - b0).norm(dim=-1) / denom
         cos = torch.nn.functional.cosine_similarity(a0, b0, dim=-1)
-        t_enc = a0.shape[0]
+        t_enc = n_old
         for lo, hi in BUCKETS:
             # distance from cut: position p is (t_enc-1-p) frames before cut
             idx = [p for p in range(t_enc) if lo <= (t_enc - 1 - p) < hi]
@@ -203,7 +233,7 @@ def main() -> int:
             print(f"[probe] skip {wav.name}: too short ({mel.shape[1]} mel frames)", flush=True)
             continue
         t0 = time.perf_counter()
-        rows = probe_one(enc, mel, cut, append_mel)
+        rows = probe_one(enc, mel, cut, append_mel, floor=float(mel.min()))
         dt = time.perf_counter() - t0
         for r in rows:
             r.update({"wav": wav.name, "cut_mel": cut, "append_mel": append_mel,
