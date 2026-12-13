@@ -370,7 +370,37 @@ class FrostASR:
                                    blank_local=EN_BLANK_LOCAL,
                                    class_slice=EN_CLASS_SLICE, subsampling=8))
 
+    @classmethod
+    def from_en_stream_v2(cls, onnx_path: str, frontend_path: str, tokens_path: str,
+                          window_s: float = 12.0, step_s: float = 1.28, l_ctx_s: float = 3.0,
+                          norm_mode: str = "N0", fusion: str = "F0",
+                          drop_frames: int = 16, full_frames: int = 32,
+                          r_min_frames: int = 16, r_force_frames: int = 50,
+                          pause_blank_frames: int = 6, pause_right_frames: int = 4,
+                          force_after_s: float = 6.0, beam_width: int = 16,
+                          lm_alpha: float = 0.0, ws_boost: float = 5.0,
+                          threads: int = 1, telemetry_path: str = None) -> "FrostASR":
+        """Unified v2 streaming session (English): grid windows + logit fusion
+        + beam/WS decoder + frontier commits + ghost/provisional channels."""
+        return cls(kind="en-stream-v2", recognizer=None, step_s=step_s,
+                   limitations=["stream_v2: grid-window fusion + frontier commits; NOT encode-once",
+                                "commit lag bounded by right guard + agreement + force timer"],
+                   ctx_config=dict(onnx_path=onnx_path, frontend_path=frontend_path,
+                                   tokens_path=tokens_path, window_s=window_s, step_s=step_s,
+                                   l_ctx_s=l_ctx_s, norm_mode=norm_mode, fusion=fusion,
+                                   drop_frames=drop_frames, full_frames=full_frames,
+                                   r_min_frames=r_min_frames, r_force_frames=r_force_frames,
+                                   pause_blank_frames=pause_blank_frames,
+                                   pause_right_frames=pause_right_frames,
+                                   force_after_s=force_after_s, beam_width=beam_width,
+                                   lm_alpha=lm_alpha, ws_boost=ws_boost,
+                                   threads=threads, telemetry_path=telemetry_path))
+
     def create_session(self):
+        if self.kind == "en-stream-v2":
+            from frost.stream.session_v2 import StreamSessionV2
+
+            return StreamSessionV2(**self._ctx)
         if self.kind == "en-context-window":
             from frost.context_engine import ContextWindowSession
 
