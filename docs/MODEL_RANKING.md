@@ -17,6 +17,10 @@ then published WER (labelled, different eval sets — not comparable).
 | 2d | IndicConformer + VAD-segment (pad 0.4) | segment decode | 188 MB | long10_hi 121.7 s | **12.36%** | 0.09 | 416 MB | **Best long-form**: beats ctxwin 19.1% @ 0.52; session route 13.86% streaming (`frost/vad_engine.py`) |
 | 3 | Yassharth indicconformer-hi-edge int8 | offline | 177 MB | MUCS×20 | 49.06% | 0.083 | — | Drop-in offline alternative, no streaming gain |
 | 4 | CandB zipformer transducer (en-IN) | true streaming | ~70 MB | Monsoon×20 | 23.51% | 0.034 | 209 MB | English only |
+| 4b | **Frost EN VAD-segment session** (parismita-en offline via `EnglishVadSegmentSession`) | Frost buffered streaming | 167 MB | Monsoon×20 | **12.18%** | wall contaminated by swarm co-tenancy (solo sherpa decode RTF ≈0.035); first-commit median 3.36 s | 447 MB | **Best English measured here — beats every native streaming model below.** Session route shipped (`live_envad_server.py`) |
+| 4c | NeMo FastConformer transducer 480ms int8 (csukuangfj) | native streaming | 130 MB | Monsoon×20 | 17.85% | 0.154 | 278 MB | Best native-streaming baseline; first token 1.28 s. Not a Frost conversion — reference ceiling |
+| 4d | Zipformer-EN 2023-06-26 transducer int8 (69 MB) | native streaming | 69 MB | Monsoon×20 | 34.56% | 0.081 | 166 MB | Weak on Indian English despite LibriSpeech 7.81% |
+| 4e | Icefall Zipformer-small CTC int8 (25 MB) | native streaming | 25 MB | Monsoon×20 | 35.69% | 0.052 | 137 MB | Smallest; first token 0.8 s; accuracy poor on accents |
 | 5 | Salesken FastConformer streaming sherpa int8 | true streaming | 166 MB | MUCS×20 | 56.55% | 0.055 | 268 MB | Fits + fast, but Hindi-only vocab (4 Latin tokens); weak MUCS |
 | 6 | CandA zipformer2-CTC P3 int8 | true streaming | ~120 MB* | MUCS×20 | 56.55% | 0.059 | 169 MB | Fits; weak MUCS. Gate cost via Frost = 0.00 pts (isolated) |
 

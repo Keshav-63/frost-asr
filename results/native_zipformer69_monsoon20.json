@@ -1,0 +1,153 @@
+{
+  "summary": {
+    "kind": "transducer",
+    "tag": "zipformer-en69",
+    "n": 20,
+    "wer": 0.3456,
+    "rtf": 0.081,
+    "first_fed_s_median": 1.44,
+    "peak_rss_mb": 166.0
+  },
+  "rows": [
+    {
+      "id": "0000_61956435_109_02_110_52",
+      "audio_s": 1.5,
+      "wall_s": 0.31,
+      "first_fed_s": null,
+      "hyp": ""
+    },
+    {
+      "id": "0001_40631389_215_58_229_71",
+      "audio_s": 14.13,
+      "wall_s": 1.06,
+      "first_fed_s": 1.12,
+      "hyp": "BECAUSE I LOVE EVERYTHING WELL WHILE DOING GUARDING IT IT IS A PLEASANT PLACE WHERE I HAD SIT AND THINK ABOUT THE PEOPLE AND WHATEVER IT MAY BE SO IT IS A PEASANT PLACE WHERE I SIT AND I USUALLY USED TO TALK WITH MOTHER FAMILY OR WATER IT MAY BE"
+    },
+    {
+      "id": "0002_92853068_158_97_161_7",
+      "audio_s": 2.73,
+      "wall_s": 0.28,
+      "first_fed_s": 0.8,
+      "hyp": "I FEEL MORE POSITIVE AND REFRESHED"
+    },
+    {
+      "id": "0003_19563647_160_02_165_06",
+      "audio_s": 5.04,
+      "wall_s": 0.42,
+      "first_fed_s": 1.44,
+      "hyp": "MULTIPLIED PRODUCT CATALOGU"
+    },
+    {
+      "id": "0004_43833698_427_08_433_35",
+      "audio_s": 6.27,
+      "wall_s": 0.45,
+      "first_fed_s": 1.12,
+      "hyp": "DEFINITELY PORTRAIT ALWAYS MA'AM MORE BETTER OPTION THAN TO STORMS"
+    },
+    {
+      "id": "0005_08047575_378_18_385_35",
+      "audio_s": 7.17,
+      "wall_s": 0.47,
+      "first_fed_s": 1.44,
+      "hyp": "YES I SEE THE WHOLE PLAY WITH MY PARENTS AND VERY DREADFUL THAT MOMENT"
+    },
+    {
+      "id": "0006_47200382_205_38_216_81",
+      "audio_s": 11.43,
+      "wall_s": 0.86,
+      "first_fed_s": 1.12,
+      "hyp": "NO I HAVEN'T EXPERIENCE SOMETHING LIKE THAT BECAUSE I ALWAYS EAT A LOAN AT MY HOME SO YOU COULD TELL ME SOME OF YOUR EXPERIENCES YOUR EXPERIENCE SOMETHING LIKE THAT"
+    },
+    {
+      "id": "0007_66369442_286_44_300_93",
+      "audio_s": 14.49,
+      "wall_s": 1.02,
+      "first_fed_s": 1.44,
+      "hyp": "I FOUND SOMETHING UNIQUE IN ORDERLY LITTLE THING I WILL ALSO INFORM MY FRIEND AND MY FRIEND ALTAN DEATH IN ALL KIND OF CHARITY THAN EVEN AND VOLUNTARY EVENTS BECAUSE IT WILL ANNOUNCE MY EXPISE KILT"
+    },
+    {
+      "id": "0008_26391886_420_12_434_58",
+      "audio_s": 14.46,
+      "wall_s": 1.03,
+      "first_fed_s": 1.44,
+      "hyp": "AS I TOLD LEOLIS I AM NOT MUCH INTO THIS FASHION SO FROM LAST WHY WHEREAS I AM WEDDING SIMPLE DEANS AND DEJURED BEING A GIRL ALSO LIKE A I DON'T PREFER VERY COURTEES OR SARAH"
+    },
+    {
+      "id": "0009_75550572_577_86_579_6",
+      "audio_s": 1.74,
+      "wall_s": 0.13,
+      "first_fed_s": 0.8,
+      "hyp": "THANK YOU BY"
+    },
+    {
+      "id": "0010_01094833_20_28_22_41",
+      "audio_s": 2.13,
+      "wall_s": 0.15,
+      "first_fed_s": 1.44,
+      "hyp": "LANE YOU"
+    },
+    {
+      "id": "0011_04668653_77_64_86_25",
+      "audio_s": 8.61,
+      "wall_s": 0.66,
+      "first_fed_s": 1.44,
+      "hyp": "IN THIS WORLD WHENEVER I AM AROUND WITH PEOPLE THERE IS ALWAYS OPINIONS JUDGMENT AND THERE'S SOMETHING THAT GOES ON"
+    },
+    {
+      "id": "0012_28867328_21_93_24_39",
+      "audio_s": 2.46,
+      "wall_s": 0.16,
+      "first_fed_s": 0.8,
+      "hyp": "ALSO I'M NOT SLEEPING"
+    },
+    {
+      "id": "0013_55795297_100_05_101_34",
+      "audio_s": 1.29,
+      "wall_s": 0.1,
+      "first_fed_s": 0.8,
+      "hyp": "MOST CLEARLY"
+    },
+    {
+      "id": "0014_51796123_40_2_43_26",
+      "audio_s": 3.06,
+      "wall_s": 0.25,
+      "first_fed_s": 1.44,
+      "hyp": "YOU SHALL LAY START"
+    },
+    {
+      "id": "0015_41085536_62_82_76_35",
+      "audio_s": 13.53,
+      "wall_s": 0.95,
+      "first_fed_s": 1.44,
+      "hyp": "YOU'LL SAFE AND WE'RE JOBS ARE NOT JUST FOR THE LUCKY FEW BUT FOR EVERYONE WHO IS WILLING TO WORK HARD I WANT AN INDIA THAT'S SO MORE THAN AN I TAKE BUT ALSO SKILLFUL OF HEART"
+    },
+    {
+      "id": "0016_40596424_380_97_383_76",
+      "audio_s": 2.79,
+      "wall_s": 0.24,
+      "first_fed_s": 2.08,
+      "hyp": "IT'S ON HER HAND"
+    },
+    {
+      "id": "0017_03085604_391_83_404_7",
+      "audio_s": 12.87,
+      "wall_s": 1.41,
+      "first_fed_s": 0.8,
+      "hyp": "ONE OF MY FRIEND LIVES HERE WHO TOLD ME TO COME HE DID A LOT OF HIS STRUGGLE IN HIS LIFE HE EVEN MOPED ON FROM HIS BILLOWS TO THIS ARBONARIA AND ER"
+    },
+    {
+      "id": "0018_54187778_124_11_128_55",
+      "audio_s": 4.44,
+      "wall_s": 0.6,
+      "first_fed_s": 3.36,
+      "hyp": "DO YOU WANT TO START THE TOPPY"
+    },
+    {
+      "id": "0019_38947627_659_82_663_96",
+      "audio_s": 4.14,
+      "wall_s": 0.33,
+      "first_fed_s": 1.12,
+      "hyp": "PEOPLE BEHAVE WITH YOU HALLO"
+    }
+  ]
+}
