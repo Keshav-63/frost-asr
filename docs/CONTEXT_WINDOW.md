@@ -66,6 +66,25 @@ with the immutability invariant asserted by the gate tests (25/25 unit tests).
 | Candidate A Zipformer2-CTC P3 (betterflow-hindi-streaming-ctc = same weights) | true online sherpa | MUCS 46.4% (prior) | 0.058 | Best true-streaming Hinglish option on this hardware today. |
 | Henil1/indic-lekhan 640ms int8 (28 MB) | true online sherpa transducer | smoke-hi×20 **20.3%** (stripped `hi>`), MUCS×20 53.2% | 0.033, RSS 131 MB, first token 0.8 s fed | **Best true-streaming pure-Hindi** measured; Indic-only BPE (no Latin) loses on Hinglish. Published IndicVoices-valid 15.4% (checkpoint-selected dev). |
 
+### With-Frost vs direct-sherpa (same clips, 1 thread, `experiments/engine_bench.py`)
+
+| Route | Direct sherpa WER/RTF | Frost session WER(committed)/RTF | First-commit (fed audio) |
+|---|---|---|---|
+| Henil MUCS×20 | 53.2%* / 0.032 | 53.2% / 0.032 | 2.24 s (gate holdback vs 0.8 s first token direct) |
+| Henil smoke-hi×20 | 20.3%* / 0.033 | 20.3% / 0.032 | 3.52 s |
+| CandA MUCS×20 | 46.4%† / 0.058 | **56.6%** / 0.060 | 2.08 s |
+| CandB Monsoon×20 | 22.5%† (×100) / 0.034 | 23.5% / 0.034 | 3.52 s |
+
+\* lang-token stripped. † prior-session normaliser (matra-stripping) — not directly comparable.
+
+Finding: Frost gate is WER-neutral when model spelling is stable (Henil/CandB),
+but **strict-prefix gating costs ~10 pts on flickery-spelling models (CandA)**:
+hypothesis revisions inside the committed prefix stall all further commits
+(finalize keeps old committed text). Fix queued: alignment-tolerant gate
+(commit via diff alignment, not exact prefix). Also gate holdback delays
+first commit ~1.5–2.7 s beyond sherpa's first token — tune `hold_words`
+per route (transducer: 1; CTC: 2).
+
 ## Honest positioning
 
 - Short-utterance dictation (≤12 s): ≈offline quality, RTF ~0.1, first commit
