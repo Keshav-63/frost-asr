@@ -64,6 +64,7 @@ with the immutability invariant asserted by the gate tests (25/25 unit tests).
 | SraVaani sherpa online (628 MB) | true online NeMo-CTC | vaani-hi 29.6% (card) | peak RSS ~1.5 GB claimed | **Does not fit 842 MiB VM** — not tested here. Best online Hindi WER found; revisit only on bigger hardware. |
 | Nemotron-3.5 sherpa int8 160 ms (already on VM) | true streaming RNNT | prior-session measure | RTF 26–32 on this VM | Infeasible here despite external laptop reports (~0.14). |
 | Candidate A Zipformer2-CTC P3 (betterflow-hindi-streaming-ctc = same weights) | true online sherpa | MUCS 46.4% (prior) | 0.058 | Best true-streaming Hinglish option on this hardware today. |
+| Henil1/indic-lekhan 640ms int8 (28 MB) | true online sherpa transducer | smoke-hi×20 **20.3%** (stripped `hi>`), MUCS×20 53.2% | 0.033, RSS 131 MB, first token 0.8 s fed | **Best true-streaming pure-Hindi** measured; Indic-only BPE (no Latin) loses on Hinglish. Published IndicVoices-valid 15.4% (checkpoint-selected dev). |
 
 ## Honest positioning
 
