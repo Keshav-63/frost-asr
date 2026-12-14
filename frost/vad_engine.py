@@ -160,9 +160,12 @@ class VadSegmentSession:
     def _drain_vad_segments(self, events: list[TokenEvent]) -> None:
         while not self._vad.empty():
             seg = self._vad.front  # property; .start is in SAMPLES
-            self._vad.pop()
+            # Read start/len BEFORE pop(): sherpa clears seg.samples on pop,
+            # so pop-then-read silently yields end==start and every VAD
+            # segment was skipped (commits came only from force-cut/tail).
             start = int(seg.start)
             end = start + len(seg.samples)
+            self._vad.pop()
             if end <= self._decoded_up_to:
                 continue
             self._commit_range(max(start, self._decoded_up_to), end, events)
@@ -570,9 +573,11 @@ class EnglishVadSegmentSession:
     def _drain_vad_segments(self, events: list[TokenEvent]) -> None:
         while not self._vad.empty():
             seg = self._vad.front  # property; .start is in SAMPLES
-            self._vad.pop()
+            # Read start/len BEFORE pop() (sherpa clears samples on pop;
+            # pop-then-read silently skipped every VAD segment).
             start = int(seg.start)
             end = start + len(seg.samples)
+            self._vad.pop()
             if end <= self._decoded_up_to:
                 continue
             self._commit_range(max(start, self._decoded_up_to), end, events)
