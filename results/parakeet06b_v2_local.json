@@ -1,0 +1,10 @@
+{
+  "model": "parakeet-tdt-0.6b-v2-int8 (sherpa, local laptop, 4 threads)",
+  "monsoon20_wer": 0.068,
+  "monsoon20_cer": 0.0276,
+  "monsoon20_wall_s": 20.7,
+  "vs_110m_monsoon_wer": 0.085,
+  "encoder_mb": 652,
+  "testing_video_text": "This one brand is finally fixing the biggest TV problem we all face. The lag. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast Media Tech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast, clicks register to the moment you press the buttons. So if you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that.",
+  "mic_laptop_text": "Can you listen to me? Hello, look. Can you listen me? I am testing this audio. I am testing this audio about stupid note that I have to make some STT models, two streams, some perfect speech to text. Let's take this, keep this. Happy. I also have to use this. I have to give my HMA promises regarding that. Still, I am not getting convinced how this is looking. I'm fucking bad it is. Fucking bad it is. It's very bad at streaming all this. No, I mean it's not good at streaming, but I want something best out of it. And you are continuously updating the whole text instead of updating just words. It's not looking nice. Hello. Hello. Hello, hello. From here, can you listen me? Listen. Listen me. From here. You have to listen me. It's very fucking wrong. Just very wrong accuracy. It's very, very wrong. It's fucking trash."
+}
