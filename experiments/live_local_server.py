@@ -40,7 +40,12 @@ def main() -> int:
         intra_min_seg_s=float(os.environ.get("FROST_INTRA_MIN_SEG_S", "6.0")),
         intra_agree=int(os.environ.get("FROST_INTRA_AGREE", "2")),
         intra_guard_s=float(os.environ.get("FROST_INTRA_GUARD_S", "1.28")),
-        feature_dim=128, model_type="nemo_transducer")
+        feature_dim=128, model_type="nemo_transducer",
+        # Opt-in beam+hotwords (measured: entities 6/6, ~1.5x decode cost):
+        # FROST_DECODING_METHOD=modified_beam_search FROST_HOTWORDS=<file>
+        decoding_method=os.environ.get("FROST_DECODING_METHOD", "greedy_search"),
+        hotwords_file=os.environ.get("FROST_HOTWORDS", ""),
+        hotwords_score=float(os.environ.get("FROST_HOTWORDS_SCORE", "1.5")))
     session = engine.create_session()
     print("READY mode=en_vad_segment(parakeet06b-local)", file=sys.stderr, flush=True)
     out = sys.stdout
@@ -81,6 +86,7 @@ def main() -> int:
             del pending[:QUANTA]
             emit(arr)
     if len(pending) >= 2:
+        session._finalizing = True  # remainder push must not fire a prov decode pre-finalize
         if len(pending) % 2:
             pending = pending[:-1]
         emit(np.frombuffer(bytes(pending), np.int16).astype(np.float32) / 32768.0)

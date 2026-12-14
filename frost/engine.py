@@ -359,7 +359,10 @@ class FrostASR:
                                intra_commit: bool = True, intra_guard_s: float = 1.28,
                                intra_min_seg_s: float = 6.0, intra_agree: int = 2,
                                feature_dim: int = 128,
-                               model_type: str = "nemo_transducer") -> "FrostASR":
+                               model_type: str = "nemo_transducer",
+                               decoding_method: str = "greedy_search",
+                               hotwords_file: str = "", hotwords_score: float = 1.5,
+                               max_active_paths: int = 4) -> "FrostASR":
         """English VAD-segment session over an offline TRANSDUCER recognizer
         (e.g. Parakeet-TDT-0.6B-v2 sherpa int8): same Frost streaming
         semantics as from_en_vad (segment commits + gated intra-commits),
@@ -369,8 +372,10 @@ class FrostASR:
         _, sherpa_onnx = _require_deps()
         rec = sherpa_onnx.OfflineRecognizer.from_transducer(
             encoder=encoder, decoder=decoder, joiner=joiner, tokens=tokens,
-            num_threads=threads, decoding_method="greedy_search", provider="cpu",
-            sample_rate=16000, feature_dim=feature_dim, model_type=model_type)
+            num_threads=threads, decoding_method=decoding_method, provider="cpu",
+            sample_rate=16000, feature_dim=feature_dim, model_type=model_type,
+            hotwords_file=hotwords_file, hotwords_score=hotwords_score,
+            max_active_paths=max_active_paths)
         return cls(kind="en-vad-segment-transducer", recognizer=rec,
                    limitations=["en_vad_segment transducer: gated intra-segment LA-%d commits on >%.0fs segments + segment-final tail" % (intra_agree, intra_min_seg_s),
                                 "0.6B int8 local-only (does not fit 842MiB VM)",
