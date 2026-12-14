@@ -43,9 +43,15 @@ def main() -> int:
             ws_boost=5.0)
         _mode = "en_vad_logit"
     else:
+        # Mode switch (web UI / benches): FROST_INTRA=off |
+        # FROST_INTRA_MIN_SEG_S=10 FROST_INTRA_AGREE=3 FROST_INTRA_GUARD_S=1.28
         engine = FrostASR.from_en_vad(
             _model, _tokens, _vad,
-            threads=1, min_silence_s=0.5, pad_s=0.4, max_seg_s=15.0)
+            threads=1, min_silence_s=0.5, pad_s=0.4, max_seg_s=15.0,
+            intra_commit=os.environ.get("FROST_INTRA", "on") != "off",
+            intra_min_seg_s=float(os.environ.get("FROST_INTRA_MIN_SEG_S", "10.0")),
+            intra_agree=int(os.environ.get("FROST_INTRA_AGREE", "3")),
+            intra_guard_s=float(os.environ.get("FROST_INTRA_GUARD_S", "1.28")))
         _mode = "en_vad_segment"
     session = engine.create_session()
     print(f"READY mode={_mode}(en-offline)", file=sys.stderr, flush=True)

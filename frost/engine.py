@@ -330,21 +330,26 @@ class FrostASR:
     def from_en_vad(cls, model: str, tokens: str, vad_model_path: str,
                     threads: int = 1, threshold: float = 0.5,
                     min_silence_s: float = 0.5, min_speech_s: float = 0.3,
-                    pad_s: float = 0.4, max_seg_s: float = 15.0) -> "FrostASR":
+                    pad_s: float = 0.4, max_seg_s: float = 15.0,
+                    intra_commit: bool = True, intra_guard_s: float = 1.28,
+                    intra_min_seg_s: float = 10.0, intra_agree: int = 3) -> "FrostASR":
         """English VAD-segment session: sherpa OfflineRecognizer decode per
-        completed Silero segment (text-level), immutable segment commits.
+        completed Silero segment (text-level), immutable segment commits,
+        plus gated intra-segment commits on long pause-free segments.
         Bounded decode cost (no growing-prefix lag)."""
         _, sherpa_onnx = _require_deps()
         rec = sherpa_onnx.OfflineRecognizer.from_nemo_ctc(
             model=model, tokens=tokens, num_threads=threads,
             decoding_method="greedy_search", provider="cpu")
         return cls(kind="en-vad-segment", recognizer=rec,
-                   limitations=["en_vad_segment: gated intra-segment LA-3 commits on >6s segments (Monsoon 8.22% vs 7.93% segment-final) + segment-final tail",
+                   limitations=["en_vad_segment: gated intra-segment LA-%d commits on >%.0fs segments + segment-final tail" % (intra_agree, intra_min_seg_s),
                                 "hard force-cut at max_seg_s on pause-free speech",
                                 "text-level sherpa decode per segment; tail-only provisionals"],
                    ctx_config=dict(vad_model_path=vad_model_path, threshold=threshold,
                                    min_silence_s=min_silence_s, min_speech_s=min_speech_s,
-                                   pad_s=pad_s, max_seg_s=max_seg_s))
+                                   pad_s=pad_s, max_seg_s=max_seg_s,
+                                   intra_commit=intra_commit, intra_guard_s=intra_guard_s,
+                                   intra_min_seg_s=intra_min_seg_s, intra_agree=intra_agree))
 
     @classmethod
     def from_en_context_window(cls, onnx_path: str, frontend_path: str, tokens_path: str,

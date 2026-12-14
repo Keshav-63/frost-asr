@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Frost-ASR live web UI server (stdlib only).
+
+Browser mic/file audio --(HTTP POST int16 chunks)--> this server
+--(polyphase resample to 16 kHz)--> SSH pipe --> VM live_envad_server
+--COMMIT/PROV/FINAL lines--> SSE --> browser captions.
+
+Modes (intra-commit variants):
+  off      : text only at pauses (segment-final commits, most accurate)
+  gated10  : intra-commits after 10 s continuous speech, LA-3 (default)
+  gated6   : intra-commits after 6 s continuous speech, LA-3
+
+Run:  python web_ui/server.py [--port 8000]
+Open: http://127.0.0.1:8000
+"""
+import argparse
+import json
+import queue
+import subprocess
+import threading
+import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+import numpy as np
+
+HOME = Path.home()
+KEY = str(HOME / ".ssh" / "keshav-dev-vm_key.pem")
+HTML = (Path(__file__).resolve().parent / "index.html").read_text(encoding="utf-8")
+
+MODES = {
+    "off": {"FROST_INTRA": "off"},
+    "gated10": {"FROST_INTRA": "on", "FROST_INTRA_MIN_SEG_S": "10", "FROST_INTRA_AGREE": "3"},
+    "gated6": {"FROST_INTRA": "on", "FROST_INTRA_MIN_SEG_S": "6", "FROST_INTRA_AGREE": "3"},
+}
+sessions: dict[str, dict] = {}
+
+
+def resample_to_16k(x: np.ndarray, sr: int) -> np.ndarray:
+    if sr == 16000 or len(x) == 0:
+        return x
+    try:
+        from math import gcd
+
+        from scipy.signal import resample_poly
+
+        g = gcd(sr, 16000)
+        return resample_poly(x, 16000 // g, sr // g)
+    except Exception:  # noqa: BLE001
+        n_out = int(round(len(x) * 16000 / sr))
+        return np.interp(np.linspace(0, len(x) - 1, n_out), np.arange(len(x)), x)
+
+
+def spawn(mode: str) -> subprocess.Popen:
+    env = " ".join(f"{k}={v}" for k, v in MODES[mode].items())
+    remote = (f"cd ~/frost-asr && {env} PYTHONPATH=$HOME/frost-asr "
+              "~/stt-research/venv/bin/python experiments/live_envad_server.py")
+    return subprocess.Popen(
+        ["ssh", "-i", KEY, "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
+         "keshav@20.2.88.156", remote],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=None, bufsize=0)
+
+
+def reader(sid: str, proc: subprocess.Popen) -> None:
+    q = sessions[sid]["queue"]
+    assert proc.stdout is not None
+    for raw in proc.stdout:
+        line = raw.decode("utf-8", "replace").rstrip("\n")
+        if line.startswith("COMMIT"):
+            q.put({"type": "commit", "text": line[6:].strip()})
+        elif line.startswith("PROV"):
+            q.put({"type": "prov", "text": line[4:].strip()})
+        elif line.startswith("FINAL"):
+            q.put({"type": "final", "text": line[5:].strip()})
+        elif line:
+            q.put({"type": "log", "text": line})
+    q.put({"type": "done"})
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *a):  # quiet
+        pass
+
+    def _json(self, code, obj):
+        body = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        u = urlparse(self.path)
+        if u.path == "/":
+            body = HTML.encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        elif u.path == "/api/events":
+            sid = parse_qs(u.query).get("sid", [""])[0]
+            sess = sessions.get(sid)
+            if sess is None:
+                self._json(404, {"error": "no session"})
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            q = sess["queue"]
+            try:
+                while True:
+                    ev = q.get(timeout=30)
+                    self.wfile.write(f"data: {json.dumps(ev)}\n\n".encode())
+                    self.wfile.flush()
+                    if ev["type"] in ("final", "done"):
+                        break
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+        else:
+            self._json(404, {"error": "not found"})
+
+    def do_POST(self):
+        u = urlparse(self.path)
+        qs = parse_qs(u.query)
+        length = int(self.headers.get("Content-Length") or 0)
+        body = self.rfile.read(length) if length else b""
+        if u.path == "/api/start":
+            mode = json.loads(body or b"{}").get("mode", "gated10")
+            if mode not in MODES:
+                self._json(400, {"error": f"bad mode {mode!r}"})
+                return
+            sid = uuid.uuid4().hex[:12]
+            proc = spawn(mode)
+            sessions[sid] = {"proc": proc, "queue": queue.Queue(), "buf": np.zeros(0)}
+            threading.Thread(target=reader, args=(sid, proc), daemon=True).start()
+            self._json(200, {"sid": sid, "mode": mode})
+        elif u.path == "/api/audio":
+            sid = qs.get("sid", [""])[0]
+            sr = int(qs.get("sr", ["16000"])[0])
+            sess = sessions.get(sid)
+            if sess is None:
+                self._json(404, {"error": "no session"})
+                return
+            x = np.frombuffer(body, dtype=np.int16).astype(np.float64)
+            y = resample_to_16k(x, sr)
+            buf = np.concatenate([sess["buf"], y])
+            n_out = (len(buf) // 5120) * 5120
+            sess["buf"] = buf[n_out:]
+            if n_out and sess["proc"].stdin:
+                out = np.clip(buf[:n_out], -32767, 32767).astype(np.int16)
+                try:
+                    sess["proc"].stdin.write(out.tobytes())
+                    sess["proc"].stdin.flush()
+                except BrokenPipeError:
+                    pass
+            self._json(200, {"sent16k": int(n_out)})
+        elif u.path == "/api/stop":
+            sid = qs.get("sid", [""])[0]
+            sess = sessions.get(sid)
+            if sess is not None and sess["proc"].stdin:
+                # flush remainder (zero-padded to a full chunk is fine: server
+                # finalize handles <0.3s tails; padding avoids partial reads)
+                rem = sess["buf"]
+                if len(rem):
+                    out = np.clip(np.pad(rem, (0, 5120 - len(rem) % 5120)), -32767, 32767).astype(np.int16)
+                    try:
+                        sess["proc"].stdin.write(out.tobytes())
+                        sess["proc"].stdin.flush()
+                    except BrokenPipeError:
+                        pass
+                try:
+                    sess["proc"].stdin.close()
+                except BrokenPipeError:
+                    pass
+            self._json(200, {"ok": True})
+        else:
+            self._json(404, {"error": "not found"})
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--host", default="127.0.0.1")
+    args = ap.parse_args()
+    srv = ThreadingHTTPServer((args.host, args.port), Handler)
+    print(f"Frost-ASR web UI: http://{args.host}:{args.port}/  (Ctrl+C to stop)", flush=True)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
