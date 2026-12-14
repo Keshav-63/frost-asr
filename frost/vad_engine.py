@@ -451,13 +451,17 @@ class EnglishVadSegmentSession:
         _step_pre = max(self._prov_step_samp, int(1.5 * _ltdt * 16000))
         self._next_prov_at = self._samples_seen + min(_step_pre, int(4.0 * 16000))
         t0 = time.perf_counter()
-        text = self._decode_range(self._decoded_up_to, self._samples_seen, provisional=True)
+        # Trailing-12s cap (measured: suffix-F1 1.0, dt bounded ~1.3s vs
+        # linear growth): post-12s display is trailing-only; committed text
+        # unaffected (segment-final decode unchanged).
+        seg_lo = max(self._decoded_up_to, self._samples_seen - int(12.0 * 16000))
+        text = self._decode_range(seg_lo, self._samples_seen, provisional=True)
         self._last_prov_dt_s = time.perf_counter() - t0
         if text and text != self._last_prov_text:
             self._last_prov_text = text
             events.append(TokenEvent(token_id="words", text=text,
                                      emit_time_s=time.perf_counter() - self._t0,
-                                     start_time_s=self._decoded_up_to / 16000.0,
+                                     start_time_s=seg_lo / 16000.0,
                                      end_time_s=self._samples_seen / 16000.0,
                                      stability="provisional"))
 
