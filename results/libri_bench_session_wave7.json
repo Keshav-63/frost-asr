@@ -1,0 +1,28 @@
+{
+  "arm": "session",
+  "threads": 2,
+  "sets": {
+    "test-clean": {
+      "n": 120,
+      "wer": 0.0328,
+      "cer": 0.0178,
+      "audio_s": 836.8,
+      "wall_s": 423.9,
+      "rtf_wall": 0.507,
+      "push_commits": 78,
+      "lag_p50_s": 2.04,
+      "lag_p95_s": 7.36
+    },
+    "test-other": {
+      "n": 60,
+      "wer": 0.0473,
+      "cer": 0.0241,
+      "audio_s": 372.9,
+      "wall_s": 185.3,
+      "rtf_wall": 0.497,
+      "push_commits": 23,
+      "lag_p50_s": 1.64,
+      "lag_p95_s": 6.88
+    }
+  }
+}
