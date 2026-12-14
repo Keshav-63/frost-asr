@@ -39,7 +39,7 @@ def main() -> int:
         # Logit drop-in: beam + CTC-WS per segment (B0b frozen config).
         engine = FrostASR.from_en_vad_logit(
             _model, os.environ.get("FROST_FRONTEND", str(STT / "models/frontend_hi.pt")),
-            _tokens, _vad, threads=1, min_silence_s=0.5, pad_s=0.4, max_seg_s=15.0,
+            _tokens, _vad, threads=1, min_silence_s=0.5, pad_s=1.0, max_seg_s=15.0,
             ws_boost=5.0)
         _mode = "en_vad_logit"
     else:
@@ -47,7 +47,7 @@ def main() -> int:
         # FROST_INTRA_MIN_SEG_S=6 FROST_INTRA_AGREE=3 FROST_INTRA_GUARD_S=1.28
         engine = FrostASR.from_en_vad(
             _model, _tokens, _vad,
-            threads=1, min_silence_s=0.5, pad_s=0.4, max_seg_s=15.0,
+            threads=1, min_silence_s=0.5, pad_s=1.0, max_seg_s=15.0,
             intra_commit=os.environ.get("FROST_INTRA", "on") != "off",
             intra_min_seg_s=float(os.environ.get("FROST_INTRA_MIN_SEG_S", "6.0")),
             intra_agree=int(os.environ.get("FROST_INTRA_AGREE", "2")),

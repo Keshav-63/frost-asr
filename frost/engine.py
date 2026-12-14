@@ -330,7 +330,7 @@ class FrostASR:
     def from_en_vad(cls, model: str, tokens: str, vad_model_path: str,
                     threads: int = 1, threshold: float = 0.5,
                     min_silence_s: float = 0.5, min_speech_s: float = 0.3,
-                    pad_s: float = 0.4, max_seg_s: float = 15.0,
+                    pad_s: float = 1.0, max_seg_s: float = 15.0,
                     intra_commit: bool = True, intra_guard_s: float = 1.28,
                     intra_min_seg_s: float = 6.0, intra_agree: int = 2) -> "FrostASR":
         """English VAD-segment session: sherpa OfflineRecognizer decode per
@@ -355,7 +355,7 @@ class FrostASR:
     def from_en_vad_transducer(cls, encoder: str, decoder: str, joiner: str,
                                tokens: str, vad_model_path: str,
                                threads: int = 2, min_silence_s: float = 0.5,
-                               pad_s: float = 0.4, max_seg_s: float = 20.0,
+                               pad_s: float = 1.0, max_seg_s: float = 20.0,
                                intra_commit: bool = True, intra_guard_s: float = 1.28,
                                intra_min_seg_s: float = 6.0, intra_agree: int = 2,
                                feature_dim: int = 128,
@@ -473,7 +473,7 @@ class FrostASR:
     def from_en_vad_logit(cls, onnx_path: str, frontend_path: str, tokens_path: str,
                           vad_model_path: str, threads: int = 1, threshold: float = 0.5,
                           min_silence_s: float = 0.5, min_speech_s: float = 0.3,
-                          pad_s: float = 0.4, max_seg_s: float = 15.0,
+                          pad_s: float = 1.0, max_seg_s: float = 15.0,
                           ws_boost: float = 5.0, beam_width: int = 16) -> "FrostASR":
         """English VAD session with logit-level decode (beam + CTC-WS spotter
         per segment) instead of sherpa text decode. Decoder stack drop-in

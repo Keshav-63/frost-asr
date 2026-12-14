@@ -276,7 +276,7 @@ class EnglishVadSegmentSession:
 
     def __init__(self, recognizer=None, *, vad_model_path: str,
                  threshold: float = 0.5, min_silence_s: float = 0.5,
-                 min_speech_s: float = 0.3, pad_s: float = 0.4,
+                 min_speech_s: float = 0.3, pad_s: float = 1.0,
                  max_seg_s: float = 15.0, vad_buffer_s: int = 600,
                  provisional_step_s: float = 0.75, provisional_min_s: float = 0.6,
                  intra_commit: bool = True, intra_guard_s: float = 1.28,
@@ -609,10 +609,11 @@ class EnglishVadSegmentSession:
         # safe both when intra-commits advanced the frontier inside this
         # segment and when it sits at the previous segment end.
         frontier_before = self._decoded_up_to
-        if frontier_before > lo:
-            dlo = max(0, frontier_before - self.pad_samp)
-        else:
-            dlo = max(frontier_before, lo - self.pad_samp)
+        # Left-borrow: decode from max(lo, frontier)-pad even when that
+        # crosses the frontier (force-cut heads otherwise decode with zero
+        # left context and garble — ctxborrow measurement). Borrowed words
+        # are removed by _suffix_words (end<=frontier) when timestamps exist.
+        dlo = max(0, max(lo, frontier_before) - self.pad_samp)
         dhi = min(self._samples_seen, hi + self.pad_samp)
         toks, tss, text, _lps = self._decode_range_words(dlo, dhi)
         if tss and len(tss) == len(toks):
