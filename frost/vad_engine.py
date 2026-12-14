@@ -252,6 +252,7 @@ class EnglishVadSegmentSession:
                  max_seg_s: float = 15.0, vad_buffer_s: int = 600,
                  provisional_step_s: float = 0.75, provisional_min_s: float = 0.6,
                  intra_commit: bool = True, intra_guard_s: float = 1.28,
+                 intra_min_seg_s: float = 6.0, intra_agree: int = 2,
                  onnx_path: str | None = None, frontend_path: str | None = None,
                  tokens_path: str | None = None, ws_boost: float | None = None,
                  beam_width: int = 16, threads: int = 1) -> None:
@@ -308,7 +309,15 @@ class EnglishVadSegmentSession:
         # the whole segment length. Logit mode keeps segment-final commits.
         self._intra_commit = intra_commit and not self._logit
         self._intra_guard_samp = int(intra_guard_s * 16000)
+        # Intra-commits only engage on long pause-free segments (bench:
+        # ungated intra cost +4.25 WER pts on short Monsoon utterances by
+        # freezing prefix-decode errors; short segments keep whole-segment
+        # decode = offline accuracy). _seg_start_samp tracks segment begin.
+        self._intra_min_seg_samp = int(intra_min_seg_s * 16000)
+        self._intra_agree = max(1, int(intra_agree))
+        self._seg_start_samp = 0
         self._prev_suf_words: list[str] = []
+        self._suf_hist: list[list[str]] = []
         self._prov_frontier = 0
 
     # -- internals --------------------------------------------------------
@@ -322,6 +331,7 @@ class EnglishVadSegmentSession:
         uncommitted suffix only."""
         if self._decoded_up_to != self._prov_frontier:
             self._prev_suf_words = []
+            self._suf_hist = []
             self._prov_frontier = self._decoded_up_to
             self._last_prov_text = ""
         span = self._samples_seen - self._decoded_up_to
@@ -338,7 +348,12 @@ class EnglishVadSegmentSession:
         words = token_word_spans(toks, tss, lo_d)
         suffix = self._suffix_words(words, self._decoded_up_to)
         texts = [w["text"] for w in suffix]
-        agree = common_prefix_len(texts, self._prev_suf_words)
+        # agreement across the last (intra_agree-1) snapshots at this frontier
+        agree = len(texts)
+        for prev in self._suf_hist[-(self._intra_agree - 1):] if self._intra_agree > 1 else []:
+            agree = min(agree, common_prefix_len(texts, prev))
+        if self._intra_agree > 1 and len(self._suf_hist) < self._intra_agree - 1:
+            agree = 0
         guard_lim = self._samples_seen - self._intra_guard_samp
         k2 = 0
         while k2 < agree and suffix[k2]["end_samp"] <= guard_lim:
@@ -352,7 +367,11 @@ class EnglishVadSegmentSession:
             self._prov_frontier = hi_c
             suffix = suffix[k2:]
             texts = texts[k2:]
+            self._suf_hist = []
         self._prev_suf_words = texts
+        self._suf_hist.append(texts)
+        if len(self._suf_hist) > max(2, self._intra_agree):
+            self._suf_hist = self._suf_hist[-max(2, self._intra_agree):]
         prov_text = "".join(toks[suffix[0]["tok0"]:]).strip() if suffix else ""
         if prov_text and prov_text != self._last_prov_text:
             self._last_prov_text = prov_text
@@ -370,7 +389,8 @@ class EnglishVadSegmentSession:
         snapshot (stability='provisional'); never committed, superseded by
         the whole-segment decode at segment end. Cadence adapts to measured
         decode duration (skip-if-late: next check is samples_seen-based)."""
-        if self._intra_commit:
+        if self._intra_commit and \
+                self._samples_seen - self._seg_start_samp >= self._intra_min_seg_samp:
             self._maybe_provisional_intra(events)
             return
         if self._decoded_up_to != self._prov_span_start:
@@ -441,12 +461,18 @@ class EnglishVadSegmentSession:
         rarer and cheaper than boundary duplicates on every commit."""
         keep = [w for w in words
                 if w["end_samp"] > frontier and w["start_samp"] >= frontier - 1280]
-        committed = self._committed_text.split()
+        committed = [w.strip(".,!?;:\"'()").lower()
+                     for w in self._committed_text.split()]
         if keep and committed:
-            last = committed[-1].strip(".,!?;:\"'()").lower()
-            while (keep and keep[0]["text"].strip(".,!?;:\"'()").lower() == last
-                   and keep[0]["end_samp"] <= frontier + 5120):
-                keep.pop(0)
+            texts = [w["text"].strip(".,!?;:\"'()").lower() for w in keep]
+            # Drop the longest suffix/prefix echo (up to 4 words) whose
+            # words all end near the frontier (jitter echoes), e.g.
+            # committed "...just for" + suffix "just for the..." -> drop 2.
+            for k in range(min(4, len(committed), len(keep)), 0, -1):
+                if texts[:k] == committed[-k:] and \
+                        keep[k - 1]["end_samp"] <= frontier + 5120 + 1280 * k:
+                    keep = keep[k:]
+                    break
         return keep
 
     def _emit_commit(self, text: str, lo: int, hi: int,
@@ -519,6 +545,7 @@ class EnglishVadSegmentSession:
         else:
             suffix = text.strip()
         self._decoded_up_to = max(self._decoded_up_to, hi)
+        self._seg_start_samp = hi
         self._emit_commit(suffix, lo, hi, events)
 
     def _commit_range_legacy(self, lo: int, hi: int, events: list[TokenEvent]) -> None:
@@ -529,6 +556,7 @@ class EnglishVadSegmentSession:
         dhi = min(self._samples_seen, hi + self.pad_samp)
         text = self._decode_range(dlo, dhi)
         self._decoded_up_to = max(self._decoded_up_to, hi)
+        self._seg_start_samp = hi
         new_full, delta = append_segment_text(self._committed_text, text)
         self._committed_text = new_full
         if delta:
