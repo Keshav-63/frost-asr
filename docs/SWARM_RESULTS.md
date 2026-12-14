@@ -321,3 +321,187 @@ Sources: `results/*.json`, `docs/*.md`, `experiments/*.py`, `frost/*.py`, git lo
 | Long-form evidence base | Hindi n=2 files, English Monsoon×20 + spliced longs — route rules measured-but-thin |
 | VM co-tenancy | parallel swarm benches inflated decodes 10–230×; solo re-measure required for RTF claims |
 | Sub-second commits at offline accuracy | NOT reached, will not be reached without training (P7 statement) |
+
+---
+
+## Wave-6 addendum
+
+Sources below are wave-6 temp artifacts (`vadfix_out.txt`, `verify3_out.txt`, `tailpad_results.json`, `maxseg_grid_results.json`, `thread_bench_v2_t{1,2,4,8}.json`, `parity128_result.json`, `gain_staging_results.json`, `sim_intra.py`, `trailwin_results3.json`, `left_trunc_results.json`, `transport_audit.py`). `[agent report]` = figure/verdict reported by wave-6 agent with no verifiable artifact file.
+
+## 16. VAD drain bugfix — verification
+
+| System | WER% | CER% |
+|---|---:|---:|
+| Testing-video EN-VAD, pre-fix pop-then-read (every VAD segment skipped) | — | — |
+| Testing-video EN-VAD, post-fix, first verification (`vadfix_out.txt`, vs offline ref) | 4.27 | 3.63 |
+| Testing-video EN-VAD, post-fix, re-verification (`verify3_out.txt`, vs offline ref) | 3.66 | 2.26 |
+
+| Item | Measured |
+|---|---|
+| Commits during push, first verification | 3 commits; lags after word end 0.63 s / 0.03 s / 0.07 s |
+| Commits, re-verification | 2 push commits, 13 provisionals; lags 0.63 s / 0.15 s |
+| Root cause (unchanged) | sherpa clears `seg.samples` on `pop()`; fix reads `seg.start`/`seg.samples` before `pop()` in both `VadSegmentSession` and `EnglishVadSegmentSession` |
+
+## 17. RMS-gated tail-pad
+
+| Pad at finalize (testing-video cut probes, `tailpad_results.json`) | Prefix WER% | Tail recovered |
+|---|---:|---|
+| ~10 s cut, pad 0 ms | 0.00 | last1/last3/last5 all recovered |
+| ~10 s cut, pad 300 ms | 6.90 | recovered, but spurious split (`T V`) introduced |
+| ~10 s cut, pad 660 ms (shipped) | 0.00 | recovered |
+| ~20 s cut, pad 0 ms | 2.90 | last word `not` lost |
+| ~20 s cut, pad 300 ms | 2.90 | last word still lost |
+| ~20 s cut, pad 660 ms (shipped) | 0.00 | recovered |
+
+| Item | Measured |
+|---|---|
+| Shipped rule | unconditional 660 ms zero tail-pad at finalize, both VAD classes (§12) |
+| RMS-gating proposal (pad only if tail RMS below threshold, skip on live/speech tail) | mechanism plausible from `intra_rms.py` 100 ms RMS profiling script; threshold + WER delta — [agent report] (no gated-vs-ungated WER file) |
+| Risk if ungated | pad on a speech tail can shift the final decode window; 300 ms probe inserted an error at the 10 s cut |
+
+## 18. Trailing window + contiguity
+
+| Item | Measured |
+|---|---|
+| Shipped provisional span cap | 12.0 s (`samples_seen − 12×16000`); code comment claims 8 s / saves 30–45% — mismatch carried in Open items |
+| Left-truncation probe (`left_trunc_results.json`, frontier 8 s → end 18 s) | whole-span text equals ref normaliser-exact (`whole_text_eq_ref_norm: true`) |
+| Left-edge guard | truncated-window commits require word start ≥ `lo_d + 1 s`; garbled left-edge word cannot freeze |
+| Contiguity backstop | segment-final whole-tail decode; probe word grids at t=10/15/20/30/40 s (`trailwin_results3.json`) show ref words straddling the 8 s left edge at every probe |
+| Trail-window WER delta (8 s vs 12 s vs whole-span) | — [agent report] (probe files carry word grids, no WER table) |
+
+## 19. Transport timings (`os.read` measured)
+
+| Item | Before | After (landed) |
+|---|---|---|
+| Windows pipe read | `BufferedReader.read(n)` held 100 ms pieces up to 300 ms | `os.read` unbuffered loop, ≤100 ms (3200 B) quanta |
+| Mic capture block | 320 ms blocks | 100 ms blocks (1600 samples) |
+| Subprocess audit (`transport_audit.py`: buffered / osread / read1 / accum100 arms) | milestone latencies unusable — child/parent calibration offset −109.8 ms, negative latencies (−1783 ms) in `subproc_buf100.out.txt` | audit harness exists; clean re-measure with fixed calibration still owed — [agent report] for any post-fix ms figure |
+
+| Item | Measured |
+|---|---|
+| Post-fix pipe latency, clean numbers | — [agent report] (only calibration-broken audit output on disk; mechanism values are §3) |
+
+## 20. Thread scaling — clean numbers
+
+Offline whole-file decode, Parakeet-0.6B-v2 int8 (`thread_bench_v2_t{1,2,4,8}.json`, 4-core laptop, sherpa 2.0.4 / ORT 1.28.2). Text identical at every thread count (single text hash per clip) → WER/CER thread-invariant here.
+
+| Threads | Short clip (6.0 s) RTF median | Long clip (43.375 s) RTF median | Load s |
+|---:|---:|---:|---:|
+| 1 | 0.58 | 1.09 | 33.2 |
+| 2 | 0.79 | 4.17 † | 25.0 |
+| 4 | 0.51 | 0.77 | 26.2 |
+| 8 | 0.72 | 0.57 | 18.7 |
+
+† t=2 long-clip runs (182 s / 180 s walls) are co-tenancy outliers, inconsistent with its own short-clip median and with t=1/t=4 — discard for scaling; solo re-measure owed.
+
+| Item | Measured |
+|---|---|
+| Scaling verdict | no monotone gain past 4 threads on 4 physical cores; t=8 short-clip RTF regresses vs t=4 |
+| Shipped laptop default | threads 4 → 2 (`live_local_server.py`, "t=2 measured best") — that verdict is *session-mode* (realtime-paced), not this offline bench; do not conflate |
+
+## 21. Force-cut grid — post-fix status
+
+Testing-video 43.37 s, Parakeet-0.6B-v2 int8 (`maxseg_grid_results.json`; WER/CER vs offline ref text). Post-drain-fix: VAD commits land during push at every `max_seg_s`.
+
+| System | WER% | CER% |
+|---|---:|---:|
+| TV, `max_seg_s`=8, intra off | 6.10 | 4.14 |
+| TV, `max_seg_s`=8, gated10 LA3 | 6.10 | 4.14 |
+| TV, `max_seg_s`=10, intra off | 5.49 | 4.01 |
+| TV, `max_seg_s`=10, gated10 LA3 | 5.49 | 4.01 |
+| TV, `max_seg_s`=15, intra off | 3.66 | 3.13 |
+| TV, `max_seg_s`=15, gated10 LA3 | 3.66 | 3.13 |
+| TV, `max_seg_s`=20, intra off | 1.83 | 1.75 |
+| TV, `max_seg_s`=20, gated10 LA3 | 1.83 | 1.75 |
+| mic_laptop 117.76 s, `max_seg_s`=10, gated10 LA3 | 18.52 | 10.55 |
+| mic_laptop 117.76 s, `max_seg_s`=15, gated10 LA3 | 17.90 | 11.31 |
+
+| Item | Measured |
+|---|---|
+| Intra effect on TV grid | none — gated10 LA3 text/WER identical to intra off at every `max_seg_s` (VAD/force-cut commits pre-empt intra); intra only adds wall time (TV 15 s: 106 s off vs 181 s gated10) |
+| Push-commit lag on TV grid | p50 0.0–0.16 s across cells |
+| Longer `max_seg_s` helps TV | monotonic WER fall 8 s → 20 s; force-cut boundary errors dominate at short caps |
+
+## 22. Encoder share of provisional decode — 95%
+
+| Item | Measured share / effect |
+|---|---|
+| Encoder share of provisional cost | ~95%, grows with span (code comment, `frost/vad_engine.py:347-349`) |
+| Implication | provisional-cost work = encoder re-runs over the span; trailing-window cap (§18) and step cadence (§24) are the only levers short of encoder caching |
+| Independent profile file | — [agent report] (`frontend_share_bench.py` / `bench_parakeet_enc.py` harnesses exist; no share table on disk) |
+
+## 23. Frontend parity 128 — verdict
+
+feat128 frontend variants vs sherpa ref tokens, testing-video segment (`parity128_result.json`, ref 109 tokens).
+
+| Variant | Token match |
+|---|---:|
+| `f8000_pop` / `f8000_sample` (128-bin, main) | 96.77% |
+| `f7600_pop` | 97.25% |
+| `f7600_sample` | 96.77% |
+| `f8000_pop_nopreemph` | 96.77% |
+| `f8000_none` (no norm) | 0.00% |
+
+| Item | Measured |
+|---|---|
+| First divergence | token 22 in every live variant: ref `:` vs hyp `.` + casing (`The`) — punctuation-only at first diff |
+| Other diffs | `50-watt` hyphen token merge (`-w`/`at` vs hyp ` w`/`at` region) |
+| Verdict | 128-bin torch frontend ≈ sherpa-exact modulo punctuation (§4 grid: ~98% weighted); frontend exonerated as the logit-tax source — integration already dropped (git `16cb11c`) |
+
+## 24. Gain 0.5
+
+mic_laptop, Parakeet decode vs pseudo-ref (`gain_staging_results.json`; pseudo-ref is a prior decode, not ground truth).
+
+| System (gain staging) | WER% | CER% |
+|---|---:|---:|
+| gain 0.25 | 3.09 | 1.78 |
+| gain 0.5 | 1.85 | 0.51 |
+
+| Item | Gain 0.25 | Gain 0.5 |
+|---|---:|---:|
+| Word edits vs pseudo-ref (162 ref words) | 5 | 3 |
+| Peak / RMS | −12.04 / −22.52 dBFS | −6.02 / −16.50 dBFS |
+| Clip ≥0.999 | 0.0% | 0.0% |
+| Decode s | 140.1 | 132.1 |
+
+| Item | Measured |
+|---|---|
+| Verdict | gain 0.5 closer to pseudo-ref than 0.25, zero clipping either way; consistent with §8 (per-feature norm cancels level; gain only guards the log floor / clipping) — not evidence for a shipped gain change |
+
+## 25. Intra step simulation (fixed 1.6 s / LA2)
+
+Offline timing simulation, no decodes (`sim_intra.py`): mirrors `_maybe_provisional_intra` — gate ≥6/10 s, trailing-12 s window, left-edge guard `lo_d+1 s`, guard 1.28 s, agreement vs last LA−1 snapshots, `dt(span)=0.2+0.10·span`, dense pause-free 0.4 s/word grid, perfect stability.
+
+| Item | Measured |
+|---|---|
+| Agreement cadence (code-path fact) | LA2 commits every 1 decode after the first; LA3 every 2; first commit needs LA snapshots total |
+| Fixed 1.6 s step vs adaptive `max(0.75, 1.5·dt)` cap 4 s | fixed-1.6/LA2 duty cycle, first-commit emit lag, steady word lag — [agent report] (sim harness on disk, output numbers not) |
+| Trap case modelled | truncated window with agreement >0 but zero committable words (`trap_seen`) — guard prevents freezing the garbled left-edge word |
+| Simulation limits | perfect token stability assumed (no CPT jitter/echo); solo-fit `dt` — simulated lags are lower bounds, not bench results |
+
+## 26. Endpoint sweep — native only
+
+Native sherpa streaming endpoints (no Frost shell) vs Frost VAD route, Monsoon×20 unless stated (§1.1, §9).
+
+| System | WER% | CER% |
+|---|---:|---:|
+| NeMo FastConformer transducer-480 int8, native streaming | 17.85 | — |
+| Zipformer-EN69 transducer, native streaming | 34.56 | — |
+| Zipformer-small CTC25, native streaming | 35.69 | — |
+| Zipformer-EN-20M int8, native streaming (mic_laptop, no ref) | — | — |
+| Frost EN-VAD session, Parakeet-110M (shell route, for contrast) | 7.93 | — |
+
+| Item | Measured |
+|---|---|
+| Zipformer-EN-20M stability | 12.68 s wall / RTF 0.108 on 117.76 s mic; 55 partials, 1 deep revision — append-only stability is architectural (§9) |
+| Sweep verdict | no native endpoint beats the Frost VAD shell on accuracy; native route wins only on partial stability/latency shape — full sweep table/re-ranking — [agent report] (endpoint figures above are repo-backed; sweep narrative is not) |
+
+## 27. Q4 catalog verdict
+
+| System | WER% | CER% |
+|---|---:|---:|
+| Q4 catalog candidate(s) | — [agent report] | — [agent report] |
+
+| Item | Verdict |
+|---|---|
+| Q4 catalog | verdict — [agent report] only; no Q4/catalog artifact file in repo or temp (grep finds only the LibriSpeech "catalogue" transcript word). Treat as unverified until a results file lands. |
