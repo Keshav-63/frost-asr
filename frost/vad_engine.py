@@ -361,6 +361,10 @@ class EnglishVadSegmentSession:
         span = self._samples_seen - self._decoded_up_to
         if span < self._prov_min_samp or self._samples_seen < self._next_prov_at:
             return
+        # Schedule BEFORE decode (no retry storm if decode raises):
+        _ltdt = getattr(self, "_last_prov_dt_s", 0.0)
+        _step_pre = max(int(1.6 * 16000), int(_ltdt * 16000))
+        self._next_prov_at = self._samples_seen + min(_step_pre, int(4.0 * 16000))
         t0 = time.perf_counter()
         # Trailing display window: cap decode span at 12 s (encoder is ~95%
         # of provisional cost and grows with span; swarm measurement:
@@ -373,12 +377,10 @@ class EnglishVadSegmentSession:
         lo_d = max(lo_full, self._samples_seen - int(12.0 * 16000))
         truncated = lo_d > lo_full
         toks, tss, _ = self._decode_range_words(lo_d, self._samples_seen)
-        dt = time.perf_counter() - t0
-        # Fixed 1.6 s audio step (skip-if-late: effective cadence max(step,dt)).
-        # Swarm simulation: only fixed-step+LA2+gate6 meets <=3s first-commit
-        # lag at sane duty (~37%); adaptive 1.5*dt starves LA agreement.
-        step = max(int(1.6 * 16000), int(dt * 16000))
-        self._next_prov_at = self._samples_seen + min(step, int(4.0 * 16000))
+        self._last_prov_dt_s = time.perf_counter() - t0
+        # (next_prov_at was scheduled pre-decode above: fixed 1.6s step,
+        # skip-if-late — swarm simulation: only fixed-step+LA2+gate6 meets
+        # <=3s first-commit lag at sane duty (~37%).)
         if not tss or len(tss) != len(toks):
             return  # no timestamps on this export: no safe intra-commit
         words = token_word_spans(toks, tss, lo_d)
@@ -445,11 +447,12 @@ class EnglishVadSegmentSession:
         span = self._samples_seen - self._decoded_up_to
         if span < self._prov_min_samp or self._samples_seen < self._next_prov_at:
             return
+        _ltdt = getattr(self, "_last_prov_dt_s", 0.0)
+        _step_pre = max(self._prov_step_samp, int(1.5 * _ltdt * 16000))
+        self._next_prov_at = self._samples_seen + min(_step_pre, int(4.0 * 16000))
         t0 = time.perf_counter()
         text = self._decode_range(self._decoded_up_to, self._samples_seen, provisional=True)
-        dt = time.perf_counter() - t0
-        step = max(self._prov_step_samp, int(1.5 * dt * 16000))
-        self._next_prov_at = self._samples_seen + min(step, int(4.0 * 16000))
+        self._last_prov_dt_s = time.perf_counter() - t0
         if text and text != self._last_prov_text:
             self._last_prov_text = text
             events.append(TokenEvent(token_id="words", text=text,
@@ -659,6 +662,8 @@ class EnglishVadSegmentSession:
     def push_audio(self, samples, sample_rate: int = 16000) -> list[TokenEvent]:
         np = self._np
         arr = np.asarray(samples, dtype=np.float32)
+        if len(arr) == 0:
+            return []  # empty push: no-op (resample branch would raise on empty xp)
         if sample_rate != 16000:
             n_out = int(round(len(arr) * 16000 / sample_rate))
             idx = np.linspace(0, len(arr) - 1, n_out)
@@ -670,10 +675,12 @@ class EnglishVadSegmentSession:
         for i in range(0, len(arr), 1600):  # canonical <=100 ms VAD feeding
             self._vad.accept_waveform(arr[i:i + 1600])
         events: list[TokenEvent] = []
-        self._drain_vad_segments(events)
-        self._force_cut(events)
-        self._maybe_provisional(events)
-        self._prune()
+        try:
+            self._drain_vad_segments(events)
+            self._force_cut(events)
+            self._maybe_provisional(events)
+        finally:
+            self._prune()  # even on decode failure: bounded buffers
         return events
 
     def finalize(self):

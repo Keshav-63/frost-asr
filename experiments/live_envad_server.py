@@ -66,12 +66,34 @@ def main() -> int:
         arr = np.frombuffer(data, dtype=np.int16).astype(np.float32) / 32768.0
         if len(arr) == 0:
             continue
-        for ev in session.push_audio(arr, 16000):
-            tag = "COMMIT" if ev.stability == "committed" else "PROV"
-            out.write(f"{tag}\t{ev.text}\n")
+        try:
+            evs = session.push_audio(arr, 16000)
+        except BrokenPipeError:
+            raise
+        except Exception:  # noqa: BLE001 - one bad chunk must not kill session
+            import traceback
+
+            traceback.print_exc()
+            out.write("ERROR\tpush_audio_failed\n")
             out.flush()
-    final = session.finalize()
-    out.write(f"FINAL\t{final.committed_text}\n")
+            continue
+        for ev in evs:
+            tag = "COMMIT" if ev.stability == "committed" else "PROV"
+            txt = ev.text.replace("\n", " ").replace("\t", " ")
+            out.write(f"{tag}\t{txt}\n")
+            out.flush()
+    try:
+        final_text = session.finalize().committed_text
+    except BrokenPipeError:
+        raise
+    except Exception:  # noqa: BLE001
+        import traceback
+
+        traceback.print_exc()
+        out.write("ERROR\tfinalize_failed\n")
+        out.flush()
+        final_text = getattr(session, "committed_text", "") or ""
+    out.write(f"FINAL\t{final_text.replace(chr(10), ' ')}\n")
     out.flush()
     return 0
 

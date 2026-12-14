@@ -115,6 +115,10 @@ async function startSession() {
     } else if (m.type === 'final') {
       committedText = m.text; displayed = []; renderCaps();
       setStatus('final');
+    } else if (m.type === 'error') {
+      setStatus('engine error: ' + m.text);
+    } else if (m.type === 'log') {
+      if (m.text && m.text.startsWith('ERROR')) setStatus(m.text);
     } else if (m.type === 'done') {
       es.close();
     }

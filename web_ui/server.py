@@ -86,21 +86,36 @@ def sweeper() -> None:
     """Reap idle/dead sessions (tab closed without stop, crashed child)."""
     while True:
         time.sleep(5)
-        now = _now()
-        for sid, sess in list(sessions.items()):
-            proc = sess["proc"]
-            idle = now - sess.get("last_seen", now)
-            if (proc.poll() is not None and idle > 5) or idle > 600:
-                cleanup(sid)
+        try:
+            now = _now()
+            for sid, sess in list(sessions.items()):
+                proc = sess["proc"]
+                idle = now - sess.get("last_seen", now)
+                if (proc.poll() is not None and idle > 5) or idle > 600:
+                    cleanup(sid)
+        except Exception:  # noqa: BLE001 - one bad session must not kill reaping
+            pass
 
 
 def reader(sid: str, q: "queue.Queue", proc: subprocess.Popen) -> None:
     assert proc.stdout is not None
+    sess = sessions.get(sid)
+    done_event = sess.get("done_event") if sess else None
     try:
         _reader_loop(q, proc)
-    finally:
+    except Exception:  # noqa: BLE001 - surface failure instead of silent EOF
+        import traceback
+
+        traceback.print_exc()
         try:
-            q.put({"type": "done"}, timeout=10)
+            q.put_nowait({"type": "error", "text": "reader failed"})
+        except queue.Full:
+            pass
+    finally:
+        if done_event is not None:
+            done_event.set()
+        try:
+            q.put_nowait({"type": "done"})
         except queue.Full:
             pass
         cleanup(sid)
@@ -138,8 +153,9 @@ def cleanup(sid: str) -> None:
         return
     proc = sess["proc"]
     try:
-        if proc.stdin:
-            proc.stdin.close()
+        with sess["lock"]:
+            if proc.stdin:
+                proc.stdin.close()
     except Exception:  # noqa: BLE001
         pass
 
@@ -226,11 +242,14 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.close_connection = True
             q = sess["queue"]
+            done_event = sess.get("done_event")
             try:
                 while True:
                     try:
                         ev = q.get(timeout=15)
                     except queue.Empty:
+                        if done_event is not None and done_event.is_set():
+                            break
                         self.wfile.write(b": ping\n\n")
                         self.wfile.flush()
                         continue
@@ -290,7 +309,8 @@ class Handler(BaseHTTPRequestHandler):
             q: queue.Queue = queue.Queue(maxsize=512)
             sessions[sid] = {"proc": proc, "queue": q, "buf": np.zeros(0),
                              "lock": threading.Lock(), "block": block, "backend": backend,
-                             "stopped": False, "last_seen": _now()}
+                             "stopped": False, "last_seen": _now(),
+                             "done_event": threading.Event()}
             threading.Thread(target=reader, args=(sid, q, proc), daemon=True).start()
             self._json(200, {"sid": sid, "mode": mode})
         elif u.path == "/api/audio":
@@ -311,6 +331,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(400, {"error": "sr out of range"})
                 return
             sess["last_seen"] = _now()
+            if len(body) % 2:
+                body = body[:-1]  # odd trailing byte: drop, never crash handler
             x = np.frombuffer(body, dtype=np.int16).astype(np.float64)
             y = resample_to_16k(x, sr)
             with sess["lock"]:
@@ -323,7 +345,7 @@ class Handler(BaseHTTPRequestHandler):
                     try:
                         sess["proc"].stdin.write(out.tobytes())
                         sess["proc"].stdin.flush()
-                    except (BrokenPipeError, OSError):
+                    except (BrokenPipeError, OSError, ValueError):
                         pass
             self._json(200, {"sent16k": int(n_out)})
         elif u.path == "/api/stop":
@@ -342,18 +364,18 @@ class Handler(BaseHTTPRequestHandler):
                         try:
                             sess["proc"].stdin.write(out.tobytes())
                             sess["proc"].stdin.flush()
-                        except (BrokenPipeError, OSError):
+                        except (BrokenPipeError, OSError, ValueError):
                             pass
                     elif len(rem):
                         try:
                             sess["proc"].stdin.write(
                                 np.clip(rem, -32767, 32767).astype(np.int16).tobytes())
                             sess["proc"].stdin.flush()
-                        except (BrokenPipeError, OSError):
+                        except (BrokenPipeError, OSError, ValueError):
                             pass
                     try:
                         sess["proc"].stdin.close()
-                    except (BrokenPipeError, OSError):
+                    except (BrokenPipeError, OSError, ValueError):
                         pass
                 cleanup(sid)  # pop + reap; SSE queue object survives via captured ref
             self._json(200, {"ok": True})

@@ -46,9 +46,23 @@ def main() -> int:
     out = sys.stdout
 
     def emit(arr) -> None:
-        for ev in session.push_audio(arr, 16000):
+        # One bad chunk must not kill the session: log ERROR, keep going;
+        # FINAL backstop carries committed text (fault-injection verified).
+        try:
+            evs = session.push_audio(arr, 16000)
+        except BrokenPipeError:
+            raise
+        except Exception:  # noqa: BLE001
+            import traceback
+
+            traceback.print_exc()
+            out.write("ERROR\tpush_audio_failed\n")
+            out.flush()
+            return
+        for ev in evs:
             tag = "COMMIT" if ev.stability == "committed" else "PROV"
-            out.write(f"{tag}\t{ev.text}\n")
+            txt = ev.text.replace("\n", " ").replace("\t", " ")
+            out.write(f"{tag}\t{txt}\n")
             out.flush()
 
     # Unbuffered short reads: BufferedReader.read(n) on Windows pipes waits
@@ -70,8 +84,18 @@ def main() -> int:
         if len(pending) % 2:
             pending = pending[:-1]
         emit(np.frombuffer(bytes(pending), np.int16).astype(np.float32) / 32768.0)
-    final = session.finalize()
-    out.write(f"FINAL\t{final.committed_text}\n")
+    try:
+        final_text = session.finalize().committed_text
+    except BrokenPipeError:
+        raise
+    except Exception:  # noqa: BLE001
+        import traceback
+
+        traceback.print_exc()
+        out.write("ERROR\tfinalize_failed\n")
+        out.flush()
+        final_text = getattr(session, "committed_text", "") or ""
+    out.write(f"FINAL\t{final_text.replace(chr(10), ' ')}\n")
     out.flush()
     return 0
 
