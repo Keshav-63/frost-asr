@@ -31,6 +31,18 @@ def main() -> int:
     mdir = Path(os.environ.get("FROST_06B_DIR", str(ROOT / "models-native/parakeet06b-v2")))
     vad = os.environ.get("FROST_VAD", str(ROOT / "models-native/silero_vad_v5.onnx"))
     threads = int(os.environ.get("FROST_THREADS", "2"))  # 2 physical cores: t=2 measured best
+    # Opt-in dual-model display: FROST_PROV110_DIR=<110M sherpa dir> routes
+    # legacy provisional decodes to the small CTC model (2.7-3.5x faster,
+    # ~16% word churn at commit; commits always 0.6B). Default off.
+    prov_rec = None
+    prov_dir = os.environ.get("FROST_PROV110_DIR", "")
+    if prov_dir:
+        import sherpa_onnx
+
+        prov_rec = sherpa_onnx.OfflineRecognizer.from_nemo_ctc(
+            model=str(Path(prov_dir) / "model.int8.onnx"),
+            tokens=str(Path(prov_dir) / "tokens.txt"),
+            num_threads=1, decoding_method="greedy_search", provider="cpu")
     engine = FrostASR.from_en_vad_transducer(
         str(mdir / "encoder.int8.onnx"), str(mdir / "decoder.int8.onnx"),
         str(mdir / "joiner.int8.onnx"), str(mdir / "tokens.txt"), vad,
@@ -45,7 +57,8 @@ def main() -> int:
         # FROST_DECODING_METHOD=modified_beam_search FROST_HOTWORDS=<file>
         decoding_method=os.environ.get("FROST_DECODING_METHOD", "greedy_search"),
         hotwords_file=os.environ.get("FROST_HOTWORDS", ""),
-        hotwords_score=float(os.environ.get("FROST_HOTWORDS_SCORE", "1.5")))
+        hotwords_score=float(os.environ.get("FROST_HOTWORDS_SCORE", "1.5")),
+        prov_recognizer=prov_rec)
     session = engine.create_session()
     print("READY mode=en_vad_segment(parakeet06b-local)", file=sys.stderr, flush=True)
     out = sys.stdout

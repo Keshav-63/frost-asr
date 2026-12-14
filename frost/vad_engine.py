@@ -284,12 +284,17 @@ class EnglishVadSegmentSession:
                  intra_min_logprob: float | None = -0.3,
                  onnx_path: str | None = None, frontend_path: str | None = None,
                  tokens_path: str | None = None, ws_boost: float | None = None,
-                 beam_width: int = 16, threads: int = 1) -> None:
+                 beam_width: int = 16, threads: int = 1,
+                 prov_recognizer=None) -> None:
         import numpy as np
         import sherpa_onnx
 
         self._np = np
         self._rec = recognizer  # shared OfflineRecognizer (engine-owned); None in logit mode
+        # Optional display-only provisional recognizer (e.g. Parakeet-110M):
+        # legacy provisional decodes run 2.7-3.5x faster on it; commits and
+        # intra decodes always use the main recognizer. Measured churn ~16%.
+        self._prov_rec = prov_recognizer
         self._logit = onnx_path is not None
         self._ws_boost = ws_boost
         self._beam_width = beam_width
@@ -502,9 +507,10 @@ class EnglishVadSegmentSession:
             return ""
         if self._logit:
             return self._decode_range_logit(seg, provisional)
-        s = self._rec.create_stream()
+        rec = self._prov_rec if (provisional and getattr(self, "_prov_rec", None) is not None) else self._rec
+        s = rec.create_stream()
         s.accept_waveform(16000, seg)
-        self._rec.decode_stream(s)
+        rec.decode_stream(s)
         return s.result.text.strip()
 
     def _decode_range_words(self, lo: int, hi: int):
