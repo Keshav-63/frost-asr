@@ -3,6 +3,7 @@ __pycache__/
 .venv/
 venv/
 # model weights must never enter git
+models-native/
 *.onnx
 *.pt
 *.pth
