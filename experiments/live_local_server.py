@@ -38,7 +38,7 @@ def main() -> int:
         max_seg_s=float(os.environ.get("FROST_MAX_SEG_S", "20.0")),
         intra_commit=os.environ.get("FROST_INTRA", "on") != "off",
         intra_min_seg_s=float(os.environ.get("FROST_INTRA_MIN_SEG_S", "6.0")),
-        intra_agree=int(os.environ.get("FROST_INTRA_AGREE", "3")),
+        intra_agree=int(os.environ.get("FROST_INTRA_AGREE", "2")),
         intra_guard_s=float(os.environ.get("FROST_INTRA_GUARD_S", "1.28")),
         feature_dim=128, model_type="nemo_transducer")
     session = engine.create_session()

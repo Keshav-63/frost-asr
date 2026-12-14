@@ -50,7 +50,7 @@ def main() -> int:
             threads=1, min_silence_s=0.5, pad_s=0.4, max_seg_s=15.0,
             intra_commit=os.environ.get("FROST_INTRA", "on") != "off",
             intra_min_seg_s=float(os.environ.get("FROST_INTRA_MIN_SEG_S", "6.0")),
-            intra_agree=int(os.environ.get("FROST_INTRA_AGREE", "3")),
+            intra_agree=int(os.environ.get("FROST_INTRA_AGREE", "2")),
             intra_guard_s=float(os.environ.get("FROST_INTRA_GUARD_S", "1.28")))
         _mode = "en_vad_segment"
     session = engine.create_session()

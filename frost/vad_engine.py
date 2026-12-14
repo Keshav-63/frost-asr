@@ -225,7 +225,23 @@ class VadSegmentSession:
             self._finalized = True
             # 660ms zero tail-pad: TDT/CTC need trailing silence frames to
             # flush final tokens (measured: recovers lost tail words).
-            self.push_audio(self._np.zeros(int(0.66 * 16000), dtype=self._np.float32), 16000)
+            # RMS-gated like English: padding cleanly-ended audio hallucinates.
+            pad_n = 0
+            _np = self._np
+            tail_parts, need = [], 1600
+            for arr in reversed(self._chunks):
+                tail_parts.append(_np.asarray(arr, dtype=_np.float32)[-need:])
+                need -= len(tail_parts[-1])
+                if need <= 0:
+                    break
+            if tail_parts:
+                tail = _np.concatenate(tail_parts[::-1])
+                rms = float(_np.sqrt(_np.mean(tail.astype(_np.float64) ** 2))) if len(tail) else 0.0
+            else:
+                rms = 0.0
+            if rms >= 0.01:
+                pad_n = int(0.66 * 16000)
+                self.push_audio(self._np.zeros(pad_n, dtype=self._np.float32), 16000)
             events: list[TokenEvent] = []
             self._vad.flush()
             self._drain_vad_segments(events)
@@ -233,8 +249,8 @@ class VadSegmentSession:
             # Tail with no complete VAD segment: decode as final segment.
             # hi excludes the 660ms pad (mirrors English session): avoids
             # re-decoding pad-adjacent speech into duplicated final words.
-            if self._samples_seen - self._decoded_up_to >= int(0.3 * 16000):
-                self._commit_range(self._decoded_up_to, self._samples_seen - int(0.66 * 16000), events)
+            if self._samples_seen - pad_n - self._decoded_up_to >= int(0.3 * 16000):
+                self._commit_range(self._decoded_up_to, self._samples_seen - pad_n, events)
             self.metrics.compute_time_s = time.perf_counter() - self._t0
         return FinalResult(self._committed_text, self._committed_text, self.mode, self.metrics)
 
@@ -665,13 +681,25 @@ class EnglishVadSegmentSession:
             self._finalized = True
             # 660ms zero tail-pad before flush: TDT needs trailing silence
             # frames to flush final tokens (measured tail-word recovery).
-            self.push_audio(self._np.zeros(int(0.66 * 16000), dtype=self._np.float32), 16000)
+            # BUT only when the tail still has speech energy (cut mid-word):
+            # padding cleanly-ended audio makes TDT hallucinate filler words
+            # ("Yeah."/"Uh" — measured Monsoon regression). RMS gate on the
+            # last 100 ms decides.
+            pad_n = 0
+            if self._samples_seen >= 1600:
+                tail = self._slice(self._samples_seen - 1600, self._samples_seen)
+                rms = float(self._np.sqrt(self._np.mean(tail.astype(self._np.float64) ** 2))) if len(tail) else 0.0
+            else:
+                rms = 0.0
+            if rms >= 0.01:
+                pad_n = int(0.66 * 16000)
+                self.push_audio(self._np.zeros(pad_n, dtype=self._np.float32), 16000)
             events: list[TokenEvent] = []
             self._vad.flush()
             self._drain_vad_segments(events)
             self._force_cut(events)
-            if self._samples_seen - self._decoded_up_to >= int(0.3 * 16000):
-                self._commit_range(self._decoded_up_to, self._samples_seen - int(0.66 * 16000), events)
+            if self._samples_seen - pad_n - self._decoded_up_to >= int(0.3 * 16000):
+                self._commit_range(self._decoded_up_to, self._samples_seen - pad_n, events)
             self._prune()
             self.metrics.compute_time_s = time.perf_counter() - self._t0
         return FinalResult(self._committed_text, self._committed_text, self.mode, self.metrics)
