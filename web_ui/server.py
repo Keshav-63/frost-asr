@@ -18,6 +18,7 @@ Run:  python web_ui/server.py [--port 8000]
 Open: http://127.0.0.1:8000
 """
 import argparse
+import atexit
 import json
 import os
 import queue
@@ -80,6 +81,134 @@ def spawn(mode: str, backend: str = "local06") -> subprocess.Popen:
 
 def _now() -> float:
     return time.monotonic()
+
+
+# ---- prewarm pool: one spare local06/gated6 worker spawned at startup so
+# its ~6s model load overlaps idle time (measured: warm checkout 4ms vs
+# 6.28s cold spawn→READY). stderr piped; reader thread watches for READY.
+POOL_MODE, POOL_BACKEND = "gated6", "local06"
+_pool_lock = threading.Lock()
+_pool_entry = None       # {"proc", "event", "failed", "spawned_at", "ready_at"}
+_pool_refilling = False
+
+
+def _terminate_proc(proc: subprocess.Popen) -> None:
+    try:
+        if proc.stdin:
+            proc.stdin.close()
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        proc.wait(timeout=5)
+        return
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        proc.terminate()
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        proc.wait(timeout=5)
+    except Exception:  # noqa: BLE001
+        try:
+            proc.kill()
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def _pool_reader(entry: dict) -> None:
+    proc = entry["proc"]
+    assert proc.stderr is not None
+    try:
+        while True:
+            raw = proc.stderr.readline()
+            if not raw:
+                break
+            line = raw.decode("utf-8", "replace").rstrip("\r\n")
+            if line.startswith("READY"):
+                entry["ready_at"] = time.monotonic()
+                print(f"[pool] READY pid={proc.pid} "
+                      f"spawn_to_ready={entry['ready_at'] - entry['spawned_at']:.2f}s",
+                      file=sys.stderr, flush=True)
+                entry["event"].set()
+            elif line:
+                print(f"[pool pid={proc.pid}] {line}", file=sys.stderr, flush=True)
+    except Exception:  # noqa: BLE001
+        pass
+    finally:
+        if not entry["event"].is_set():
+            entry["failed"] = True
+            entry["event"].set()
+
+
+def spawn_pooled() -> dict:
+    env = {**os.environ, **MODES[POOL_MODE]}
+    entry = {"proc": None, "event": threading.Event(), "failed": False,
+             "spawned_at": time.monotonic(), "ready_at": None}
+    proc = subprocess.Popen(
+        [sys.executable, str(ROOT / "experiments/live_local_server.py")],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        bufsize=0, cwd=str(ROOT), env=env)
+    entry["proc"] = proc
+    print(f"[pool] spawning pid={proc.pid} mode={POOL_MODE} backend={POOL_BACKEND}",
+          file=sys.stderr, flush=True)
+    threading.Thread(target=_pool_reader, args=(entry,), daemon=True).start()
+    return entry
+
+
+def _refill_worker() -> None:
+    global _pool_entry, _pool_refilling
+    try:
+        entry = spawn_pooled()
+    except Exception as e:  # noqa: BLE001
+        print(f"[pool] refill spawn failed: {e!r}", file=sys.stderr, flush=True)
+        entry = None
+    with _pool_lock:
+        _pool_refilling = False
+        if entry is not None and _pool_entry is None:
+            _pool_entry = entry
+            entry = None
+    if entry is not None:  # pool filled meanwhile: drop surplus worker
+        _terminate_proc(entry["proc"])
+
+
+def refill_pool_async() -> None:
+    global _pool_refilling
+    with _pool_lock:
+        if _pool_entry is not None or _pool_refilling:
+            return
+        _pool_refilling = True
+    threading.Thread(target=_refill_worker, daemon=True).start()
+
+
+def checkout_pooled(wait_s: float = 60.0):
+    """Claim pooled worker; returns (proc, waited_s) or (None, waited_s)."""
+    global _pool_entry
+    with _pool_lock:
+        entry, _pool_entry = _pool_entry, None
+    if entry is None:
+        return None, 0.0
+    t0 = time.monotonic()
+    got = entry["event"].wait(wait_s)
+    waited = time.monotonic() - t0
+    proc = entry["proc"]
+    if got and not entry["failed"] and proc.poll() is None:
+        refill_pool_async()
+        return proc, waited
+    _terminate_proc(proc)
+    return None, waited
+
+
+def _pool_atexit() -> None:
+    global _pool_entry
+    with _pool_lock:
+        entry, _pool_entry = _pool_entry, None
+    if entry is not None:
+        print(f"[pool] atexit terminate pid={entry['proc'].pid}", file=sys.stderr, flush=True)
+        _terminate_proc(entry["proc"])
+
+
+atexit.register(_pool_atexit)
 
 
 def sweeper() -> None:
@@ -298,8 +427,13 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(429, {"error": "too many sessions"})
                 return
             sid = uuid.uuid4().hex[:12]
+            prewarmed, pool_wait, proc = False, 0.0, None
             try:
-                proc = spawn(mode, backend)
+                if (backend, mode) == (POOL_BACKEND, POOL_MODE):
+                    proc, pool_wait = checkout_pooled()
+                    prewarmed = proc is not None
+                if proc is None:
+                    proc = spawn(mode, backend)
             except OSError as e:
                 self._json(500, {"error": f"spawn failed: {e}"})
                 return
@@ -312,7 +446,8 @@ class Handler(BaseHTTPRequestHandler):
                              "stopped": False, "last_seen": _now(),
                              "done_event": threading.Event()}
             threading.Thread(target=reader, args=(sid, q, proc), daemon=True).start()
-            self._json(200, {"sid": sid, "mode": mode})
+            self._json(200, {"sid": sid, "mode": mode, "prewarmed": prewarmed,
+                             "pool_wait_s": round(pool_wait, 3)})
         elif u.path == "/api/audio":
             sid = qs.get("sid", [""])[0]
             sess = sessions.get(sid)
@@ -391,6 +526,7 @@ def main() -> int:
     # Warm the resampler now (first scipy resample_poly call otherwise stalls
     # the first audio POST by seconds — measured transport audit).
     resample_to_16k(np.zeros(8192), 48000)
+    refill_pool_async()  # prewarm default worker during idle time
     threading.Thread(target=sweeper, daemon=True).start()
     srv = ThreadingHTTPServer((args.host, args.port), Handler)
     print(f"Frost-ASR web UI: http://{args.host}:{args.port}/  (Ctrl+C to stop)", flush=True)

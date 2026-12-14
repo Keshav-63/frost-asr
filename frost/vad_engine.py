@@ -41,7 +41,7 @@ def append_segment_text(committed: str, segment: str) -> tuple[str, str]:
 
 
 def token_word_spans(tokens: list, timestamps: list, lo_samp: int,
-                     frame_s: float = 0.08) -> list[dict]:
+                     frame_s: float = 0.08, logprobs: list | None = None) -> list[dict]:
     """Group sherpa offline tokens into words with absolute end samples.
 
     Timestamps are per-token start times (seconds, frame-quantized); word
@@ -52,21 +52,24 @@ def token_word_spans(tokens: list, timestamps: list, lo_samp: int,
     cur: list[int] = []
     for i, tok in enumerate(tokens):
         if cur and (tok.startswith(" ") or tok.startswith("▁")):
-            words.append(_close_word(tokens, timestamps, cur, lo_samp, frame_s))
+            words.append(_close_word(tokens, timestamps, cur, lo_samp, frame_s, logprobs))
             cur = []
         cur.append(i)
     if cur:
-        words.append(_close_word(tokens, timestamps, cur, lo_samp, frame_s))
+        words.append(_close_word(tokens, timestamps, cur, lo_samp, frame_s, logprobs))
     return words
 
 
-def _close_word(tokens, timestamps, idxs, lo_samp, frame_s) -> dict:
+def _close_word(tokens, timestamps, idxs, lo_samp, frame_s, logprobs=None) -> dict:
     text = "".join(tokens[i] for i in idxs).replace("▁", " ").strip()
     end_s = float(timestamps[idxs[-1]]) + frame_s if idxs[-1] < len(timestamps) else 0.0
     start_s = float(timestamps[idxs[0]]) if idxs[0] < len(timestamps) else 0.0
+    min_lp = None
+    if logprobs is not None and len(logprobs) > idxs[-1]:
+        min_lp = float(min(float(logprobs[i]) for i in idxs))
     return {"text": text, "end_samp": lo_samp + int(round(end_s * 16000)),
             "start_samp": lo_samp + int(round(start_s * 16000)),
-            "tok0": idxs[0], "tok1": idxs[-1] + 1}
+            "tok0": idxs[0], "tok1": idxs[-1] + 1, "min_logprob": min_lp}
 
 
 def common_prefix_len(a: list, b: list) -> int:
@@ -223,6 +226,7 @@ class VadSegmentSession:
 
         if not self._finalized:
             self._finalized = True
+            self._finalizing = True  # suppress provisional decodes during finalize
             # 660ms zero tail-pad: TDT/CTC need trailing silence frames to
             # flush final tokens (measured: recovers lost tail words).
             # RMS-gated like English: padding cleanly-ended audio hallucinates.
@@ -277,6 +281,7 @@ class EnglishVadSegmentSession:
                  provisional_step_s: float = 0.75, provisional_min_s: float = 0.6,
                  intra_commit: bool = True, intra_guard_s: float = 1.28,
                  intra_min_seg_s: float = 6.0, intra_agree: int = 2,
+                 intra_min_logprob: float | None = -0.3,
                  onnx_path: str | None = None, frontend_path: str | None = None,
                  tokens_path: str | None = None, ws_boost: float | None = None,
                  beam_width: int = 16, threads: int = 1) -> None:
@@ -339,6 +344,7 @@ class EnglishVadSegmentSession:
         # decode = offline accuracy). _seg_start_samp tracks segment begin.
         self._intra_min_seg_samp = int(intra_min_seg_s * 16000)
         self._intra_agree = max(1, int(intra_agree))
+        self._intra_min_logprob = intra_min_logprob
         self._seg_start_samp = 0
         self._prev_suf_words: list[str] = []
         self._suf_hist: list[list[str]] = []
@@ -353,6 +359,8 @@ class EnglishVadSegmentSession:
         it (a) ends >= intra_guard behind the live edge and (b) appears
         identically in two consecutive decodes. Display provisional is the
         uncommitted suffix only."""
+        if getattr(self, "_finalizing", False):
+            return
         if self._decoded_up_to != self._prov_frontier:
             self._prev_suf_words = []
             self._suf_hist = []
@@ -376,14 +384,14 @@ class EnglishVadSegmentSession:
         lo_full = max(0, self._decoded_up_to - self.pad_samp)
         lo_d = max(lo_full, self._samples_seen - int(12.0 * 16000))
         truncated = lo_d > lo_full
-        toks, tss, _ = self._decode_range_words(lo_d, self._samples_seen)
+        toks, tss, _, lps = self._decode_range_words(lo_d, self._samples_seen)
         self._last_prov_dt_s = time.perf_counter() - t0
         # (next_prov_at was scheduled pre-decode above: fixed 1.6s step,
         # skip-if-late — swarm simulation: only fixed-step+LA2+gate6 meets
         # <=3s first-commit lag at sane duty (~37%).)
         if not tss or len(tss) != len(toks):
             return  # no timestamps on this export: no safe intra-commit
-        words = token_word_spans(toks, tss, lo_d)
+        words = token_word_spans(toks, tss, lo_d, logprobs=lps or None)
         suffix = self._suffix_words(words, self._decoded_up_to)
         texts = [w["text"] for w in suffix]
         # agreement across the last (intra_agree-1) snapshots at this frontier
@@ -399,12 +407,20 @@ class EnglishVadSegmentSession:
         # absent from this decode — committing would leapfrog and permanently
         # drop it (segment-final filters end>frontier). Tolerance 0.5s covers
         # inter-word gaps + cross-decode timestamp jitter (measured 160ms);
-        # true leapfrogs have multi-second gaps.
+        # true leapfrogs have multi-second gaps. When NOT truncated the
+        # decode saw everything from frontier-pad onward, so a later head
+        # start is genuine silence (e.g. pause before segment speech), not
+        # truncation loss — contiguity relaxed (stop-final latency audit).
         contiguous = bool(suffix) and \
-            suffix[0]["start_samp"] <= self._decoded_up_to + 8000
+            (not truncated or suffix[0]["start_samp"] <= self._decoded_up_to + 8000)
+        # Confidence gate (measured AUC 0.82 within agreed words): words whose
+        # min token logprob < thr stay provisional; segment-final backstops.
+        _lp_thr = getattr(self, "_intra_min_logprob", -0.3)
         k2 = 0
         while contiguous and k2 < agree and suffix[k2]["end_samp"] <= guard_lim \
-                and suffix[k2]["start_samp"] >= commit_min_start:
+                and suffix[k2]["start_samp"] >= commit_min_start \
+                and (_lp_thr is None or suffix[k2].get("min_logprob") is None
+                     or suffix[k2]["min_logprob"] >= _lp_thr):
             k2 += 1
         if k2 > 0:
             delta = "".join(toks[suffix[0]["tok0"]:suffix[k2 - 1]["tok1"]]).strip()
@@ -437,6 +453,8 @@ class EnglishVadSegmentSession:
         snapshot (stability='provisional'); never committed, superseded by
         the whole-segment decode at segment end. Cadence adapts to measured
         decode duration (skip-if-late: next check is samples_seen-based)."""
+        if getattr(self, "_finalizing", False):
+            return
         if self._intra_commit and \
                 self._samples_seen - self._seg_start_samp >= self._intra_min_seg_samp:
             self._maybe_provisional_intra(events)
@@ -490,17 +508,17 @@ class EnglishVadSegmentSession:
         return s.result.text.strip()
 
     def _decode_range_words(self, lo: int, hi: int):
-        """Text-mode decode returning (tokens, timestamps, text)."""
+        """Text-mode decode returning (tokens, timestamps, text, ys_log_probs)."""
         seg = self._slice(lo, hi)
         self._decoded_s += len(seg) / 16000.0
         self.metrics.reused_frames += len(seg)
         if len(seg) < 1600:
-            return [], [], ""
+            return [], [], "", []
         s = self._rec.create_stream()
         s.accept_waveform(16000, seg)
         self._rec.decode_stream(s)
         r = s.result
-        return list(r.tokens), list(r.timestamps), r.text
+        return list(r.tokens), list(r.timestamps), r.text, list(getattr(r, "ys_log_probs", []) or [])
 
     def _suffix_words(self, words: list[dict], frontier: int) -> list[dict]:
         """Words after the committed frontier, robust to timestamp jitter.
@@ -590,7 +608,7 @@ class EnglishVadSegmentSession:
         else:
             dlo = max(frontier_before, lo - self.pad_samp)
         dhi = min(self._samples_seen, hi + self.pad_samp)
-        toks, tss, text = self._decode_range_words(dlo, dhi)
+        toks, tss, text, _lps = self._decode_range_words(dlo, dhi)
         if tss and len(tss) == len(toks):
             words = token_word_spans(toks, tss, dlo)
             keep = self._suffix_words(words, frontier_before)
@@ -692,6 +710,7 @@ class EnglishVadSegmentSession:
 
         if not self._finalized:
             self._finalized = True
+            self._finalizing = True  # suppress provisional decodes during finalize
             # 660ms zero tail-pad before flush: TDT needs trailing silence
             # frames to flush final tokens (measured tail-word recovery).
             # BUT only when the tail still has speech energy (cut mid-word):
