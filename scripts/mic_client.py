@@ -220,15 +220,28 @@ def stream_mic(proc: subprocess.Popen, device, seconds: float, record_out: str =
     n = 0
     ema_rms = 0.0          # smoothed level for slow AGC (no per-chunk pumping)
     quiet_chunks = 0       # hangover counter: gate only after ~1 s of quiet
+    # Capture at the device's NATIVE rate/channels (WASAPI rejects arbitrary
+    # rates, PaError -9997) and resample/downmix to 16 kHz mono locally.
+    dev_info = sd.query_devices(idx) if idx is not None else sd.query_devices(kind="input")
+    sr_in = int(dev_info["default_samplerate"]) or 16000
+    ch_in = int(dev_info["max_input_channels"]) or 1
+    block_native = max(1, int(round(CHUNK_SAMPLES * sr_in / 16000)))
+    print(f"  [mic] capture native_sr={sr_in} channels={ch_in} block_native={block_native}", flush=True)
     try:
-        with sd.InputStream(samplerate=16000, channels=1, dtype="int16",
-                            device=idx, blocksize=CHUNK_SAMPLES) as stream:
+        with sd.InputStream(samplerate=sr_in, channels=ch_in, dtype="int16",
+                            device=idx, blocksize=block_native) as stream:
             print(f"  [mic] stream open: actual_sr={stream.samplerate}", flush=True)
             while True:
                 if seconds > 0 and time.time() - t0 > seconds:
                     break
-                data, _ = stream.read(CHUNK_SAMPLES)
-                x = np.asarray(data, dtype=np.float64).ravel()
+                data, _ = stream.read(block_native)
+                arr = np.asarray(data, dtype=np.float64)
+                x_mono = arr.reshape(-1, ch_in).mean(axis=1) if arr.size else arr.ravel()
+                if sr_in != 16000 and len(x_mono) > 1:
+                    x = np.interp(np.linspace(0, len(x_mono) - 1, CHUNK_SAMPLES),
+                                  np.arange(len(x_mono)), x_mono)
+                else:
+                    x = x_mono[:CHUNK_SAMPLES]
                 rms = float(np.sqrt(np.mean(x ** 2))) if len(x) else 0.0
                 n += 1
                 ema_rms = rms if n == 1 else 0.9 * ema_rms + 0.1 * rms
