@@ -609,15 +609,8 @@ class EnglishVadSegmentSession:
         # safe both when intra-commits advanced the frontier inside this
         # segment and when it sits at the previous segment end.
         frontier_before = self._decoded_up_to
-        # Left-borrow ONLY on force-cut continuations (lo <= frontier: segment
-        # continues mid-speech, head otherwise decodes context-free and
-        # garbles — ctxborrow measurement, TV -1.8pts at >=1s borrow). For
-        # VAD segments starting after silence (lo > frontier) do NOT borrow
-        # across the frontier: importing the previous utterance's tail hurt
-        # short-clip WER (+0.6-0.8pts pad ablation, clean 2.89->3.51).
-        # Borrowed words are removed by _suffix_words (end<=frontier).
-        if frontier_before >= lo:
-            dlo = max(0, frontier_before - max(self.pad_samp, 16000))
+        if frontier_before > lo:
+            dlo = max(0, frontier_before - self.pad_samp)
         else:
             dlo = max(frontier_before, lo - self.pad_samp)
         dhi = min(self._samples_seen, hi + self.pad_samp)
