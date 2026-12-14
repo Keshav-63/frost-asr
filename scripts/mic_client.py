@@ -160,13 +160,21 @@ def _rank_inputs(sd, explicit_index: int = -1, name_hint: str = "") -> list[dict
               f"sr={e['default_samplerate']:.0f} in={e['max_input_channels']}{flags}", flush=True)
 
     def tier(e):
-        if e["is_wasapi"] and e["is_16k"]:
+        # WASAPI headset@16k first (pTron proven); a non-headset WASAPI endpoint
+        # can be a dead/gated duplicate of the same physical mic (measured on
+        # this machine: WASAPI array RMS~0 while speaking, MME array captures),
+        # so generic WASAPI ranks BELOW the proven MME system default.
+        if e["is_wasapi"] and e["is_16k"] and e["headset_score"] > 0:
             return 1
-        if e["is_wasapi"]:
+        if e["is_wasapi"] and e["headset_score"] > 0:
             return 2
-        if e["is_mme"]:
+        if e["is_mme"] and e["headset_score"] > 0:
             return 3
-        return 4
+        if e["is_default"]:
+            return 4
+        if e["headset_score"] > 0:
+            return 5
+        return 6
 
     def key(e):
         return (tier(e), -e["headset_score"], 0 if e["is_16k"] else 1, e["index"])
