@@ -344,9 +344,10 @@ class EnglishVadSegmentSession:
         if span < self._prov_min_samp or self._samples_seen < self._next_prov_at:
             return
         t0 = time.perf_counter()
-        # Trailing display window: cap decode span at 8 s (encoder is ~95%
+        # Trailing display window: cap decode span at 12 s (encoder is ~95%
         # of provisional cost and grows with span; swarm measurement:
-        # trailing-8s saves 30-45% dt at max_seg=15, F1 0.92 vs 0.975 whole).
+        # trailing-8s saves 30-45% dt at max_seg=15, F1 0.92 vs 0.975 whole;
+        # 12 s chosen so LA-3 can bootstrap commits before truncation).
         # Commits additionally require word start >= lo_d+1s when truncated,
         # so a garbled window-left-edge word can never freeze (segment-final
         # whole-tail decode remains the backstop).
