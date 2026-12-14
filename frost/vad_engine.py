@@ -40,6 +40,42 @@ def append_segment_text(committed: str, segment: str) -> tuple[str, str]:
     return committed + " " + seg, " " + seg
 
 
+def token_word_spans(tokens: list, timestamps: list, lo_samp: int,
+                     frame_s: float = 0.08) -> list[dict]:
+    """Group sherpa offline tokens into words with absolute end samples.
+
+    Timestamps are per-token start times (seconds, frame-quantized); word
+    end = last token start + one frame. A new word starts at a token with
+    a leading space/'▁'. Pure python, unit-tested locally.
+    """
+    words: list[dict] = []
+    cur: list[int] = []
+    for i, tok in enumerate(tokens):
+        if cur and (tok.startswith(" ") or tok.startswith("▁")):
+            words.append(_close_word(tokens, timestamps, cur, lo_samp, frame_s))
+            cur = []
+        cur.append(i)
+    if cur:
+        words.append(_close_word(tokens, timestamps, cur, lo_samp, frame_s))
+    return words
+
+
+def _close_word(tokens, timestamps, idxs, lo_samp, frame_s) -> dict:
+    text = "".join(tokens[i] for i in idxs).replace("▁", " ").strip()
+    end_s = float(timestamps[idxs[-1]]) + frame_s if idxs[-1] < len(timestamps) else 0.0
+    return {"text": text, "end_samp": lo_samp + int(round(end_s * 16000)),
+            "tok0": idxs[0], "tok1": idxs[-1] + 1}
+
+
+def common_prefix_len(a: list, b: list) -> int:
+    k = 0
+    for x, y in zip(a, b):
+        if x != y:
+            break
+        k += 1
+    return k
+
+
 class VadSegmentSession:
     mode = "vad_segment"
 
@@ -213,6 +249,7 @@ class EnglishVadSegmentSession:
                  min_speech_s: float = 0.3, pad_s: float = 0.4,
                  max_seg_s: float = 15.0, vad_buffer_s: int = 600,
                  provisional_step_s: float = 0.75, provisional_min_s: float = 0.6,
+                 intra_commit: bool = True, intra_guard_s: float = 1.28,
                  onnx_path: str | None = None, frontend_path: str | None = None,
                  tokens_path: str | None = None, ws_boost: float | None = None,
                  beam_width: int = 16, threads: int = 1) -> None:
@@ -261,8 +298,68 @@ class EnglishVadSegmentSession:
         self._next_prov_at = self._prov_min_samp
         self._prov_span_start = 0
         self._last_prov_text = ""
+        # Intra-segment commits (text mode): words lock during speech once
+        # they end >=guard behind the live edge AND agree across two
+        # consecutive provisional decodes (LocalAgreement-2). Segment-end
+        # decode then only finalizes the uncommitted tail (word-timestamp
+        # filtered), bounding commit lag to ~guard+step+decode instead of
+        # the whole segment length. Logit mode keeps segment-final commits.
+        self._intra_commit = intra_commit and not self._logit
+        self._intra_guard_samp = int(intra_guard_s * 16000)
+        self._prev_suf_words: list[str] = []
+        self._prov_frontier = 0
 
     # -- internals --------------------------------------------------------
+    def _maybe_provisional_intra(self, events: list[TokenEvent]) -> None:
+        """Lagged intra-segment commits + tail-only provisional (text mode).
+
+        Decode [frontier-pad, live edge]; words ending <= frontier are
+        already committed and filtered out by timestamp. A word locks once
+        it (a) ends >= intra_guard behind the live edge and (b) appears
+        identically in two consecutive decodes. Display provisional is the
+        uncommitted suffix only."""
+        if self._decoded_up_to != self._prov_frontier:
+            self._prev_suf_words = []
+            self._prov_frontier = self._decoded_up_to
+            self._last_prov_text = ""
+        span = self._samples_seen - self._decoded_up_to
+        if span < self._prov_min_samp or self._samples_seen < self._next_prov_at:
+            return
+        t0 = time.perf_counter()
+        lo_d = max(0, self._decoded_up_to - self.pad_samp)
+        toks, tss, _ = self._decode_range_words(lo_d, self._samples_seen)
+        dt = time.perf_counter() - t0
+        step = max(self._prov_step_samp, int(1.5 * dt * 16000))
+        self._next_prov_at = self._samples_seen + min(step, int(4.0 * 16000))
+        if not tss or len(tss) != len(toks):
+            return  # no timestamps on this export: no safe intra-commit
+        words = token_word_spans(toks, tss, lo_d)
+        suffix = [w for w in words if w["end_samp"] > self._decoded_up_to]
+        texts = [w["text"] for w in suffix]
+        agree = common_prefix_len(texts, self._prev_suf_words)
+        guard_lim = self._samples_seen - self._intra_guard_samp
+        k2 = 0
+        while k2 < agree and suffix[k2]["end_samp"] <= guard_lim:
+            k2 += 1
+        if k2 > 0:
+            delta = "".join(toks[suffix[0]["tok0"]:suffix[k2 - 1]["tok1"]]).strip()
+            lo_c = self._decoded_up_to
+            hi_c = suffix[k2 - 1]["end_samp"]
+            self._emit_commit(delta, lo_c, hi_c, events)
+            self._decoded_up_to = hi_c
+            self._prov_frontier = hi_c
+            suffix = suffix[k2:]
+            texts = texts[k2:]
+        self._prev_suf_words = texts
+        prov_text = "".join(toks[suffix[0]["tok0"]:]).strip() if suffix else ""
+        if prov_text and prov_text != self._last_prov_text:
+            self._last_prov_text = prov_text
+            events.append(TokenEvent(token_id="words", text=prov_text,
+                                     emit_time_s=time.perf_counter() - self._t0,
+                                     start_time_s=self._decoded_up_to / 16000.0,
+                                     end_time_s=self._samples_seen / 16000.0,
+                                     stability="provisional"))
+
     def _maybe_provisional(self, events: list[TokenEvent]) -> None:
         """Segment-local provisional decode (phase-2, bounded by max_seg_s).
 
@@ -271,6 +368,9 @@ class EnglishVadSegmentSession:
         snapshot (stability='provisional'); never committed, superseded by
         the whole-segment decode at segment end. Cadence adapts to measured
         decode duration (skip-if-late: next check is samples_seen-based)."""
+        if self._intra_commit:
+            self._maybe_provisional_intra(events)
+            return
         if self._decoded_up_to != self._prov_span_start:
             self._prov_span_start = self._decoded_up_to
             self._last_prov_text = ""
@@ -314,6 +414,31 @@ class EnglishVadSegmentSession:
         self._rec.decode_stream(s)
         return s.result.text.strip()
 
+    def _decode_range_words(self, lo: int, hi: int):
+        """Text-mode decode returning (tokens, timestamps, text)."""
+        seg = self._slice(lo, hi)
+        self._decoded_s += len(seg) / 16000.0
+        self.metrics.reused_frames += len(seg)
+        if len(seg) < 1600:
+            return [], [], ""
+        s = self._rec.create_stream()
+        s.accept_waveform(16000, seg)
+        self._rec.decode_stream(s)
+        r = s.result
+        return list(r.tokens), list(r.timestamps), r.text
+
+    def _emit_commit(self, text: str, lo: int, hi: int,
+                     events: list[TokenEvent]) -> None:
+        new_full, delta = append_segment_text(self._committed_text, text)
+        self._committed_text = new_full
+        if delta:
+            now = time.perf_counter() - self._t0
+            if self.metrics.first_token_latency_ms is None:
+                self.metrics.first_token_latency_ms = now * 1000.0
+            events.append(TokenEvent(token_id="words", text=delta, emit_time_s=now,
+                                     start_time_s=lo / 16000.0, end_time_s=hi / 16000.0,
+                                     stability="committed"))
+
     def _decode_range_logit(self, seg, provisional: bool = False) -> str:
         """ORT frame decode: beam (alpha=0) + CTC-WS spotter for commits;
         greedy argmax collapse for provisionals (cheap, display-only)."""
@@ -351,6 +476,30 @@ class EnglishVadSegmentSession:
     def _commit_range(self, lo: int, hi: int, events: list[TokenEvent]) -> None:
         if hi <= lo:
             return
+        if self._logit:
+            self._commit_range_legacy(lo, hi, events)
+            return
+        # Text mode: decode with left pad for context, then keep only words
+        # ending after the committed frontier (timestamp filter). This is
+        # safe both when intra-commits advanced the frontier inside this
+        # segment and when it sits at the previous segment end.
+        frontier_before = self._decoded_up_to
+        if frontier_before > lo:
+            dlo = max(0, frontier_before - self.pad_samp)
+        else:
+            dlo = max(frontier_before, lo - self.pad_samp)
+        dhi = min(self._samples_seen, hi + self.pad_samp)
+        toks, tss, text = self._decode_range_words(dlo, dhi)
+        if tss and len(tss) == len(toks):
+            words = token_word_spans(toks, tss, dlo)
+            keep = [w for w in words if w["end_samp"] > frontier_before]
+            suffix = "".join(toks[keep[0]["tok0"]:]).strip() if keep else ""
+        else:
+            suffix = text.strip()
+        self._decoded_up_to = max(self._decoded_up_to, hi)
+        self._emit_commit(suffix, lo, hi, events)
+
+    def _commit_range_legacy(self, lo: int, hi: int, events: list[TokenEvent]) -> None:
         # Pad clamped inside [decoded_up_to, samples_seen]: prevents
         # re-decoding the previous segment's tail (duplicate words) --
         # text-level decode of overlapping speech would emit them again.
@@ -399,9 +548,9 @@ class EnglishVadSegmentSession:
             "replayed_audio_s": self._decoded_s,
             "pad_s": self.pad_samp / 16000.0,
             "max_seg_s": self.max_seg_samp / 16000.0,
-            "limitations": ["en_vad_segment: commit at segment end (latency ~= segment length)",
+            "limitations": ["en_vad_segment: intra-segment LA-2 commits (guard %.2fs) + segment-final tail (latency ~= guard+step+decode)" % (self._intra_guard_samp / 16000.0),
                             "hard force-cut at max_seg_s on pause-free speech",
-                            "segment-local provisionals between commits (replace-in-place snapshots)"],
+                            "tail-only provisionals between commits (replace-in-place snapshots)"],
         }
 
     @property
