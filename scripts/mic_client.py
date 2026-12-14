@@ -36,7 +36,27 @@ def spawn_server(script: str = "live_envad_server.py") -> subprocess.Popen:
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=None, bufsize=0)
 
 
-TOKEN_DELAY_S = 0.05  # visual token-by-token drip for appended provisional words
+TOKEN_DELAY_S = 0.025  # visual token-by-token drip for appended provisional words
+
+
+def _resample_to_16k(x: np.ndarray, sr_in: int, n_out: int) -> np.ndarray:
+    """Proper polyphase resample to 16 kHz (linear interp aliases badly and
+    measurably hurts ASR); falls back to linear interp without scipy."""
+    if sr_in == 16000 or len(x) == 0:
+        return x[:n_out]
+    try:
+        from math import gcd
+
+        from scipy.signal import resample_poly
+
+        g = gcd(sr_in, 16000)
+        y = resample_poly(x, 16000 // g, sr_in // g)
+    except Exception:  # noqa: BLE001 - scipy missing/broken: linear fallback
+        y = np.interp(np.linspace(0, len(x) - 1, n_out), np.arange(len(x)), x)
+        return y[:n_out]
+    if len(y) < n_out:
+        y = np.pad(y, (0, n_out - len(y)))
+    return y[:n_out]
 
 
 def reader_thread(proc: subprocess.Popen, itn: bool = False) -> None:
@@ -51,7 +71,9 @@ def reader_thread(proc: subprocess.Popen, itn: bool = False) -> None:
     import shutil
 
     assert proc.stdout is not None
-    prov_words: list[str] = []
+    prev_snapshot: list[str] = []  # last raw server snapshot (segment-local)
+    anchored: list[str] = []       # words seen identical in 2 consecutive snapshots:
+    displayed: list[str] = []      # displayed prefix NEVER revises until COMMIT
     line_open = False  # provisional live line currently on screen
 
     prev_len = 0
@@ -83,22 +105,36 @@ def reader_thread(proc: subprocess.Popen, itn: bool = False) -> None:
         if line.startswith("COMMIT"):
             end_line()
             print(f"[{ts}] *** COMMIT *** {line[7:].strip()}", flush=True)
-            prov_words = []
+            prev_snapshot = []
+            anchored = []
+            displayed = []
         elif line.startswith("PROV"):
             payload = line[5:].strip()
             if not payload:
                 continue
             words = payload.split()
+            # Stable-prefix display anchor: segment re-decodes flip early
+            # words snapshot-to-snapshot (offline model has no prefix
+            # training); freezing the twice-confirmed prefix makes the live
+            # line append-only except for the revisable tail, like a native
+            # streaming recognizer. COMMIT remains the authoritative text.
             k = 0
-            while k < min(len(words), len(prov_words)) and words[k] == prov_words[k]:
+            while k < min(len(words), len(prev_snapshot)) and words[k] == prev_snapshot[k]:
                 k += 1
-            if len(words) <= k:
-                render(words)  # pure shrink/revision: redraw once
+            if k > len(anchored) and words[:len(anchored)] == anchored:
+                anchored = words[:k]
+            prev_snapshot = words
+            show = anchored + words[len(anchored):] if len(words) > len(anchored) else list(anchored)
+            k2 = 0
+            while k2 < min(len(show), len(displayed)) and show[k2] == displayed[k2]:
+                k2 += 1
+            if len(show) <= k2:
+                render(show)  # pure shrink/revision of the tail: redraw once
             else:
-                for i in range(k, len(words)):
-                    render(words[:i + 1])  # token-by-token in-place drip
+                for i in range(k2, len(show)):
+                    render(show[:i + 1])  # token-by-token in-place drip
                     time.sleep(TOKEN_DELAY_S)
-            prov_words = words
+            displayed = show
         elif line.startswith("FINAL"):
             end_line()
             print(f"[{ts}] FINAL: {line[6:]}", flush=True)
@@ -214,7 +250,7 @@ def _refresh_index(sd, chosen: dict) -> int:
 
 
 def stream_mic(proc: subprocess.Popen, device, seconds: float, record_out: str = "",
-               fixed_gain: float = 4.0) -> None:
+               fixed_gain: float = 1.0) -> None:
     import sounddevice as sd
 
     idx = device
@@ -245,11 +281,7 @@ def stream_mic(proc: subprocess.Popen, device, seconds: float, record_out: str =
                 data, _ = stream.read(block_native)
                 arr = np.asarray(data, dtype=np.float64)
                 x_mono = arr.reshape(-1, ch_in).mean(axis=1) if arr.size else arr.ravel()
-                if sr_in != 16000 and len(x_mono) > 1:
-                    x = np.interp(np.linspace(0, len(x_mono) - 1, CHUNK_SAMPLES),
-                                  np.arange(len(x_mono)), x_mono)
-                else:
-                    x = x_mono[:CHUNK_SAMPLES]
+                x = _resample_to_16k(x_mono, sr_in, CHUNK_SAMPLES)
                 rms = float(np.sqrt(np.mean(x ** 2))) if len(x) else 0.0
                 n += 1
                 ema_rms = rms if n == 1 else 0.9 * ema_rms + 0.1 * rms
@@ -260,10 +292,14 @@ def stream_mic(proc: subprocess.Popen, device, seconds: float, record_out: str =
                 quiet_chunks = quiet_chunks + 1 if rms < 40.0 else 0
                 gain = fixed_gain
                 out = np.clip(x * gain, -32767, 32767).astype(np.int16)
-                if n % 10 == 1:
+                if n <= 3 or n % 50 == 1:
+                    # Sparse diagnostics only: per-chunk stderr prints break
+                    # the in-place provisional line mid-draw (visible chaos).
                     sent_rms = float(np.sqrt(np.mean(out.astype(np.float64) ** 2)))
-                    print(f"  [mic] rms={rms:.0f} ema={ema_rms:.0f} gain=x{gain:.1f} sent_rms={sent_rms:.0f}"
-                          f"{' (quiet)' if quiet_chunks >= 4 else ''}", file=sys.stderr, flush=True)
+                    clip = float(np.mean(np.abs(out) >= 32767)) * 100.0
+                    print(f"  [mic] rms={rms:.0f} ema={ema_rms:.0f} gain=x{gain:.1f} sent_rms={sent_rms:.0f} clip={clip:.1f}%"
+                          f"{' (quiet)' if quiet_chunks >= 4 else ''}{' CLIPPING!' if clip > 1.0 else ''}",
+                          file=sys.stderr, flush=True)
                 if record_out:
                     recorded.append(out.copy())
                 proc.stdin.write(out.tobytes())
@@ -309,7 +345,7 @@ def main() -> int:
     ap.add_argument("--device", type=int, default=-1, help="sounddevice input index (-1=auto-select headset WASAPI 16k > default)")
     ap.add_argument("--device-name", default="", help="substring of device name, case-insensitive (e.g. 'pTron')")
     ap.add_argument("--record-out", default="", help="mic mode: save exactly-sent audio to this wav (diagnosis)")
-    ap.add_argument("--gain", type=float, default=4.0, help="mic mode: FIXED gain (no AGC; default 4.0)")
+    ap.add_argument("--gain", type=float, default=1.0, help="mic mode: FIXED gain (no AGC; default 1.0 — per-feature norm cancels level, gain only clips)")
     ap.add_argument("--itn", action="store_true", help="also print ITN view of FINAL (numbers/units; committed text unchanged)")
     ap.add_argument("--server", choices=["v2", "envad", "windowed"], default="envad",
                     help="VM session: envad=VAD-segments (production default, H2 fallback), v2=stream_v2 grid+fusion (experimental), windowed=prefix re-decode")
