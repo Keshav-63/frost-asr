@@ -1,0 +1,22 @@
+{
+  "arm": "direct",
+  "threads": 2,
+  "sets": {
+    "test-clean": {
+      "n": 120,
+      "wer": 0.0259,
+      "cer": 0.0071,
+      "audio_s": 836.8,
+      "decode_s": 97.9,
+      "rtf": 0.117
+    },
+    "test-other": {
+      "n": 60,
+      "wer": 0.0312,
+      "cer": 0.0117,
+      "audio_s": 372.9,
+      "decode_s": 45.1,
+      "rtf": 0.121
+    }
+  }
+}
