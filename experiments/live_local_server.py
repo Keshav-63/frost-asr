@@ -47,7 +47,7 @@ def main() -> int:
         str(mdir / "encoder.int8.onnx"), str(mdir / "decoder.int8.onnx"),
         str(mdir / "joiner.int8.onnx"), str(mdir / "tokens.txt"), vad,
         threads=threads, min_silence_s=0.5,
-        pad_s=float(os.environ.get("FROST_PAD_S", "1.0")),
+        pad_s=float(os.environ.get("FROST_PAD_S", "0.4")),
         max_seg_s=float(os.environ.get("FROST_MAX_SEG_S", "20.0")),
         intra_commit=os.environ.get("FROST_INTRA", "on") != "off",
         intra_min_seg_s=float(os.environ.get("FROST_INTRA_MIN_SEG_S", "6.0")),
