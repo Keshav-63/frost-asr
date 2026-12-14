@@ -392,12 +392,14 @@ class EnglishVadSegmentSession:
             agree = 0
         guard_lim = self._samples_seen - self._intra_guard_samp
         commit_min_start = lo_d + 16000 if truncated else 0
-        # Contiguity guard: suffix[0] must start at the frontier (within one
-        # frame). If the trailing window slid past uncommitted words, the
-        # head word is absent from this decode — committing would leapfrog
-        # and permanently drop it (segment-final filters end>frontier).
+        # Contiguity guard: suffix[0] must start near the frontier. If the
+        # trailing window slid past uncommitted words, the head word is
+        # absent from this decode — committing would leapfrog and permanently
+        # drop it (segment-final filters end>frontier). Tolerance 0.5s covers
+        # inter-word gaps + cross-decode timestamp jitter (measured 160ms);
+        # true leapfrogs have multi-second gaps.
         contiguous = bool(suffix) and \
-            suffix[0]["start_samp"] <= self._decoded_up_to + 1280
+            suffix[0]["start_samp"] <= self._decoded_up_to + 8000
         k2 = 0
         while contiguous and k2 < agree and suffix[k2]["end_samp"] <= guard_lim \
                 and suffix[k2]["start_samp"] >= commit_min_start:
