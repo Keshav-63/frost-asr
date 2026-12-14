@@ -1,0 +1,32 @@
+{
+  "off": {
+    "wer_vs_offline": 0.0636,
+    "cer_vs_offline": 0.0337,
+    "n_commits": 3,
+    "hyp": "This one brand is finally fixing the biggest TV problem we all face This is called the Lumo Vision nine. It's a sixty five inch mini LED TV with fifty wd loudspeakers, but that's not the crazy part. I'm sure you'll agree, most of the TV's have sluggish UIs and it just takes forever to open an app or even search for something and this happens It was not just affordable Ts, but even the expensive ones. but this is supposed to fix just that. So this has a three GB ram, a fast sixty four GB DDR four storage and a fast media tech pentonic seven hundred chips. and numbers as side, this literally does not lag at all. The app's open crazy fast just to the moment you press the buttons. So if you've ever used an Apple TV, this comes very close to that. You know what, drop your biggest TV problems and I'll tell you if this fixes that."
+  },
+  "gated6_g128_la3_DEFAULT": {
+    "wer_vs_offline": 0.0809,
+    "cer_vs_offline": 0.0469,
+    "n_commits": 11,
+    "hyp": "This one brand is finally fixing the biggest TV problem we all face This is called the Lumo Vision nine. It's a sixty five inch mini LED TV with fifty wd w loudspeakers, but that's not the crazy part. I'm sure you'll most of the TVs has sluggish UIs and it just takes forever to open an app or even search for something and this happens with not just affordable des but even the expensive ones, but this is supposed to fix just that. So this has got three GB lam, a fast sixty four GB DDR four storage and a fast media tech pentonic sevenar chips and number as side, this literally does not lag at all. The absolute crazy clicks rel just to the moment you press the buttons. So if you've ever used an Apple TV, this comes very close to that. You know what, drop your biggest TV problems and I'll tell you if this fixes that."
+  },
+  "gated10_g128_la3": {
+    "wer_vs_offline": 0.0751,
+    "cer_vs_offline": 0.0445,
+    "n_commits": 6,
+    "hyp": "This one brand is finally fixing the biggest TV problem we all face This is called the Lumo Vision nine. It's a sixty five inch mini LED TV with fifty wd loudspeakers, but that's not the crazy part. I'm sure you'll me, most of the TVs have sluggish UIs and it just takes forever to open an app or even search for arch for something and this happens with not just affordable but even the expensive ones, but this is supposed to fix just that. So this has got three GB lam, a fast sixty four GB DDR four storage and a fast media tech pentonic seven hundred chips and number as side, this literally does not lag at all. The absolute crazy clicks rel just to the moment you press the buttons. So if you've ever used an Apple TV, this comes very close to that. You know what, drop your biggest TV problems and I'll tell you if this fixes that."
+  },
+  "gated6_g256_la3": {
+    "wer_vs_offline": 0.0809,
+    "cer_vs_offline": 0.0312,
+    "n_commits": 8,
+    "hyp": "This one brand is finally fixing the biggest TV problem we all face This is called the Lumo Vision nine. It's a sixty five inch mini LED TV with fifty wd loud but that's not the crazy part. So I'm sure you'll agree, most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something and this happens with' not just affordable TVs, but even the expensive ones. but this is supposed to fix just that. So this has got three GB l a past sixty four GB DDR four storage and a fast media tech pentonic seven hundred chips and numbers aside, this literally does not lag at all. The apps open crazy past. clicks just to the moment you press the buttons. So if you've ever used an Apple TV, this comes very close to that. You know what, drop your biggest TV problems and I'll tell you if this fixes that"
+  },
+  "gated6_g128_la2": {
+    "wer_vs_offline": 0.0751,
+    "cer_vs_offline": 0.0469,
+    "n_commits": 13,
+    "hyp": "This one brand is finally fixing the biggest TV problem we all face This is called the Lumo Vision nine. It's a sixty five inch mini LED TV with fifty wd w loudspeakers, but that's not the crazy part. I'm sure you'll me, most of the TVs have sluggish UIs and it just takes forever to open an app or even search for arch for something and this happens with not just affordable dees but even the expensive ones. but this is supposed to fix just that. So this has got three GB lam, a fast sixty four GB DDR four storage and a fast media tech Pentonic, seven E chips and number as side, this literally does not lag at all. The absolute crazy fast clicks rel just to the moment you press the buttons. So if you've ever used an Apple TV, this comes very close to that. You know what, drop your biggest TV problems and I'll tell you if this fixes that."
+  }
+}
