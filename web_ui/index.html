@@ -37,10 +37,15 @@
 
 <div class="row">
   <button class="act" id="micBtn">Start microphone</button>
-  <span id="status">idle</span>
+  <select id="micSel" style="background:#2a231c;color:#e8e2d9;border:1px solid #4a4036;border-radius:8px;padding:8px;max-width:280px">
+    <option value="">default microphone</option>
+  </select>
+  <button class="mode" id="micRefresh">refresh mics</button>
+  <span id="status">idle — click Start microphone, allow mic permission</span>
   <div id="meterWrap"><div id="meter"></div></div>
   <input type="file" id="fileIn" accept="audio/*">
   <button class="act" id="fileBtn" disabled>Play file live</button>
+  <label style="font-family:ui-monospace,monospace;font-size:13px;color:#cfc7bb"><input type="checkbox" id="mute"> mute file sound</label>
 </div>
 
 <canvas id="wave" width="1200" height="170"></canvas>
@@ -134,12 +139,37 @@ function drawWave() {
   }
 }
 
+async function refreshMics() {
+  try {
+    const devs = await navigator.mediaDevices.enumerateDevices();
+    const sel = $('micSel'), cur = sel.value;
+    sel.innerHTML = '<option value="">default microphone</option>';
+    devs.filter(d => d.kind === 'audioinput').forEach((d, i) => {
+      const o = document.createElement('option');
+      o.value = d.deviceId;
+      o.textContent = d.label || ('Microphone ' + (i + 1));
+      sel.appendChild(o);
+    });
+    sel.value = cur;
+  } catch (e) { setStatus('mic list error: ' + e.name); }
+}
+$('micRefresh').onclick = refreshMics;
+
 async function toggleMic() {
   if (live) { stopLive(); return; }
-  await startSession();
-  micStream = await navigator.mediaDevices.getUserMedia({audio: {
-    echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+  try {
+    await startSession();
+    const dev = $('micSel').value;
+    micStream = await navigator.mediaDevices.getUserMedia({audio: {
+      echoCancellation: false, noiseSuppression: false, autoGainControl: false,
+      deviceId: dev ? {exact: dev} : undefined}});
+  } catch (e) {
+    setStatus('Mic error: ' + e.name + ' — allow microphone in the browser address bar (lock icon), use Chrome/Edge on http://127.0.0.1:8000');
+    return;
+  }
+  refreshMics();
   ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  await ctx.resume();
   const src = ctx.createMediaStreamSource(micStream);
   procNode = ctx.createScriptProcessor(4096, 1, 1);
   let carry = [];
@@ -166,6 +196,7 @@ function stopLive() {
   if (procNode) { procNode.disconnect(); procNode = null; }
   if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
   if (fileTimer) { clearInterval(fileTimer); fileTimer = null; }
+  if (fileSrc) { try { fileSrc.stop(); } catch (e) {} fileSrc = null; }
   $('micBtn').textContent = 'Start microphone'; $('micBtn').classList.remove('stop');
   setStatus('finalizing…');
   stopSession();
@@ -174,26 +205,36 @@ function stopLive() {
 $('micBtn').onclick = toggleMic;
 
 $('fileIn').onchange = e => { $('fileBtn').disabled = !e.target.files.length; };
+let fileSrc = null;
 $('fileBtn').onclick = async () => {
   if (live) stopLive();
   const buf = await $('fileIn').files[0].arrayBuffer();
   ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  await ctx.resume();
   const audio = await ctx.decodeAudioData(buf);
   const data = audio.getChannelData(0);
   const sr = audio.sampleRate;
   await startSession();
   live = true;
   $('micBtn').textContent = 'Stop'; $('micBtn').classList.add('stop');
-  setStatus('playing file live… mode=' + mode);
+  setStatus('playing file live (sound on)… mode=' + mode);
+  // hear the file through the speakers, paced to the same clock
+  fileSrc = ctx.createBufferSource(); fileSrc.buffer = audio;
+  if (!$('mute').checked) fileSrc.connect(ctx.destination);
+  fileSrc.start();
+  const t0 = ctx.currentTime;
   let pos = 0;
   const step = Math.round(sr * 0.32);
   fileTimer = setInterval(() => {
-    const chunk = data.slice(pos, pos + step);
-    pos += step;
-    pushWave(chunk);
-    postAudio(floatToInt16(chunk), sr);
+    const target = Math.min(data.length, Math.floor((ctx.currentTime - t0 + 0.05) * sr));
+    while (pos < target) {
+      const chunk = data.slice(pos, pos + step);
+      pos += step;
+      pushWave(chunk);
+      postAudio(floatToInt16(chunk), sr);
+    }
     if (pos >= data.length) stopLive();
-  }, 320);
+  }, 100);
 };
 drawWave();
 </script>
