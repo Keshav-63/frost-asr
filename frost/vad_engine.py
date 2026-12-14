@@ -252,7 +252,7 @@ class EnglishVadSegmentSession:
                  max_seg_s: float = 15.0, vad_buffer_s: int = 600,
                  provisional_step_s: float = 0.75, provisional_min_s: float = 0.6,
                  intra_commit: bool = True, intra_guard_s: float = 1.28,
-                 intra_min_seg_s: float = 6.0, intra_agree: int = 2,
+                 intra_min_seg_s: float = 6.0, intra_agree: int = 3,
                  onnx_path: str | None = None, frontend_path: str | None = None,
                  tokens_path: str | None = None, ws_boost: float | None = None,
                  beam_width: int = 16, threads: int = 1) -> None:

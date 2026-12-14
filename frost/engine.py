@@ -339,9 +339,9 @@ class FrostASR:
             model=model, tokens=tokens, num_threads=threads,
             decoding_method="greedy_search", provider="cpu")
         return cls(kind="en-vad-segment", recognizer=rec,
-                   limitations=["en_vad_segment: commit at segment end (latency ~= segment length)",
+                   limitations=["en_vad_segment: gated intra-segment LA-3 commits on >6s segments (Monsoon 8.22% vs 7.93% segment-final) + segment-final tail",
                                 "hard force-cut at max_seg_s on pause-free speech",
-                                "text-level sherpa decode per segment; no provisionals"],
+                                "text-level sherpa decode per segment; tail-only provisionals"],
                    ctx_config=dict(vad_model_path=vad_model_path, threshold=threshold,
                                    min_silence_s=min_silence_s, min_speech_s=min_speech_s,
                                    pad_s=pad_s, max_seg_s=max_seg_s))
