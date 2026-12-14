@@ -63,7 +63,9 @@ def token_word_spans(tokens: list, timestamps: list, lo_samp: int,
 def _close_word(tokens, timestamps, idxs, lo_samp, frame_s) -> dict:
     text = "".join(tokens[i] for i in idxs).replace("▁", " ").strip()
     end_s = float(timestamps[idxs[-1]]) + frame_s if idxs[-1] < len(timestamps) else 0.0
+    start_s = float(timestamps[idxs[0]]) if idxs[0] < len(timestamps) else 0.0
     return {"text": text, "end_samp": lo_samp + int(round(end_s * 16000)),
+            "start_samp": lo_samp + int(round(start_s * 16000)),
             "tok0": idxs[0], "tok1": idxs[-1] + 1}
 
 
@@ -334,7 +336,7 @@ class EnglishVadSegmentSession:
         if not tss or len(tss) != len(toks):
             return  # no timestamps on this export: no safe intra-commit
         words = token_word_spans(toks, tss, lo_d)
-        suffix = [w for w in words if w["end_samp"] > self._decoded_up_to]
+        suffix = self._suffix_words(words, self._decoded_up_to)
         texts = [w["text"] for w in suffix]
         agree = common_prefix_len(texts, self._prev_suf_words)
         guard_lim = self._samples_seen - self._intra_guard_samp
@@ -427,6 +429,26 @@ class EnglishVadSegmentSession:
         r = s.result
         return list(r.tokens), list(r.timestamps), r.text
 
+    def _suffix_words(self, words: list[dict], frontier: int) -> list[dict]:
+        """Words after the committed frontier, robust to timestamp jitter.
+
+        Re-decodes from a shifted window re-estimate word times by ±1-2
+        frames, so the last committed word can reappear with end>frontier
+        (measured duplicates: 'one one', 'the the'). Filter by word START
+        (< frontier-1frame ⇒ already committed region), then drop a
+        leading echo of the last committed word ending near the frontier.
+        Cost: a legit immediate repeat ('the the') may lose its 2nd copy —
+        rarer and cheaper than boundary duplicates on every commit."""
+        keep = [w for w in words
+                if w["end_samp"] > frontier and w["start_samp"] >= frontier - 1280]
+        committed = self._committed_text.split()
+        if keep and committed:
+            last = committed[-1].strip(".,!?;:\"'()").lower()
+            while (keep and keep[0]["text"].strip(".,!?;:\"'()").lower() == last
+                   and keep[0]["end_samp"] <= frontier + 5120):
+                keep.pop(0)
+        return keep
+
     def _emit_commit(self, text: str, lo: int, hi: int,
                      events: list[TokenEvent]) -> None:
         new_full, delta = append_segment_text(self._committed_text, text)
@@ -492,7 +514,7 @@ class EnglishVadSegmentSession:
         toks, tss, text = self._decode_range_words(dlo, dhi)
         if tss and len(tss) == len(toks):
             words = token_word_spans(toks, tss, dlo)
-            keep = [w for w in words if w["end_samp"] > frontier_before]
+            keep = self._suffix_words(words, frontier_before)
             suffix = "".join(toks[keep[0]["tok0"]:]).strip() if keep else ""
         else:
             suffix = text.strip()
