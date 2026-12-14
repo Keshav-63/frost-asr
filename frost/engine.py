@@ -352,6 +352,36 @@ class FrostASR:
                                    intra_min_seg_s=intra_min_seg_s, intra_agree=intra_agree))
 
     @classmethod
+    def from_en_vad_transducer(cls, encoder: str, decoder: str, joiner: str,
+                               tokens: str, vad_model_path: str,
+                               threads: int = 4, min_silence_s: float = 0.5,
+                               pad_s: float = 0.4, max_seg_s: float = 15.0,
+                               intra_commit: bool = True, intra_guard_s: float = 1.28,
+                               intra_min_seg_s: float = 10.0, intra_agree: int = 3,
+                               feature_dim: int = 128,
+                               model_type: str = "nemo_transducer") -> "FrostASR":
+        """English VAD-segment session over an offline TRANSDUCER recognizer
+        (e.g. Parakeet-TDT-0.6B-v2 sherpa int8): same Frost streaming
+        semantics as from_en_vad (segment commits + gated intra-commits),
+        acoustic model swapped. Runs fully local (laptop): the 0.6B int8
+        encoder (~650 MB) does not fit the 842 MiB VM. Measured offline
+        Monsoon x20 WER 6.80% (local laptop, results/parakeet06b_v2_local.json)."""
+        _, sherpa_onnx = _require_deps()
+        rec = sherpa_onnx.OfflineRecognizer.from_transducer(
+            encoder=encoder, decoder=decoder, joiner=joiner, tokens=tokens,
+            num_threads=threads, decoding_method="greedy_search", provider="cpu",
+            sample_rate=16000, feature_dim=feature_dim, model_type=model_type)
+        return cls(kind="en-vad-segment-transducer", recognizer=rec,
+                   limitations=["en_vad_segment transducer: gated intra-segment LA-%d commits on >%.0fs segments + segment-final tail" % (intra_agree, intra_min_seg_s),
+                                "0.6B int8 local-only (does not fit 842MiB VM)",
+                                "text-level sherpa decode per segment; tail-only provisionals"],
+                   ctx_config=dict(vad_model_path=vad_model_path, threshold=0.5,
+                                   min_silence_s=min_silence_s, pad_s=pad_s,
+                                   max_seg_s=max_seg_s, intra_commit=intra_commit,
+                                   intra_guard_s=intra_guard_s,
+                                   intra_min_seg_s=intra_min_seg_s, intra_agree=intra_agree))
+
+    @classmethod
     def from_en_context_window(cls, onnx_path: str, frontend_path: str, tokens_path: str,
                                window_s: float = 12.0, step_s: float = 2.0,
                                left_s: float = 2.0, right_s: float = 2.0,
@@ -469,7 +499,7 @@ class FrostASR:
             from frost.context_engine import ContextWindowSession
 
             return ContextWindowSession(**self._ctx)
-        if self.kind == "en-vad-segment":
+        if self.kind in ("en-vad-segment", "en-vad-segment-transducer"):
             from frost.vad_engine import EnglishVadSegmentSession
 
             return EnglishVadSegmentSession(self._rec, **self._ctx)

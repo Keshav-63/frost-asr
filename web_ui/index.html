@@ -34,6 +34,13 @@
   <button class="mode sel" data-mode="gated10">gated 10 s + LA-3 — locks during long speech</button>
   <button class="mode" data-mode="gated6">gated 6 s + LA-3 — locks earlier</button>
 </div>
+<div class="row">
+  <span style="font-family:ui-monospace,monospace;font-size:14px;color:#9a9186">engine:</span>
+  <select id="backendSel" style="background:#2a231c;color:#e8e2d9;border:1px solid #4a4036;border-radius:8px;padding:8px">
+    <option value="local06" selected>Laptop Parakeet 0.6B (fast, best accuracy)</option>
+    <option value="vm110">VM Parakeet 110M (parked fallback)</option>
+  </select>
+</div>
 
 <div class="row">
   <button class="act" id="micBtn">Start microphone</button>
@@ -72,8 +79,9 @@ function renderCaps() {
 }
 
 async function startSession() {
+  const backend = $('backendSel').value;
   const r = await fetch('/api/start', {method:'POST', headers:{'Content-Type':'application/json'},
-                                       body: JSON.stringify({mode})});
+                                       body: JSON.stringify({mode, backend})});
   const j = await r.json(); sid = j.sid;
   committedText = ''; provWords = []; anchored = []; prevSnap = []; displayed = [];
   renderCaps();

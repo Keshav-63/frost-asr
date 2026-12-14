@@ -10,13 +10,19 @@ Modes (intra-commit variants):
   gated10  : intra-commits after 10 s continuous speech, LA-3 (default)
   gated6   : intra-commits after 6 s continuous speech, LA-3
 
+Backends:
+  local06  : Parakeet-TDT-0.6B-v2 int8 on THIS laptop (default, fastest)
+  vm110    : Parakeet-110M int8 on the VM over SSH (parked fallback)
+
 Run:  python web_ui/server.py [--port 8000]
 Open: http://127.0.0.1:8000
 """
 import argparse
 import json
+import os
 import queue
 import subprocess
+import sys
 import threading
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -26,6 +32,7 @@ from urllib.parse import parse_qs, urlparse
 import numpy as np
 
 HOME = Path.home()
+ROOT = Path(__file__).resolve().parents[1]
 KEY = str(HOME / ".ssh" / "keshav-dev-vm_key.pem")
 HTML = (Path(__file__).resolve().parent / "index.html").read_text(encoding="utf-8")
 
@@ -52,7 +59,13 @@ def resample_to_16k(x: np.ndarray, sr: int) -> np.ndarray:
         return np.interp(np.linspace(0, len(x) - 1, n_out), np.arange(len(x)), x)
 
 
-def spawn(mode: str) -> subprocess.Popen:
+def spawn(mode: str, backend: str = "local06") -> subprocess.Popen:
+    if backend == "local06":
+        env = {**os.environ, **MODES[mode]}
+        return subprocess.Popen(
+            [sys.executable, str(ROOT / "experiments/live_local_server.py")],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=None,
+            bufsize=0, cwd=str(ROOT), env=env)
     env = " ".join(f"{k}={v}" for k, v in MODES[mode].items())
     remote = (f"cd ~/frost-asr && {env} PYTHONPATH=$HOME/frost-asr "
               "~/stt-research/venv/bin/python experiments/live_envad_server.py")
@@ -128,12 +141,14 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length") or 0)
         body = self.rfile.read(length) if length else b""
         if u.path == "/api/start":
-            mode = json.loads(body or b"{}").get("mode", "gated10")
-            if mode not in MODES:
-                self._json(400, {"error": f"bad mode {mode!r}"})
+            req = json.loads(body or b"{}")
+            mode = req.get("mode", "gated10")
+            backend = req.get("backend", "local06")
+            if mode not in MODES or backend not in ("local06", "vm110"):
+                self._json(400, {"error": f"bad mode/backend {mode!r}/{backend!r}"})
                 return
             sid = uuid.uuid4().hex[:12]
-            proc = spawn(mode)
+            proc = spawn(mode, backend)
             sessions[sid] = {"proc": proc, "queue": queue.Queue(), "buf": np.zeros(0)}
             threading.Thread(target=reader, args=(sid, proc), daemon=True).start()
             self._json(200, {"sid": sid, "mode": mode})
