@@ -1,0 +1,208 @@
+{
+  "sample": {
+    "test-clean": 60,
+    "test-other": 30
+  },
+  "pacing": "realtime 1x, 320ms pushes",
+  "threads": 2,
+  "results": {
+    "direct": {
+      "test-clean": {
+        "wer": 0.0245,
+        "cer": 0.0086,
+        "audio_s": 417.7,
+        "wall_s": 49.1,
+        "rtf": 0.117
+      },
+      "test-other": {
+        "wer": 0.028,
+        "cer": 0.0092,
+        "audio_s": 209.0,
+        "wall_s": 20.7,
+        "rtf": 0.099
+      }
+    },
+    "off": {
+      "test-clean": {
+        "wer": 0.0272,
+        "cer": 0.0115,
+        "audio_s": 417.7,
+        "wall_s": 461.5,
+        "rtf_wall": 1.105,
+        "n_commits": 15,
+        "lag_p50_s": 0.628,
+        "lag_p95_s": 0.724,
+        "lag_max_s": 0.724,
+        "max_late_s": 1.06
+      },
+      "test-other": {
+        "wer": 0.0313,
+        "cer": 0.0115,
+        "audio_s": 209.0,
+        "wall_s": 242.5,
+        "rtf_wall": 1.16,
+        "n_commits": 14,
+        "lag_p50_s": 0.628,
+        "lag_p95_s": 0.724,
+        "lag_max_s": 0.724,
+        "max_late_s": 4.5
+      }
+    },
+    "g4_a2": {
+      "test-clean": {
+        "wer": 0.0429,
+        "cer": 0.0277,
+        "audio_s": 417.7,
+        "wall_s": 456.3,
+        "rtf_wall": 1.092,
+        "n_commits": 63,
+        "lag_p50_s": 1.812,
+        "lag_p95_s": 6.56,
+        "lag_max_s": 7.44,
+        "max_late_s": 1.47
+      },
+      "test-other": {
+        "wer": 0.0873,
+        "cer": 0.0603,
+        "audio_s": 209.0,
+        "wall_s": 232.4,
+        "rtf_wall": 1.112,
+        "n_commits": 34,
+        "lag_p50_s": 1.924,
+        "lag_p95_s": 5.76,
+        "lag_max_s": 7.2,
+        "max_late_s": 4.17
+      }
+    },
+    "g4_a3": {
+      "test-clean": {
+        "wer": 0.0456,
+        "cer": 0.0345,
+        "audio_s": 417.7,
+        "wall_s": 463.9,
+        "rtf_wall": 1.111,
+        "n_commits": 39,
+        "lag_p50_s": 3.44,
+        "lag_p95_s": 6.72,
+        "lag_max_s": 7.28,
+        "max_late_s": 5.86
+      },
+      "test-other": {
+        "wer": 0.0379,
+        "cer": 0.0154,
+        "audio_s": 209.0,
+        "wall_s": 252.4,
+        "rtf_wall": 1.207,
+        "n_commits": 20,
+        "lag_p50_s": 0.724,
+        "lag_p95_s": 6.48,
+        "lag_max_s": 6.48,
+        "max_late_s": 6.74
+      }
+    },
+    "g6_a2": {
+      "test-clean": {
+        "wer": 0.0289,
+        "cer": 0.0134,
+        "audio_s": 417.7,
+        "wall_s": 472.6,
+        "rtf_wall": 1.131,
+        "n_commits": 40,
+        "lag_p50_s": 1.92,
+        "lag_p95_s": 6.08,
+        "lag_max_s": 6.8,
+        "max_late_s": 3.62
+      },
+      "test-other": {
+        "wer": 0.0313,
+        "cer": 0.0115,
+        "audio_s": 209.0,
+        "wall_s": 227.7,
+        "rtf_wall": 1.089,
+        "n_commits": 24,
+        "lag_p50_s": 0.724,
+        "lag_p95_s": 6.4,
+        "lag_max_s": 7.68,
+        "max_late_s": 1.82
+      }
+    },
+    "g6_a3": {
+      "test-clean": {
+        "wer": 0.0298,
+        "cer": 0.0141,
+        "audio_s": 417.7,
+        "wall_s": 472.0,
+        "rtf_wall": 1.13,
+        "n_commits": 28,
+        "lag_p50_s": 0.724,
+        "lag_p95_s": 5.84,
+        "lag_max_s": 9.2,
+        "max_late_s": 2.64
+      },
+      "test-other": {
+        "wer": 0.0329,
+        "cer": 0.0131,
+        "audio_s": 209.0,
+        "wall_s": 233.4,
+        "rtf_wall": 1.116,
+        "n_commits": 19,
+        "lag_p50_s": 0.724,
+        "lag_p95_s": 10.96,
+        "lag_max_s": 10.96,
+        "max_late_s": 2.06
+      }
+    },
+    "g10_a2": {
+      "test-clean": {
+        "wer": 0.0272,
+        "cer": 0.0115,
+        "audio_s": 417.7,
+        "wall_s": 474.7,
+        "rtf_wall": 1.136,
+        "n_commits": 15,
+        "lag_p50_s": 0.628,
+        "lag_p95_s": 0.724,
+        "lag_max_s": 0.724,
+        "max_late_s": 1.9
+      },
+      "test-other": {
+        "wer": 0.0329,
+        "cer": 0.0121,
+        "audio_s": 209.0,
+        "wall_s": 234.4,
+        "rtf_wall": 1.121,
+        "n_commits": 14,
+        "lag_p50_s": 0.628,
+        "lag_p95_s": 9.76,
+        "lag_max_s": 9.76,
+        "max_late_s": 3.24
+      }
+    },
+    "g10_a3": {
+      "test-clean": {
+        "wer": 0.0272,
+        "cer": 0.0115,
+        "audio_s": 417.7,
+        "wall_s": 478.4,
+        "rtf_wall": 1.145,
+        "n_commits": 15,
+        "lag_p50_s": 0.628,
+        "lag_p95_s": 0.724,
+        "lag_max_s": 0.724,
+        "max_late_s": 2.01
+      },
+      "test-other": {
+        "wer": 0.0313,
+        "cer": 0.0115,
+        "audio_s": 209.0,
+        "wall_s": 231.1,
+        "rtf_wall": 1.105,
+        "n_commits": 14,
+        "lag_p50_s": 0.628,
+        "lag_p95_s": 0.724,
+        "lag_max_s": 0.724,
+        "max_late_s": 1.78
+      }
+    }
+  }
+}
