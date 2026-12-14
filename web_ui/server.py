@@ -25,6 +25,7 @@ import socket
 import subprocess
 import sys
 import threading
+import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -39,8 +40,8 @@ HTML = (Path(__file__).resolve().parent / "index.html").read_text(encoding="utf-
 
 MODES = {
     "off": {"FROST_INTRA": "off"},
-    "gated10": {"FROST_INTRA": "on", "FROST_INTRA_MIN_SEG_S": "10", "FROST_INTRA_AGREE": "3"},
-    "gated6": {"FROST_INTRA": "on", "FROST_INTRA_MIN_SEG_S": "6", "FROST_INTRA_AGREE": "3"},
+    "gated10": {"FROST_INTRA": "on", "FROST_INTRA_MIN_SEG_S": "10", "FROST_INTRA_AGREE": "2"},
+    "gated6": {"FROST_INTRA": "on", "FROST_INTRA_MIN_SEG_S": "6", "FROST_INTRA_AGREE": "2"},
 }
 sessions: dict[str, dict] = {}
 
@@ -76,20 +77,88 @@ def spawn(mode: str, backend: str = "local06") -> subprocess.Popen:
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=None, bufsize=0)
 
 
-def reader(sid: str, proc: subprocess.Popen) -> None:
-    q = sessions[sid]["queue"]
+def _now() -> float:
+    return time.monotonic()
+
+
+def sweeper() -> None:
+    """Reap idle/dead sessions (tab closed without stop, crashed child)."""
+    while True:
+        time.sleep(5)
+        now = _now()
+        for sid, sess in list(sessions.items()):
+            proc = sess["proc"]
+            idle = now - sess.get("last_seen", now)
+            if (proc.poll() is not None and idle > 5) or idle > 600:
+                cleanup(sid)
+
+
+def reader(sid: str, q: "queue.Queue", proc: subprocess.Popen) -> None:
     assert proc.stdout is not None
+    try:
+        _reader_loop(q, proc)
+    finally:
+        try:
+            q.put({"type": "done"}, timeout=10)
+        except queue.Full:
+            pass
+        cleanup(sid)
+
+
+def _reader_loop(q: "queue.Queue", proc: subprocess.Popen) -> None:
     for raw in proc.stdout:
         line = raw.decode("utf-8", "replace").rstrip("\n")
         if line.startswith("COMMIT"):
-            q.put({"type": "commit", "text": line[6:].strip()})
+            ev = {"type": "commit", "text": line[6:].strip()}
         elif line.startswith("PROV"):
-            q.put({"type": "prov", "text": line[4:].strip()})
+            ev = {"type": "prov", "text": line[4:].strip()}
         elif line.startswith("FINAL"):
-            q.put({"type": "final", "text": line[5:].strip()})
+            ev = {"type": "final", "text": line[5:].strip()}
         elif line:
-            q.put({"type": "log", "text": line})
-    q.put({"type": "done"})
+            ev = {"type": "log", "text": line}
+        else:
+            continue
+        if ev["type"] in ("prov", "log"):
+            try:
+                q.put_nowait(ev)  # drop under backlog; commits are sacred
+            except queue.Full:
+                pass
+        else:
+            try:
+                q.put(ev, timeout=10)
+            except queue.Full:
+                pass
+
+
+def cleanup(sid: str) -> None:
+    """Pop session and reap its child (idempotent)."""
+    sess = sessions.pop(sid, None)
+    if sess is None:
+        return
+    proc = sess["proc"]
+    try:
+        if proc.stdin:
+            proc.stdin.close()
+    except Exception:  # noqa: BLE001
+        pass
+
+    def _reap():
+        try:
+            proc.wait(timeout=30)
+        except Exception:  # noqa: BLE001
+            try:
+                proc.terminate()
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                proc.wait(timeout=5)
+            except Exception:  # noqa: BLE001
+                try:
+                    proc.kill()
+                except Exception:  # noqa: BLE001
+                    pass
+
+    threading.Thread(target=_reap, daemon=True).start()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -107,13 +176,27 @@ class Handler(BaseHTTPRequestHandler):
 
     def _json(self, code, obj):
         body = json.dumps(obj).encode()
-        self.send_response(code)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            pass
+
+    def _host_ok(self) -> bool:
+        h = (self.headers.get("Host") or "").strip().lower()
+        if h.startswith("["):
+            host = h[1:h.find("]")] if "]" in h else ""
+        else:
+            host = h.rsplit(":", 1)[0]
+        return host in ("127.0.0.1", "localhost", "::1")
 
     def do_GET(self):
+        if not self._host_ok():
+            self._json(403, {"error": "bad host"})
+            return
         u = urlparse(self.path)
         if u.path == "/":
             body = HTML.encode()
@@ -145,41 +228,81 @@ class Handler(BaseHTTPRequestHandler):
                         continue
                     self.wfile.write(f"data: {json.dumps(ev)}\n\n".encode())
                     self.wfile.flush()
-                    if ev["type"] in ("final", "done"):
+                    if ev["type"] == "done":
                         break
-            except (BrokenPipeError, ConnectionResetError):
+            except (BrokenPipeError, ConnectionResetError, OSError):
                 pass
         else:
             self._json(404, {"error": "not found"})
 
     def do_POST(self):
+        if not self._host_ok():
+            self._json(403, {"error": "bad host"})
+            return
         u = urlparse(self.path)
         qs = parse_qs(u.query)
-        length = int(self.headers.get("Content-Length") or 0)
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            self._json(400, {"error": "bad content-length"})
+            return
+        caps = {"/api/start": 4096, "/api/stop": 4096, "/api/audio": 1 << 20}
+        if length < 0 or length > caps.get(u.path, 1 << 20):
+            self.close_connection = True
+            self._json(413, {"error": "body too large"})
+            return
         body = self.rfile.read(length) if length else b""
         if u.path == "/api/start":
-            req = json.loads(body or b"{}")
+            try:
+                req = json.loads(body or b"{}")
+            except Exception:  # noqa: BLE001
+                self._json(400, {"error": "bad json"})
+                return
+            if not isinstance(req, dict):
+                self._json(400, {"error": "json object required"})
+                return
             mode = req.get("mode", "gated6")
             backend = req.get("backend", "local06")
-            if mode not in MODES or backend not in ("local06", "vm110"):
+            if not isinstance(mode, str) or not isinstance(backend, str) \
+                    or mode not in MODES or backend not in ("local06", "vm110"):
                 self._json(400, {"error": f"bad mode/backend {mode!r}/{backend!r}"})
                 return
+            if len(sessions) >= 4:
+                self._json(429, {"error": "too many sessions"})
+                return
             sid = uuid.uuid4().hex[:12]
-            proc = spawn(mode, backend)
+            try:
+                proc = spawn(mode, backend)
+            except OSError as e:
+                self._json(500, {"error": f"spawn failed: {e}"})
+                return
             # local06: flush-per-POST (512-sample floor); vm110: VM server
             # BufferedReader.read(10240) re-blocks to 320ms, so keep 5120.
             block = 512 if backend == "local06" else 5120
-            sessions[sid] = {"proc": proc, "queue": queue.Queue(), "buf": np.zeros(0),
-                             "lock": threading.Lock(), "block": block, "backend": backend}
-            threading.Thread(target=reader, args=(sid, proc), daemon=True).start()
+            q: queue.Queue = queue.Queue(maxsize=512)
+            sessions[sid] = {"proc": proc, "queue": q, "buf": np.zeros(0),
+                             "lock": threading.Lock(), "block": block, "backend": backend,
+                             "stopped": False, "last_seen": _now()}
+            threading.Thread(target=reader, args=(sid, q, proc), daemon=True).start()
             self._json(200, {"sid": sid, "mode": mode})
         elif u.path == "/api/audio":
             sid = qs.get("sid", [""])[0]
-            sr = int(qs.get("sr", ["16000"])[0])
             sess = sessions.get(sid)
             if sess is None:
                 self._json(404, {"error": "no session"})
                 return
+            if sess.get("stopped"):
+                self._json(409, {"error": "session stopped"})
+                return
+            try:
+                sr = int(qs.get("sr", ["16000"])[0])
+            except ValueError:
+                self._json(400, {"error": "bad sr"})
+                return
+            if not (4000 <= sr <= 192000):
+                self._json(400, {"error": "sr out of range"})
+                return
+            sess["last_seen"] = _now()
             x = np.frombuffer(body, dtype=np.int16).astype(np.float64)
             y = resample_to_16k(x, sr)
             with sess["lock"]:
@@ -200,6 +323,8 @@ class Handler(BaseHTTPRequestHandler):
             sess = sessions.get(sid)
             if sess is not None and sess["proc"].stdin:
                 with sess["lock"]:
+                    sess["stopped"] = True
+                    sess["last_seen"] = _now()
                     rem = sess["buf"]
                     # local06: os.read loop pushes EOF remainder itself — just
                     # close. vm110: zero-pad to a full 5120 block (VM reader
@@ -222,6 +347,7 @@ class Handler(BaseHTTPRequestHandler):
                         sess["proc"].stdin.close()
                     except (BrokenPipeError, OSError):
                         pass
+                cleanup(sid)  # pop + reap; SSE queue object survives via captured ref
             self._json(200, {"ok": True})
         else:
             self._json(404, {"error": "not found"})
@@ -235,6 +361,7 @@ def main() -> int:
     # Warm the resampler now (first scipy resample_poly call otherwise stalls
     # the first audio POST by seconds — measured transport audit).
     resample_to_16k(np.zeros(8192), 48000)
+    threading.Thread(target=sweeper, daemon=True).start()
     srv = ThreadingHTTPServer((args.host, args.port), Handler)
     print(f"Frost-ASR web UI: http://{args.host}:{args.port}/  (Ctrl+C to stop)", flush=True)
     try:

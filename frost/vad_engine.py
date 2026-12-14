@@ -231,8 +231,10 @@ class VadSegmentSession:
             self._drain_vad_segments(events)
             self._force_cut(events)
             # Tail with no complete VAD segment: decode as final segment.
+            # hi excludes the 660ms pad (mirrors English session): avoids
+            # re-decoding pad-adjacent speech into duplicated final words.
             if self._samples_seen - self._decoded_up_to >= int(0.3 * 16000):
-                self._commit_range(self._decoded_up_to, self._samples_seen, events)
+                self._commit_range(self._decoded_up_to, self._samples_seen - int(0.66 * 16000), events)
             self.metrics.compute_time_s = time.perf_counter() - self._t0
         return FinalResult(self._committed_text, self._committed_text, self.mode, self.metrics)
 
@@ -258,7 +260,7 @@ class EnglishVadSegmentSession:
                  max_seg_s: float = 15.0, vad_buffer_s: int = 600,
                  provisional_step_s: float = 0.75, provisional_min_s: float = 0.6,
                  intra_commit: bool = True, intra_guard_s: float = 1.28,
-                 intra_min_seg_s: float = 6.0, intra_agree: int = 3,
+                 intra_min_seg_s: float = 6.0, intra_agree: int = 2,
                  onnx_path: str | None = None, frontend_path: str | None = None,
                  tokens_path: str | None = None, ws_boost: float | None = None,
                  beam_width: int = 16, threads: int = 1) -> None:
@@ -356,7 +358,10 @@ class EnglishVadSegmentSession:
         truncated = lo_d > lo_full
         toks, tss, _ = self._decode_range_words(lo_d, self._samples_seen)
         dt = time.perf_counter() - t0
-        step = max(self._prov_step_samp, int(1.5 * dt * 16000))
+        # Fixed 1.6 s audio step (skip-if-late: effective cadence max(step,dt)).
+        # Swarm simulation: only fixed-step+LA2+gate6 meets <=3s first-commit
+        # lag at sane duty (~37%); adaptive 1.5*dt starves LA agreement.
+        step = max(int(1.6 * 16000), int(dt * 16000))
         self._next_prov_at = self._samples_seen + min(step, int(4.0 * 16000))
         if not tss or len(tss) != len(toks):
             return  # no timestamps on this export: no safe intra-commit
@@ -371,8 +376,14 @@ class EnglishVadSegmentSession:
             agree = 0
         guard_lim = self._samples_seen - self._intra_guard_samp
         commit_min_start = lo_d + 16000 if truncated else 0
+        # Contiguity guard: suffix[0] must start at the frontier (within one
+        # frame). If the trailing window slid past uncommitted words, the
+        # head word is absent from this decode — committing would leapfrog
+        # and permanently drop it (segment-final filters end>frontier).
+        contiguous = bool(suffix) and \
+            suffix[0]["start_samp"] <= self._decoded_up_to + 1280
         k2 = 0
-        while k2 < agree and suffix[k2]["end_samp"] <= guard_lim \
+        while contiguous and k2 < agree and suffix[k2]["end_samp"] <= guard_lim \
                 and suffix[k2]["start_samp"] >= commit_min_start:
             k2 += 1
         if k2 > 0:

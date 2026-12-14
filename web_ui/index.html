@@ -8,7 +8,9 @@
   h1 { font-size:44px; margin:0 0 4px; font-weight:600; }
   .sub { color:#9a9186; font-family: ui-monospace, monospace; font-size:14px; margin-bottom:20px; }
   .modes { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; font-family: ui-monospace, monospace; }
-  .mode { border:1px solid #4a4036; border-radius:999px; padding:8px 16px; cursor:pointer; font-size:14px; color:#cfc7bb; background:transparent; }
+  .mode { border:1px solid #8d8478; border-radius:999px; padding:8px 16px; cursor:pointer; font-size:14px; color:#cfc7bb; background:transparent; }
+  :focus-visible { outline:3px solid #ff8a5c; outline-offset:2px; }
+  @media (prefers-reduced-motion: reduce) { #meter { transition:none; } }
   .mode.sel { border-color:#ff6a3d; color:#ff8a5c; }
   .row { display:flex; gap:12px; align-items:center; margin-bottom:14px; flex-wrap:wrap; }
   button.act { background:#ff6a3d; color:#14100c; border:0; border-radius:999px; padding:10px 22px; font-size:16px; font-weight:700; cursor:pointer; }
@@ -29,13 +31,13 @@
 <h1>Frost-ASR</h1>
 <div class="sub">live captions &middot; offline model, streaming conversion &middot; bright = locked, dim = provisional</div>
 
-<div class="modes" id="modes">
-  <button class="mode" data-mode="off">no intra-commits — text at pauses only</button>
-  <button class="mode" data-mode="gated10">gated 10 s + LA-3 — locks during long speech</button>
-  <button class="mode sel" data-mode="gated6">gated 6 s + LA-3 — locks earlier (default)</button>
+<div class="modes" id="modes" role="group" aria-label="Intra-commit mode">
+  <button class="mode" data-mode="off" aria-pressed="false">no intra-commits — text at pauses only</button>
+  <button class="mode" data-mode="gated10" aria-pressed="false">gated 10 s + LA-3 — locks during long speech</button>
+  <button class="mode sel" data-mode="gated6" aria-pressed="true">gated 6 s + LA-3 — locks earlier (default)</button>
 </div>
 <div class="row">
-  <span style="font-family:ui-monospace,monospace;font-size:14px;color:#9a9186">engine:</span>
+  <label for="backendSel" style="font-family:ui-monospace,monospace;font-size:14px;color:#9a9186">engine:</label>
   <select id="backendSel" style="background:#2a231c;color:#e8e2d9;border:1px solid #4a4036;border-radius:8px;padding:8px">
     <option value="local06" selected>Laptop Parakeet 0.6B (fast, best accuracy)</option>
     <option value="vm110">VM Parakeet 110M (parked fallback)</option>
@@ -44,19 +46,20 @@
 
 <div class="row">
   <button class="act" id="micBtn">Start microphone</button>
+  <label for="micSel">Microphone:</label>
   <select id="micSel" style="background:#2a231c;color:#e8e2d9;border:1px solid #4a4036;border-radius:8px;padding:8px;max-width:280px">
     <option value="">default microphone</option>
   </select>
   <button class="mode" id="micRefresh">refresh mics</button>
-  <span id="status">idle — click Start microphone, allow mic permission</span>
-  <div id="meterWrap"><div id="meter"></div></div>
-  <input type="file" id="fileIn" accept="audio/*">
+  <span id="status" role="status">idle — click Start microphone, allow mic permission</span>
+  <div id="meterWrap" role="meter" aria-label="Microphone level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 percent"><div id="meter"></div></div>
+  <label for="fileIn">Audio file:</label><input type="file" id="fileIn" accept="audio/*">
   <button class="act" id="fileBtn" disabled>Play file live</button>
   <label style="font-family:ui-monospace,monospace;font-size:13px;color:#cfc7bb"><input type="checkbox" id="mute"> mute file sound</label>
 </div>
 
-<canvas id="wave" width="1200" height="170"></canvas>
-<div id="caps"><span id="committed"></span><span id="prov"></span></div>
+<canvas id="wave" width="1200" height="170" role="img" aria-label="Live audio waveform">Live audio waveform</canvas>
+<div id="caps"><span id="committed" aria-live="polite"></span><span id="prov" aria-live="off"></span></div>
 <div class="hint">Browser applies no enhancements (echo/noise/AGC off) so audio reaches the model raw. Speak close to the mic. Long unpaused sentences trigger intra-commits in gated modes.</div>
 
 <script>
@@ -65,11 +68,14 @@ let mode = 'gated6', sid = null, ctx = null, micStream = null, procNode = null;
 let committedText = '', provWords = [], anchored = [], prevSnap = [], displayed = [];
 let samples = [];              // recent mic samples for waveform (decimated peaks)
 let lastCommitAt = 0;          // performance.now() of last commit
-let live = false, fileTimer = null;
+let live = false, fileTimer = null, evSrc = null, starting = false;
+let lastMeterPct = -1, meterClip = false;
 
-document.querySelectorAll('.mode').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.mode').forEach(x => x.classList.remove('sel'));
-  b.classList.add('sel'); mode = b.dataset.mode;
+document.querySelectorAll('#modes .mode').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#modes .mode').forEach(x => {
+    x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', String(x === b));
+  });
+  mode = b.dataset.mode;
 });
 
 function setStatus(s) { $('status').textContent = s; }
@@ -85,7 +91,9 @@ async function startSession() {
   const j = await r.json(); sid = j.sid;
   committedText = ''; provWords = []; anchored = []; prevSnap = []; displayed = [];
   renderCaps();
+  if (evSrc) evSrc.close();
   const es = new EventSource('/api/events?sid=' + sid);
+  evSrc = es;
   es.onmessage = ev => {
     const m = JSON.parse(ev.data);
     if (m.type === 'commit') {
@@ -135,7 +143,12 @@ function pushWave(f) {
   if (samples.length > 4000) samples = samples.slice(-4000);
   drawWave();
 }
+const reducedMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+let lastDrawAt = 0;
 function drawWave() {
+  const nowMs = performance.now();
+  if (reducedMotion && reducedMotion.matches && nowMs - lastDrawAt < 1000) return;
+  lastDrawAt = nowMs;
   const c = $('wave'), g = c.getContext('2d');
   const W = c.width, H = c.height;
   g.clearRect(0, 0, W, H);
@@ -218,7 +231,8 @@ if (navigator.mediaDevices.addEventListener)
   navigator.mediaDevices.addEventListener('devicechange', () => refreshMics());
 
 async function toggleMic() {
-  if (live) { stopLive(); return; }
+  if (live) { stopLive(true); return; }
+  if (starting) return; starting = true;
   try {
     await startSession();
     const picked = $('micSel').value;
@@ -227,9 +241,12 @@ async function toggleMic() {
       echoCancellation: false, noiseSuppression: false, autoGainControl: false,
       deviceId: dev ? {exact: dev} : undefined}});
   } catch (e) {
+    starting = false;
+    if (sid) { await stopSession(); sid = null; }
     setStatus('Mic error: ' + e.name + ' — allow microphone in the browser address bar (lock icon), use Chrome/Edge on http://127.0.0.1:8000');
     return;
   }
+  starting = false;
   refreshMics();
   ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
   await ctx.resume();
@@ -242,6 +259,13 @@ async function toggleMic() {
     let peak = 0; for (let i = 0; i < f.length; i++) peak = Math.max(peak, Math.abs(f[i]));
     $('meter').style.width = Math.min(100, peak * 100) + '%';
     $('meter').style.background = peak > 0.98 ? '#ff2222' : '#ff6a3d';
+    const pct = Math.min(100, Math.round(peak * 100));
+    if (Math.abs(pct - lastMeterPct) >= 5 || (pct > 98) !== meterClip) {
+      lastMeterPct = pct; meterClip = pct > 98;
+      const mw = $('meterWrap');
+      mw.setAttribute('aria-valuenow', pct);
+      mw.setAttribute('aria-valuetext', pct + ' percent' + (meterClip ? ', clipping' : ''));
+    }
     carry = carry.concat(Array.from(f));
     if (carry.length >= 2048) {
       const chunk = new Float32Array(carry.splice(0, carry.length));
@@ -254,50 +278,72 @@ async function toggleMic() {
   setStatus('listening… mode=' + mode);
 }
 
-function stopLive() {
+async function stopLive(manual = true) {
+  if (!live && !manual) return;
   live = false;
+  if (fileTimer) { clearInterval(fileTimer); fileTimer = null; }
+  if (fileSrc && manual) { try { fileSrc.stop(); } catch (e) {} }
+  fileSrc = null;
   if (procNode) { procNode.disconnect(); procNode = null; }
   if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
-  if (fileTimer) { clearInterval(fileTimer); fileTimer = null; }
-  if (fileSrc) { try { fileSrc.stop(); } catch (e) {} fileSrc = null; }
   $('micBtn').textContent = 'Start microphone'; $('micBtn').classList.remove('stop');
   setStatus('finalizing…');
-  stopSession();
+  await sendChain.catch(() => {});   // drain queued audio BEFORE /api/stop
+  await stopSession();
+  if (evSrc) { evSrc.close(); evSrc = null; }
 }
+document.addEventListener('visibilitychange', () => {
+  if (!ctx || !fileSrc) return;
+  if (document.hidden) ctx.suspend(); else ctx.resume();
+});
+window.addEventListener('pagehide', () => {
+  if (sid) navigator.sendBeacon('/api/stop?sid=' + sid);
+});
 
 $('micBtn').onclick = toggleMic;
 
 $('fileIn').onchange = e => { $('fileBtn').disabled = !e.target.files.length; };
 let fileSrc = null;
 $('fileBtn').onclick = async () => {
-  if (live) stopLive();
-  const buf = await $('fileIn').files[0].arrayBuffer();
-  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-  await ctx.resume();
-  const audio = await ctx.decodeAudioData(buf);
-  const data = audio.getChannelData(0);
-  const sr = audio.sampleRate;
-  await startSession();
-  live = true;
-  $('micBtn').textContent = 'Stop'; $('micBtn').classList.add('stop');
-  setStatus('playing file live (sound on)… mode=' + mode);
-  // hear the file through the speakers, paced to the same clock
-  fileSrc = ctx.createBufferSource(); fileSrc.buffer = audio;
-  if (!$('mute').checked) fileSrc.connect(ctx.destination);
-  fileSrc.start();
-  const t0 = ctx.currentTime;
-  let pos = 0;
-  const step = Math.round(sr * 0.32);
-  fileTimer = setInterval(() => {
-    const target = Math.min(data.length, Math.floor((ctx.currentTime - t0 + 0.05) * sr));
-    while (pos < target) {
-      const chunk = data.slice(pos, pos + step);
-      pos += step;
-      pushWave(chunk);
-      postAudio(floatToInt16(chunk), sr);
-    }
-    if (pos >= data.length) stopLive();
-  }, 100);
+  if (starting) return;
+  if (live) await stopLive(true);
+  starting = true;
+  $('micBtn').disabled = true; $('fileBtn').disabled = true;
+  try {
+    const buf = await $('fileIn').files[0].arrayBuffer();
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    await ctx.resume();
+    const audio = await ctx.decodeAudioData(buf);
+    const data = audio.getChannelData(0);   // decodeAudioData resamples to ctx rate
+    const sr = audio.sampleRate;
+    await startSession();
+    live = true; starting = false;
+    $('micBtn').disabled = false; $('fileBtn').disabled = false;
+    $('micBtn').textContent = 'Stop'; $('micBtn').classList.add('stop');
+    setStatus('playing file live (sound on)… mode=' + mode);
+    // hear the file through the speakers, paced to the same clock
+    fileSrc = ctx.createBufferSource(); fileSrc.buffer = audio;
+    if (!$('mute').checked) fileSrc.connect(ctx.destination);
+    const t0 = ctx.currentTime + 0.03;
+    fileSrc.start(t0);
+    let pos = 0;
+    const step = Math.round(sr * 0.32);
+    fileSrc.onended = () => { stopLive(false); };  // natural end: drain, no source stop
+    fileTimer = setInterval(() => {
+      const target = Math.min(data.length, Math.floor((ctx.currentTime - t0 + 0.05) * sr));
+      while (pos < target) {
+        const end = Math.min(target, pos + step);  // slice to target: bounded lead
+        const chunk = data.slice(pos, end);
+        pos = end;
+        pushWave(chunk);
+        postAudio(floatToInt16(chunk), sr);
+      }
+    }, 100);
+  } catch (e) {
+    starting = false;
+    $('micBtn').disabled = false; $('fileBtn').disabled = !$('fileIn').files.length;
+    setStatus('file error: ' + e.name);
+  }
 };
 drawWave();
 </script>
