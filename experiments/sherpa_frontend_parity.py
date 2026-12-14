@@ -31,7 +31,14 @@ def read_wav16(path):
     x = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
     if ch > 1:
         x = x.reshape(-1, ch)[:, 0]
+    if sr != 16000:
+        idx = np.linspace(0, len(x) - 1, int(len(x) * 16000 / sr))
+        x = np.interp(idx, np.arange(len(x)), x).astype(np.float32)
     return x
+
+
+def _norm_tok(t):
+    return t.replace("▁", " ")
 
 
 def collapse(ids, tokens, blank):
@@ -106,11 +113,11 @@ def main() -> int:
         s = rec.create_stream()
         s.accept_waveform(16000, x)
         rec.decode_stream(s)
-        ref_toks = list(s.result.tokens)
+        ref_toks = [_norm_tok(t) for t in s.result.tokens]
         row = {"id": wav.stem, "ref_n": len(ref_toks), "variants": {}}
         for name, fn in variants.items():
             t0 = time.time()
-            toks = ort_tokens(fn(x))
+            toks = [_norm_tok(t) for t in ort_tokens(fn(x))]
             ratio = difflib.SequenceMatcher(None, ref_toks, toks, autojunk=False).ratio()
             exact = toks == ref_toks
             agg[name]["match_sum"] += ratio

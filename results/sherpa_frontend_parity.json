@@ -1,0 +1,382 @@
+{
+  "fb_compare": {
+    "pt_shape": [
+      80,
+      257
+    ],
+    "knf_shape": [
+      80,
+      257
+    ],
+    "max_abs_diff": 1.862645149230957e-09
+  },
+  "summary": {
+    "torch_current": {
+      "mean_match": 0.9276,
+      "exact": 1,
+      "n": 6
+    },
+    "knf_pop": {
+      "mean_match": 0.9288,
+      "exact": 1,
+      "n": 6
+    },
+    "ptfb_pop": {
+      "mean_match": 0.9288,
+      "exact": 1,
+      "n": 6
+    },
+    "knf_sample": {
+      "mean_match": 0.9238,
+      "exact": 0,
+      "n": 6
+    },
+    "knf_pop_periodic": {
+      "mean_match": 0.9238,
+      "exact": 0,
+      "n": 6
+    },
+    "knf_pop_nopreemph": {
+      "mean_match": 0.9608,
+      "exact": 0,
+      "n": 6
+    },
+    "knf_pop_guard1e5": {
+      "mean_match": 0.9226,
+      "exact": 1,
+      "n": 6
+    },
+    "knf_none": {
+      "mean_match": 0.0,
+      "exact": 0,
+      "n": 6
+    }
+  },
+  "rows": [
+    {
+      "id": "0000_61956435_109_02_110_52",
+      "ref_n": 4,
+      "variants": {
+        "torch_current": {
+          "match": 0.6667,
+          "exact": false,
+          "n_toks": 5,
+          "wall_s": 1.32
+        },
+        "knf_pop": {
+          "match": 0.6667,
+          "exact": false,
+          "n_toks": 5,
+          "wall_s": 0.38
+        },
+        "ptfb_pop": {
+          "match": 0.6667,
+          "exact": false,
+          "n_toks": 5,
+          "wall_s": 0.07
+        },
+        "knf_sample": {
+          "match": 0.6667,
+          "exact": false,
+          "n_toks": 5,
+          "wall_s": 0.07
+        },
+        "knf_pop_periodic": {
+          "match": 0.6667,
+          "exact": false,
+          "n_toks": 5,
+          "wall_s": 0.07
+        },
+        "knf_pop_nopreemph": {
+          "match": 0.8889,
+          "exact": false,
+          "n_toks": 5,
+          "wall_s": 0.07
+        },
+        "knf_pop_guard1e5": {
+          "match": 0.6667,
+          "exact": false,
+          "n_toks": 5,
+          "wall_s": 0.07
+        },
+        "knf_none": {
+          "match": 0.0,
+          "exact": false,
+          "n_toks": 0,
+          "wall_s": 0.07
+        }
+      }
+    },
+    {
+      "id": "0001_40631389_215_58_229_71",
+      "ref_n": 66,
+      "variants": {
+        "torch_current": {
+          "match": 0.9851,
+          "exact": false,
+          "n_toks": 68,
+          "wall_s": 6.63
+        },
+        "knf_pop": {
+          "match": 0.9925,
+          "exact": false,
+          "n_toks": 67,
+          "wall_s": 0.72
+        },
+        "ptfb_pop": {
+          "match": 0.9925,
+          "exact": false,
+          "n_toks": 67,
+          "wall_s": 0.46
+        },
+        "knf_sample": {
+          "match": 0.9925,
+          "exact": false,
+          "n_toks": 67,
+          "wall_s": 0.45
+        },
+        "knf_pop_periodic": {
+          "match": 0.9925,
+          "exact": false,
+          "n_toks": 67,
+          "wall_s": 0.45
+        },
+        "knf_pop_nopreemph": {
+          "match": 0.9925,
+          "exact": false,
+          "n_toks": 67,
+          "wall_s": 0.46
+        },
+        "knf_pop_guard1e5": {
+          "match": 0.9552,
+          "exact": false,
+          "n_toks": 68,
+          "wall_s": 0.45
+        },
+        "knf_none": {
+          "match": 0.0,
+          "exact": false,
+          "n_toks": 0,
+          "wall_s": 0.45
+        }
+      }
+    },
+    {
+      "id": "0002_92853068_158_97_161_7",
+      "ref_n": 11,
+      "variants": {
+        "torch_current": {
+          "match": 0.9565,
+          "exact": false,
+          "n_toks": 12,
+          "wall_s": 3.91
+        },
+        "knf_pop": {
+          "match": 0.9565,
+          "exact": false,
+          "n_toks": 12,
+          "wall_s": 1.45
+        },
+        "ptfb_pop": {
+          "match": 0.9565,
+          "exact": false,
+          "n_toks": 12,
+          "wall_s": 0.11
+        },
+        "knf_sample": {
+          "match": 0.9565,
+          "exact": false,
+          "n_toks": 12,
+          "wall_s": 0.11
+        },
+        "knf_pop_periodic": {
+          "match": 0.9565,
+          "exact": false,
+          "n_toks": 12,
+          "wall_s": 0.11
+        },
+        "knf_pop_nopreemph": {
+          "match": 0.9565,
+          "exact": false,
+          "n_toks": 12,
+          "wall_s": 0.11
+        },
+        "knf_pop_guard1e5": {
+          "match": 0.9565,
+          "exact": false,
+          "n_toks": 12,
+          "wall_s": 0.11
+        },
+        "knf_none": {
+          "match": 0.0,
+          "exact": false,
+          "n_toks": 0,
+          "wall_s": 0.11
+        }
+      }
+    },
+    {
+      "id": "0003_19563647_160_02_165_06",
+      "ref_n": 16,
+      "variants": {
+        "torch_current": {
+          "match": 1.0,
+          "exact": true,
+          "n_toks": 16,
+          "wall_s": 1.52
+        },
+        "knf_pop": {
+          "match": 1.0,
+          "exact": true,
+          "n_toks": 16,
+          "wall_s": 0.18
+        },
+        "ptfb_pop": {
+          "match": 1.0,
+          "exact": true,
+          "n_toks": 16,
+          "wall_s": 0.18
+        },
+        "knf_sample": {
+          "match": 0.9697,
+          "exact": false,
+          "n_toks": 17,
+          "wall_s": 0.17
+        },
+        "knf_pop_periodic": {
+          "match": 0.9697,
+          "exact": false,
+          "n_toks": 17,
+          "wall_s": 0.17
+        },
+        "knf_pop_nopreemph": {
+          "match": 0.9697,
+          "exact": false,
+          "n_toks": 17,
+          "wall_s": 0.17
+        },
+        "knf_pop_guard1e5": {
+          "match": 1.0,
+          "exact": true,
+          "n_toks": 16,
+          "wall_s": 0.18
+        },
+        "knf_none": {
+          "match": 0.0,
+          "exact": false,
+          "n_toks": 0,
+          "wall_s": 0.18
+        }
+      }
+    },
+    {
+      "id": "0004_43833698_427_08_433_35",
+      "ref_n": 27,
+      "variants": {
+        "torch_current": {
+          "match": 0.9818,
+          "exact": false,
+          "n_toks": 28,
+          "wall_s": 1.08
+        },
+        "knf_pop": {
+          "match": 0.9818,
+          "exact": false,
+          "n_toks": 28,
+          "wall_s": 1.81
+        },
+        "ptfb_pop": {
+          "match": 0.9818,
+          "exact": false,
+          "n_toks": 28,
+          "wall_s": 0.29
+        },
+        "knf_sample": {
+          "match": 0.9818,
+          "exact": false,
+          "n_toks": 28,
+          "wall_s": 0.21
+        },
+        "knf_pop_periodic": {
+          "match": 0.9818,
+          "exact": false,
+          "n_toks": 28,
+          "wall_s": 0.21
+        },
+        "knf_pop_nopreemph": {
+          "match": 0.9818,
+          "exact": false,
+          "n_toks": 28,
+          "wall_s": 0.21
+        },
+        "knf_pop_guard1e5": {
+          "match": 0.9818,
+          "exact": false,
+          "n_toks": 28,
+          "wall_s": 0.21
+        },
+        "knf_none": {
+          "match": 0.0,
+          "exact": false,
+          "n_toks": 0,
+          "wall_s": 0.21
+        }
+      }
+    },
+    {
+      "id": "0005_08047575_378_18_385_35",
+      "ref_n": 20,
+      "variants": {
+        "torch_current": {
+          "match": 0.9756,
+          "exact": false,
+          "n_toks": 21,
+          "wall_s": 0.61
+        },
+        "knf_pop": {
+          "match": 0.9756,
+          "exact": false,
+          "n_toks": 21,
+          "wall_s": 0.28
+        },
+        "ptfb_pop": {
+          "match": 0.9756,
+          "exact": false,
+          "n_toks": 21,
+          "wall_s": 0.24
+        },
+        "knf_sample": {
+          "match": 0.9756,
+          "exact": false,
+          "n_toks": 21,
+          "wall_s": 0.24
+        },
+        "knf_pop_periodic": {
+          "match": 0.9756,
+          "exact": false,
+          "n_toks": 21,
+          "wall_s": 0.24
+        },
+        "knf_pop_nopreemph": {
+          "match": 0.9756,
+          "exact": false,
+          "n_toks": 21,
+          "wall_s": 0.24
+        },
+        "knf_pop_guard1e5": {
+          "match": 0.9756,
+          "exact": false,
+          "n_toks": 21,
+          "wall_s": 0.24
+        },
+        "knf_none": {
+          "match": 0.0,
+          "exact": false,
+          "n_toks": 0,
+          "wall_s": 0.24
+        }
+      }
+    }
+  ],
+  "model": "parakeet110-int8"
+}
