@@ -1,0 +1,70 @@
+{
+  "started_at": "2026-12-14T19:33:48+05:30",
+  "repo": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr",
+  "out_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\repro_swarm_keybenches_out\\20261214_192911",
+  "threads": 4,
+  "selected": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "benches": {
+    "1": {
+      "name": "monsoon20_offline_0.6b_wer",
+      "status": "ok",
+      "checkpoint": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\repro_swarm_keybenches_out\\20261214_192911\\bench1_monsoon20_offline_0.6b_wer.json",
+      "wall_s": 48.23,
+      "metrics_summary": {
+        "wer": 0.068,
+        "cer": 0.0276,
+        "wall_s": 45.79,
+        "n_clips": 20
+      }
+    },
+    "2": {
+      "name": "tv_session_gated6_wer_lag",
+      "status": "ok",
+      "checkpoint": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\repro_swarm_keybenches_out\\20261214_192911\\bench2_tv_session_gated6_wer_lag.json",
+      "wall_s": 38.17,
+      "metrics_summary": {
+        "wer_vs_offline": 0.0244,
+        "cer_vs_offline": 0.0238,
+        "n_commits": 5,
+        "wall_s": 34.91,
+        "lag_p50_s": 6.068,
+        "lag_p95_s": 8.868
+      }
+    },
+    "3": {
+      "name": "tv_session_intra_off_wer",
+      "status": "ok",
+      "checkpoint": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\repro_swarm_keybenches_out\\20261214_192911\\bench3_tv_session_intra_off_wer.json",
+      "wall_s": 34.45,
+      "metrics_summary": {
+        "wer_vs_offline": 0.0366,
+        "cer_vs_offline": 0.0226,
+        "n_commits": 2,
+        "wall_s": 31.76,
+        "lag_p50_s": 0.628,
+        "lag_p95_s": 0.628
+      }
+    },
+    "4": {
+      "name": "mic_laptop_session_wer_vs_offline",
+      "status": "ok",
+      "checkpoint": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\repro_swarm_keybenches_out\\20261214_192911\\bench4_mic_laptop_session_wer_vs_offline.json",
+      "wall_s": 79.79,
+      "metrics_summary": {
+        "wer_vs_offline": 0.2407,
+        "cer_vs_offline": 0.155,
+        "n_commits": 18,
+        "wall_s": 76.95,
+        "lag_p50_s": 0.628,
+        "lag_p95_s": 8.452
+      }
+    }
+  },
+  "status": "ok",
+  "finished_at": "2026-12-14T19:37:19+05:30"
+}
