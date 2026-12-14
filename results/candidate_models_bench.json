@@ -1,0 +1,37 @@
+{
+  "candidates_benched_2026-12-14": [
+    {
+      "model": "parakeet-tdt-0.6b-v2 int8 (current)",
+      "monsoon6_wer": 0.0638,
+      "monsoon6_cer": 0.0223,
+      "tv_wer_vs_own_offline": 0.0,
+      "rtf_tv_threads2": 0.13,
+      "verdict": "keep (best verified)"
+    },
+    {
+      "model": "omnilingual-300M-ctc int8 (sherpa)",
+      "monsoon6_wer": 0.6383,
+      "tv": "empty output all lang variants",
+      "verdict": "reject - broken/empty in sherpa 2.0.4"
+    },
+    {
+      "model": "canary-180m-flash int8 (sherpa)",
+      "monsoon6_wer": 0.0851,
+      "monsoon6_cer": 0.0365,
+      "tv_wer_vs_parakeet_ref": 0.1463,
+      "tv_dt_s": 29.5,
+      "verdict": "reject - worse + slower"
+    },
+    {
+      "model": "cohere-transcribe-2.0-nano int8 (sherpa)",
+      "result": "empty output all configs (kv-cache dim bug in sherpa 2.0.4)",
+      "verdict": "reject - unusable with current sherpa wheel"
+    },
+    {
+      "model": "parakeet-tdt-0.6b-v3-int4 third-party (otemiz)",
+      "monsoon6_wer": 0.1064,
+      "rtf_vs_int8": "+9% slower",
+      "verdict": "reject - slower, worse, short-clip language failure"
+    }
+  ]
+}
