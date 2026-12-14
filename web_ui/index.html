@@ -112,9 +112,13 @@ async function startSession() {
   return sid;
 }
 
+let sendChain = Promise.resolve();
 async function postAudio(int16, sr) {
   if (!sid) return;
-  await fetch('/api/audio?sid=' + sid + '&sr=' + sr, {method:'POST', body: int16.buffer});
+  const body = int16.buffer, s = sid;
+  sendChain = sendChain.catch(() => {}).then(() =>
+    fetch('/api/audio?sid=' + s + '&sr=' + sr, {method:'POST', body}).catch(() => {}));
+  await sendChain;
 }
 async function stopSession() {
   if (sid) await fetch('/api/stop?sid=' + sid, {method:'POST'});
@@ -188,7 +192,7 @@ async function toggleMic() {
     $('meter').style.width = Math.min(100, peak * 100) + '%';
     $('meter').style.background = peak > 0.98 ? '#ff2222' : '#ff6a3d';
     carry = carry.concat(Array.from(f));
-    if (carry.length >= 8192) {
+    if (carry.length >= 2048) {
       const chunk = new Float32Array(carry.splice(0, carry.length));
       postAudio(floatToInt16(chunk), ctx.sampleRate);
     }

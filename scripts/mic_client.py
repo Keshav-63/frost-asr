@@ -269,7 +269,10 @@ def stream_mic(proc: subprocess.Popen, device, seconds: float, record_out: str =
     dev_info = sd.query_devices(idx) if idx is not None else sd.query_devices(kind="input")
     sr_in = int(dev_info["default_samplerate"]) or 16000
     ch_in = int(dev_info["max_input_channels"]) or 1
-    block_native = max(1, int(round(CHUNK_SAMPLES * sr_in / 16000)))
+    # 100 ms capture blocks (was 320 ms): cuts capture quantization ~3x;
+    # measured transport audit — server/session are chunk-size agnostic.
+    mic_block = 1600
+    block_native = max(1, int(round(mic_block * sr_in / 16000)))
     print(f"  [mic] capture native_sr={sr_in} channels={ch_in} block_native={block_native}", flush=True)
     try:
         with sd.InputStream(samplerate=sr_in, channels=ch_in, dtype="int16",
@@ -281,7 +284,7 @@ def stream_mic(proc: subprocess.Popen, device, seconds: float, record_out: str =
                 data, _ = stream.read(block_native)
                 arr = np.asarray(data, dtype=np.float64)
                 x_mono = arr.reshape(-1, ch_in).mean(axis=1) if arr.size else arr.ravel()
-                x = _resample_to_16k(x_mono, sr_in, CHUNK_SAMPLES)
+                x = _resample_to_16k(x_mono, sr_in, mic_block)
                 rms = float(np.sqrt(np.mean(x ** 2))) if len(x) else 0.0
                 n += 1
                 ema_rms = rms if n == 1 else 0.9 * ema_rms + 0.1 * rms

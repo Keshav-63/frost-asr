@@ -21,6 +21,7 @@ import argparse
 import json
 import os
 import queue
+import socket
 import subprocess
 import sys
 import threading
@@ -92,6 +93,13 @@ def reader(sid: str, proc: subprocess.Popen) -> None:
 
 
 class Handler(BaseHTTPRequestHandler):
+    def setup(self):
+        super().setup()
+        try:
+            self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        except OSError:
+            pass
+
     def log_message(self, *a):  # quiet
         pass
 
@@ -125,7 +133,12 @@ class Handler(BaseHTTPRequestHandler):
             q = sess["queue"]
             try:
                 while True:
-                    ev = q.get(timeout=30)
+                    try:
+                        ev = q.get(timeout=15)
+                    except queue.Empty:
+                        self.wfile.write(b": ping\n\n")
+                        self.wfile.flush()
+                        continue
                     self.wfile.write(f"data: {json.dumps(ev)}\n\n".encode())
                     self.wfile.flush()
                     if ev["type"] in ("final", "done"):
@@ -149,7 +162,11 @@ class Handler(BaseHTTPRequestHandler):
                 return
             sid = uuid.uuid4().hex[:12]
             proc = spawn(mode, backend)
-            sessions[sid] = {"proc": proc, "queue": queue.Queue(), "buf": np.zeros(0)}
+            # local06: flush-per-POST (512-sample floor); vm110: VM server
+            # BufferedReader.read(10240) re-blocks to 320ms, so keep 5120.
+            block = 512 if backend == "local06" else 5120
+            sessions[sid] = {"proc": proc, "queue": queue.Queue(), "buf": np.zeros(0),
+                             "lock": threading.Lock(), "block": block, "backend": backend}
             threading.Thread(target=reader, args=(sid, proc), daemon=True).start()
             self._json(200, {"sid": sid, "mode": mode})
         elif u.path == "/api/audio":
@@ -161,35 +178,46 @@ class Handler(BaseHTTPRequestHandler):
                 return
             x = np.frombuffer(body, dtype=np.int16).astype(np.float64)
             y = resample_to_16k(x, sr)
-            buf = np.concatenate([sess["buf"], y])
-            n_out = (len(buf) // 5120) * 5120
-            sess["buf"] = buf[n_out:]
-            if n_out and sess["proc"].stdin:
-                out = np.clip(buf[:n_out], -32767, 32767).astype(np.int16)
-                try:
-                    sess["proc"].stdin.write(out.tobytes())
-                    sess["proc"].stdin.flush()
-                except BrokenPipeError:
-                    pass
-            self._json(200, {"sent16k": int(n_out)})
-        elif u.path == "/api/stop":
-            sid = qs.get("sid", [""])[0]
-            sess = sessions.get(sid)
-            if sess is not None and sess["proc"].stdin:
-                # flush remainder (zero-padded to a full chunk is fine: server
-                # finalize handles <0.3s tails; padding avoids partial reads)
-                rem = sess["buf"]
-                if len(rem):
-                    out = np.clip(np.pad(rem, (0, 5120 - len(rem) % 5120)), -32767, 32767).astype(np.int16)
+            with sess["lock"]:
+                buf = np.concatenate([sess["buf"], y])
+                blk = sess["block"]
+                n_out = (len(buf) // blk) * blk
+                sess["buf"] = buf[n_out:]
+                if n_out and sess["proc"].stdin:
+                    out = np.clip(buf[:n_out], -32767, 32767).astype(np.int16)
                     try:
                         sess["proc"].stdin.write(out.tobytes())
                         sess["proc"].stdin.flush()
                     except BrokenPipeError:
                         pass
-                try:
-                    sess["proc"].stdin.close()
-                except BrokenPipeError:
-                    pass
+            self._json(200, {"sent16k": int(n_out)})
+        elif u.path == "/api/stop":
+            sid = qs.get("sid", [""])[0]
+            sess = sessions.get(sid)
+            if sess is not None and sess["proc"].stdin:
+                with sess["lock"]:
+                    rem = sess["buf"]
+                    # local06: os.read loop pushes EOF remainder itself — just
+                    # close. vm110: zero-pad to a full 5120 block (VM reader
+                    # fill-to-n would otherwise wait for EOF anyway).
+                    if len(rem) and sess["backend"] != "local06":
+                        out = np.clip(np.pad(rem, (0, 5120 - len(rem) % 5120)), -32767, 32767).astype(np.int16)
+                        try:
+                            sess["proc"].stdin.write(out.tobytes())
+                            sess["proc"].stdin.flush()
+                        except BrokenPipeError:
+                            pass
+                    elif len(rem):
+                        try:
+                            sess["proc"].stdin.write(
+                                np.clip(rem, -32767, 32767).astype(np.int16).tobytes())
+                            sess["proc"].stdin.flush()
+                        except BrokenPipeError:
+                            pass
+                    try:
+                        sess["proc"].stdin.close()
+                    except BrokenPipeError:
+                        pass
             self._json(200, {"ok": True})
         else:
             self._json(404, {"error": "not found"})
@@ -200,6 +228,9 @@ def main() -> int:
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--host", default="127.0.0.1")
     args = ap.parse_args()
+    # Warm the resampler now (first scipy resample_poly call otherwise stalls
+    # the first audio POST by seconds — measured transport audit).
+    resample_to_16k(np.zeros(8192), 48000)
     srv = ThreadingHTTPServer((args.host, args.port), Handler)
     print(f"Frost-ASR web UI: http://{args.host}:{args.port}/  (Ctrl+C to stop)", flush=True)
     try:

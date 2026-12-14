@@ -30,33 +30,46 @@ CHUNK_SAMPLES = 5120  # 320 ms @ 16 kHz
 def main() -> int:
     mdir = Path(os.environ.get("FROST_06B_DIR", str(ROOT / "models-native/parakeet06b-v2")))
     vad = os.environ.get("FROST_VAD", str(ROOT / "models-native/silero_vad_v5.onnx"))
-    threads = int(os.environ.get("FROST_THREADS", "4"))
+    threads = int(os.environ.get("FROST_THREADS", "2"))  # 2 physical cores: t=2 measured best
     engine = FrostASR.from_en_vad_transducer(
         str(mdir / "encoder.int8.onnx"), str(mdir / "decoder.int8.onnx"),
         str(mdir / "joiner.int8.onnx"), str(mdir / "tokens.txt"), vad,
-        threads=threads, min_silence_s=0.5, pad_s=0.4, max_seg_s=15.0,
+        threads=threads, min_silence_s=0.5, pad_s=0.4,
+        max_seg_s=float(os.environ.get("FROST_MAX_SEG_S", "20.0")),
         intra_commit=os.environ.get("FROST_INTRA", "on") != "off",
-        intra_min_seg_s=float(os.environ.get("FROST_INTRA_MIN_SEG_S", "10.0")),
+        intra_min_seg_s=float(os.environ.get("FROST_INTRA_MIN_SEG_S", "6.0")),
         intra_agree=int(os.environ.get("FROST_INTRA_AGREE", "3")),
         intra_guard_s=float(os.environ.get("FROST_INTRA_GUARD_S", "1.28")),
         feature_dim=128, model_type="nemo_transducer")
     session = engine.create_session()
     print("READY mode=en_vad_segment(parakeet06b-local)", file=sys.stderr, flush=True)
     out = sys.stdout
-    buf = sys.stdin.buffer
-    while True:
-        data = buf.read(CHUNK_SAMPLES * 2)
-        if not data:
-            break
-        if len(data) % 2:
-            data = data[:-1]
-        arr = np.frombuffer(data, dtype=np.int16).astype(np.float32) / 32768.0
-        if len(arr) == 0:
-            continue
+
+    def emit(arr) -> None:
         for ev in session.push_audio(arr, 16000):
             tag = "COMMIT" if ev.stability == "committed" else "PROV"
             out.write(f"{tag}\t{ev.text}\n")
             out.flush()
+
+    # Unbuffered short reads: BufferedReader.read(n) on Windows pipes waits
+    # until n bytes arrive (measured: 100ms pieces held up to 300ms).
+    # os.read returns whatever is available; push in <=100ms quanta (the
+    # session re-slices to 1600-sample VAD feeds internally anyway).
+    pending = bytearray()
+    QUANTA = 3200  # bytes = 1600 samples = 100 ms @16k
+    while True:
+        chunk = os.read(0, 65536)
+        if not chunk:
+            break
+        pending += chunk
+        while len(pending) >= QUANTA:
+            arr = np.frombuffer(bytes(pending[:QUANTA]), dtype=np.int16).astype(np.float32) / 32768.0
+            del pending[:QUANTA]
+            emit(arr)
+    if len(pending) >= 2:
+        if len(pending) % 2:
+            pending = pending[:-1]
+        emit(np.frombuffer(bytes(pending), np.int16).astype(np.float32) / 32768.0)
     final = session.finalize()
     out.write(f"FINAL\t{final.committed_text}\n")
     out.flush()

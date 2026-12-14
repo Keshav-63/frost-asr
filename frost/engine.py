@@ -332,7 +332,7 @@ class FrostASR:
                     min_silence_s: float = 0.5, min_speech_s: float = 0.3,
                     pad_s: float = 0.4, max_seg_s: float = 15.0,
                     intra_commit: bool = True, intra_guard_s: float = 1.28,
-                    intra_min_seg_s: float = 10.0, intra_agree: int = 3) -> "FrostASR":
+                    intra_min_seg_s: float = 6.0, intra_agree: int = 3) -> "FrostASR":
         """English VAD-segment session: sherpa OfflineRecognizer decode per
         completed Silero segment (text-level), immutable segment commits,
         plus gated intra-segment commits on long pause-free segments.
@@ -354,10 +354,10 @@ class FrostASR:
     @classmethod
     def from_en_vad_transducer(cls, encoder: str, decoder: str, joiner: str,
                                tokens: str, vad_model_path: str,
-                               threads: int = 4, min_silence_s: float = 0.5,
-                               pad_s: float = 0.4, max_seg_s: float = 15.0,
+                               threads: int = 2, min_silence_s: float = 0.5,
+                               pad_s: float = 0.4, max_seg_s: float = 20.0,
                                intra_commit: bool = True, intra_guard_s: float = 1.28,
-                               intra_min_seg_s: float = 10.0, intra_agree: int = 3,
+                               intra_min_seg_s: float = 6.0, intra_agree: int = 3,
                                feature_dim: int = 128,
                                model_type: str = "nemo_transducer") -> "FrostASR":
         """English VAD-segment session over an offline TRANSDUCER recognizer

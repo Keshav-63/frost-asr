@@ -56,17 +56,37 @@ def _number_at(words: list[str], i: int) -> tuple[int, int] | None:
     return val, j
 
 
+_DIGITS_RE = re.compile(r"^\d+$")
+
+
 def itn_view(text: str) -> str:
     words = text.split()
     out: list[str] = []
     i = 0
     while i < len(words):
+        # A2 (measured on Parakeet text): hyphenate spaced DIGIT+unit
+        # ("65 inch" -> "65-inch"); digit forms pass through otherwise.
+        if _DIGITS_RE.match(words[i]) and i + 1 < len(words):
+            unit = words[i + 1].lower().strip(".,;:!?")
+            if unit in _UNITS:
+                out.append(f"{words[i]}-{_UNITS[unit]}")
+                i += 2
+                continue
         parsed = _number_at(words, i)
         if parsed is None:
             out.append(words[i])
             i += 1
             continue
         val, j = parsed
+        # 'one' guard: bare pronoun "one brand" must not become "1 brand"
+        # (measured harmful on Parakeet output). Convert only when followed
+        # by a unit/hundred/thousand.
+        if words[i].lower().strip(".,;:!?") == "one" and j == i + 1:
+            nxt = words[j].lower().strip(".,;:!?") if j < len(words) else ""
+            if nxt not in _UNITS and nxt not in ("hundred", "thousand"):
+                out.append(words[i])
+                i += 1
+                continue
         piece = str(val)
         if j < len(words):
             unit = words[j].lower().strip(".,;:!?")

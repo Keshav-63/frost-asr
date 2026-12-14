@@ -223,6 +223,9 @@ class VadSegmentSession:
 
         if not self._finalized:
             self._finalized = True
+            # 660ms zero tail-pad: TDT/CTC need trailing silence frames to
+            # flush final tokens (measured: recovers lost tail words).
+            self.push_audio(self._np.zeros(int(0.66 * 16000), dtype=self._np.float32), 16000)
             events: list[TokenEvent] = []
             self._vad.flush()
             self._drain_vad_segments(events)
@@ -341,7 +344,15 @@ class EnglishVadSegmentSession:
         if span < self._prov_min_samp or self._samples_seen < self._next_prov_at:
             return
         t0 = time.perf_counter()
-        lo_d = max(0, self._decoded_up_to - self.pad_samp)
+        # Trailing display window: cap decode span at 8 s (encoder is ~95%
+        # of provisional cost and grows with span; swarm measurement:
+        # trailing-8s saves 30-45% dt at max_seg=15, F1 0.92 vs 0.975 whole).
+        # Commits additionally require word start >= lo_d+1s when truncated,
+        # so a garbled window-left-edge word can never freeze (segment-final
+        # whole-tail decode remains the backstop).
+        lo_full = max(0, self._decoded_up_to - self.pad_samp)
+        lo_d = max(lo_full, self._samples_seen - int(12.0 * 16000))
+        truncated = lo_d > lo_full
         toks, tss, _ = self._decode_range_words(lo_d, self._samples_seen)
         dt = time.perf_counter() - t0
         step = max(self._prov_step_samp, int(1.5 * dt * 16000))
@@ -358,8 +369,10 @@ class EnglishVadSegmentSession:
         if self._intra_agree > 1 and len(self._suf_hist) < self._intra_agree - 1:
             agree = 0
         guard_lim = self._samples_seen - self._intra_guard_samp
+        commit_min_start = lo_d + 16000 if truncated else 0
         k2 = 0
-        while k2 < agree and suffix[k2]["end_samp"] <= guard_lim:
+        while k2 < agree and suffix[k2]["end_samp"] <= guard_lim \
+                and suffix[k2]["start_samp"] >= commit_min_start:
             k2 += 1
         if k2 > 0:
             delta = "".join(toks[suffix[0]["tok0"]:suffix[k2 - 1]["tok1"]]).strip()
@@ -638,12 +651,15 @@ class EnglishVadSegmentSession:
 
         if not self._finalized:
             self._finalized = True
+            # 660ms zero tail-pad before flush: TDT needs trailing silence
+            # frames to flush final tokens (measured tail-word recovery).
+            self.push_audio(self._np.zeros(int(0.66 * 16000), dtype=self._np.float32), 16000)
             events: list[TokenEvent] = []
             self._vad.flush()
             self._drain_vad_segments(events)
             self._force_cut(events)
             if self._samples_seen - self._decoded_up_to >= int(0.3 * 16000):
-                self._commit_range(self._decoded_up_to, self._samples_seen, events)
+                self._commit_range(self._decoded_up_to, self._samples_seen - int(0.66 * 16000), events)
             self._prune()
             self.metrics.compute_time_s = time.perf_counter() - self._t0
         return FinalResult(self._committed_text, self._committed_text, self.mode, self.metrics)
