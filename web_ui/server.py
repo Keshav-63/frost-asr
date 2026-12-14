@@ -93,6 +93,8 @@ def reader(sid: str, proc: subprocess.Popen) -> None:
 
 
 class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"  # keep-alive: avoid TCP+thread spawn per POST
+
     def setup(self):
         super().setup()
         try:
@@ -129,7 +131,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
             self.send_header("Cache-Control", "no-cache")
+            self.send_header("Connection", "close")  # SSE: no length/chunking
             self.end_headers()
+            self.close_connection = True
             q = sess["queue"]
             try:
                 while True:
@@ -188,7 +192,7 @@ class Handler(BaseHTTPRequestHandler):
                     try:
                         sess["proc"].stdin.write(out.tobytes())
                         sess["proc"].stdin.flush()
-                    except BrokenPipeError:
+                    except (BrokenPipeError, OSError):
                         pass
             self._json(200, {"sent16k": int(n_out)})
         elif u.path == "/api/stop":
@@ -205,18 +209,18 @@ class Handler(BaseHTTPRequestHandler):
                         try:
                             sess["proc"].stdin.write(out.tobytes())
                             sess["proc"].stdin.flush()
-                        except BrokenPipeError:
+                        except (BrokenPipeError, OSError):
                             pass
                     elif len(rem):
                         try:
                             sess["proc"].stdin.write(
                                 np.clip(rem, -32767, 32767).astype(np.int16).tobytes())
                             sess["proc"].stdin.flush()
-                        except BrokenPipeError:
+                        except (BrokenPipeError, OSError):
                             pass
                     try:
                         sess["proc"].stdin.close()
-                    except BrokenPipeError:
+                    except (BrokenPipeError, OSError):
                         pass
             self._json(200, {"ok": True})
         else:
