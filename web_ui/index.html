@@ -65,6 +65,8 @@
 <script>
 const $ = id => document.getElementById(id);
 let mode = 'gated6', sid = null, ctx = null, micStream = null, procNode = null;
+let workletNode = null, workletSink = null, captureMode = 'legacy', workletFlushAck = null;
+let workletModuleLoaded = false;
 let committedText = '', provWords = [], anchored = [], prevSnap = [], displayed = [];
 let samples = [];              // recent mic samples for waveform (decimated peaks)
 let lastCommitAt = 0;          // performance.now() of last commit
@@ -231,6 +233,51 @@ $('micRefresh').onclick = async () => {
 if (navigator.mediaDevices.addEventListener)
   navigator.mediaDevices.addEventListener('devicechange', () => refreshMics());
 
+// Prefer a true 16 kHz context: the model/server are 16 kHz native, so a
+// 16 kHz ctx skips the server's polyphase resample on every POST and makes
+// the worklet's 1024-sample batch exactly 64 ms. The sampleRate option is
+// a preference, not a guarantee — some browsers/OSes still hand back
+// 48 kHz. Callers must read ctx.sampleRate and pass THAT as sr (the server
+// resamples when it differs); never assume 16000. An existing ctx cannot
+// change rate, so this only applies at first creation.
+function ensureCtx() {
+  if (ctx) return ctx;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  try { ctx = new AC({sampleRate: 16000}); } catch (e) { ctx = new AC(); }
+  return ctx;
+}
+
+// Worklet batch handler. samples arrive transferred from the audio thread
+// (no copy); peak was computed there. Waveform + meter code mirrors the
+// legacy onaudioprocess body below; postAudio still goes through the same
+// serialized sendChain, so ordering vs /api/stop is unchanged.
+function onCaptureBatch(f, peak) {
+  pushWave(f);
+  $('meter').style.width = Math.min(100, peak * 100) + '%';
+  $('meter').style.background = peak > 0.98 ? '#ff2222' : '#ff6a3d';
+  const pct = Math.min(100, Math.round(peak * 100));
+  if (Math.abs(pct - lastMeterPct) >= 5 || (pct > 98) !== meterClip) {
+    lastMeterPct = pct; meterClip = pct > 98;
+    const mw = $('meterWrap');
+    mw.setAttribute('aria-valuenow', pct);
+    mw.setAttribute('aria-valuetext', pct + ' percent' + (meterClip ? ', clipping' : ''));
+  }
+  postAudio(floatToInt16(f), ctx.sampleRate);
+}
+
+// Ask the worklet to emit its partial batch. The port is ordered, so the
+// 'flushed' ack arrives only after the final 'batch' message has been
+// dispatched here (and queued on sendChain). 500 ms timeout: a wedged
+// audio thread must not hang Stop forever (quantum is 8 ms at 16 kHz).
+function flushWorklet() {
+  if (!workletNode) return Promise.resolve();
+  return new Promise(resolve => {
+    const to = setTimeout(() => { workletFlushAck = null; resolve(); }, 500);
+    workletFlushAck = () => { clearTimeout(to); workletFlushAck = null; resolve(); };
+    workletNode.port.postMessage({type: 'flush'});
+  });
+}
+
 async function toggleMic() {
   if (live) { stopLive(true); return; }
   if (starting) return; starting = true;
@@ -249,34 +296,73 @@ async function toggleMic() {
   }
   starting = false;
   refreshMics();
-  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  ensureCtx();
   await ctx.resume();
   const src = ctx.createMediaStreamSource(micStream);
-  procNode = ctx.createScriptProcessor(4096, 1, 1);
-  let carry = [];
-  procNode.onaudioprocess = e => {
-    const f = e.inputBuffer.getChannelData(0);
-    pushWave(f);
-    let peak = 0; for (let i = 0; i < f.length; i++) peak = Math.max(peak, Math.abs(f[i]));
-    $('meter').style.width = Math.min(100, peak * 100) + '%';
-    $('meter').style.background = peak > 0.98 ? '#ff2222' : '#ff6a3d';
-    const pct = Math.min(100, Math.round(peak * 100));
-    if (Math.abs(pct - lastMeterPct) >= 5 || (pct > 98) !== meterClip) {
-      lastMeterPct = pct; meterClip = pct > 98;
-      const mw = $('meterWrap');
-      mw.setAttribute('aria-valuenow', pct);
-      mw.setAttribute('aria-valuetext', pct + ' percent' + (meterClip ? ', clipping' : ''));
+  // Preferred path: AudioWorklet capture (off the main thread). Any failure
+  // — no audioWorklet (old Safari/WebKit), addModule 404 (server does not
+  // serve frost-capture.worklet.js yet), node construction — falls through
+  // to the legacy ScriptProcessor path below, retained verbatim.
+  let useWorklet = false;
+  if (ctx.audioWorklet) {
+    try {
+      if (!workletModuleLoaded) {
+        await ctx.audioWorklet.addModule('frost-capture.worklet.js');
+        workletModuleLoaded = true;
+      }
+      // 1024 samples at 16 kHz = 64 ms; scale by ctx rate so the POST
+      // cadence is ~64 ms even if the OS refused a 16 kHz context.
+      const batchSamples = ctx.sampleRate === 16000 ? 1024
+        : Math.max(128, Math.round(ctx.sampleRate * 64 / 1000));
+      workletNode = new AudioWorkletNode(ctx, 'frost-capture', {
+        numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1],
+        processorOptions: {batchSize: batchSamples, targetSampleRate: 16000}});
+      workletNode.port.onmessage = ev => {
+        const m = ev.data;
+        if (m.type === 'batch') onCaptureBatch(m.samples, m.peak);
+        else if (m.type === 'flushed' && workletFlushAck) workletFlushAck();
+      };
+      // Muted sink: keeps the (silent-output) processor rendering, same
+      // trick the ScriptProcessor path uses via ctx.destination.
+      workletSink = ctx.createGain(); workletSink.gain.value = 0;
+      src.connect(workletNode); workletNode.connect(workletSink);
+      workletSink.connect(ctx.destination);
+      useWorklet = true; captureMode = 'worklet';
+    } catch (e) {
+      if (workletNode) { try { workletNode.port.onmessage = null; workletNode.disconnect(); } catch (_) {} workletNode = null; }
+      if (workletSink) { try { workletSink.disconnect(); } catch (_) {} workletSink = null; }
+      try { src.disconnect(); } catch (_) {}  // drop any partial worklet wiring before legacy reconnects src
+      useWorklet = false;
     }
-    carry = carry.concat(Array.from(f));
-    if (carry.length >= 2048) {
-      const chunk = new Float32Array(carry.splice(0, carry.length));
-      postAudio(floatToInt16(chunk), ctx.sampleRate);
-    }
-  };
-  src.connect(procNode); procNode.connect(ctx.destination);
+  }
+  if (!useWorklet) {
+    captureMode = 'legacy';
+    procNode = ctx.createScriptProcessor(4096, 1, 1);
+    let carry = [];
+    procNode.onaudioprocess = e => {
+      const f = e.inputBuffer.getChannelData(0);
+      pushWave(f);
+      let peak = 0; for (let i = 0; i < f.length; i++) peak = Math.max(peak, Math.abs(f[i]));
+      $('meter').style.width = Math.min(100, peak * 100) + '%';
+      $('meter').style.background = peak > 0.98 ? '#ff2222' : '#ff6a3d';
+      const pct = Math.min(100, Math.round(peak * 100));
+      if (Math.abs(pct - lastMeterPct) >= 5 || (pct > 98) !== meterClip) {
+        lastMeterPct = pct; meterClip = pct > 98;
+        const mw = $('meterWrap');
+        mw.setAttribute('aria-valuenow', pct);
+        mw.setAttribute('aria-valuetext', pct + ' percent' + (meterClip ? ', clipping' : ''));
+      }
+      carry = carry.concat(Array.from(f));
+      if (carry.length >= 2048) {
+        const chunk = new Float32Array(carry.splice(0, carry.length));
+        postAudio(floatToInt16(chunk), ctx.sampleRate);
+      }
+    };
+    src.connect(procNode); procNode.connect(ctx.destination);
+  }
   live = true;
   $('micBtn').textContent = 'Stop'; $('micBtn').classList.add('stop');
-  setStatus('listening… mode=' + mode);
+  setStatus('listening… mode=' + mode + ' capture=' + captureMode + ' sr=' + ctx.sampleRate);
 }
 
 async function stopLive(manual = true) {
@@ -285,6 +371,12 @@ async function stopLive(manual = true) {
   if (fileTimer) { clearInterval(fileTimer); fileTimer = null; }
   if (fileSrc && manual) { try { fileSrc.stop(); } catch (e) {} }
   fileSrc = null;
+  if (workletNode) {
+    await flushWorklet();  // partial batch queued on sendChain before disconnect
+    try { workletNode.disconnect(); } catch (e) {}
+    workletNode = null;
+    if (workletSink) { try { workletSink.disconnect(); } catch (e) {} workletSink = null; }
+  }
   if (procNode) { procNode.disconnect(); procNode = null; }
   if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
   $('micBtn').textContent = 'Start microphone'; $('micBtn').classList.remove('stop');
@@ -312,7 +404,7 @@ $('fileBtn').onclick = async () => {
   $('micBtn').disabled = true; $('fileBtn').disabled = true;
   try {
     const buf = await $('fileIn').files[0].arrayBuffer();
-    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    ensureCtx();
     await ctx.resume();
     const audio = await ctx.decodeAudioData(buf);
     const data = audio.getChannelData(0);   // decodeAudioData resamples to ctx rate

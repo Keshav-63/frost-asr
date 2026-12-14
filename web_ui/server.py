@@ -37,6 +37,7 @@ HOME = Path.home()
 ROOT = Path(__file__).resolve().parents[1]
 KEY = str(HOME / ".ssh" / "keshav-dev-vm_key.pem")
 HTML = (Path(__file__).resolve().parent / "index.html").read_text(encoding="utf-8")
+WORKLET_JS = (Path(__file__).resolve().parent / "frost-capture.worklet.js").read_text(encoding="utf-8")
 
 MODES = {
     "off": {"FROST_INTRA": "off"},
@@ -202,6 +203,13 @@ class Handler(BaseHTTPRequestHandler):
             body = HTML.encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        elif u.path == "/frost-capture.worklet.js":
+            body = WORKLET_JS.encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/javascript; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
