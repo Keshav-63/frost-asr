@@ -1,0 +1,4283 @@
+{
+ "wav": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\testing_video_english_16k.wav",
+ "dur_s": 43.374875,
+ "frontier_s": 8.0,
+ "end_s": 18.0,
+ "whole_text_eq_ref_norm": true,
+ "whole_words": [
+  {
+   "text": "This",
+   "norm": "this",
+   "start_s": 0.16,
+   "end_s": 0.24,
+   "tok0": 0,
+   "tok1": 1
+  },
+  {
+   "text": "one",
+   "norm": "one",
+   "start_s": 0.4,
+   "end_s": 0.48,
+   "tok0": 1,
+   "tok1": 2
+  },
+  {
+   "text": "brand",
+   "norm": "brand",
+   "start_s": 0.56,
+   "end_s": 0.8,
+   "tok0": 2,
+   "tok1": 5
+  },
+  {
+   "text": "is",
+   "norm": "is",
+   "start_s": 0.88,
+   "end_s": 0.96,
+   "tok0": 5,
+   "tok1": 6
+  },
+  {
+   "text": "finally",
+   "norm": "finally",
+   "start_s": 1.12,
+   "end_s": 1.36,
+   "tok0": 6,
+   "tok1": 8
+  },
+  {
+   "text": "fixing",
+   "norm": "fixing",
+   "start_s": 1.52,
+   "end_s": 1.84,
+   "tok0": 8,
+   "tok1": 11
+  },
+  {
+   "text": "the",
+   "norm": "the",
+   "start_s": 1.92,
+   "end_s": 2.0,
+   "tok0": 11,
+   "tok1": 12
+  },
+  {
+   "text": "biggest",
+   "norm": "biggest",
+   "start_s": 2.08,
+   "end_s": 2.4,
+   "tok0": 12,
+   "tok1": 15
+  },
+  {
+   "text": "TV",
+   "norm": "tv",
+   "start_s": 2.48,
+   "end_s": 2.8,
+   "tok0": 15,
+   "tok1": 17
+  },
+  {
+   "text": "problem",
+   "norm": "problem",
+   "start_s": 2.96,
+   "end_s": 3.04,
+   "tok0": 17,
+   "tok1": 18
+  },
+  {
+   "text": "we",
+   "norm": "we",
+   "start_s": 3.28,
+   "end_s": 3.36,
+   "tok0": 18,
+   "tok1": 19
+  },
+  {
+   "text": "all",
+   "norm": "all",
+   "start_s": 3.52,
+   "end_s": 3.6,
+   "tok0": 19,
+   "tok1": 20
+  },
+  {
+   "text": "face.",
+   "norm": "face",
+   "start_s": 3.84,
+   "end_s": 4.88,
+   "tok0": 20,
+   "tok1": 23
+  },
+  {
+   "text": "The",
+   "norm": "the",
+   "start_s": 5.44,
+   "end_s": 5.52,
+   "tok0": 23,
+   "tok1": 24
+  },
+  {
+   "text": "lag.",
+   "norm": "lag",
+   "start_s": 5.68,
+   "end_s": 6.24,
+   "tok0": 24,
+   "tok1": 27
+  },
+  {
+   "text": "This",
+   "norm": "this",
+   "start_s": 6.4,
+   "end_s": 6.48,
+   "tok0": 27,
+   "tok1": 28
+  },
+  {
+   "text": "is",
+   "norm": "is",
+   "start_s": 6.56,
+   "end_s": 6.64,
+   "tok0": 28,
+   "tok1": 29
+  },
+  {
+   "text": "called",
+   "norm": "called",
+   "start_s": 6.64,
+   "end_s": 6.72,
+   "tok0": 29,
+   "tok1": 30
+  },
+  {
+   "text": "the",
+   "norm": "the",
+   "start_s": 6.72,
+   "end_s": 6.8,
+   "tok0": 30,
+   "tok1": 31
+  },
+  {
+   "text": "Lumio",
+   "norm": "lumio",
+   "start_s": 6.8,
+   "end_s": 7.36,
+   "tok0": 31,
+   "tok1": 35
+  },
+  {
+   "text": "Vision",
+   "norm": "vision",
+   "start_s": 7.36,
+   "end_s": 7.6,
+   "tok0": 35,
+   "tok1": 38
+  },
+  {
+   "text": "9.",
+   "norm": "9",
+   "start_s": 7.68,
+   "end_s": 8.0,
+   "tok0": 38,
+   "tok1": 41
+  },
+  {
+   "text": "It's",
+   "norm": "it s",
+   "start_s": 8.0,
+   "end_s": 8.24,
+   "tok0": 41,
+   "tok1": 44
+  },
+  {
+   "text": "a",
+   "norm": "a",
+   "start_s": 8.16,
+   "end_s": 8.24,
+   "tok0": 44,
+   "tok1": 45
+  },
+  {
+   "text": "65",
+   "norm": "65",
+   "start_s": 8.32,
+   "end_s": 8.64,
+   "tok0": 45,
+   "tok1": 48
+  },
+  {
+   "text": "inch",
+   "norm": "inch",
+   "start_s": 8.8,
+   "end_s": 8.96,
+   "tok0": 48,
+   "tok1": 50
+  },
+  {
+   "text": "mini",
+   "norm": "mini",
+   "start_s": 9.04,
+   "end_s": 9.28,
+   "tok0": 50,
+   "tok1": 52
+  },
+  {
+   "text": "LED",
+   "norm": "led",
+   "start_s": 9.36,
+   "end_s": 9.68,
+   "tok0": 52,
+   "tok1": 55
+  },
+  {
+   "text": "TV",
+   "norm": "tv",
+   "start_s": 9.76,
+   "end_s": 10.0,
+   "tok0": 55,
+   "tok1": 57
+  },
+  {
+   "text": "with",
+   "norm": "with",
+   "start_s": 10.08,
+   "end_s": 10.16,
+   "tok0": 57,
+   "tok1": 58
+  },
+  {
+   "text": "50",
+   "norm": "50",
+   "start_s": 10.24,
+   "end_s": 10.56,
+   "tok0": 58,
+   "tok1": 61
+  },
+  {
+   "text": "watt",
+   "norm": "watt",
+   "start_s": 10.64,
+   "end_s": 10.96,
+   "tok0": 61,
+   "tok1": 64
+  },
+  {
+   "text": "loudspeakers.",
+   "norm": "loudspeakers",
+   "start_s": 11.04,
+   "end_s": 11.76,
+   "tok0": 64,
+   "tok1": 73
+  },
+  {
+   "text": "But",
+   "norm": "but",
+   "start_s": 11.84,
+   "end_s": 11.92,
+   "tok0": 73,
+   "tok1": 74
+  },
+  {
+   "text": "that's",
+   "norm": "that s",
+   "start_s": 12.0,
+   "end_s": 12.32,
+   "tok0": 74,
+   "tok1": 77
+  },
+  {
+   "text": "not",
+   "norm": "not",
+   "start_s": 12.24,
+   "end_s": 12.32,
+   "tok0": 77,
+   "tok1": 78
+  },
+  {
+   "text": "the",
+   "norm": "the",
+   "start_s": 12.4,
+   "end_s": 12.48,
+   "tok0": 78,
+   "tok1": 79
+  },
+  {
+   "text": "crazy",
+   "norm": "crazy",
+   "start_s": 12.48,
+   "end_s": 12.8,
+   "tok0": 79,
+   "tok1": 83
+  },
+  {
+   "text": "part.",
+   "norm": "part",
+   "start_s": 12.8,
+   "end_s": 13.04,
+   "tok0": 83,
+   "tok1": 85
+  },
+  {
+   "text": "I'm",
+   "norm": "i m",
+   "start_s": 13.2,
+   "end_s": 13.44,
+   "tok0": 85,
+   "tok1": 88
+  },
+  {
+   "text": "sure",
+   "norm": "sure",
+   "start_s": 13.36,
+   "end_s": 13.44,
+   "tok0": 88,
+   "tok1": 89
+  },
+  {
+   "text": "you'll",
+   "norm": "you ll",
+   "start_s": 13.44,
+   "end_s": 13.68,
+   "tok0": 89,
+   "tok1": 92
+  },
+  {
+   "text": "agree",
+   "norm": "agree",
+   "start_s": 13.6,
+   "end_s": 13.76,
+   "tok0": 92,
+   "tok1": 94
+  },
+  {
+   "text": "most",
+   "norm": "most",
+   "start_s": 13.92,
+   "end_s": 14.0,
+   "tok0": 94,
+   "tok1": 95
+  },
+  {
+   "text": "of",
+   "norm": "of",
+   "start_s": 14.08,
+   "end_s": 14.16,
+   "tok0": 95,
+   "tok1": 96
+  },
+  {
+   "text": "the",
+   "norm": "the",
+   "start_s": 14.16,
+   "end_s": 14.24,
+   "tok0": 96,
+   "tok1": 97
+  },
+  {
+   "text": "TVs",
+   "norm": "tvs",
+   "start_s": 14.24,
+   "end_s": 14.56,
+   "tok0": 97,
+   "tok1": 100
+  },
+  {
+   "text": "have",
+   "norm": "have",
+   "start_s": 14.56,
+   "end_s": 14.64,
+   "tok0": 100,
+   "tok1": 101
+  },
+  {
+   "text": "sluggish",
+   "norm": "sluggish",
+   "start_s": 14.72,
+   "end_s": 15.2,
+   "tok0": 101,
+   "tok1": 105
+  },
+  {
+   "text": "UIs",
+   "norm": "uis",
+   "start_s": 15.28,
+   "end_s": 15.76,
+   "tok0": 105,
+   "tok1": 108
+  },
+  {
+   "text": "and",
+   "norm": "and",
+   "start_s": 15.84,
+   "end_s": 15.92,
+   "tok0": 108,
+   "tok1": 109
+  },
+  {
+   "text": "it",
+   "norm": "it",
+   "start_s": 15.92,
+   "end_s": 16.0,
+   "tok0": 109,
+   "tok1": 110
+  },
+  {
+   "text": "just",
+   "norm": "just",
+   "start_s": 16.08,
+   "end_s": 16.16,
+   "tok0": 110,
+   "tok1": 111
+  },
+  {
+   "text": "takes",
+   "norm": "takes",
+   "start_s": 16.16,
+   "end_s": 16.32,
+   "tok0": 111,
+   "tok1": 113
+  },
+  {
+   "text": "forever",
+   "norm": "forever",
+   "start_s": 16.4,
+   "end_s": 16.64,
+   "tok0": 113,
+   "tok1": 116
+  },
+  {
+   "text": "to",
+   "norm": "to",
+   "start_s": 16.72,
+   "end_s": 16.8,
+   "tok0": 116,
+   "tok1": 117
+  },
+  {
+   "text": "open",
+   "norm": "open",
+   "start_s": 16.88,
+   "end_s": 16.96,
+   "tok0": 117,
+   "tok1": 118
+  },
+  {
+   "text": "an",
+   "norm": "an",
+   "start_s": 17.04,
+   "end_s": 17.12,
+   "tok0": 118,
+   "tok1": 119
+  },
+  {
+   "text": "app",
+   "norm": "app",
+   "start_s": 17.2,
+   "end_s": 17.28,
+   "tok0": 119,
+   "tok1": 120
+  },
+  {
+   "text": "or",
+   "norm": "or",
+   "start_s": 17.44,
+   "end_s": 17.52,
+   "tok0": 120,
+   "tok1": 121
+  },
+  {
+   "text": "even",
+   "norm": "even",
+   "start_s": 17.6,
+   "end_s": 17.68,
+   "tok0": 121,
+   "tok1": 122
+  },
+  {
+   "text": "search",
+   "norm": "search",
+   "start_s": 17.84,
+   "end_s": 18.16,
+   "tok0": 122,
+   "tok1": 124
+  },
+  {
+   "text": "for",
+   "norm": "for",
+   "start_s": 18.32,
+   "end_s": 18.4,
+   "tok0": 124,
+   "tok1": 125
+  },
+  {
+   "text": "something.",
+   "norm": "something",
+   "start_s": 18.48,
+   "end_s": 18.8,
+   "tok0": 125,
+   "tok1": 127
+  },
+  {
+   "text": "And",
+   "norm": "and",
+   "start_s": 19.04,
+   "end_s": 19.12,
+   "tok0": 127,
+   "tok1": 128
+  },
+  {
+   "text": "this",
+   "norm": "this",
+   "start_s": 19.2,
+   "end_s": 19.28,
+   "tok0": 128,
+   "tok1": 129
+  },
+  {
+   "text": "happens",
+   "norm": "happens",
+   "start_s": 19.36,
+   "end_s": 19.68,
+   "tok0": 129,
+   "tok1": 131
+  },
+  {
+   "text": "with",
+   "norm": "with",
+   "start_s": 19.76,
+   "end_s": 19.84,
+   "tok0": 131,
+   "tok1": 132
+  },
+  {
+   "text": "not",
+   "norm": "not",
+   "start_s": 19.92,
+   "end_s": 20.0,
+   "tok0": 132,
+   "tok1": 133
+  },
+  {
+   "text": "just",
+   "norm": "just",
+   "start_s": 20.08,
+   "end_s": 20.16,
+   "tok0": 133,
+   "tok1": 134
+  },
+  {
+   "text": "affordable",
+   "norm": "affordable",
+   "start_s": 20.16,
+   "end_s": 20.56,
+   "tok0": 134,
+   "tok1": 138
+  },
+  {
+   "text": "TVs,",
+   "norm": "tvs",
+   "start_s": 20.56,
+   "end_s": 21.04,
+   "tok0": 138,
+   "tok1": 142
+  },
+  {
+   "text": "but",
+   "norm": "but",
+   "start_s": 21.04,
+   "end_s": 21.12,
+   "tok0": 142,
+   "tok1": 143
+  },
+  {
+   "text": "even",
+   "norm": "even",
+   "start_s": 21.12,
+   "end_s": 21.2,
+   "tok0": 143,
+   "tok1": 144
+  },
+  {
+   "text": "the",
+   "norm": "the",
+   "start_s": 21.28,
+   "end_s": 21.36,
+   "tok0": 144,
+   "tok1": 145
+  },
+  {
+   "text": "expensive",
+   "norm": "expensive",
+   "start_s": 21.44,
+   "end_s": 22.0,
+   "tok0": 145,
+   "tok1": 149
+  },
+  {
+   "text": "ones.",
+   "norm": "ones",
+   "start_s": 22.08,
+   "end_s": 22.4,
+   "tok0": 149,
+   "tok1": 152
+  },
+  {
+   "text": "But",
+   "norm": "but",
+   "start_s": 22.48,
+   "end_s": 22.56,
+   "tok0": 152,
+   "tok1": 153
+  },
+  {
+   "text": "this",
+   "norm": "this",
+   "start_s": 22.64,
+   "end_s": 22.72,
+   "tok0": 153,
+   "tok1": 154
+  },
+  {
+   "text": "is",
+   "norm": "is",
+   "start_s": 22.88,
+   "end_s": 22.96,
+   "tok0": 154,
+   "tok1": 155
+  },
+  {
+   "text": "supposed",
+   "norm": "supposed",
+   "start_s": 23.04,
+   "end_s": 23.44,
+   "tok0": 155,
+   "tok1": 158
+  },
+  {
+   "text": "to",
+   "norm": "to",
+   "start_s": 23.36,
+   "end_s": 23.44,
+   "tok0": 158,
+   "tok1": 159
+  },
+  {
+   "text": "fix",
+   "norm": "fix",
+   "start_s": 23.52,
+   "end_s": 23.76,
+   "tok0": 159,
+   "tok1": 161
+  },
+  {
+   "text": "just",
+   "norm": "just",
+   "start_s": 23.84,
+   "end_s": 23.92,
+   "tok0": 161,
+   "tok1": 162
+  },
+  {
+   "text": "that.",
+   "norm": "that",
+   "start_s": 24.16,
+   "end_s": 24.48,
+   "tok0": 162,
+   "tok1": 164
+  },
+  {
+   "text": "So",
+   "norm": "so",
+   "start_s": 24.56,
+   "end_s": 24.64,
+   "tok0": 164,
+   "tok1": 165
+  },
+  {
+   "text": "this",
+   "norm": "this",
+   "start_s": 24.8,
+   "end_s": 24.88,
+   "tok0": 165,
+   "tok1": 166
+  },
+  {
+   "text": "has",
+   "norm": "has",
+   "start_s": 24.88,
+   "end_s": 24.96,
+   "tok0": 166,
+   "tok1": 167
+  },
+  {
+   "text": "got",
+   "norm": "got",
+   "start_s": 24.96,
+   "end_s": 25.04,
+   "tok0": 167,
+   "tok1": 168
+  },
+  {
+   "text": "3GB",
+   "norm": "3gb",
+   "start_s": 25.12,
+   "end_s": 25.6,
+   "tok0": 168,
+   "tok1": 172
+  },
+  {
+   "text": "RAM,",
+   "norm": "ram",
+   "start_s": 25.68,
+   "end_s": 26.0,
+   "tok0": 172,
+   "tok1": 176
+  },
+  {
+   "text": "a",
+   "norm": "a",
+   "start_s": 26.0,
+   "end_s": 26.08,
+   "tok0": 176,
+   "tok1": 177
+  },
+  {
+   "text": "fast",
+   "norm": "fast",
+   "start_s": 26.08,
+   "end_s": 26.24,
+   "tok0": 177,
+   "tok1": 179
+  },
+  {
+   "text": "64GB",
+   "norm": "64gb",
+   "start_s": 26.32,
+   "end_s": 27.04,
+   "tok0": 179,
+   "tok1": 184
+  },
+  {
+   "text": "DDR4",
+   "norm": "ddr4",
+   "start_s": 27.12,
+   "end_s": 27.68,
+   "tok0": 184,
+   "tok1": 188
+  },
+  {
+   "text": "storage",
+   "norm": "storage",
+   "start_s": 27.84,
+   "end_s": 28.08,
+   "tok0": 188,
+   "tok1": 191
+  },
+  {
+   "text": "and",
+   "norm": "and",
+   "start_s": 28.24,
+   "end_s": 28.32,
+   "tok0": 191,
+   "tok1": 192
+  },
+  {
+   "text": "a",
+   "norm": "a",
+   "start_s": 28.32,
+   "end_s": 28.4,
+   "tok0": 192,
+   "tok1": 193
+  },
+  {
+   "text": "fast",
+   "norm": "fast",
+   "start_s": 28.4,
+   "end_s": 28.64,
+   "tok0": 193,
+   "tok1": 195
+  },
+  {
+   "text": "Media",
+   "norm": "media",
+   "start_s": 28.72,
+   "end_s": 28.96,
+   "tok0": 195,
+   "tok1": 198
+  },
+  {
+   "text": "Tech",
+   "norm": "tech",
+   "start_s": 29.12,
+   "end_s": 29.28,
+   "tok0": 198,
+   "tok1": 201
+  },
+  {
+   "text": "Pentonic",
+   "norm": "pentonic",
+   "start_s": 29.36,
+   "end_s": 29.84,
+   "tok0": 201,
+   "tok1": 205
+  },
+  {
+   "text": "700",
+   "norm": "700",
+   "start_s": 29.92,
+   "end_s": 30.24,
+   "tok0": 205,
+   "tok1": 209
+  },
+  {
+   "text": "chipset.",
+   "norm": "chipset",
+   "start_s": 30.32,
+   "end_s": 30.72,
+   "tok0": 209,
+   "tok1": 214
+  },
+  {
+   "text": "And",
+   "norm": "and",
+   "start_s": 30.72,
+   "end_s": 30.8,
+   "tok0": 214,
+   "tok1": 215
+  },
+  {
+   "text": "numbers",
+   "norm": "numbers",
+   "start_s": 30.8,
+   "end_s": 30.96,
+   "tok0": 215,
+   "tok1": 218
+  },
+  {
+   "text": "aside,",
+   "norm": "aside",
+   "start_s": 31.04,
+   "end_s": 31.36,
+   "tok0": 218,
+   "tok1": 221
+  },
+  {
+   "text": "this",
+   "norm": "this",
+   "start_s": 31.36,
+   "end_s": 31.44,
+   "tok0": 221,
+   "tok1": 222
+  },
+  {
+   "text": "literally",
+   "norm": "literally",
+   "start_s": 31.52,
+   "end_s": 31.92,
+   "tok0": 222,
+   "tok1": 226
+  },
+  {
+   "text": "does",
+   "norm": "does",
+   "start_s": 32.0,
+   "end_s": 32.08,
+   "tok0": 226,
+   "tok1": 227
+  },
+  {
+   "text": "not",
+   "norm": "not",
+   "start_s": 32.24,
+   "end_s": 32.32,
+   "tok0": 227,
+   "tok1": 228
+  },
+  {
+   "text": "lag",
+   "norm": "lag",
+   "start_s": 32.48,
+   "end_s": 32.72,
+   "tok0": 228,
+   "tok1": 230
+  },
+  {
+   "text": "at",
+   "norm": "at",
+   "start_s": 32.88,
+   "end_s": 32.96,
+   "tok0": 230,
+   "tok1": 231
+  },
+  {
+   "text": "all.",
+   "norm": "all",
+   "start_s": 32.96,
+   "end_s": 33.12,
+   "tok0": 231,
+   "tok1": 233
+  },
+  {
+   "text": "The",
+   "norm": "the",
+   "start_s": 33.2,
+   "end_s": 33.28,
+   "tok0": 233,
+   "tok1": 234
+  },
+  {
+   "text": "apps",
+   "norm": "apps",
+   "start_s": 33.28,
+   "end_s": 33.52,
+   "tok0": 234,
+   "tok1": 236
+  },
+  {
+   "text": "open",
+   "norm": "open",
+   "start_s": 33.6,
+   "end_s": 33.68,
+   "tok0": 236,
+   "tok1": 237
+  },
+  {
+   "text": "crazy",
+   "norm": "crazy",
+   "start_s": 33.84,
+   "end_s": 34.24,
+   "tok0": 237,
+   "tok1": 241
+  },
+  {
+   "text": "fast,",
+   "norm": "fast",
+   "start_s": 34.24,
+   "end_s": 34.56,
+   "tok0": 241,
+   "tok1": 244
+  },
+  {
+   "text": "clicks",
+   "norm": "clicks",
+   "start_s": 34.64,
+   "end_s": 34.96,
+   "tok0": 244,
+   "tok1": 247
+  },
+  {
+   "text": "register",
+   "norm": "register",
+   "start_s": 35.12,
+   "end_s": 35.44,
+   "tok0": 247,
+   "tok1": 250
+  },
+  {
+   "text": "to",
+   "norm": "to",
+   "start_s": 35.44,
+   "end_s": 35.52,
+   "tok0": 250,
+   "tok1": 251
+  },
+  {
+   "text": "the",
+   "norm": "the",
+   "start_s": 35.6,
+   "end_s": 35.68,
+   "tok0": 251,
+   "tok1": 252
+  },
+  {
+   "text": "moment",
+   "norm": "moment",
+   "start_s": 35.68,
+   "end_s": 35.92,
+   "tok0": 252,
+   "tok1": 255
+  },
+  {
+   "text": "you",
+   "norm": "you",
+   "start_s": 36.0,
+   "end_s": 36.08,
+   "tok0": 255,
+   "tok1": 256
+  },
+  {
+   "text": "press",
+   "norm": "press",
+   "start_s": 36.16,
+   "end_s": 36.4,
+   "tok0": 256,
+   "tok1": 258
+  },
+  {
+   "text": "the",
+   "norm": "the",
+   "start_s": 36.48,
+   "end_s": 36.56,
+   "tok0": 258,
+   "tok1": 259
+  },
+  {
+   "text": "buttons.",
+   "norm": "buttons",
+   "start_s": 36.56,
+   "end_s": 36.96,
+   "tok0": 259,
+   "tok1": 263
+  },
+  {
+   "text": "So",
+   "norm": "so",
+   "start_s": 36.96,
+   "end_s": 37.04,
+   "tok0": 263,
+   "tok1": 264
+  },
+  {
+   "text": "if",
+   "norm": "if",
+   "start_s": 37.12,
+   "end_s": 37.2,
+   "tok0": 264,
+   "tok1": 265
+  },
+  {
+   "text": "you've",
+   "norm": "you ve",
+   "start_s": 37.2,
+   "end_s": 37.44,
+   "tok0": 265,
+   "tok1": 268
+  },
+  {
+   "text": "ever",
+   "norm": "ever",
+   "start_s": 37.44,
+   "end_s": 37.6,
+   "tok0": 268,
+   "tok1": 270
+  },
+  {
+   "text": "used",
+   "norm": "used",
+   "start_s": 37.6,
+   "end_s": 37.68,
+   "tok0": 270,
+   "tok1": 271
+  },
+  {
+   "text": "an",
+   "norm": "an",
+   "start_s": 37.68,
+   "end_s": 37.76,
+   "tok0": 271,
+   "tok1": 272
+  },
+  {
+   "text": "Apple",
+   "norm": "apple",
+   "start_s": 37.76,
+   "end_s": 38.08,
+   "tok0": 272,
+   "tok1": 275
+  },
+  {
+   "text": "TV,",
+   "norm": "tv",
+   "start_s": 38.08,
+   "end_s": 38.48,
+   "tok0": 275,
+   "tok1": 278
+  },
+  {
+   "text": "this",
+   "norm": "this",
+   "start_s": 38.48,
+   "end_s": 38.56,
+   "tok0": 278,
+   "tok1": 279
+  },
+  {
+   "text": "comes",
+   "norm": "comes",
+   "start_s": 38.64,
+   "end_s": 38.88,
+   "tok0": 279,
+   "tok1": 281
+  },
+  {
+   "text": "very",
+   "norm": "very",
+   "start_s": 38.88,
+   "end_s": 38.96,
+   "tok0": 281,
+   "tok1": 282
+  },
+  {
+   "text": "close",
+   "norm": "close",
+   "start_s": 39.12,
+   "end_s": 39.36,
+   "tok0": 282,
+   "tok1": 284
+  },
+  {
+   "text": "to",
+   "norm": "to",
+   "start_s": 39.36,
+   "end_s": 39.44,
+   "tok0": 284,
+   "tok1": 285
+  },
+  {
+   "text": "that.",
+   "norm": "that",
+   "start_s": 39.52,
+   "end_s": 39.68,
+   "tok0": 285,
+   "tok1": 287
+  },
+  {
+   "text": "You",
+   "norm": "you",
+   "start_s": 39.76,
+   "end_s": 39.84,
+   "tok0": 287,
+   "tok1": 288
+  },
+  {
+   "text": "know",
+   "norm": "know",
+   "start_s": 39.92,
+   "end_s": 40.0,
+   "tok0": 288,
+   "tok1": 289
+  },
+  {
+   "text": "what?",
+   "norm": "what",
+   "start_s": 40.0,
+   "end_s": 40.24,
+   "tok0": 289,
+   "tok1": 291
+  },
+  {
+   "text": "Drop",
+   "norm": "drop",
+   "start_s": 40.24,
+   "end_s": 40.4,
+   "tok0": 291,
+   "tok1": 294
+  },
+  {
+   "text": "your",
+   "norm": "your",
+   "start_s": 40.48,
+   "end_s": 40.56,
+   "tok0": 294,
+   "tok1": 295
+  },
+  {
+   "text": "biggest",
+   "norm": "biggest",
+   "start_s": 40.56,
+   "end_s": 40.88,
+   "tok0": 295,
+   "tok1": 298
+  },
+  {
+   "text": "TV",
+   "norm": "tv",
+   "start_s": 40.88,
+   "end_s": 41.12,
+   "tok0": 298,
+   "tok1": 300
+  },
+  {
+   "text": "problems",
+   "norm": "problems",
+   "start_s": 41.2,
+   "end_s": 41.52,
+   "tok0": 300,
+   "tok1": 302
+  },
+  {
+   "text": "and",
+   "norm": "and",
+   "start_s": 41.6,
+   "end_s": 41.68,
+   "tok0": 302,
+   "tok1": 303
+  },
+  {
+   "text": "I'll",
+   "norm": "i ll",
+   "start_s": 41.68,
+   "end_s": 42.0,
+   "tok0": 303,
+   "tok1": 306
+  },
+  {
+   "text": "tell",
+   "norm": "tell",
+   "start_s": 41.92,
+   "end_s": 42.0,
+   "tok0": 306,
+   "tok1": 307
+  },
+  {
+   "text": "you",
+   "norm": "you",
+   "start_s": 42.08,
+   "end_s": 42.16,
+   "tok0": 307,
+   "tok1": 308
+  },
+  {
+   "text": "if",
+   "norm": "if",
+   "start_s": 42.24,
+   "end_s": 42.32,
+   "tok0": 308,
+   "tok1": 309
+  },
+  {
+   "text": "this",
+   "norm": "this",
+   "start_s": 42.48,
+   "end_s": 42.56,
+   "tok0": 309,
+   "tok1": 310
+  },
+  {
+   "text": "fixes",
+   "norm": "fixes",
+   "start_s": 42.72,
+   "end_s": 43.04,
+   "tok0": 310,
+   "tok1": 313
+  },
+  {
+   "text": "that.",
+   "norm": "that",
+   "start_s": 43.12,
+   "end_s": 43.36,
+   "tok0": 313,
+   "tok1": 315
+  }
+ ],
+ "ref_slice": [
+  {
+   "text": "It's",
+   "norm": "it s",
+   "start_s": 8.0,
+   "end_s": 8.24,
+   "tok0": 41,
+   "tok1": 44
+  },
+  {
+   "text": "a",
+   "norm": "a",
+   "start_s": 8.16,
+   "end_s": 8.24,
+   "tok0": 44,
+   "tok1": 45
+  },
+  {
+   "text": "65",
+   "norm": "65",
+   "start_s": 8.32,
+   "end_s": 8.64,
+   "tok0": 45,
+   "tok1": 48
+  },
+  {
+   "text": "inch",
+   "norm": "inch",
+   "start_s": 8.8,
+   "end_s": 8.96,
+   "tok0": 48,
+   "tok1": 50
+  },
+  {
+   "text": "mini",
+   "norm": "mini",
+   "start_s": 9.04,
+   "end_s": 9.28,
+   "tok0": 50,
+   "tok1": 52
+  },
+  {
+   "text": "LED",
+   "norm": "led",
+   "start_s": 9.36,
+   "end_s": 9.68,
+   "tok0": 52,
+   "tok1": 55
+  },
+  {
+   "text": "TV",
+   "norm": "tv",
+   "start_s": 9.76,
+   "end_s": 10.0,
+   "tok0": 55,
+   "tok1": 57
+  },
+  {
+   "text": "with",
+   "norm": "with",
+   "start_s": 10.08,
+   "end_s": 10.16,
+   "tok0": 57,
+   "tok1": 58
+  },
+  {
+   "text": "50",
+   "norm": "50",
+   "start_s": 10.24,
+   "end_s": 10.56,
+   "tok0": 58,
+   "tok1": 61
+  },
+  {
+   "text": "watt",
+   "norm": "watt",
+   "start_s": 10.64,
+   "end_s": 10.96,
+   "tok0": 61,
+   "tok1": 64
+  },
+  {
+   "text": "loudspeakers.",
+   "norm": "loudspeakers",
+   "start_s": 11.04,
+   "end_s": 11.76,
+   "tok0": 64,
+   "tok1": 73
+  },
+  {
+   "text": "But",
+   "norm": "but",
+   "start_s": 11.84,
+   "end_s": 11.92,
+   "tok0": 73,
+   "tok1": 74
+  },
+  {
+   "text": "that's",
+   "norm": "that s",
+   "start_s": 12.0,
+   "end_s": 12.32,
+   "tok0": 74,
+   "tok1": 77
+  },
+  {
+   "text": "not",
+   "norm": "not",
+   "start_s": 12.24,
+   "end_s": 12.32,
+   "tok0": 77,
+   "tok1": 78
+  },
+  {
+   "text": "the",
+   "norm": "the",
+   "start_s": 12.4,
+   "end_s": 12.48,
+   "tok0": 78,
+   "tok1": 79
+  },
+  {
+   "text": "crazy",
+   "norm": "crazy",
+   "start_s": 12.48,
+   "end_s": 12.8,
+   "tok0": 79,
+   "tok1": 83
+  },
+  {
+   "text": "part.",
+   "norm": "part",
+   "start_s": 12.8,
+   "end_s": 13.04,
+   "tok0": 83,
+   "tok1": 85
+  },
+  {
+   "text": "I'm",
+   "norm": "i m",
+   "start_s": 13.2,
+   "end_s": 13.44,
+   "tok0": 85,
+   "tok1": 88
+  },
+  {
+   "text": "sure",
+   "norm": "sure",
+   "start_s": 13.36,
+   "end_s": 13.44,
+   "tok0": 88,
+   "tok1": 89
+  },
+  {
+   "text": "you'll",
+   "norm": "you ll",
+   "start_s": 13.44,
+   "end_s": 13.68,
+   "tok0": 89,
+   "tok1": 92
+  },
+  {
+   "text": "agree",
+   "norm": "agree",
+   "start_s": 13.6,
+   "end_s": 13.76,
+   "tok0": 92,
+   "tok1": 94
+  },
+  {
+   "text": "most",
+   "norm": "most",
+   "start_s": 13.92,
+   "end_s": 14.0,
+   "tok0": 94,
+   "tok1": 95
+  },
+  {
+   "text": "of",
+   "norm": "of",
+   "start_s": 14.08,
+   "end_s": 14.16,
+   "tok0": 95,
+   "tok1": 96
+  },
+  {
+   "text": "the",
+   "norm": "the",
+   "start_s": 14.16,
+   "end_s": 14.24,
+   "tok0": 96,
+   "tok1": 97
+  },
+  {
+   "text": "TVs",
+   "norm": "tvs",
+   "start_s": 14.24,
+   "end_s": 14.56,
+   "tok0": 97,
+   "tok1": 100
+  },
+  {
+   "text": "have",
+   "norm": "have",
+   "start_s": 14.56,
+   "end_s": 14.64,
+   "tok0": 100,
+   "tok1": 101
+  },
+  {
+   "text": "sluggish",
+   "norm": "sluggish",
+   "start_s": 14.72,
+   "end_s": 15.2,
+   "tok0": 101,
+   "tok1": 105
+  },
+  {
+   "text": "UIs",
+   "norm": "uis",
+   "start_s": 15.28,
+   "end_s": 15.76,
+   "tok0": 105,
+   "tok1": 108
+  },
+  {
+   "text": "and",
+   "norm": "and",
+   "start_s": 15.84,
+   "end_s": 15.92,
+   "tok0": 108,
+   "tok1": 109
+  },
+  {
+   "text": "it",
+   "norm": "it",
+   "start_s": 15.92,
+   "end_s": 16.0,
+   "tok0": 109,
+   "tok1": 110
+  },
+  {
+   "text": "just",
+   "norm": "just",
+   "start_s": 16.08,
+   "end_s": 16.16,
+   "tok0": 110,
+   "tok1": 111
+  },
+  {
+   "text": "takes",
+   "norm": "takes",
+   "start_s": 16.16,
+   "end_s": 16.32,
+   "tok0": 111,
+   "tok1": 113
+  },
+  {
+   "text": "forever",
+   "norm": "forever",
+   "start_s": 16.4,
+   "end_s": 16.64,
+   "tok0": 113,
+   "tok1": 116
+  },
+  {
+   "text": "to",
+   "norm": "to",
+   "start_s": 16.72,
+   "end_s": 16.8,
+   "tok0": 116,
+   "tok1": 117
+  },
+  {
+   "text": "open",
+   "norm": "open",
+   "start_s": 16.88,
+   "end_s": 16.96,
+   "tok0": 117,
+   "tok1": 118
+  },
+  {
+   "text": "an",
+   "norm": "an",
+   "start_s": 17.04,
+   "end_s": 17.12,
+   "tok0": 118,
+   "tok1": 119
+  },
+  {
+   "text": "app",
+   "norm": "app",
+   "start_s": 17.2,
+   "end_s": 17.28,
+   "tok0": 119,
+   "tok1": 120
+  },
+  {
+   "text": "or",
+   "norm": "or",
+   "start_s": 17.44,
+   "end_s": 17.52,
+   "tok0": 120,
+   "tok1": 121
+  },
+  {
+   "text": "even",
+   "norm": "even",
+   "start_s": 17.6,
+   "end_s": 17.68,
+   "tok0": 121,
+   "tok1": 122
+  },
+  {
+   "text": "search",
+   "norm": "search",
+   "start_s": 17.84,
+   "end_s": 18.16,
+   "tok0": 122,
+   "tok1": 124
+  }
+ ],
+ "ref_slice_text": "It's a 65 inch mini LED TV with 50 watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search",
+ "ref_first5": [
+  "it s",
+  "a",
+  "65",
+  "inch",
+  "mini"
+ ],
+ "results": [
+  {
+   "pad_s": 0.0,
+   "decode_lo_s": 8.0,
+   "decode_hi_s": 18.0,
+   "decode_s": 1.28,
+   "raw_text": "It's a 65-inch mini-LED TV with 50 watt loudspeakers, but that's not the crazy part. I'm sure you'll agree, most of the TVs have sluggish UIs and it just takes forever to open an app or even",
+   "span_text": "It's a 65-inch mini-LED TV with 50 watt loudspeakers, but that's not the crazy part. I'm sure you'll agree, most of the TVs have sluggish UIs and it just takes forever to open an app or even",
+   "span_words": [
+    "it s",
+    "a",
+    "65 inch",
+    "mini led",
+    "tv",
+    "with",
+    "50",
+    "watt",
+    "loudspeakers",
+    "but",
+    "that s",
+    "not",
+    "the",
+    "crazy",
+    "part",
+    "i m",
+    "sure",
+    "you ll",
+    "agree",
+    "most",
+    "of",
+    "the",
+    "tvs",
+    "have",
+    "sluggish",
+    "uis",
+    "and",
+    "it",
+    "just",
+    "takes",
+    "forever",
+    "to",
+    "open",
+    "an",
+    "app",
+    "or",
+    "even"
+   ],
+   "span_timed": [
+    {
+     "text": "It's",
+     "norm": "it s",
+     "start_s": 8.0,
+     "end_s": 8.24,
+     "tok0": 0,
+     "tok1": 3
+    },
+    {
+     "text": "a",
+     "norm": "a",
+     "start_s": 8.24,
+     "end_s": 8.32,
+     "tok0": 3,
+     "tok1": 4
+    },
+    {
+     "text": "65-inch",
+     "norm": "65 inch",
+     "start_s": 8.32,
+     "end_s": 8.96,
+     "tok0": 4,
+     "tok1": 10
+    },
+    {
+     "text": "mini-LED",
+     "norm": "mini led",
+     "start_s": 9.04,
+     "end_s": 9.68,
+     "tok0": 10,
+     "tok1": 16
+    },
+    {
+     "text": "TV",
+     "norm": "tv",
+     "start_s": 9.76,
+     "end_s": 10.0,
+     "tok0": 16,
+     "tok1": 18
+    },
+    {
+     "text": "with",
+     "norm": "with",
+     "start_s": 10.08,
+     "end_s": 10.16,
+     "tok0": 18,
+     "tok1": 19
+    },
+    {
+     "text": "50",
+     "norm": "50",
+     "start_s": 10.24,
+     "end_s": 10.56,
+     "tok0": 19,
+     "tok1": 22
+    },
+    {
+     "text": "watt",
+     "norm": "watt",
+     "start_s": 10.64,
+     "end_s": 10.96,
+     "tok0": 22,
+     "tok1": 25
+    },
+    {
+     "text": "loudspeakers,",
+     "norm": "loudspeakers",
+     "start_s": 11.04,
+     "end_s": 11.76,
+     "tok0": 25,
+     "tok1": 34
+    },
+    {
+     "text": "but",
+     "norm": "but",
+     "start_s": 11.84,
+     "end_s": 11.92,
+     "tok0": 34,
+     "tok1": 35
+    },
+    {
+     "text": "that's",
+     "norm": "that s",
+     "start_s": 12.0,
+     "end_s": 12.32,
+     "tok0": 35,
+     "tok1": 38
+    },
+    {
+     "text": "not",
+     "norm": "not",
+     "start_s": 12.24,
+     "end_s": 12.32,
+     "tok0": 38,
+     "tok1": 39
+    },
+    {
+     "text": "the",
+     "norm": "the",
+     "start_s": 12.4,
+     "end_s": 12.48,
+     "tok0": 39,
+     "tok1": 40
+    },
+    {
+     "text": "crazy",
+     "norm": "crazy",
+     "start_s": 12.48,
+     "end_s": 12.8,
+     "tok0": 40,
+     "tok1": 44
+    },
+    {
+     "text": "part.",
+     "norm": "part",
+     "start_s": 12.8,
+     "end_s": 13.04,
+     "tok0": 44,
+     "tok1": 46
+    },
+    {
+     "text": "I'm",
+     "norm": "i m",
+     "start_s": 13.2,
+     "end_s": 13.44,
+     "tok0": 46,
+     "tok1": 49
+    },
+    {
+     "text": "sure",
+     "norm": "sure",
+     "start_s": 13.36,
+     "end_s": 13.44,
+     "tok0": 49,
+     "tok1": 50
+    },
+    {
+     "text": "you'll",
+     "norm": "you ll",
+     "start_s": 13.44,
+     "end_s": 13.68,
+     "tok0": 50,
+     "tok1": 53
+    },
+    {
+     "text": "agree,",
+     "norm": "agree",
+     "start_s": 13.6,
+     "end_s": 13.92,
+     "tok0": 53,
+     "tok1": 56
+    },
+    {
+     "text": "most",
+     "norm": "most",
+     "start_s": 13.92,
+     "end_s": 14.0,
+     "tok0": 56,
+     "tok1": 57
+    },
+    {
+     "text": "of",
+     "norm": "of",
+     "start_s": 14.08,
+     "end_s": 14.16,
+     "tok0": 57,
+     "tok1": 58
+    },
+    {
+     "text": "the",
+     "norm": "the",
+     "start_s": 14.16,
+     "end_s": 14.24,
+     "tok0": 58,
+     "tok1": 59
+    },
+    {
+     "text": "TVs",
+     "norm": "tvs",
+     "start_s": 14.24,
+     "end_s": 14.56,
+     "tok0": 59,
+     "tok1": 62
+    },
+    {
+     "text": "have",
+     "norm": "have",
+     "start_s": 14.56,
+     "end_s": 14.64,
+     "tok0": 62,
+     "tok1": 63
+    },
+    {
+     "text": "sluggish",
+     "norm": "sluggish",
+     "start_s": 14.72,
+     "end_s": 15.2,
+     "tok0": 63,
+     "tok1": 67
+    },
+    {
+     "text": "UIs",
+     "norm": "uis",
+     "start_s": 15.28,
+     "end_s": 15.76,
+     "tok0": 67,
+     "tok1": 70
+    },
+    {
+     "text": "and",
+     "norm": "and",
+     "start_s": 15.84,
+     "end_s": 15.92,
+     "tok0": 70,
+     "tok1": 71
+    },
+    {
+     "text": "it",
+     "norm": "it",
+     "start_s": 15.92,
+     "end_s": 16.0,
+     "tok0": 71,
+     "tok1": 72
+    },
+    {
+     "text": "just",
+     "norm": "just",
+     "start_s": 16.08,
+     "end_s": 16.16,
+     "tok0": 72,
+     "tok1": 73
+    },
+    {
+     "text": "takes",
+     "norm": "takes",
+     "start_s": 16.16,
+     "end_s": 16.32,
+     "tok0": 73,
+     "tok1": 75
+    },
+    {
+     "text": "forever",
+     "norm": "forever",
+     "start_s": 16.4,
+     "end_s": 16.64,
+     "tok0": 75,
+     "tok1": 78
+    },
+    {
+     "text": "to",
+     "norm": "to",
+     "start_s": 16.72,
+     "end_s": 16.8,
+     "tok0": 78,
+     "tok1": 79
+    },
+    {
+     "text": "open",
+     "norm": "open",
+     "start_s": 16.8,
+     "end_s": 16.88,
+     "tok0": 79,
+     "tok1": 80
+    },
+    {
+     "text": "an",
+     "norm": "an",
+     "start_s": 17.04,
+     "end_s": 17.12,
+     "tok0": 80,
+     "tok1": 81
+    },
+    {
+     "text": "app",
+     "norm": "app",
+     "start_s": 17.12,
+     "end_s": 17.2,
+     "tok0": 81,
+     "tok1": 82
+    },
+    {
+     "text": "or",
+     "norm": "or",
+     "start_s": 17.36,
+     "end_s": 17.44,
+     "tok0": 82,
+     "tok1": 83
+    },
+    {
+     "text": "even",
+     "norm": "even",
+     "start_s": 17.52,
+     "end_s": 17.6,
+     "tok0": 83,
+     "tok1": 84
+    }
+   ],
+   "all_timed": [
+    {
+     "text": "It's",
+     "norm": "it s",
+     "start_s": 8.0,
+     "end_s": 8.24,
+     "tok0": 0,
+     "tok1": 3
+    },
+    {
+     "text": "a",
+     "norm": "a",
+     "start_s": 8.24,
+     "end_s": 8.32,
+     "tok0": 3,
+     "tok1": 4
+    },
+    {
+     "text": "65-inch",
+     "norm": "65 inch",
+     "start_s": 8.32,
+     "end_s": 8.96,
+     "tok0": 4,
+     "tok1": 10
+    },
+    {
+     "text": "mini-LED",
+     "norm": "mini led",
+     "start_s": 9.04,
+     "end_s": 9.68,
+     "tok0": 10,
+     "tok1": 16
+    },
+    {
+     "text": "TV",
+     "norm": "tv",
+     "start_s": 9.76,
+     "end_s": 10.0,
+     "tok0": 16,
+     "tok1": 18
+    },
+    {
+     "text": "with",
+     "norm": "with",
+     "start_s": 10.08,
+     "end_s": 10.16,
+     "tok0": 18,
+     "tok1": 19
+    },
+    {
+     "text": "50",
+     "norm": "50",
+     "start_s": 10.24,
+     "end_s": 10.56,
+     "tok0": 19,
+     "tok1": 22
+    },
+    {
+     "text": "watt",
+     "norm": "watt",
+     "start_s": 10.64,
+     "end_s": 10.96,
+     "tok0": 22,
+     "tok1": 25
+    },
+    {
+     "text": "loudspeakers,",
+     "norm": "loudspeakers",
+     "start_s": 11.04,
+     "end_s": 11.76,
+     "tok0": 25,
+     "tok1": 34
+    },
+    {
+     "text": "but",
+     "norm": "but",
+     "start_s": 11.84,
+     "end_s": 11.92,
+     "tok0": 34,
+     "tok1": 35
+    },
+    {
+     "text": "that's",
+     "norm": "that s",
+     "start_s": 12.0,
+     "end_s": 12.32,
+     "tok0": 35,
+     "tok1": 38
+    },
+    {
+     "text": "not",
+     "norm": "not",
+     "start_s": 12.24,
+     "end_s": 12.32,
+     "tok0": 38,
+     "tok1": 39
+    },
+    {
+     "text": "the",
+     "norm": "the",
+     "start_s": 12.4,
+     "end_s": 12.48,
+     "tok0": 39,
+     "tok1": 40
+    },
+    {
+     "text": "crazy",
+     "norm": "crazy",
+     "start_s": 12.48,
+     "end_s": 12.8,
+     "tok0": 40,
+     "tok1": 44
+    },
+    {
+     "text": "part.",
+     "norm": "part",
+     "start_s": 12.8,
+     "end_s": 13.04,
+     "tok0": 44,
+     "tok1": 46
+    },
+    {
+     "text": "I'm",
+     "norm": "i m",
+     "start_s": 13.2,
+     "end_s": 13.44,
+     "tok0": 46,
+     "tok1": 49
+    },
+    {
+     "text": "sure",
+     "norm": "sure",
+     "start_s": 13.36,
+     "end_s": 13.44,
+     "tok0": 49,
+     "tok1": 50
+    },
+    {
+     "text": "you'll",
+     "norm": "you ll",
+     "start_s": 13.44,
+     "end_s": 13.68,
+     "tok0": 50,
+     "tok1": 53
+    },
+    {
+     "text": "agree,",
+     "norm": "agree",
+     "start_s": 13.6,
+     "end_s": 13.92,
+     "tok0": 53,
+     "tok1": 56
+    },
+    {
+     "text": "most",
+     "norm": "most",
+     "start_s": 13.92,
+     "end_s": 14.0,
+     "tok0": 56,
+     "tok1": 57
+    },
+    {
+     "text": "of",
+     "norm": "of",
+     "start_s": 14.08,
+     "end_s": 14.16,
+     "tok0": 57,
+     "tok1": 58
+    },
+    {
+     "text": "the",
+     "norm": "the",
+     "start_s": 14.16,
+     "end_s": 14.24,
+     "tok0": 58,
+     "tok1": 59
+    },
+    {
+     "text": "TVs",
+     "norm": "tvs",
+     "start_s": 14.24,
+     "end_s": 14.56,
+     "tok0": 59,
+     "tok1": 62
+    },
+    {
+     "text": "have",
+     "norm": "have",
+     "start_s": 14.56,
+     "end_s": 14.64,
+     "tok0": 62,
+     "tok1": 63
+    },
+    {
+     "text": "sluggish",
+     "norm": "sluggish",
+     "start_s": 14.72,
+     "end_s": 15.2,
+     "tok0": 63,
+     "tok1": 67
+    },
+    {
+     "text": "UIs",
+     "norm": "uis",
+     "start_s": 15.28,
+     "end_s": 15.76,
+     "tok0": 67,
+     "tok1": 70
+    },
+    {
+     "text": "and",
+     "norm": "and",
+     "start_s": 15.84,
+     "end_s": 15.92,
+     "tok0": 70,
+     "tok1": 71
+    },
+    {
+     "text": "it",
+     "norm": "it",
+     "start_s": 15.92,
+     "end_s": 16.0,
+     "tok0": 71,
+     "tok1": 72
+    },
+    {
+     "text": "just",
+     "norm": "just",
+     "start_s": 16.08,
+     "end_s": 16.16,
+     "tok0": 72,
+     "tok1": 73
+    },
+    {
+     "text": "takes",
+     "norm": "takes",
+     "start_s": 16.16,
+     "end_s": 16.32,
+     "tok0": 73,
+     "tok1": 75
+    },
+    {
+     "text": "forever",
+     "norm": "forever",
+     "start_s": 16.4,
+     "end_s": 16.64,
+     "tok0": 75,
+     "tok1": 78
+    },
+    {
+     "text": "to",
+     "norm": "to",
+     "start_s": 16.72,
+     "end_s": 16.8,
+     "tok0": 78,
+     "tok1": 79
+    },
+    {
+     "text": "open",
+     "norm": "open",
+     "start_s": 16.8,
+     "end_s": 16.88,
+     "tok0": 79,
+     "tok1": 80
+    },
+    {
+     "text": "an",
+     "norm": "an",
+     "start_s": 17.04,
+     "end_s": 17.12,
+     "tok0": 80,
+     "tok1": 81
+    },
+    {
+     "text": "app",
+     "norm": "app",
+     "start_s": 17.12,
+     "end_s": 17.2,
+     "tok0": 81,
+     "tok1": 82
+    },
+    {
+     "text": "or",
+     "norm": "or",
+     "start_s": 17.36,
+     "end_s": 17.44,
+     "tok0": 82,
+     "tok1": 83
+    },
+    {
+     "text": "even",
+     "norm": "even",
+     "start_s": 17.52,
+     "end_s": 17.6,
+     "tok0": 83,
+     "tok1": 84
+    }
+   ],
+   "ref_first5": [
+    "it s",
+    "a",
+    "65",
+    "inch",
+    "mini"
+   ],
+   "hyp_first5": [
+    "it s",
+    "a",
+    "65 inch",
+    "mini led",
+    "tv"
+   ],
+   "first5_match": 2,
+   "first5_prefix_run": 2,
+   "first5_wer": 0.3333,
+   "span_wer": 0.0227,
+   "span_wer_excl_straddle_last": 0.0233,
+   "n_span_words": 37,
+   "n_ref_words": 40
+  },
+  {
+   "pad_s": 0.4,
+   "decode_lo_s": 7.6,
+   "decode_hi_s": 18.0,
+   "decode_s": 1.81,
+   "raw_text": "It's a 65-inch mini-LED TV with 50-watt loudspeakers, but that's not the crazy part. I'm sure you'll agree, most of the TVs have sluggish UIs and it just takes forever to open an app or even",
+   "span_text": "It's a 65-inch mini-LED TV with 50-watt loudspeakers, but that's not the crazy part. I'm sure you'll agree, most of the TVs have sluggish UIs and it just takes forever to open an app or even",
+   "span_words": [
+    "it s",
+    "a",
+    "65 inch",
+    "mini led",
+    "tv",
+    "with",
+    "50 watt",
+    "loudspeakers",
+    "but",
+    "that s",
+    "not",
+    "the",
+    "crazy",
+    "part",
+    "i m",
+    "sure",
+    "you ll",
+    "agree",
+    "most",
+    "of",
+    "the",
+    "tvs",
+    "have",
+    "sluggish",
+    "uis",
+    "and",
+    "it",
+    "just",
+    "takes",
+    "forever",
+    "to",
+    "open",
+    "an",
+    "app",
+    "or",
+    "even"
+   ],
+   "span_timed": [
+    {
+     "text": "It's",
+     "norm": "it s",
+     "start_s": 8.0,
+     "end_s": 8.24,
+     "tok0": 0,
+     "tok1": 3
+    },
+    {
+     "text": "a",
+     "norm": "a",
+     "start_s": 8.24,
+     "end_s": 8.32,
+     "tok0": 3,
+     "tok1": 4
+    },
+    {
+     "text": "65-inch",
+     "norm": "65 inch",
+     "start_s": 8.32,
+     "end_s": 8.96,
+     "tok0": 4,
+     "tok1": 10
+    },
+    {
+     "text": "mini-LED",
+     "norm": "mini led",
+     "start_s": 9.04,
+     "end_s": 9.68,
+     "tok0": 10,
+     "tok1": 16
+    },
+    {
+     "text": "TV",
+     "norm": "tv",
+     "start_s": 9.76,
+     "end_s": 10.0,
+     "tok0": 16,
+     "tok1": 18
+    },
+    {
+     "text": "with",
+     "norm": "with",
+     "start_s": 10.08,
+     "end_s": 10.16,
+     "tok0": 18,
+     "tok1": 19
+    },
+    {
+     "text": "50-watt",
+     "norm": "50 watt",
+     "start_s": 10.24,
+     "end_s": 10.88,
+     "tok0": 19,
+     "tok1": 26
+    },
+    {
+     "text": "loudspeakers,",
+     "norm": "loudspeakers",
+     "start_s": 11.04,
+     "end_s": 11.76,
+     "tok0": 26,
+     "tok1": 35
+    },
+    {
+     "text": "but",
+     "norm": "but",
+     "start_s": 11.84,
+     "end_s": 11.92,
+     "tok0": 35,
+     "tok1": 36
+    },
+    {
+     "text": "that's",
+     "norm": "that s",
+     "start_s": 12.0,
+     "end_s": 12.24,
+     "tok0": 36,
+     "tok1": 39
+    },
+    {
+     "text": "not",
+     "norm": "not",
+     "start_s": 12.24,
+     "end_s": 12.32,
+     "tok0": 39,
+     "tok1": 40
+    },
+    {
+     "text": "the",
+     "norm": "the",
+     "start_s": 12.4,
+     "end_s": 12.48,
+     "tok0": 40,
+     "tok1": 41
+    },
+    {
+     "text": "crazy",
+     "norm": "crazy",
+     "start_s": 12.48,
+     "end_s": 12.8,
+     "tok0": 41,
+     "tok1": 45
+    },
+    {
+     "text": "part.",
+     "norm": "part",
+     "start_s": 12.8,
+     "end_s": 13.04,
+     "tok0": 45,
+     "tok1": 47
+    },
+    {
+     "text": "I'm",
+     "norm": "i m",
+     "start_s": 13.2,
+     "end_s": 13.44,
+     "tok0": 47,
+     "tok1": 50
+    },
+    {
+     "text": "sure",
+     "norm": "sure",
+     "start_s": 13.36,
+     "end_s": 13.44,
+     "tok0": 50,
+     "tok1": 51
+    },
+    {
+     "text": "you'll",
+     "norm": "you ll",
+     "start_s": 13.44,
+     "end_s": 13.68,
+     "tok0": 51,
+     "tok1": 54
+    },
+    {
+     "text": "agree,",
+     "norm": "agree",
+     "start_s": 13.6,
+     "end_s": 13.92,
+     "tok0": 54,
+     "tok1": 57
+    },
+    {
+     "text": "most",
+     "norm": "most",
+     "start_s": 13.92,
+     "end_s": 14.0,
+     "tok0": 57,
+     "tok1": 58
+    },
+    {
+     "text": "of",
+     "norm": "of",
+     "start_s": 14.08,
+     "end_s": 14.16,
+     "tok0": 58,
+     "tok1": 59
+    },
+    {
+     "text": "the",
+     "norm": "the",
+     "start_s": 14.16,
+     "end_s": 14.24,
+     "tok0": 59,
+     "tok1": 60
+    },
+    {
+     "text": "TVs",
+     "norm": "tvs",
+     "start_s": 14.24,
+     "end_s": 14.56,
+     "tok0": 60,
+     "tok1": 63
+    },
+    {
+     "text": "have",
+     "norm": "have",
+     "start_s": 14.56,
+     "end_s": 14.64,
+     "tok0": 63,
+     "tok1": 64
+    },
+    {
+     "text": "sluggish",
+     "norm": "sluggish",
+     "start_s": 14.72,
+     "end_s": 15.2,
+     "tok0": 64,
+     "tok1": 68
+    },
+    {
+     "text": "UIs",
+     "norm": "uis",
+     "start_s": 15.28,
+     "end_s": 15.76,
+     "tok0": 68,
+     "tok1": 71
+    },
+    {
+     "text": "and",
+     "norm": "and",
+     "start_s": 15.84,
+     "end_s": 15.92,
+     "tok0": 71,
+     "tok1": 72
+    },
+    {
+     "text": "it",
+     "norm": "it",
+     "start_s": 15.92,
+     "end_s": 16.0,
+     "tok0": 72,
+     "tok1": 73
+    },
+    {
+     "text": "just",
+     "norm": "just",
+     "start_s": 16.08,
+     "end_s": 16.16,
+     "tok0": 73,
+     "tok1": 74
+    },
+    {
+     "text": "takes",
+     "norm": "takes",
+     "start_s": 16.16,
+     "end_s": 16.32,
+     "tok0": 74,
+     "tok1": 76
+    },
+    {
+     "text": "forever",
+     "norm": "forever",
+     "start_s": 16.4,
+     "end_s": 16.64,
+     "tok0": 76,
+     "tok1": 79
+    },
+    {
+     "text": "to",
+     "norm": "to",
+     "start_s": 16.72,
+     "end_s": 16.8,
+     "tok0": 79,
+     "tok1": 80
+    },
+    {
+     "text": "open",
+     "norm": "open",
+     "start_s": 16.8,
+     "end_s": 16.88,
+     "tok0": 80,
+     "tok1": 81
+    },
+    {
+     "text": "an",
+     "norm": "an",
+     "start_s": 17.04,
+     "end_s": 17.12,
+     "tok0": 81,
+     "tok1": 82
+    },
+    {
+     "text": "app",
+     "norm": "app",
+     "start_s": 17.12,
+     "end_s": 17.2,
+     "tok0": 82,
+     "tok1": 83
+    },
+    {
+     "text": "or",
+     "norm": "or",
+     "start_s": 17.36,
+     "end_s": 17.44,
+     "tok0": 83,
+     "tok1": 84
+    },
+    {
+     "text": "even",
+     "norm": "even",
+     "start_s": 17.52,
+     "end_s": 17.6,
+     "tok0": 84,
+     "tok1": 85
+    }
+   ],
+   "all_timed": [
+    {
+     "text": "It's",
+     "norm": "it s",
+     "start_s": 8.0,
+     "end_s": 8.24,
+     "tok0": 0,
+     "tok1": 3
+    },
+    {
+     "text": "a",
+     "norm": "a",
+     "start_s": 8.24,
+     "end_s": 8.32,
+     "tok0": 3,
+     "tok1": 4
+    },
+    {
+     "text": "65-inch",
+     "norm": "65 inch",
+     "start_s": 8.32,
+     "end_s": 8.96,
+     "tok0": 4,
+     "tok1": 10
+    },
+    {
+     "text": "mini-LED",
+     "norm": "mini led",
+     "start_s": 9.04,
+     "end_s": 9.68,
+     "tok0": 10,
+     "tok1": 16
+    },
+    {
+     "text": "TV",
+     "norm": "tv",
+     "start_s": 9.76,
+     "end_s": 10.0,
+     "tok0": 16,
+     "tok1": 18
+    },
+    {
+     "text": "with",
+     "norm": "with",
+     "start_s": 10.08,
+     "end_s": 10.16,
+     "tok0": 18,
+     "tok1": 19
+    },
+    {
+     "text": "50-watt",
+     "norm": "50 watt",
+     "start_s": 10.24,
+     "end_s": 10.88,
+     "tok0": 19,
+     "tok1": 26
+    },
+    {
+     "text": "loudspeakers,",
+     "norm": "loudspeakers",
+     "start_s": 11.04,
+     "end_s": 11.76,
+     "tok0": 26,
+     "tok1": 35
+    },
+    {
+     "text": "but",
+     "norm": "but",
+     "start_s": 11.84,
+     "end_s": 11.92,
+     "tok0": 35,
+     "tok1": 36
+    },
+    {
+     "text": "that's",
+     "norm": "that s",
+     "start_s": 12.0,
+     "end_s": 12.24,
+     "tok0": 36,
+     "tok1": 39
+    },
+    {
+     "text": "not",
+     "norm": "not",
+     "start_s": 12.24,
+     "end_s": 12.32,
+     "tok0": 39,
+     "tok1": 40
+    },
+    {
+     "text": "the",
+     "norm": "the",
+     "start_s": 12.4,
+     "end_s": 12.48,
+     "tok0": 40,
+     "tok1": 41
+    },
+    {
+     "text": "crazy",
+     "norm": "crazy",
+     "start_s": 12.48,
+     "end_s": 12.8,
+     "tok0": 41,
+     "tok1": 45
+    },
+    {
+     "text": "part.",
+     "norm": "part",
+     "start_s": 12.8,
+     "end_s": 13.04,
+     "tok0": 45,
+     "tok1": 47
+    },
+    {
+     "text": "I'm",
+     "norm": "i m",
+     "start_s": 13.2,
+     "end_s": 13.44,
+     "tok0": 47,
+     "tok1": 50
+    },
+    {
+     "text": "sure",
+     "norm": "sure",
+     "start_s": 13.36,
+     "end_s": 13.44,
+     "tok0": 50,
+     "tok1": 51
+    },
+    {
+     "text": "you'll",
+     "norm": "you ll",
+     "start_s": 13.44,
+     "end_s": 13.68,
+     "tok0": 51,
+     "tok1": 54
+    },
+    {
+     "text": "agree,",
+     "norm": "agree",
+     "start_s": 13.6,
+     "end_s": 13.92,
+     "tok0": 54,
+     "tok1": 57
+    },
+    {
+     "text": "most",
+     "norm": "most",
+     "start_s": 13.92,
+     "end_s": 14.0,
+     "tok0": 57,
+     "tok1": 58
+    },
+    {
+     "text": "of",
+     "norm": "of",
+     "start_s": 14.08,
+     "end_s": 14.16,
+     "tok0": 58,
+     "tok1": 59
+    },
+    {
+     "text": "the",
+     "norm": "the",
+     "start_s": 14.16,
+     "end_s": 14.24,
+     "tok0": 59,
+     "tok1": 60
+    },
+    {
+     "text": "TVs",
+     "norm": "tvs",
+     "start_s": 14.24,
+     "end_s": 14.56,
+     "tok0": 60,
+     "tok1": 63
+    },
+    {
+     "text": "have",
+     "norm": "have",
+     "start_s": 14.56,
+     "end_s": 14.64,
+     "tok0": 63,
+     "tok1": 64
+    },
+    {
+     "text": "sluggish",
+     "norm": "sluggish",
+     "start_s": 14.72,
+     "end_s": 15.2,
+     "tok0": 64,
+     "tok1": 68
+    },
+    {
+     "text": "UIs",
+     "norm": "uis",
+     "start_s": 15.28,
+     "end_s": 15.76,
+     "tok0": 68,
+     "tok1": 71
+    },
+    {
+     "text": "and",
+     "norm": "and",
+     "start_s": 15.84,
+     "end_s": 15.92,
+     "tok0": 71,
+     "tok1": 72
+    },
+    {
+     "text": "it",
+     "norm": "it",
+     "start_s": 15.92,
+     "end_s": 16.0,
+     "tok0": 72,
+     "tok1": 73
+    },
+    {
+     "text": "just",
+     "norm": "just",
+     "start_s": 16.08,
+     "end_s": 16.16,
+     "tok0": 73,
+     "tok1": 74
+    },
+    {
+     "text": "takes",
+     "norm": "takes",
+     "start_s": 16.16,
+     "end_s": 16.32,
+     "tok0": 74,
+     "tok1": 76
+    },
+    {
+     "text": "forever",
+     "norm": "forever",
+     "start_s": 16.4,
+     "end_s": 16.64,
+     "tok0": 76,
+     "tok1": 79
+    },
+    {
+     "text": "to",
+     "norm": "to",
+     "start_s": 16.72,
+     "end_s": 16.8,
+     "tok0": 79,
+     "tok1": 80
+    },
+    {
+     "text": "open",
+     "norm": "open",
+     "start_s": 16.8,
+     "end_s": 16.88,
+     "tok0": 80,
+     "tok1": 81
+    },
+    {
+     "text": "an",
+     "norm": "an",
+     "start_s": 17.04,
+     "end_s": 17.12,
+     "tok0": 81,
+     "tok1": 82
+    },
+    {
+     "text": "app",
+     "norm": "app",
+     "start_s": 17.12,
+     "end_s": 17.2,
+     "tok0": 82,
+     "tok1": 83
+    },
+    {
+     "text": "or",
+     "norm": "or",
+     "start_s": 17.36,
+     "end_s": 17.44,
+     "tok0": 83,
+     "tok1": 84
+    },
+    {
+     "text": "even",
+     "norm": "even",
+     "start_s": 17.52,
+     "end_s": 17.6,
+     "tok0": 84,
+     "tok1": 85
+    }
+   ],
+   "ref_first5": [
+    "it s",
+    "a",
+    "65",
+    "inch",
+    "mini"
+   ],
+   "hyp_first5": [
+    "it s",
+    "a",
+    "65 inch",
+    "mini led",
+    "tv"
+   ],
+   "first5_match": 2,
+   "first5_prefix_run": 2,
+   "first5_wer": 0.3333,
+   "span_wer": 0.0227,
+   "span_wer_excl_straddle_last": 0.0233,
+   "n_span_words": 36,
+   "n_ref_words": 40
+  },
+  {
+   "pad_s": 1.0,
+   "decode_lo_s": 7.0,
+   "decode_hi_s": 18.0,
+   "decode_s": 3.73,
+   "raw_text": "It's a 65-inch mini LED TV with 50-watt loudspeakers, but that's not the crazy part. I'm sure you'll agree, most of the TVs have sluggish UIs and it just takes forever to open an app or even",
+   "span_text": "It's a 65-inch mini LED TV with 50-watt loudspeakers, but that's not the crazy part. I'm sure you'll agree, most of the TVs have sluggish UIs and it just takes forever to open an app or even",
+   "span_words": [
+    "it s",
+    "a",
+    "65 inch",
+    "mini",
+    "led",
+    "tv",
+    "with",
+    "50 watt",
+    "loudspeakers",
+    "but",
+    "that s",
+    "not",
+    "the",
+    "crazy",
+    "part",
+    "i m",
+    "sure",
+    "you ll",
+    "agree",
+    "most",
+    "of",
+    "the",
+    "tvs",
+    "have",
+    "sluggish",
+    "uis",
+    "and",
+    "it",
+    "just",
+    "takes",
+    "forever",
+    "to",
+    "open",
+    "an",
+    "app",
+    "or",
+    "even"
+   ],
+   "span_timed": [
+    {
+     "text": "It's",
+     "norm": "it s",
+     "start_s": 8.04,
+     "end_s": 8.28,
+     "tok0": 0,
+     "tok1": 3
+    },
+    {
+     "text": "a",
+     "norm": "a",
+     "start_s": 8.2,
+     "end_s": 8.28,
+     "tok0": 3,
+     "tok1": 4
+    },
+    {
+     "text": "65-inch",
+     "norm": "65 inch",
+     "start_s": 8.28,
+     "end_s": 9.0,
+     "tok0": 4,
+     "tok1": 10
+    },
+    {
+     "text": "mini",
+     "norm": "mini",
+     "start_s": 9.08,
+     "end_s": 9.32,
+     "tok0": 10,
+     "tok1": 12
+    },
+    {
+     "text": "LED",
+     "norm": "led",
+     "start_s": 9.4,
+     "end_s": 9.72,
+     "tok0": 12,
+     "tok1": 15
+    },
+    {
+     "text": "TV",
+     "norm": "tv",
+     "start_s": 9.8,
+     "end_s": 10.04,
+     "tok0": 15,
+     "tok1": 17
+    },
+    {
+     "text": "with",
+     "norm": "with",
+     "start_s": 10.12,
+     "end_s": 10.2,
+     "tok0": 17,
+     "tok1": 18
+    },
+    {
+     "text": "50-watt",
+     "norm": "50 watt",
+     "start_s": 10.28,
+     "end_s": 10.92,
+     "tok0": 18,
+     "tok1": 25
+    },
+    {
+     "text": "loudspeakers,",
+     "norm": "loudspeakers",
+     "start_s": 11.0,
+     "end_s": 11.8,
+     "tok0": 25,
+     "tok1": 34
+    },
+    {
+     "text": "but",
+     "norm": "but",
+     "start_s": 11.88,
+     "end_s": 11.96,
+     "tok0": 34,
+     "tok1": 35
+    },
+    {
+     "text": "that's",
+     "norm": "that s",
+     "start_s": 11.96,
+     "end_s": 12.28,
+     "tok0": 35,
+     "tok1": 38
+    },
+    {
+     "text": "not",
+     "norm": "not",
+     "start_s": 12.2,
+     "end_s": 12.28,
+     "tok0": 38,
+     "tok1": 39
+    },
+    {
+     "text": "the",
+     "norm": "the",
+     "start_s": 12.36,
+     "end_s": 12.44,
+     "tok0": 39,
+     "tok1": 40
+    },
+    {
+     "text": "crazy",
+     "norm": "crazy",
+     "start_s": 12.44,
+     "end_s": 12.76,
+     "tok0": 40,
+     "tok1": 44
+    },
+    {
+     "text": "part.",
+     "norm": "part",
+     "start_s": 12.76,
+     "end_s": 13.0,
+     "tok0": 44,
+     "tok1": 46
+    },
+    {
+     "text": "I'm",
+     "norm": "i m",
+     "start_s": 13.16,
+     "end_s": 13.4,
+     "tok0": 46,
+     "tok1": 49
+    },
+    {
+     "text": "sure",
+     "norm": "sure",
+     "start_s": 13.32,
+     "end_s": 13.4,
+     "tok0": 49,
+     "tok1": 50
+    },
+    {
+     "text": "you'll",
+     "norm": "you ll",
+     "start_s": 13.4,
+     "end_s": 13.64,
+     "tok0": 50,
+     "tok1": 53
+    },
+    {
+     "text": "agree,",
+     "norm": "agree",
+     "start_s": 13.64,
+     "end_s": 13.88,
+     "tok0": 53,
+     "tok1": 56
+    },
+    {
+     "text": "most",
+     "norm": "most",
+     "start_s": 13.88,
+     "end_s": 13.96,
+     "tok0": 56,
+     "tok1": 57
+    },
+    {
+     "text": "of",
+     "norm": "of",
+     "start_s": 14.04,
+     "end_s": 14.12,
+     "tok0": 57,
+     "tok1": 58
+    },
+    {
+     "text": "the",
+     "norm": "the",
+     "start_s": 14.12,
+     "end_s": 14.2,
+     "tok0": 58,
+     "tok1": 59
+    },
+    {
+     "text": "TVs",
+     "norm": "tvs",
+     "start_s": 14.2,
+     "end_s": 14.52,
+     "tok0": 59,
+     "tok1": 62
+    },
+    {
+     "text": "have",
+     "norm": "have",
+     "start_s": 14.6,
+     "end_s": 14.68,
+     "tok0": 62,
+     "tok1": 63
+    },
+    {
+     "text": "sluggish",
+     "norm": "sluggish",
+     "start_s": 14.76,
+     "end_s": 15.24,
+     "tok0": 63,
+     "tok1": 67
+    },
+    {
+     "text": "UIs",
+     "norm": "uis",
+     "start_s": 15.32,
+     "end_s": 15.72,
+     "tok0": 67,
+     "tok1": 70
+    },
+    {
+     "text": "and",
+     "norm": "and",
+     "start_s": 15.8,
+     "end_s": 15.88,
+     "tok0": 70,
+     "tok1": 71
+    },
+    {
+     "text": "it",
+     "norm": "it",
+     "start_s": 15.96,
+     "end_s": 16.04,
+     "tok0": 71,
+     "tok1": 72
+    },
+    {
+     "text": "just",
+     "norm": "just",
+     "start_s": 16.04,
+     "end_s": 16.12,
+     "tok0": 72,
+     "tok1": 73
+    },
+    {
+     "text": "takes",
+     "norm": "takes",
+     "start_s": 16.2,
+     "end_s": 16.36,
+     "tok0": 73,
+     "tok1": 75
+    },
+    {
+     "text": "forever",
+     "norm": "forever",
+     "start_s": 16.36,
+     "end_s": 16.6,
+     "tok0": 75,
+     "tok1": 78
+    },
+    {
+     "text": "to",
+     "norm": "to",
+     "start_s": 16.68,
+     "end_s": 16.76,
+     "tok0": 78,
+     "tok1": 79
+    },
+    {
+     "text": "open",
+     "norm": "open",
+     "start_s": 16.76,
+     "end_s": 16.84,
+     "tok0": 79,
+     "tok1": 80
+    },
+    {
+     "text": "an",
+     "norm": "an",
+     "start_s": 17.0,
+     "end_s": 17.08,
+     "tok0": 80,
+     "tok1": 81
+    },
+    {
+     "text": "app",
+     "norm": "app",
+     "start_s": 17.16,
+     "end_s": 17.24,
+     "tok0": 81,
+     "tok1": 82
+    },
+    {
+     "text": "or",
+     "norm": "or",
+     "start_s": 17.4,
+     "end_s": 17.48,
+     "tok0": 82,
+     "tok1": 83
+    },
+    {
+     "text": "even",
+     "norm": "even",
+     "start_s": 17.48,
+     "end_s": 17.56,
+     "tok0": 83,
+     "tok1": 84
+    }
+   ],
+   "all_timed": [
+    {
+     "text": "It's",
+     "norm": "it s",
+     "start_s": 8.04,
+     "end_s": 8.28,
+     "tok0": 0,
+     "tok1": 3
+    },
+    {
+     "text": "a",
+     "norm": "a",
+     "start_s": 8.2,
+     "end_s": 8.28,
+     "tok0": 3,
+     "tok1": 4
+    },
+    {
+     "text": "65-inch",
+     "norm": "65 inch",
+     "start_s": 8.28,
+     "end_s": 9.0,
+     "tok0": 4,
+     "tok1": 10
+    },
+    {
+     "text": "mini",
+     "norm": "mini",
+     "start_s": 9.08,
+     "end_s": 9.32,
+     "tok0": 10,
+     "tok1": 12
+    },
+    {
+     "text": "LED",
+     "norm": "led",
+     "start_s": 9.4,
+     "end_s": 9.72,
+     "tok0": 12,
+     "tok1": 15
+    },
+    {
+     "text": "TV",
+     "norm": "tv",
+     "start_s": 9.8,
+     "end_s": 10.04,
+     "tok0": 15,
+     "tok1": 17
+    },
+    {
+     "text": "with",
+     "norm": "with",
+     "start_s": 10.12,
+     "end_s": 10.2,
+     "tok0": 17,
+     "tok1": 18
+    },
+    {
+     "text": "50-watt",
+     "norm": "50 watt",
+     "start_s": 10.28,
+     "end_s": 10.92,
+     "tok0": 18,
+     "tok1": 25
+    },
+    {
+     "text": "loudspeakers,",
+     "norm": "loudspeakers",
+     "start_s": 11.0,
+     "end_s": 11.8,
+     "tok0": 25,
+     "tok1": 34
+    },
+    {
+     "text": "but",
+     "norm": "but",
+     "start_s": 11.88,
+     "end_s": 11.96,
+     "tok0": 34,
+     "tok1": 35
+    },
+    {
+     "text": "that's",
+     "norm": "that s",
+     "start_s": 11.96,
+     "end_s": 12.28,
+     "tok0": 35,
+     "tok1": 38
+    },
+    {
+     "text": "not",
+     "norm": "not",
+     "start_s": 12.2,
+     "end_s": 12.28,
+     "tok0": 38,
+     "tok1": 39
+    },
+    {
+     "text": "the",
+     "norm": "the",
+     "start_s": 12.36,
+     "end_s": 12.44,
+     "tok0": 39,
+     "tok1": 40
+    },
+    {
+     "text": "crazy",
+     "norm": "crazy",
+     "start_s": 12.44,
+     "end_s": 12.76,
+     "tok0": 40,
+     "tok1": 44
+    },
+    {
+     "text": "part.",
+     "norm": "part",
+     "start_s": 12.76,
+     "end_s": 13.0,
+     "tok0": 44,
+     "tok1": 46
+    },
+    {
+     "text": "I'm",
+     "norm": "i m",
+     "start_s": 13.16,
+     "end_s": 13.4,
+     "tok0": 46,
+     "tok1": 49
+    },
+    {
+     "text": "sure",
+     "norm": "sure",
+     "start_s": 13.32,
+     "end_s": 13.4,
+     "tok0": 49,
+     "tok1": 50
+    },
+    {
+     "text": "you'll",
+     "norm": "you ll",
+     "start_s": 13.4,
+     "end_s": 13.64,
+     "tok0": 50,
+     "tok1": 53
+    },
+    {
+     "text": "agree,",
+     "norm": "agree",
+     "start_s": 13.64,
+     "end_s": 13.88,
+     "tok0": 53,
+     "tok1": 56
+    },
+    {
+     "text": "most",
+     "norm": "most",
+     "start_s": 13.88,
+     "end_s": 13.96,
+     "tok0": 56,
+     "tok1": 57
+    },
+    {
+     "text": "of",
+     "norm": "of",
+     "start_s": 14.04,
+     "end_s": 14.12,
+     "tok0": 57,
+     "tok1": 58
+    },
+    {
+     "text": "the",
+     "norm": "the",
+     "start_s": 14.12,
+     "end_s": 14.2,
+     "tok0": 58,
+     "tok1": 59
+    },
+    {
+     "text": "TVs",
+     "norm": "tvs",
+     "start_s": 14.2,
+     "end_s": 14.52,
+     "tok0": 59,
+     "tok1": 62
+    },
+    {
+     "text": "have",
+     "norm": "have",
+     "start_s": 14.6,
+     "end_s": 14.68,
+     "tok0": 62,
+     "tok1": 63
+    },
+    {
+     "text": "sluggish",
+     "norm": "sluggish",
+     "start_s": 14.76,
+     "end_s": 15.24,
+     "tok0": 63,
+     "tok1": 67
+    },
+    {
+     "text": "UIs",
+     "norm": "uis",
+     "start_s": 15.32,
+     "end_s": 15.72,
+     "tok0": 67,
+     "tok1": 70
+    },
+    {
+     "text": "and",
+     "norm": "and",
+     "start_s": 15.8,
+     "end_s": 15.88,
+     "tok0": 70,
+     "tok1": 71
+    },
+    {
+     "text": "it",
+     "norm": "it",
+     "start_s": 15.96,
+     "end_s": 16.04,
+     "tok0": 71,
+     "tok1": 72
+    },
+    {
+     "text": "just",
+     "norm": "just",
+     "start_s": 16.04,
+     "end_s": 16.12,
+     "tok0": 72,
+     "tok1": 73
+    },
+    {
+     "text": "takes",
+     "norm": "takes",
+     "start_s": 16.2,
+     "end_s": 16.36,
+     "tok0": 73,
+     "tok1": 75
+    },
+    {
+     "text": "forever",
+     "norm": "forever",
+     "start_s": 16.36,
+     "end_s": 16.6,
+     "tok0": 75,
+     "tok1": 78
+    },
+    {
+     "text": "to",
+     "norm": "to",
+     "start_s": 16.68,
+     "end_s": 16.76,
+     "tok0": 78,
+     "tok1": 79
+    },
+    {
+     "text": "open",
+     "norm": "open",
+     "start_s": 16.76,
+     "end_s": 16.84,
+     "tok0": 79,
+     "tok1": 80
+    },
+    {
+     "text": "an",
+     "norm": "an",
+     "start_s": 17.0,
+     "end_s": 17.08,
+     "tok0": 80,
+     "tok1": 81
+    },
+    {
+     "text": "app",
+     "norm": "app",
+     "start_s": 17.16,
+     "end_s": 17.24,
+     "tok0": 81,
+     "tok1": 82
+    },
+    {
+     "text": "or",
+     "norm": "or",
+     "start_s": 17.4,
+     "end_s": 17.48,
+     "tok0": 82,
+     "tok1": 83
+    },
+    {
+     "text": "even",
+     "norm": "even",
+     "start_s": 17.48,
+     "end_s": 17.56,
+     "tok0": 83,
+     "tok1": 84
+    }
+   ],
+   "ref_first5": [
+    "it s",
+    "a",
+    "65",
+    "inch",
+    "mini"
+   ],
+   "hyp_first5": [
+    "it s",
+    "a",
+    "65 inch",
+    "mini",
+    "led"
+   ],
+   "first5_match": 2,
+   "first5_prefix_run": 2,
+   "first5_wer": 0.1667,
+   "span_wer": 0.0227,
+   "span_wer_excl_straddle_last": 0.0233,
+   "n_span_words": 37,
+   "n_ref_words": 40
+  },
+  {
+   "pad_s": 2.0,
+   "decode_lo_s": 6.0,
+   "decode_hi_s": 18.0,
+   "decode_s": 3.6,
+   "raw_text": "This is called the Lumio Vision 9. It's a 65-inch mini-LED TV with 50-watt loudspeakers, but that's not the crazy part. I'm sure you'll agree, most of the TVs have sluggish UIs and it just takes forever to open an app or even",
+   "span_text": "It's a 65-inch mini-LED TV with 50-watt loudspeakers, but that's not the crazy part. I'm sure you'll agree, most of the TVs have sluggish UIs and it just takes forever to open an app or even",
+   "span_words": [
+    "it s",
+    "a",
+    "65 inch",
+    "mini led",
+    "tv",
+    "with",
+    "50 watt",
+    "loudspeakers",
+    "but",
+    "that s",
+    "not",
+    "the",
+    "crazy",
+    "part",
+    "i m",
+    "sure",
+    "you ll",
+    "agree",
+    "most",
+    "of",
+    "the",
+    "tvs",
+    "have",
+    "sluggish",
+    "uis",
+    "and",
+    "it",
+    "just",
+    "takes",
+    "forever",
+    "to",
+    "open",
+    "an",
+    "app",
+    "or",
+    "even"
+   ],
+   "span_timed": [
+    {
+     "text": "It's",
+     "norm": "it s",
+     "start_s": 8.0,
+     "end_s": 8.24,
+     "tok0": 14,
+     "tok1": 17
+    },
+    {
+     "text": "a",
+     "norm": "a",
+     "start_s": 8.16,
+     "end_s": 8.24,
+     "tok0": 17,
+     "tok1": 18
+    },
+    {
+     "text": "65-inch",
+     "norm": "65 inch",
+     "start_s": 8.32,
+     "end_s": 8.96,
+     "tok0": 18,
+     "tok1": 24
+    },
+    {
+     "text": "mini-LED",
+     "norm": "mini led",
+     "start_s": 9.04,
+     "end_s": 9.68,
+     "tok0": 24,
+     "tok1": 30
+    },
+    {
+     "text": "TV",
+     "norm": "tv",
+     "start_s": 9.76,
+     "end_s": 10.0,
+     "tok0": 30,
+     "tok1": 32
+    },
+    {
+     "text": "with",
+     "norm": "with",
+     "start_s": 10.08,
+     "end_s": 10.16,
+     "tok0": 32,
+     "tok1": 33
+    },
+    {
+     "text": "50-watt",
+     "norm": "50 watt",
+     "start_s": 10.24,
+     "end_s": 10.88,
+     "tok0": 33,
+     "tok1": 40
+    },
+    {
+     "text": "loudspeakers,",
+     "norm": "loudspeakers",
+     "start_s": 11.04,
+     "end_s": 11.76,
+     "tok0": 40,
+     "tok1": 49
+    },
+    {
+     "text": "but",
+     "norm": "but",
+     "start_s": 11.84,
+     "end_s": 11.92,
+     "tok0": 49,
+     "tok1": 50
+    },
+    {
+     "text": "that's",
+     "norm": "that s",
+     "start_s": 12.0,
+     "end_s": 12.32,
+     "tok0": 50,
+     "tok1": 53
+    },
+    {
+     "text": "not",
+     "norm": "not",
+     "start_s": 12.24,
+     "end_s": 12.32,
+     "tok0": 53,
+     "tok1": 54
+    },
+    {
+     "text": "the",
+     "norm": "the",
+     "start_s": 12.4,
+     "end_s": 12.48,
+     "tok0": 54,
+     "tok1": 55
+    },
+    {
+     "text": "crazy",
+     "norm": "crazy",
+     "start_s": 12.48,
+     "end_s": 12.8,
+     "tok0": 55,
+     "tok1": 59
+    },
+    {
+     "text": "part.",
+     "norm": "part",
+     "start_s": 12.8,
+     "end_s": 13.04,
+     "tok0": 59,
+     "tok1": 61
+    },
+    {
+     "text": "I'm",
+     "norm": "i m",
+     "start_s": 13.2,
+     "end_s": 13.44,
+     "tok0": 61,
+     "tok1": 64
+    },
+    {
+     "text": "sure",
+     "norm": "sure",
+     "start_s": 13.36,
+     "end_s": 13.44,
+     "tok0": 64,
+     "tok1": 65
+    },
+    {
+     "text": "you'll",
+     "norm": "you ll",
+     "start_s": 13.44,
+     "end_s": 13.68,
+     "tok0": 65,
+     "tok1": 68
+    },
+    {
+     "text": "agree,",
+     "norm": "agree",
+     "start_s": 13.6,
+     "end_s": 13.92,
+     "tok0": 68,
+     "tok1": 71
+    },
+    {
+     "text": "most",
+     "norm": "most",
+     "start_s": 13.92,
+     "end_s": 14.0,
+     "tok0": 71,
+     "tok1": 72
+    },
+    {
+     "text": "of",
+     "norm": "of",
+     "start_s": 14.08,
+     "end_s": 14.16,
+     "tok0": 72,
+     "tok1": 73
+    },
+    {
+     "text": "the",
+     "norm": "the",
+     "start_s": 14.16,
+     "end_s": 14.24,
+     "tok0": 73,
+     "tok1": 74
+    },
+    {
+     "text": "TVs",
+     "norm": "tvs",
+     "start_s": 14.24,
+     "end_s": 14.56,
+     "tok0": 74,
+     "tok1": 77
+    },
+    {
+     "text": "have",
+     "norm": "have",
+     "start_s": 14.56,
+     "end_s": 14.64,
+     "tok0": 77,
+     "tok1": 78
+    },
+    {
+     "text": "sluggish",
+     "norm": "sluggish",
+     "start_s": 14.72,
+     "end_s": 15.2,
+     "tok0": 78,
+     "tok1": 82
+    },
+    {
+     "text": "UIs",
+     "norm": "uis",
+     "start_s": 15.28,
+     "end_s": 15.76,
+     "tok0": 82,
+     "tok1": 85
+    },
+    {
+     "text": "and",
+     "norm": "and",
+     "start_s": 15.84,
+     "end_s": 15.92,
+     "tok0": 85,
+     "tok1": 86
+    },
+    {
+     "text": "it",
+     "norm": "it",
+     "start_s": 15.92,
+     "end_s": 16.0,
+     "tok0": 86,
+     "tok1": 87
+    },
+    {
+     "text": "just",
+     "norm": "just",
+     "start_s": 16.08,
+     "end_s": 16.16,
+     "tok0": 87,
+     "tok1": 88
+    },
+    {
+     "text": "takes",
+     "norm": "takes",
+     "start_s": 16.16,
+     "end_s": 16.32,
+     "tok0": 88,
+     "tok1": 90
+    },
+    {
+     "text": "forever",
+     "norm": "forever",
+     "start_s": 16.4,
+     "end_s": 16.64,
+     "tok0": 90,
+     "tok1": 93
+    },
+    {
+     "text": "to",
+     "norm": "to",
+     "start_s": 16.72,
+     "end_s": 16.8,
+     "tok0": 93,
+     "tok1": 94
+    },
+    {
+     "text": "open",
+     "norm": "open",
+     "start_s": 16.8,
+     "end_s": 16.88,
+     "tok0": 94,
+     "tok1": 95
+    },
+    {
+     "text": "an",
+     "norm": "an",
+     "start_s": 17.04,
+     "end_s": 17.12,
+     "tok0": 95,
+     "tok1": 96
+    },
+    {
+     "text": "app",
+     "norm": "app",
+     "start_s": 17.12,
+     "end_s": 17.2,
+     "tok0": 96,
+     "tok1": 97
+    },
+    {
+     "text": "or",
+     "norm": "or",
+     "start_s": 17.36,
+     "end_s": 17.44,
+     "tok0": 97,
+     "tok1": 98
+    },
+    {
+     "text": "even",
+     "norm": "even",
+     "start_s": 17.52,
+     "end_s": 17.6,
+     "tok0": 98,
+     "tok1": 99
+    }
+   ],
+   "all_timed": [
+    {
+     "text": "This",
+     "norm": "this",
+     "start_s": 6.4,
+     "end_s": 6.48,
+     "tok0": 0,
+     "tok1": 1
+    },
+    {
+     "text": "is",
+     "norm": "is",
+     "start_s": 6.56,
+     "end_s": 6.64,
+     "tok0": 1,
+     "tok1": 2
+    },
+    {
+     "text": "called",
+     "norm": "called",
+     "start_s": 6.64,
+     "end_s": 6.72,
+     "tok0": 2,
+     "tok1": 3
+    },
+    {
+     "text": "the",
+     "norm": "the",
+     "start_s": 6.72,
+     "end_s": 6.8,
+     "tok0": 3,
+     "tok1": 4
+    },
+    {
+     "text": "Lumio",
+     "norm": "lumio",
+     "start_s": 6.88,
+     "end_s": 7.36,
+     "tok0": 4,
+     "tok1": 8
+    },
+    {
+     "text": "Vision",
+     "norm": "vision",
+     "start_s": 7.36,
+     "end_s": 7.6,
+     "tok0": 8,
+     "tok1": 11
+    },
+    {
+     "text": "9.",
+     "norm": "9",
+     "start_s": 7.68,
+     "end_s": 8.0,
+     "tok0": 11,
+     "tok1": 14
+    },
+    {
+     "text": "It's",
+     "norm": "it s",
+     "start_s": 8.0,
+     "end_s": 8.24,
+     "tok0": 14,
+     "tok1": 17
+    },
+    {
+     "text": "a",
+     "norm": "a",
+     "start_s": 8.16,
+     "end_s": 8.24,
+     "tok0": 17,
+     "tok1": 18
+    },
+    {
+     "text": "65-inch",
+     "norm": "65 inch",
+     "start_s": 8.32,
+     "end_s": 8.96,
+     "tok0": 18,
+     "tok1": 24
+    },
+    {
+     "text": "mini-LED",
+     "norm": "mini led",
+     "start_s": 9.04,
+     "end_s": 9.68,
+     "tok0": 24,
+     "tok1": 30
+    },
+    {
+     "text": "TV",
+     "norm": "tv",
+     "start_s": 9.76,
+     "end_s": 10.0,
+     "tok0": 30,
+     "tok1": 32
+    },
+    {
+     "text": "with",
+     "norm": "with",
+     "start_s": 10.08,
+     "end_s": 10.16,
+     "tok0": 32,
+     "tok1": 33
+    },
+    {
+     "text": "50-watt",
+     "norm": "50 watt",
+     "start_s": 10.24,
+     "end_s": 10.88,
+     "tok0": 33,
+     "tok1": 40
+    },
+    {
+     "text": "loudspeakers,",
+     "norm": "loudspeakers",
+     "start_s": 11.04,
+     "end_s": 11.76,
+     "tok0": 40,
+     "tok1": 49
+    },
+    {
+     "text": "but",
+     "norm": "but",
+     "start_s": 11.84,
+     "end_s": 11.92,
+     "tok0": 49,
+     "tok1": 50
+    },
+    {
+     "text": "that's",
+     "norm": "that s",
+     "start_s": 12.0,
+     "end_s": 12.32,
+     "tok0": 50,
+     "tok1": 53
+    },
+    {
+     "text": "not",
+     "norm": "not",
+     "start_s": 12.24,
+     "end_s": 12.32,
+     "tok0": 53,
+     "tok1": 54
+    },
+    {
+     "text": "the",
+     "norm": "the",
+     "start_s": 12.4,
+     "end_s": 12.48,
+     "tok0": 54,
+     "tok1": 55
+    },
+    {
+     "text": "crazy",
+     "norm": "crazy",
+     "start_s": 12.48,
+     "end_s": 12.8,
+     "tok0": 55,
+     "tok1": 59
+    },
+    {
+     "text": "part.",
+     "norm": "part",
+     "start_s": 12.8,
+     "end_s": 13.04,
+     "tok0": 59,
+     "tok1": 61
+    },
+    {
+     "text": "I'm",
+     "norm": "i m",
+     "start_s": 13.2,
+     "end_s": 13.44,
+     "tok0": 61,
+     "tok1": 64
+    },
+    {
+     "text": "sure",
+     "norm": "sure",
+     "start_s": 13.36,
+     "end_s": 13.44,
+     "tok0": 64,
+     "tok1": 65
+    },
+    {
+     "text": "you'll",
+     "norm": "you ll",
+     "start_s": 13.44,
+     "end_s": 13.68,
+     "tok0": 65,
+     "tok1": 68
+    },
+    {
+     "text": "agree,",
+     "norm": "agree",
+     "start_s": 13.6,
+     "end_s": 13.92,
+     "tok0": 68,
+     "tok1": 71
+    },
+    {
+     "text": "most",
+     "norm": "most",
+     "start_s": 13.92,
+     "end_s": 14.0,
+     "tok0": 71,
+     "tok1": 72
+    },
+    {
+     "text": "of",
+     "norm": "of",
+     "start_s": 14.08,
+     "end_s": 14.16,
+     "tok0": 72,
+     "tok1": 73
+    },
+    {
+     "text": "the",
+     "norm": "the",
+     "start_s": 14.16,
+     "end_s": 14.24,
+     "tok0": 73,
+     "tok1": 74
+    },
+    {
+     "text": "TVs",
+     "norm": "tvs",
+     "start_s": 14.24,
+     "end_s": 14.56,
+     "tok0": 74,
+     "tok1": 77
+    },
+    {
+     "text": "have",
+     "norm": "have",
+     "start_s": 14.56,
+     "end_s": 14.64,
+     "tok0": 77,
+     "tok1": 78
+    },
+    {
+     "text": "sluggish",
+     "norm": "sluggish",
+     "start_s": 14.72,
+     "end_s": 15.2,
+     "tok0": 78,
+     "tok1": 82
+    },
+    {
+     "text": "UIs",
+     "norm": "uis",
+     "start_s": 15.28,
+     "end_s": 15.76,
+     "tok0": 82,
+     "tok1": 85
+    },
+    {
+     "text": "and",
+     "norm": "and",
+     "start_s": 15.84,
+     "end_s": 15.92,
+     "tok0": 85,
+     "tok1": 86
+    },
+    {
+     "text": "it",
+     "norm": "it",
+     "start_s": 15.92,
+     "end_s": 16.0,
+     "tok0": 86,
+     "tok1": 87
+    },
+    {
+     "text": "just",
+     "norm": "just",
+     "start_s": 16.08,
+     "end_s": 16.16,
+     "tok0": 87,
+     "tok1": 88
+    },
+    {
+     "text": "takes",
+     "norm": "takes",
+     "start_s": 16.16,
+     "end_s": 16.32,
+     "tok0": 88,
+     "tok1": 90
+    },
+    {
+     "text": "forever",
+     "norm": "forever",
+     "start_s": 16.4,
+     "end_s": 16.64,
+     "tok0": 90,
+     "tok1": 93
+    },
+    {
+     "text": "to",
+     "norm": "to",
+     "start_s": 16.72,
+     "end_s": 16.8,
+     "tok0": 93,
+     "tok1": 94
+    },
+    {
+     "text": "open",
+     "norm": "open",
+     "start_s": 16.8,
+     "end_s": 16.88,
+     "tok0": 94,
+     "tok1": 95
+    },
+    {
+     "text": "an",
+     "norm": "an",
+     "start_s": 17.04,
+     "end_s": 17.12,
+     "tok0": 95,
+     "tok1": 96
+    },
+    {
+     "text": "app",
+     "norm": "app",
+     "start_s": 17.12,
+     "end_s": 17.2,
+     "tok0": 96,
+     "tok1": 97
+    },
+    {
+     "text": "or",
+     "norm": "or",
+     "start_s": 17.36,
+     "end_s": 17.44,
+     "tok0": 97,
+     "tok1": 98
+    },
+    {
+     "text": "even",
+     "norm": "even",
+     "start_s": 17.52,
+     "end_s": 17.6,
+     "tok0": 98,
+     "tok1": 99
+    }
+   ],
+   "ref_first5": [
+    "it s",
+    "a",
+    "65",
+    "inch",
+    "mini"
+   ],
+   "hyp_first5": [
+    "it s",
+    "a",
+    "65 inch",
+    "mini led",
+    "tv"
+   ],
+   "first5_match": 2,
+   "first5_prefix_run": 2,
+   "first5_wer": 0.3333,
+   "span_wer": 0.0227,
+   "span_wer_excl_straddle_last": 0.0233,
+   "n_span_words": 36,
+   "n_ref_words": 40
+  }
+ ]
+}

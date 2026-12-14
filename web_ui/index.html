@@ -132,9 +132,10 @@ async function stopSession() {
   if (sid) await fetch('/api/stop?sid=' + sid, {method:'POST'});
 }
 
+const BROWSER_GAIN = 0.5;  // measured: hot mics headroom, WER drift <=0.5%; norm cancels level
 function floatToInt16(f) {
   const o = new Int16Array(f.length);
-  for (let i = 0; i < f.length; i++) o[i] = Math.max(-32767, Math.min(32767, Math.round(f[i] * 32767)));
+  for (let i = 0; i < f.length; i++) o[i] = Math.max(-32767, Math.min(32767, Math.round(f[i] * BROWSER_GAIN * 32767)));
   return o;
 }
 
