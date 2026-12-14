@@ -31,8 +31,8 @@
 
 <div class="modes" id="modes">
   <button class="mode" data-mode="off">no intra-commits — text at pauses only</button>
-  <button class="mode sel" data-mode="gated10">gated 10 s + LA-3 — locks during long speech</button>
-  <button class="mode" data-mode="gated6">gated 6 s + LA-3 — locks earlier</button>
+  <button class="mode" data-mode="gated10">gated 10 s + LA-3 — locks during long speech</button>
+  <button class="mode sel" data-mode="gated6">gated 6 s + LA-3 — locks earlier (default)</button>
 </div>
 <div class="row">
   <span style="font-family:ui-monospace,monospace;font-size:14px;color:#9a9186">engine:</span>
@@ -61,7 +61,7 @@
 
 <script>
 const $ = id => document.getElementById(id);
-let mode = 'gated10', sid = null, ctx = null, micStream = null, procNode = null;
+let mode = 'gated6', sid = null, ctx = null, micStream = null, procNode = null;
 let committedText = '', provWords = [], anchored = [], prevSnap = [], displayed = [];
 let samples = [];              // recent mic samples for waveform (decimated peaks)
 let lastCommitAt = 0;          // performance.now() of last commit
@@ -151,27 +151,78 @@ function drawWave() {
   }
 }
 
+// Mic ranking ported from scripts/mic_client.py tiers: headset (pTron 100)
+// first, system default next, dead WASAPI-array endpoint demoted last.
+const HEADSET_PATTERNS = [
+  [["ptron", "ptr"], 100], [["headset"], 80], [["hands-free", "hands free"], 70],
+  [["hands"], 60], [["bluetooth", "hfp"], 50], [["tws", "buds", "headphone"], 40]];
+const headsetScore = low =>
+  Math.max(0, ...HEADSET_PATTERNS.filter(([p]) => p.some(x => low.includes(x))).map(([, s]) => s));
+function rankMics(devices) {
+  const seen = new Set(), ranked = [];
+  devices.filter(d => d.kind === 'audioinput').forEach((d, i) => {
+    if (d.deviceId) { if (seen.has(d.deviceId)) return; seen.add(d.deviceId); }
+    const label = (d.label || '').trim(), low = label.toLowerCase();
+    const hs = label ? headsetScore(low) : 0;
+    const k16 = /\b16000\b|\b16\s*khz\b/.test(low);
+    const wasapi = /wasapi/.test(low);
+    const defHint = /^(default|communications)\s*[-—:]/.test(low);
+    const deadArray = wasapi && !hs && /\barray\b|internal|built[- ]in/.test(low);
+    let tier, why;
+    if (hs > 0 && k16) [tier, why] = [1, 'headset ' + hs + ', 16k'];
+    else if (hs > 0 && wasapi) [tier, why] = [2, 'headset ' + hs + ' (WASAPI)'];
+    else if (hs > 0) [tier, why] = [3, 'headset ' + hs];
+    else if (defHint && !deadArray) [tier, why] = [4, 'system default'];
+    else if (deadArray) [tier, why] = [6, 'WASAPI array — usually silent here'];
+    else [tier, why] = [5, label ? 'generic mic' : 'unlabeled'];
+    ranked.push({...d, tier, hs, k16, why, i});
+  });
+  return ranked.sort((a, b) =>
+    a.tier - b.tier || b.hs - a.hs || (a.k16 === b.k16 ? 0 : a.k16 ? -1 : 1) || a.i - b.i);
+}
+let rankedMics = [], micUserPicked = false;
 async function refreshMics() {
   try {
     const devs = await navigator.mediaDevices.enumerateDevices();
-    const sel = $('micSel'), cur = sel.value;
-    sel.innerHTML = '<option value="">default microphone</option>';
-    devs.filter(d => d.kind === 'audioinput').forEach((d, i) => {
+    rankedMics = rankMics(devs);
+    const sel = $('micSel');
+    const hasLabels = rankedMics.some(d => d.label);
+    const best = hasLabels ? rankedMics[0] : null;
+    sel.innerHTML = '';
+    const auto = document.createElement('option');
+    auto.value = '';
+    auto.textContent = best ? ('Auto — ' + best.label + ' ★') : 'Auto — default microphone';
+    sel.appendChild(auto);
+    if (hasLabels) rankedMics.forEach((d, i) => {
       const o = document.createElement('option');
       o.value = d.deviceId;
-      o.textContent = d.label || ('Microphone ' + (i + 1));
+      o.textContent = d.label + (i === 0 ? ' ★' : '') + (d.tier === 6 ? ' ⚠' : '');
+      o.title = d.why;
       sel.appendChild(o);
     });
-    sel.value = cur;
+    if (micUserPicked && sel.value && !Array.from(sel.options).some(o => o.value === sel.value)) {
+      micUserPicked = false; sel.value = '';
+      setStatus('saved mic gone — Auto selected');
+    }
+    if (!hasLabels) setStatus('no mic labels yet — click refresh mics, allow access');
   } catch (e) { setStatus('mic list error: ' + e.name); }
 }
-$('micRefresh').onclick = refreshMics;
+$('micSel').onchange = e => { micUserPicked = e.target.value !== ''; };
+$('micRefresh').onclick = async () => {
+  // prime permission so labels populate (user-initiated only)
+  try { const s = await navigator.mediaDevices.getUserMedia({audio: true});
+        s.getTracks().forEach(t => t.stop()); } catch (e) {}
+  refreshMics();
+};
+if (navigator.mediaDevices.addEventListener)
+  navigator.mediaDevices.addEventListener('devicechange', () => refreshMics());
 
 async function toggleMic() {
   if (live) { stopLive(); return; }
   try {
     await startSession();
-    const dev = $('micSel').value;
+    const picked = $('micSel').value;
+    const dev = picked || (rankedMics.length && rankedMics[0].label ? rankedMics[0].deviceId : '');
     micStream = await navigator.mediaDevices.getUserMedia({audio: {
       echoCancellation: false, noiseSuppression: false, autoGainControl: false,
       deviceId: dev ? {exact: dev} : undefined}});

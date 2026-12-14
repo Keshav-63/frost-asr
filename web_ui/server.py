@@ -7,7 +7,7 @@ Browser mic/file audio --(HTTP POST int16 chunks)--> this server
 
 Modes (intra-commit variants):
   off      : text only at pauses (segment-final commits, most accurate)
-  gated10  : intra-commits after 10 s continuous speech, LA-3 (default)
+  gated10  : intra-commits after 10 s continuous speech, LA-3
   gated6   : intra-commits after 6 s continuous speech, LA-3
 
 Backends:
@@ -159,7 +159,7 @@ class Handler(BaseHTTPRequestHandler):
         body = self.rfile.read(length) if length else b""
         if u.path == "/api/start":
             req = json.loads(body or b"{}")
-            mode = req.get("mode", "gated10")
+            mode = req.get("mode", "gated6")
             backend = req.get("backend", "local06")
             if mode not in MODES or backend not in ("local06", "vm110"):
                 self._json(400, {"error": f"bad mode/backend {mode!r}/{backend!r}"})
