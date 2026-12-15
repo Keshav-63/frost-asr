@@ -59,7 +59,8 @@ def main() -> int:
         decoding_method=os.environ.get("FROST_DECODING_METHOD", "greedy_search"),
         hotwords_file=os.environ.get("FROST_HOTWORDS", ""),
         hotwords_score=float(os.environ.get("FROST_HOTWORDS_SCORE", "1.5")),
-        prov_recognizer=prov_rec)
+        prov_recognizer=prov_rec,
+        stale_display=os.environ.get("FROST_STALE_DISPLAY", "") == "1")
     session = engine.create_session()
     print("READY mode=en_vad_segment(parakeet06b-local)", file=sys.stderr, flush=True)
     out = sys.stdout

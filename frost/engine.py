@@ -352,6 +352,13 @@ class FrostASR:
                                    intra_min_seg_s=intra_min_seg_s, intra_agree=intra_agree))
 
     @classmethod
+    def _build_stale_display(cls, encoder, decoder, joiner, tokens):
+        from frost.stream.stale_display import StalePrefixDisplay
+
+        return StalePrefixDisplay(encoder=encoder, decoder=decoder,
+                                  joiner=joiner, tokens=tokens, threads=1)
+
+    @classmethod
     def from_en_vad_transducer(cls, encoder: str, decoder: str, joiner: str,
                                tokens: str, vad_model_path: str,
                                threads: int = 2, min_silence_s: float = 0.5,
@@ -363,7 +370,8 @@ class FrostASR:
                                decoding_method: str = "greedy_search",
                                hotwords_file: str = "", hotwords_score: float = 1.5,
                                max_active_paths: int = 4,
-                               prov_recognizer=None) -> "FrostASR":
+                               prov_recognizer=None,
+                               stale_display: bool = False) -> "FrostASR":
         """English VAD-segment session over an offline TRANSDUCER recognizer
         (e.g. Parakeet-TDT-0.6B-v2 sherpa int8): same Frost streaming
         semantics as from_en_vad (segment commits + gated intra-commits),
@@ -386,7 +394,9 @@ class FrostASR:
                                    max_seg_s=max_seg_s, intra_commit=intra_commit,
                                    intra_guard_s=intra_guard_s,
                                    intra_min_seg_s=intra_min_seg_s, intra_agree=intra_agree,
-                                   prov_recognizer=prov_recognizer))
+                                   prov_recognizer=prov_recognizer,
+                                   stale_display=cls._build_stale_display(
+                                       encoder, decoder, joiner, tokens) if stale_display else None))
 
     @classmethod
     def from_en_context_window(cls, onnx_path: str, frontend_path: str, tokens_path: str,

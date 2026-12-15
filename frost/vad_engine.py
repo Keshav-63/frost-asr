@@ -285,7 +285,7 @@ class EnglishVadSegmentSession:
                  onnx_path: str | None = None, frontend_path: str | None = None,
                  tokens_path: str | None = None, ws_boost: float | None = None,
                  beam_width: int = 16, threads: int = 1,
-                 prov_recognizer=None) -> None:
+                 prov_recognizer=None, stale_display=None) -> None:
         import numpy as np
         import sherpa_onnx
 
@@ -295,6 +295,10 @@ class EnglishVadSegmentSession:
         # legacy provisional decodes run 2.7-3.5x faster on it; commits and
         # intra decodes always use the main recognizer. Measured churn ~16%.
         self._prov_rec = prov_recognizer
+        # Optional stale-prefix display (direct-ORT encoder cache): legacy
+        # provisional decodes ~5x faster at long spans; text may drift a few
+        # points vs full decode — display only, commits unchanged.
+        self._stale_display = stale_display
         self._logit = onnx_path is not None
         self._ws_boost = ws_boost
         self._beam_width = beam_width
@@ -507,6 +511,8 @@ class EnglishVadSegmentSession:
             return ""
         if self._logit:
             return self._decode_range_logit(seg, provisional)
+        if provisional and getattr(self, "_stale_display", None) is not None:
+            return self._stale_display.transcript(seg, lo)
         rec = self._prov_rec if (provisional and getattr(self, "_prov_rec", None) is not None) else self._rec
         s = rec.create_stream()
         s.accept_waveform(16000, seg)
