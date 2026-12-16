@@ -1,0 +1,197 @@
+{
+ "what": "Causal/windowed attention mask surgery on frozen Parakeet 0.6B encoder (single-node edit); Sweep of right lookahead R (encoder frames=80ms) and chunked-window streaming prototype",
+ "files": [
+  "experiments/causal_mask_experiment.py",
+  "experiments/causal_mask_eval.py",
+  "experiments/causal_mask_libri.py",
+  "experiments/chunked_masked_stream.py"
+ ],
+ "mask_edit": "shared attention mask /And_1_output_0 (allowed) -> And(valid, window_allowed[q-L <= k <= q+R]); node added: frost/*; no weight changes",
+ "tv_monsoon6_sweep": {
+  "L-1_R0": {
+   "monsoon6_wer": 0.2021,
+   "monsoon6_cer": 0.1501,
+   "tv_wer_vs_06b_offline": 0.0671,
+   "tv_cer_vs_06b_offline": 0.0288,
+   "tv_dt_s": 5.23
+  },
+  "L-1_R2": {
+   "monsoon6_wer": 0.0745,
+   "monsoon6_cer": 0.0446,
+   "tv_wer_vs_06b_offline": 0.0427,
+   "tv_cer_vs_06b_offline": 0.0251,
+   "tv_dt_s": 5.27
+  },
+  "L-1_R4": {
+   "monsoon6_wer": 0.0957,
+   "monsoon6_cer": 0.0426,
+   "tv_wer_vs_06b_offline": 0.0366,
+   "tv_cer_vs_06b_offline": 0.0213,
+   "tv_dt_s": 5.25
+  },
+  "L-1_R8": {
+   "monsoon6_wer": 0.0638,
+   "monsoon6_cer": 0.0264,
+   "tv_wer_vs_06b_offline": 0.0488,
+   "tv_cer_vs_06b_offline": 0.0263,
+   "tv_dt_s": 5.94
+  },
+  "L-1_R16": {
+   "monsoon6_wer": 0.0638,
+   "monsoon6_cer": 0.0243,
+   "tv_wer_vs_06b_offline": 0.0244,
+   "tv_cer_vs_06b_offline": 0.005,
+   "tv_dt_s": 5.71
+  },
+  "L-1_R32": {
+   "monsoon6_wer": 0.0745,
+   "monsoon6_cer": 0.0446,
+   "tv_wer_vs_06b_offline": 0.0244,
+   "tv_cer_vs_06b_offline": 0.005,
+   "tv_dt_s": 5.88
+  }
+ },
+ "libri_60_30_direct_sweep": {
+  "L-1_R-1": {
+   "test-clean": {
+    "wer": 0.0245,
+    "cer": 0.0086,
+    "rtf": 0.118
+   },
+   "test-other": {
+    "wer": 0.028,
+    "cer": 0.0092,
+    "rtf": 0.125
+   }
+  },
+  "L-1_R0": {
+   "test-clean": {
+    "wer": 0.4417,
+    "cer": 0.438,
+    "rtf": 0.123
+   },
+   "test-other": {
+    "wer": 0.542,
+    "cer": 0.5392,
+    "rtf": 0.135
+   }
+  },
+  "L-1_R4": {
+   "test-clean": {
+    "wer": 0.0394,
+    "cer": 0.0196,
+    "rtf": 0.126
+   },
+   "test-other": {
+    "wer": 0.0708,
+    "cer": 0.0361,
+    "rtf": 0.125
+   }
+  },
+  "L-1_R8": {
+   "test-clean": {
+    "wer": 0.0272,
+    "cer": 0.0139,
+    "rtf": 0.136
+   },
+   "test-other": {
+    "wer": 0.0544,
+    "cer": 0.0276,
+    "rtf": 0.127
+   }
+  },
+  "L-1_R16": {
+   "test-clean": {
+    "wer": 0.0307,
+    "cer": 0.0153,
+    "rtf": 0.128
+   },
+   "test-other": {
+    "wer": 0.0346,
+    "cer": 0.0134,
+    "rtf": 0.128
+   }
+  },
+  "L-1_R32": {
+   "test-clean": {
+    "wer": 0.0245,
+    "cer": 0.0073,
+    "rtf": 0.127
+   },
+   "test-other": {
+    "wer": 0.0346,
+    "cer": 0.0144,
+    "rtf": 0.127
+   }
+  }
+ },
+ "chunked_masked_R16_tv": {
+  "c2.0_l4.0_r1.6": {
+   "wer": 0.0488,
+   "cer": 0.0138,
+   "enc_s": 10.7,
+   "enc_rtf": 0.247,
+   "n_chunks": 22,
+   "chunk_med_s": 0.502
+  },
+  "c2.0_l6.0_r1.6": {
+   "wer": 0.0488,
+   "cer": 0.0138,
+   "enc_s": 14.0,
+   "enc_rtf": 0.323,
+   "n_chunks": 22,
+   "chunk_med_s": 0.651
+  },
+  "c2.0_l8.0_r1.6": {
+   "wer": 0.0305,
+   "cer": 0.0113,
+   "enc_s": 16.33,
+   "enc_rtf": 0.376,
+   "n_chunks": 22,
+   "chunk_med_s": 0.78
+  },
+  "c4.0_l4.0_r1.6": {
+   "wer": 0.0488,
+   "cer": 0.0138,
+   "enc_s": 6.79,
+   "enc_rtf": 0.156,
+   "n_chunks": 11,
+   "chunk_med_s": 0.644
+  },
+  "c2.0_l4.0_r2.4": {
+   "wer": 0.0427,
+   "cer": 0.01,
+   "enc_s": 12.72,
+   "enc_rtf": 0.293,
+   "n_chunks": 22,
+   "chunk_med_s": 0.595
+  }
+ },
+ "chunked_masked_R16_libri": {
+  "c4.0_l4.0_r1.6": {
+   "test-clean": {
+    "wer": 0.0456,
+    "cer": 0.0264,
+    "enc_rtf": 0.143
+   },
+   "test-other": {
+    "wer": 0.0461,
+    "cer": 0.0243,
+    "enc_rtf": 0.14
+   }
+  },
+  "c2.0_l8.0_r1.6": {
+   "test-clean": {
+    "wer": 0.0324,
+    "cer": 0.0164,
+    "enc_rtf": 0.265
+   },
+   "test-other": {
+    "wer": 0.0478,
+    "cer": 0.0243,
+    "enc_rtf": 0.285
+   }
+  }
+ },
+ "causal_conv_pad_result": "rejected: depthwise pad [8,0]+subsampling causal -> encoder cos 0.34-0.44 vs base, empty transcript (OOD)"
+}
