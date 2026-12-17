@@ -27,6 +27,42 @@ What it does
    all-False mask is bit-exact with the original encoder
    (:func:`single_shot_encode`, verified against ``encoder.int8.onnx``).
 
+   **Graph-level bit-exact optimizations (``graph_opts``, default
+   :data:`DEFAULT_GRAPH_OPTS` = ``("linpos_cache", "dw_exact", "nomask")``).**
+   The default session keeps the exact same numerical outputs (SHA-256
+   identical on every output) while removing three graph hotspots:
+
+   * ``linpos_cache`` — the per-layer relative-position projection
+     (``/pos_enc`` slice + DQL + 24x ``MatMulInteger`` + Cast + Mul) depends
+     only on ``T_total``, not on audio/state.  The 24 outputs become graph
+     inputs ``linear_pos_k [1, 2*T_total-1, 1024]`` supplied from a
+     :class:`LinPosCache` (computed once per ``T_total`` by a tiny prefix ORT
+     session and cached: pinned ramp/steady values + a 2-entry LRU for tail
+     chunks).  Graph becomes **101 inputs / 74 outputs** and drops ~65 MB of
+     weights (pos buffer + 24 projection matrices).
+   * ``dw_exact`` — each layer's depthwise int8 ``ConvInteger(group=1024,
+     kernel=9)`` (slow generic path) is rewritten as a float ``Conv`` on the
+     dequantized-quantized integer values with integer-float weights, followed
+     by the same scale/bias float ops.  All products/sums are exact integers
+     ``< 2**24`` in float32, so outputs are bit-identical.
+   * ``nomask`` — removes the self-attention mask ``Where``/``Where_1`` and
+     ``Cast_1``/``Cast_2`` nodes (identity when ``attn_mask`` is all-False,
+     which holds for ``chunk_full`` with ``L >= W`` and
+     ``hide_lookahead_keys=False``, i.e. U24/U16).  The session records its
+     options in ``_frost_graph_opts``; :class:`StatefulParakeetEncoder`
+     rejects configurations whose mask could be non-trivial (sliding,
+     ``hide_lookahead_keys=True``, or unbounded cache with a finite ``L``) —
+     rebuild the session with ``graph_opts=("linpos_cache", "dw_exact")``
+     (or ``graph_opts=None`` for the unoptimized reference graph) in that
+     case.  ``single_shot_encode`` feeds the cached projection for
+     ``T_total = T_new``.
+
+   Pass ``graph_opts=None`` / ``False`` / ``()`` to any of
+   :func:`build_patched_model`, :func:`build_patched_encoder_bytes`,
+   :func:`build_encoder_session` or
+   :meth:`StatefulParakeetSession.from_pretrained` to get the plain
+   77-input / 74-output reference graph.
+
 2. **Streaming schedule** (:class:`StatefulParakeetEncoder`).  Each graph call
    feeds ``Q`` core frames plus up to ``A`` lookahead frames (``8*(Q+A)`` mel
    frames, with the previous 8 raw-mel frames prepended as cache and
@@ -119,10 +155,13 @@ from __future__ import annotations
 
 import abc
 import gc
+import hashlib
 import math
 import os
+import threading
 import time
 import warnings
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional, Sequence, Union
@@ -190,6 +229,55 @@ def resolve_model_paths(model_dir: Union[str, Path, None] = None, *,
 DEFAULT_LEFT_WINDOW = 128   # L: verified attention left window for chunk_full (docs/STATEFUL_FIX_REPORT.md)
 DEFAULT_CACHE_WINDOW = 128  # W: verified bounded KV-cache slice (last W frames kept as past)
 MIN_SAFE_LOOKAHEAD = 20     # A < 20 (e.g. U16's A=16) collapses on long clips; A=24 (U24) is verified
+
+# Bit-exact graph-level optimizations (docs/GRAPH_OPTIMIZATION_REPORT.md, docs/GRAPH_OPT_INTEGRATION_REPORT.md).
+#   linpos_cache : cache the 24 per-layer relative-position projections per T_total (24 extra graph inputs)
+#   dw_exact     : depthwise int8 ConvInteger -> exact integer-semantics float Conv (same outputs)
+#   nomask       : drop self-attention mask Where/Cast nodes (identity when attn_mask is all-False)
+# Bounded-KV-output graph rewriting was prototyped and rejected (bit-exact but ~10-14 ms/chunk slower).
+DEFAULT_GRAPH_OPTS = ("linpos_cache", "dw_exact", "nomask")
+_GRAPH_OPT_ALIASES = {
+    "linpos": "linpos_cache", "linpos_cache": "linpos_cache", "linear_pos": "linpos_cache",
+    "dw": "dw_exact", "dw_exact": "dw_exact", "dw_exact_intconv": "dw_exact", "dw:exact_intconv": "dw_exact",
+    "nomask": "nomask", "no_mask": "nomask",
+}
+LINPOS_MAX_T_TOTAL = 5000   # matches the 9999-row relative-position buffer (start 5000-T, end 4999+T)
+LINPOS_DEFAULT_TAIL_LRU = 2
+
+
+def _normalize_graph_opts(graph_opts) -> tuple:
+    """Canonicalize ``graph_opts`` into a tuple of known option names.
+
+    ``None`` / ``False`` / ``()`` / ``"none"`` / ``"baseline"`` -> ``()`` (reference graph).
+    ``True`` / ``"default"`` / ``"all"`` / ``"exact"`` -> :data:`DEFAULT_GRAPH_OPTS`.
+    A single name or ``+``/``,``-separated string, or an iterable of names.
+    """
+    if graph_opts is None or graph_opts is False:
+        return ()
+    if graph_opts is True:
+        return tuple(DEFAULT_GRAPH_OPTS)
+    if isinstance(graph_opts, str):
+        s = graph_opts.strip().lower()
+        if s in ("", "none", "off", "baseline", "reference", "0", "false"):
+            return ()
+        if s in ("default", "all", "exact", "true", "1"):
+            return tuple(DEFAULT_GRAPH_OPTS)
+        parts = [p.strip() for p in s.replace(",", "+").split("+") if p.strip()]
+    else:
+        try:
+            parts = [str(p).strip().lower() for p in graph_opts]
+        except TypeError as e:
+            raise ValueError(f"invalid graph_opts {graph_opts!r}") from e
+    out = []
+    for p in parts:
+        if p in ("", "none", "off"):
+            continue
+        if p not in _GRAPH_OPT_ALIASES:
+            raise ValueError(f"unknown graph option {p!r}; choose from {sorted(set(_GRAPH_OPT_ALIASES.values()))}")
+        c = _GRAPH_OPT_ALIASES[p]
+        if c not in out:
+            out.append(c)
+    return tuple(out)
 
 # Collapse-detector thresholds (docs/STATEFUL_HARDEN_REPORT.md: Z_K2 + finish belt)
 GATE_RAW_MEL_MAX = -12.0    # speech-active chunk iff core raw-mel max > this (dB log-mel)
@@ -267,8 +355,415 @@ def _init_i64(g, name: str, vals) -> None:
     g.initializer.append(numpy_helper.from_array(np.array(vals, dtype=np.int64), name))
 
 
+# ---------------------------------------------------------------------------
+# Graph-level bit-exact optimizations (linpos_cache / dw_exact / nomask)
+# ---------------------------------------------------------------------------
+def _node_by_name(g, name: str):
+    hits = [n for n in g.node if n.name == name]
+    assert len(hits) == 1, (name, len(hits))
+    return hits[0]
+
+
+def _by_output(g) -> dict:
+    d = {}
+    for n in g.node:
+        for o in n.output:
+            if o:
+                d[o] = n
+    return d
+
+
+def _consumer(g, tensor: str, op_type: Optional[str] = None):
+    hits = [n for n in g.node if tensor in n.input]
+    assert len(hits) == 1, (tensor, [(n.name, n.op_type) for n in hits])
+    if op_type is not None:
+        assert hits[0].op_type == op_type, (tensor, hits[0].name, hits[0].op_type)
+    return hits[0]
+
+
+def _get_init(g, name: str) -> np.ndarray:
+    from onnx import numpy_helper
+
+    for t in g.initializer:
+        if t.name == name:
+            return numpy_helper.to_array(t)
+    raise KeyError(name)
+
+
+def _remove_nodes(g, names) -> None:
+    names = set(names)
+    keep = [n for n in g.node if n.name not in names]
+    del g.node[:]
+    g.node.extend(keep)
+
+
+def _topo_sort(model) -> None:
+    """Deterministic topological order of graph nodes (stable on original indices)."""
+    import heapq
+
+    g = model.graph
+    nodes = list(g.node)
+    prod = {}
+    for i, n in enumerate(nodes):
+        for o in n.output:
+            if o:
+                prod[o] = i
+    indeg = [0] * len(nodes)
+    children: list[list[int]] = [[] for _ in nodes]
+    for i, n in enumerate(nodes):
+        deps = set()
+        for x in n.input:
+            if x and x in prod and prod[x] != i:
+                deps.add(prod[x])
+        indeg[i] = len(deps)
+        for d in deps:
+            children[d].append(i)
+    h = [i for i in range(len(nodes)) if indeg[i] == 0]
+    heapq.heapify(h)
+    order = []
+    while h:
+        i = heapq.heappop(h)
+        order.append(i)
+        for j in children[i]:
+            indeg[j] -= 1
+            if indeg[j] == 0:
+                heapq.heappush(h, j)
+    assert len(order) == len(nodes), f"cycle in patched graph ({len(order)}/{len(nodes)} nodes sorted)"
+    new_nodes = [nodes[i] for i in order]
+    del g.node[:]
+    g.node.extend(new_nodes)
+
+
+def _prune_dead(model) -> None:
+    """Keep only nodes/initializers/value_info reachable from the graph outputs, then topo-sort."""
+    g = model.graph
+    prod = _by_output(g)
+    visited = set()
+    stack = [o.name for o in g.output]
+    while stack:
+        t = stack.pop()
+        n = prod.get(t)
+        if n is None or id(n) in visited:
+            continue
+        visited.add(id(n))
+        for x in n.input:
+            if x:
+                stack.append(x)
+    keep_nodes = [n for n in g.node if id(n) in visited]
+    used = set()
+    for n in keep_nodes:
+        for x in n.input:
+            if x:
+                used.add(x)
+    keep_inits = [t for t in g.initializer if t.name in used]
+    keep_vi = [v for v in g.value_info if v.name in used]
+    del g.node[:]
+    g.node.extend(keep_nodes)
+    del g.initializer[:]
+    g.initializer.extend(keep_inits)
+    del g.value_info[:]
+    g.value_info.extend(keep_vi)
+    _topo_sort(model)
+
+
+def _extract_linpos_params(model):
+    """Extract the relative-position buffer + 24 per-layer linear_pos weights/scales/zero-points.
+
+    Must be called on the patched model *before* the linear_pos chains are pruned.
+    Returns ``(buf, params)`` where ``buf`` is the [1, 9999, 1024] float32 pos buffer and
+    ``params[k] = {"W": uint8 [1024,1024], "wzp": uint8 scalar, "wscale": float32 scalar}``.
+    """
+    from onnx import numpy_helper
+
+    g = model.graph
+    inits = {t.name: t for t in g.initializer}
+    buf = None
+    for n in g.node:
+        if n.op_type == "Constant" and list(n.output) == ["onnx::Slice_1244"]:
+            for a in n.attribute:
+                if a.name == "value":
+                    buf = np.ascontiguousarray(numpy_helper.to_array(a.t))
+            break
+    assert buf is not None and buf.shape == (1, 9999, 1024), None if buf is None else buf.shape
+    params = []
+    for k in range(NL):
+        p = f"/layers.{k}/self_attn/linear_pos/"
+        mm = _node_by_name(g, p + "MatMul_quant")
+        assert mm.op_type == "MatMulInteger" and mm.input[0] == "/pos_enc/Slice_output_0_quantized", (k, mm.op_type)
+        sm = _node_by_name(g, p + "MatMul_quant_scales_mul")
+        assert sm.op_type == "Mul" and sm.input[0] == "/pos_enc/Slice_output_0_scale", (k, sm.op_type)
+        params.append({
+            "W": np.ascontiguousarray(numpy_helper.to_array(inits[mm.input[1]])),
+            "wzp": np.ascontiguousarray(numpy_helper.to_array(inits[mm.input[3]])),
+            "wscale": np.ascontiguousarray(numpy_helper.to_array(inits[sm.input[1]])),
+        })
+    return buf, params
+
+
+def _apply_linpos_cache(model) -> None:
+    """Replace the per-layer linear_pos projection by 24 graph inputs ``linear_pos_k`` [1, T_rel, 1024]."""
+    from onnx import TensorProto, helper
+
+    g = model.graph
+    for k in range(NL):
+        g.input.append(helper.make_tensor_value_info(f"linear_pos_{k}", TensorProto.FLOAT, [1, "T_rel", 1024]))
+        p = f"/layers.{k}/self_attn/"
+        src = p + "linear_pos/MatMul_output_0"
+        n_rew = 0
+        for n in g.node:
+            for i, x in enumerate(n.input):
+                if x == src:
+                    n.input[i] = f"linear_pos_{k}"
+                    n_rew += 1
+        assert n_rew >= 1, (k, n_rew)
+        if k == 0:
+            # only layer 0's Shape_1 reads the pos_enc slice shape; layers 1..23 reuse these shape tensors
+            sh1 = _node_by_name(g, p + "Shape_1")
+            assert sh1.op_type == "Shape" and list(sh1.input) == ["/pos_enc/Slice_output_0"], (k, sh1.op_type, list(sh1.input))
+            sh1.input[0] = "linear_pos_0"
+
+
+def _apply_nomask(model) -> None:
+    """Remove self-attn mask Where/Where_1/Cast_1/Cast_2 (exact identity when attn_mask is all-False)."""
+    g = model.graph
+    rm = []
+    for k in range(NL):
+        p = f"/layers.{k}/self_attn/"
+        wh = _node_by_name(g, p + "Where")
+        wh1 = _node_by_name(g, p + "Where_1")
+        c1 = _node_by_name(g, p + "Cast_1")
+        c2 = _node_by_name(g, p + "Cast_2")
+        assert wh.op_type == "Where" and wh1.op_type == "Where", (k, wh.op_type, wh1.op_type)
+        assert list(wh.input) == [c1.output[0], wh.input[1], wh.input[2]] and list(wh1.input) == [c2.output[0], wh1.input[1], wh1.input[2]]
+        assert list(c1.input) == ["attn_mask"] and list(c2.input) == ["attn_mask"], (k, list(c1.input), list(c2.input))
+        soft = _consumer(g, wh.output[0])
+        assert soft.op_type == "Softmax" and list(soft.input) == [wh.output[0]], (k, soft.op_type, list(soft.input))
+        soft.input[0] = wh.input[2]   # Div output
+        mm2 = _node_by_name(g, p + "MatMul_2")
+        assert mm2.input[0] == wh1.output[0], (k, list(mm2.input))
+        mm2.input[0] = wh1.input[2]   # Softmax output
+        rm += [wh.name, wh1.name, c1.name, c2.name]
+    _remove_nodes(g, rm)
+
+
+def _apply_dw_exact(model) -> None:
+    """Rewrite depthwise int8 ConvInteger (group=1024, kernel=9) as an exact integer-semantics float Conv.
+
+    Keeps Pad + DynamicQuantizeLinear; computes ``x_adj = Cast(x_q)-Cast(zp)`` in float32 and runs a
+    float ``Conv`` with integer-float weights ``w_q - w_zp``; every product/sum is an exact integer
+    ``< 2**24`` in float32, then the original ``scale_x*scale_w`` Mul and bias Add are applied unchanged
+    -> bit-identical outputs, but ~16-22x faster than ORT's generic grouped ConvInteger path.
+    """
+    from onnx import TensorProto, helper, numpy_helper
+
+    g = model.graph
+    bo = _by_output(g)
+    rm = []
+    add = []
+    for k in range(NL):
+        p = f"/layers.{k}/conv/depthwise_conv/"
+        ci = _node_by_name(g, p + "Conv_quant")
+        assert ci.op_type == "ConvInteger", (k, ci.op_type)
+        dql = bo[ci.input[0]]
+        pad = bo[dql.input[0]]
+        assert dql.op_type == "DynamicQuantizeLinear" and pad.op_type == "Pad", (k, pad.op_type, dql.op_type)
+        xq, xscale, xzp = dql.output
+        cast = _consumer(g, ci.output[0], "Cast")
+        out_mul = _consumer(g, cast.output[0], "Mul")
+        smul = bo[out_mul.input[1]]
+        assert smul.op_type == "Mul", (k, smul.op_type)
+        bias_add = _consumer(g, out_mul.output[0], "Add")
+        assert bias_add.output[0] == p + "Conv_output_0", (k, list(bias_add.output))
+        bias_reshape = bo[bias_add.input[1]]
+        assert bias_reshape.op_type == "Reshape", (k, bias_reshape.op_type)
+        conv_in = pad.input[0]
+        assert conv_in == f"convsub/conv_in_{k}", (k, conv_in)
+        w = np.asarray(_get_init(g, ci.input[1]))
+        wzp = np.asarray(_get_init(g, ci.input[3]))
+        wscale = np.asarray(_get_init(g, smul.input[1]))
+        bias = np.asarray(_get_init(g, bias_reshape.input[0]))
+        w_adj = (w.astype(np.float32) - float(wzp)).astype(np.float32)
+        bias3 = bias.astype(np.float32).reshape(1, 1024, 1)   # same broadcast shape as original Reshape bias
+        w_name = f"gopt/dw/{k}/w_adj"
+        b_name = f"gopt/dw/{k}/bias"
+        g.initializer.append(numpy_helper.from_array(w_adj, w_name))
+        g.initializer.append(numpy_helper.from_array(bias3, b_name))
+        add.append(helper.make_node("Cast", [xq], [f"gopt/dw/{k}/xq_f"], to=TensorProto.FLOAT, name=f"gopt/dw/{k}/cast_xq"))
+        add.append(helper.make_node("Cast", [xzp], [f"gopt/dw/{k}/zp_f"], to=TensorProto.FLOAT, name=f"gopt/dw/{k}/cast_zp"))
+        add.append(helper.make_node("Sub", [f"gopt/dw/{k}/xq_f", f"gopt/dw/{k}/zp_f"], [f"gopt/dw/{k}/x_adj"], name=f"gopt/dw/{k}/sub_zp"))
+        add.append(helper.make_node("Conv", [f"gopt/dw/{k}/x_adj", w_name], [f"gopt/dw/{k}/acc"],
+                                    name=f"gopt/dw/{k}/conv_exact", group=1024, kernel_shape=[9], pads=[0, 0], strides=[1], dilations=[1]))
+        add.append(helper.make_node("Mul", [f"gopt/dw/{k}/acc", smul.output[0]], [f"gopt/dw/{k}/scaled"], name=f"gopt/dw/{k}/mul_scale"))
+        add.append(helper.make_node("Add", [f"gopt/dw/{k}/scaled", b_name], [p + "Conv_output_0"], name=f"gopt/dw/{k}/add_bias"))
+        rm += [ci.name, cast.name, out_mul.name, bias_add.name]
+    _remove_nodes(g, rm)
+    g.node.extend(add)
+
+
+def _build_linpos_prefix_model(buf: np.ndarray, params: Sequence[dict]):
+    """Tiny ONNX graph computing the 24 cached ``linear_pos_k`` tensors for a given ``T_total``."""
+    from onnx import TensorProto, helper, numpy_helper
+
+    nodes = []
+    inits = [numpy_helper.from_array(np.asarray(buf, dtype=np.float32), "pos_buffer"),
+             numpy_helper.from_array(np.array([0], dtype=np.int64), "axes0"),
+             numpy_helper.from_array(np.array([1], dtype=np.int64), "axes1"),
+             numpy_helper.from_array(np.array([1], dtype=np.int64), "steps1")]
+    nodes.append(helper.make_node("Constant", [], ["c5000"], value=numpy_helper.from_array(np.array(5000, dtype=np.int64), "c5000_v"), name="c5000"))
+    # Same arithmetic as the original /pos_enc chain: start = 5000 - T_total; end = (5000 + T_total) - 1
+    nodes.append(helper.make_node("Sub", ["c5000", "T_total"], ["starts"], name="pos_starts"))
+    nodes.append(helper.make_node("Add", ["c5000", "T_total"], ["add5000"], name="pos_add"))
+    nodes.append(helper.make_node("Constant", [], ["c1"], value=numpy_helper.from_array(np.array(1, dtype=np.int64), "c1_v"), name="c1"))
+    nodes.append(helper.make_node("Sub", ["add5000", "c1"], ["ends"], name="pos_ends"))
+    nodes.append(helper.make_node("Unsqueeze", ["starts", "axes0"], ["su"], name="pos_su"))
+    nodes.append(helper.make_node("Unsqueeze", ["ends", "axes0"], ["eu"], name="pos_eu"))
+    nodes.append(helper.make_node("Slice", ["pos_buffer", "su", "eu", "axes1", "steps1"], ["pos_slice"], name="pos_slice"))
+    nodes.append(helper.make_node("DynamicQuantizeLinear", ["pos_slice"], ["pos_q", "pos_scale", "pos_zp"], name="pos_dql"))
+    outputs = []
+    for k, pr in enumerate(params):
+        W = numpy_helper.from_array(np.asarray(pr["W"], dtype=np.uint8), f"W_{k}")
+        wz = numpy_helper.from_array(np.asarray(pr["wzp"], dtype=np.uint8), f"wzp_{k}")
+        ws = numpy_helper.from_array(np.asarray(pr["wscale"], dtype=np.float32), f"wscale_{k}")
+        inits.extend([W, wz, ws])
+        nodes.append(helper.make_node("MatMulInteger", ["pos_q", f"W_{k}", "pos_zp", f"wzp_{k}"], [f"mm_{k}"], name=f"linpos_mm_{k}"))
+        nodes.append(helper.make_node("Cast", [f"mm_{k}"], [f"mmf_{k}"], to=TensorProto.FLOAT, name=f"linpos_cast_{k}"))
+        nodes.append(helper.make_node("Mul", ["pos_scale", f"wscale_{k}"], [f"sm_{k}"], name=f"linpos_sm_{k}"))
+        nodes.append(helper.make_node("Mul", [f"mmf_{k}", f"sm_{k}"], [f"linear_pos_{k}"], name=f"linpos_out_{k}"))
+        outputs.append(helper.make_tensor_value_info(f"linear_pos_{k}", TensorProto.FLOAT, [1, "T_rel", 1024]))
+    graph = helper.make_graph(nodes, "linpos_prefix",
+                              [helper.make_tensor_value_info("T_total", TensorProto.INT64, [])], outputs, initializer=inits)
+    m = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 17)])
+    m.ir_version = 8
+    return m
+
+
+class LinPosCache:
+    """Bounded per-``T_total`` cache of the 24 per-layer relative-position projections.
+
+    Built automatically by :func:`build_encoder_session` when the ``linpos_cache`` graph option is active.
+    A tiny prefix ORT session (pos buffer + 24 linear_pos weights, ~66 MB model) computes all 24
+    ``linear_pos_k [1, 2*T_total-1, 1024]`` tensors for a given ``T_total`` with the same op pattern as the
+    original graph (bit-identical).  Values depend only on ``T_total``, never on audio or streaming state.
+
+    Cache policy: "structured" ramp/steady values ``T_total = pin_base + k * pin_mod`` (default for
+    Q=16/A=24: ``40, 56, ..., 168``; set by :meth:`set_pin_policy` from the encoder's Q/A) are pinned
+    (9 entries, <= 183 MB; each entry is ``24 * (2*T_total-1) * 1024 * 4`` bytes, 32.9 MB at T=168) and tail
+    values go into a small LRU (``max_tail_entries=2``, <= 66 MB).  A cache miss runs the prefix session
+    (e.g. ~33 ms once at T=168, 8-16 ms at T=40) and the encoder attributes that time to the chunk's
+    ``enc_s``.  Thread-safe (one lock; concurrent sessions sharing a session share this cache).
+    """
+
+    def __init__(self, prefix_model, *, threads: int = 2, max_tail_entries: int = LINPOS_DEFAULT_TAIL_LRU,
+                 pin_base: Optional[int] = None, pin_mod: Optional[int] = None):
+        import onnxruntime as ort
+
+        so = ort.SessionOptions()
+        so.intra_op_num_threads = int(threads)
+        so.inter_op_num_threads = 1
+        so.enable_cpu_mem_arena = True
+        so.enable_mem_pattern = True
+        so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        so.log_severity_level = 3
+        self.sess = ort.InferenceSession(prefix_model, sess_options=so, providers=["CPUExecutionProvider"])
+        self.out_names = [o.name for o in self.sess.get_outputs()]
+        if len(self.out_names) != NL:
+            raise RuntimeError(f"linpos prefix session has {len(self.out_names)} outputs, expected {NL}")
+        self.threads = int(threads)
+        self.max_tail_entries = max(0, int(max_tail_entries))
+        self._lock = threading.RLock()
+        self.pinned: dict = {}
+        self.tail: "OrderedDict[int, list]" = OrderedDict()
+        self.pin_base: Optional[int] = None
+        self.pin_mod: Optional[int] = None
+        self.compute_count: dict = {}
+        self.compute_ms: dict = {}
+        self.evictions = 0
+        self.hits = 0
+        self.misses = 0
+        self.last_compute_s = 0.0
+        if pin_base is not None and pin_mod is not None:
+            self.set_pin_policy(pin_base, pin_mod)
+
+    def _matches_pin(self, T_total: int) -> bool:
+        return (self.pin_base is not None and self.pin_mod is not None and self.pin_mod > 0
+                and T_total >= self.pin_base and (T_total - self.pin_base) % self.pin_mod == 0)
+
+    def set_pin_policy(self, pin_base: Optional[int], pin_mod: Optional[int]) -> None:
+        """Set the pinned ramp/steady pattern ``T_total = pin_base + k*pin_mod`` (k >= 0)."""
+        pin_base = None if pin_base is None else int(pin_base)
+        pin_mod = None if pin_mod is None else int(pin_mod)
+        with self._lock:
+            if (pin_base, pin_mod) == (self.pin_base, self.pin_mod):
+                return
+            self.pin_base, self.pin_mod = pin_base, pin_mod
+            # discard pinned entries that no longer match the new policy (cheap to recompute if needed)
+            for T in list(self.pinned.keys()):
+                if not self._matches_pin(T):
+                    del self.pinned[T]
+
+    def get_with_timing(self, T_total: int):
+        """Return ``(list_of_24_float32_arrays, compute_seconds)``; ``compute_seconds`` is 0.0 on a cache hit."""
+        T_total = int(T_total)
+        if T_total < 1 or T_total > LINPOS_MAX_T_TOTAL:
+            raise ValueError(f"T_total={T_total} unsupported by the linear_pos cache "
+                             f"(supported range 1..{LINPOS_MAX_T_TOTAL}, the relative-position buffer extent)")
+        with self._lock:
+            self.last_compute_s = 0.0
+            arrs = self.pinned.get(T_total)
+            if arrs is not None:
+                self.hits += 1
+                return arrs, 0.0
+            arrs = self.tail.get(T_total)
+            if arrs is not None:
+                self.tail.move_to_end(T_total)
+                self.hits += 1
+                return arrs, 0.0
+            self.misses += 1
+            t0 = time.perf_counter()
+            outs = self.sess.run(self.out_names, {"T_total": np.array(T_total, dtype=np.int64)})
+            dt = time.perf_counter() - t0
+            self.last_compute_s = dt
+            self.compute_count[T_total] = self.compute_count.get(T_total, 0) + 1
+            self.compute_ms[T_total] = round(self.compute_ms.get(T_total, 0.0) + dt * 1000.0, 2)
+            arrs = [np.ascontiguousarray(o) for o in outs]
+            if self._matches_pin(T_total):
+                self.pinned[T_total] = arrs
+            else:
+                self.tail[T_total] = arrs
+                while len(self.tail) > self.max_tail_entries:
+                    self.tail.popitem(last=False)
+                    self.evictions += 1
+            return arrs, dt
+
+    def get(self, T_total: int):
+        """Return the cached list of 24 ``linear_pos_k`` arrays for ``T_total`` (computing on a miss)."""
+        return self.get_with_timing(T_total)[0]
+
+    def entries(self) -> int:
+        with self._lock:
+            return len(self.pinned) + len(self.tail)
+
+    def cache_bytes(self) -> int:
+        with self._lock:
+            tot = 0
+            for d in (self.pinned, self.tail):
+                for arrs in d.values():
+                    tot += sum(a.nbytes for a in arrs)
+            return tot
+
+    def stats(self) -> dict:
+        with self._lock:
+            return {"hits": self.hits, "misses": self.misses, "evictions": self.evictions,
+                    "pinned": sorted(self.pinned.keys()), "tail": list(self.tail.keys()),
+                    "entries": len(self.pinned) + len(self.tail),
+                    "cache_mb": round(self.cache_bytes() / 1e6, 1),
+                    "pin_base": self.pin_base, "pin_mod": self.pin_mod,
+                    "max_tail_entries": self.max_tail_entries}
+
+
 def build_patched_model(encoder_path: Union[str, Path, None] = None, *,
-                        lookahead_q: int = 16, verbose: bool = False, check: bool = True):
+                        lookahead_q: int = 16, verbose: bool = False, check: bool = True,
+                        graph_opts=DEFAULT_GRAPH_OPTS):
     """Apply the verified combined surgery in memory; return an ONNX ``ModelProto``.
 
     ``lookahead_q`` (Q) sets ``conv_state_next_k = Slice(conv_in_k, [Q : Q+4])``
@@ -276,6 +771,27 @@ def build_patched_model(encoder_path: Union[str, Path, None] = None, *,
     session built from these bytes must be driven with ``core_q == lookahead_q``
     (:class:`StatefulParakeetEncoder` checks the tag set by
     :func:`build_encoder_session`).
+
+    ``graph_opts`` selects the bit-exact graph-level optimizations (default
+    :data:`DEFAULT_GRAPH_OPTS` = ``("linpos_cache", "dw_exact", "nomask")``);
+    pass ``None``/``False``/``()`` for the plain 77-input / 74-output graph.
+    With ``linpos_cache`` the graph has 101 inputs (24 extra ``linear_pos_k``)
+    and needs a :class:`LinPosCache` (created automatically by
+    :func:`build_encoder_session`).
+    """
+    m, _extras = _build_patched_model_ex(encoder_path, lookahead_q=lookahead_q, verbose=verbose, check=check,
+                                         graph_opts=graph_opts)
+    return m
+
+
+def _build_patched_model_ex(encoder_path: Union[str, Path, None] = None, *,
+                            lookahead_q: int = 16, verbose: bool = False, check: bool = True,
+                            graph_opts=DEFAULT_GRAPH_OPTS):
+    """Internal: build the patched model and return ``(model, extras)``.
+
+    ``extras`` carries ``graph_opts`` (canonical tuple), ``lookahead_q`` and (when
+    ``linpos_cache`` is active) ``linpos_params = (pos_buffer, params)`` extracted
+    before the projection chains are pruned.
     """
     import onnx
     from onnx import TensorProto, helper, numpy_helper
@@ -284,6 +800,7 @@ def build_patched_model(encoder_path: Union[str, Path, None] = None, *,
     lookahead_q = int(lookahead_q)
     if lookahead_q < 1:
         raise ValueError("lookahead_q must be >= 1")
+    opts = _normalize_graph_opts(graph_opts)
     t0 = time.time()
     m = onnx.load(str(src), load_external_data=False)
     g = m.graph
@@ -442,52 +959,151 @@ def build_patched_model(encoder_path: Union[str, Path, None] = None, *,
     if verbose:
         print(f"[build] structural checks passed: inputs={len(g.input)} outputs={len(g.output)} stats={stats}", flush=True)
 
+    extras = {"graph_opts": opts, "linpos_params": None, "lookahead_q": lookahead_q}
+    if opts:
+        if "linpos_cache" in opts:
+            extras["linpos_params"] = _extract_linpos_params(m)
+        if "nomask" in opts:
+            _apply_nomask(m)
+        if "dw_exact" in opts:
+            _apply_dw_exact(m)
+        if "linpos_cache" in opts:
+            _apply_linpos_cache(m)
+        _prune_dead(m)
+        g = m.graph
+        exp_in = 77 + (NL if "linpos_cache" in opts else 0)
+        assert len(g.input) == exp_in, (len(g.input), exp_in)
+        assert len(g.output) == 74, len(g.output)
+        if verbose:
+            print(f"[build] graph_opts={opts}: inputs={len(g.input)} outputs={len(g.output)} nodes={len(g.node)}",
+                  flush=True)
     if check:
         t1 = time.time()
         onnx.checker.check_model(m)
         if verbose:
             print(f"[build] onnx.checker OK in {time.time() - t1:.1f}s", flush=True)
-    return m
-def _cache_file(cache_dir: Union[str, Path], lookahead_q: int, src: Path) -> Path:
+    return m, extras
+
+
+def _cache_file(cache_dir: Union[str, Path], lookahead_q: int, src: Path, graph_opts: Sequence[str] = ()) -> Path:
     st = src.stat()
-    return Path(cache_dir) / f"stateful_encoder_la{int(lookahead_q)}_src{st.st_size}_{st.st_mtime_ns}.onnx"
+    tag = ("g" + hashlib.sha1("+".join(graph_opts).encode("utf-8")).hexdigest()[:10]) if graph_opts else "base"
+    return Path(cache_dir) / f"stateful_encoder_la{int(lookahead_q)}_{tag}_src{st.st_size}_{st.st_mtime_ns}.onnx"
 
 
-def build_patched_encoder_bytes(encoder_path: Union[str, Path, None] = None, *,
-                                lookahead_q: int = 16, cache_dir: Union[str, Path, None] = None,
-                                verbose: bool = False, check: bool = True) -> bytes:
-    """Build the patched encoder in memory and return serialized ONNX bytes.
+def _save_linpos_params(path: Union[str, Path], buf: np.ndarray, params: Sequence[dict]) -> None:
+    d = {"pos_buffer": np.asarray(buf), "n_layers": np.array(len(params), dtype=np.int64)}
+    for k, pr in enumerate(params):
+        d[f"W_{k}"] = np.asarray(pr["W"])
+        d[f"wzp_{k}"] = np.asarray(pr["wzp"])
+        d[f"wscale_{k}"] = np.asarray(pr["wscale"])
+    path = Path(path)
+    tmp = path.with_name(path.name + f".tmp{os.getpid()}.npz")
+    np.savez(str(tmp), **d)
+    os.replace(tmp, path)
 
-    Disk-safe by default: the ~650 MB byte string lives only in RAM and is
-    deleted by the caller after ORT session creation.  If ``cache_dir`` is
-    given, the bytes are cached there (atomically, keyed by lookahead_q and
-    source stat) and reused on later calls.
-    """
+
+def _load_linpos_params(path: Union[str, Path]):
+    with np.load(str(path), allow_pickle=False) as z:
+        buf = np.ascontiguousarray(z["pos_buffer"])
+        n = int(z["n_layers"])
+        params = [{"W": np.ascontiguousarray(z[f"W_{k}"]), "wzp": np.ascontiguousarray(z[f"wzp_{k}"]),
+                   "wscale": np.ascontiguousarray(z[f"wscale_{k}"])} for k in range(n)]
+    return buf, params
+
+
+def _extract_linpos_params_from_file(src: Path):
+    import onnx
+
+    m = onnx.load(str(src), load_external_data=False)
+    try:
+        return _extract_linpos_params(m)
+    finally:
+        del m
+        gc.collect()
+
+
+def _build_patched_encoder_bundle(encoder_path: Union[str, Path, None] = None, *,
+                                  lookahead_q: int = 16, cache_dir: Union[str, Path, None] = None,
+                                  verbose: bool = False, check: bool = True,
+                                  graph_opts=DEFAULT_GRAPH_OPTS):
+    """Build (or load from cache) patched encoder bytes and return ``(bytes, extras)``."""
     paths = resolve_model_paths()
     src = Path(encoder_path) if encoder_path is not None else paths.encoder
     if not src.exists():
         raise FileNotFoundError(f"encoder model not found: {src}")
+    opts = _normalize_graph_opts(graph_opts)
+    lookahead_q = int(lookahead_q)
     cpath = None
+    ppath = None
     if cache_dir is not None:
-        cpath = _cache_file(cache_dir, lookahead_q, src)
+        cpath = _cache_file(cache_dir, lookahead_q, src, opts)
+        ppath = cpath.with_suffix(".linpos.npz")
         if cpath.exists() and cpath.stat().st_size > 10_000_000:
+            b = cpath.read_bytes()
+            extras = {"graph_opts": opts, "linpos_params": None, "lookahead_q": lookahead_q}
+            if "linpos_cache" in opts:
+                if ppath.exists() and ppath.stat().st_size > 1_000_000:
+                    extras["linpos_params"] = _load_linpos_params(ppath)
+                else:
+                    extras["linpos_params"] = _extract_linpos_params_from_file(src)
             if verbose:
-                print(f"[build] using cached patched encoder {cpath} ({cpath.stat().st_size / 1e6:.1f} MB)", flush=True)
-            return cpath.read_bytes()
+                print(f"[build] using cached patched encoder {cpath} ({cpath.stat().st_size / 1e6:.1f} MB, "
+                      f"graph_opts={opts})", flush=True)
+            return b, extras
     t0 = time.time()
-    m = build_patched_model(src, lookahead_q=lookahead_q, verbose=verbose, check=check)
+    # NOTE: check the serialized bytes *after* releasing the ModelProto: checking the proto makes onnx
+    # serialize a second ~590 MB copy internally, which pushed startup peak working set to ~2.75 GB.
+    m, extras = _build_patched_model_ex(src, lookahead_q=lookahead_q, verbose=verbose, check=False, graph_opts=opts)
     b = m.SerializeToString()
     del m
     gc.collect()
     if verbose:
         print(f"[build] serialized {len(b) / 1e6:.1f} MB in-memory bytes, total {time.time() - t0:.1f}s", flush=True)
+    if check:
+        import onnx
+
+        t1 = time.time()
+        onnx.checker.check_model(b)
+        if verbose:
+            print(f"[build] onnx.checker OK in {time.time() - t1:.1f}s", flush=True)
     if cpath is not None:
         cpath.parent.mkdir(parents=True, exist_ok=True)
         tmp = cpath.with_name(cpath.name + f".tmp{os.getpid()}")
         tmp.write_bytes(b)
         os.replace(tmp, cpath)
+        if extras.get("linpos_params") is not None:
+            try:
+                _save_linpos_params(ppath, *extras["linpos_params"])
+            except Exception as e:  # noqa: BLE001 - companion cache is an optimization only
+                if verbose:
+                    print(f"[build] warning: could not cache linpos params: {e}", flush=True)
         if verbose:
             print(f"[build] cached patched encoder -> {cpath}", flush=True)
+    return b, extras
+
+
+def build_patched_encoder_bytes(encoder_path: Union[str, Path, None] = None, *,
+                                lookahead_q: int = 16, cache_dir: Union[str, Path, None] = None,
+                                verbose: bool = False, check: bool = True,
+                                graph_opts=DEFAULT_GRAPH_OPTS) -> bytes:
+    """Build the patched encoder in memory and return serialized ONNX bytes.
+
+    Disk-safe by default: the ~590-650 MB byte string lives only in RAM and is
+    deleted by the caller after ORT session creation.  If ``cache_dir`` is
+    given, the bytes are cached there (atomically, keyed by lookahead_q, source
+    stat and ``graph_opts``) and reused on later calls; for ``linpos_cache`` a
+    companion ``*.linpos.npz`` (66 MB: pos buffer + 24 projection matrices) is
+    cached alongside so a cache hit does not need to rebuild the model.
+
+    ``graph_opts`` defaults to :data:`DEFAULT_GRAPH_OPTS`; pass ``None`` /
+    ``False`` / ``()`` for the plain reference graph.  NOTE: bytes built with
+    ``linpos_cache`` need a :class:`LinPosCache`; use :func:`build_encoder_session`
+    (which creates and attaches one) rather than :func:`create_ort_session`
+    directly on these bytes.
+    """
+    b, _extras = _build_patched_encoder_bundle(encoder_path, lookahead_q=lookahead_q, cache_dir=cache_dir,
+                                               verbose=verbose, check=check, graph_opts=graph_opts)
     return b
 
 
@@ -512,20 +1128,68 @@ def create_ort_session(model: Union[bytes, str, Path], *, threads: int = 2, aren
 def build_encoder_session(encoder_path: Union[str, Path, None] = None, *, lookahead_q: int = 16,
                           threads: int = 2, arena: bool = True,
                           cache_dir: Union[str, Path, None] = None, verbose: bool = False,
-                          check: bool = True):
+                          check: bool = True, graph_opts=DEFAULT_GRAPH_OPTS):
     """Build patched encoder bytes in memory and return the ORT session.
 
     The returned session carries ``_frost_core_q = lookahead_q`` so
-    :class:`StatefulParakeetEncoder` refuses a mismatched ``core_q``.
+    :class:`StatefulParakeetEncoder` refuses a mismatched ``core_q``,
+    ``_frost_graph_opts`` (canonical tuple of active graph options), and (when
+    ``linpos_cache`` is active) ``_frost_linpos_cache`` — a :class:`LinPosCache`
+    whose small prefix ORT session is built here from the extracted pos buffer
+    and 24 linear_pos weights.  The cache starts empty (lazy per-T_total
+    compute: ~33 ms once at T=168, 8-16 ms at T=40; first use is attributed to
+    the chunk's ``enc_s``) and pins the U24 ramp/steady values
+    ``{40, 56, ..., 168}`` plus a 2-entry LRU for tail values (~183-240 MB).
+
+    ``graph_opts`` defaults to :data:`DEFAULT_GRAPH_OPTS`; pass ``None`` /
+    ``False`` / ``()`` for the unoptimized 77-input reference graph (for
+    masked / sliding / unbounded-cache configurations, or for A/B reference).
+    An explicit RuntimeError is raised if the linear_pos prefix session cannot
+    be built (no silent fallback to the reference graph).
+
     One encoder session at a time is recommended on 8 GB machines.
     """
-    b = build_patched_encoder_bytes(encoder_path, lookahead_q=lookahead_q, cache_dir=cache_dir,
-                                    verbose=verbose, check=check)
+    opts = _normalize_graph_opts(graph_opts)
+    b, extras = _build_patched_encoder_bundle(encoder_path, lookahead_q=lookahead_q, cache_dir=cache_dir,
+                                              verbose=verbose, check=check, graph_opts=opts)
     sess = create_ort_session(b, threads=threads, arena=arena)
     del b
     gc.collect()
+    cache = None
+    if extras.get("linpos_params") is not None:
+        buf, params = extras["linpos_params"]
+        extras["linpos_params"] = None
+        try:
+            t0 = time.perf_counter()
+            try:
+                pm = _build_linpos_prefix_model(buf, params)
+                prefix_bytes = pm.SerializeToString()
+                del pm
+            except Exception as e:  # noqa: BLE001
+                raise RuntimeError(f"failed to build the linear_pos prefix model (graph_opts={opts}): {e}") from e
+            finally:
+                del buf, params
+                gc.collect()
+            try:
+                cache = LinPosCache(prefix_bytes, threads=threads, pin_base=int(lookahead_q) + 24,
+                                    pin_mod=int(lookahead_q))
+            except Exception as e:  # noqa: BLE001
+                raise RuntimeError(f"failed to create the linear_pos prefix ORT session (graph_opts={opts}): {e}") from e
+            finally:
+                del prefix_bytes
+                gc.collect()
+            if verbose:
+                print(f"[build] linpos prefix session ready in {time.perf_counter() - t0:.2f}s "
+                      f"(pinned T_total = {lookahead_q + 24} + k*{lookahead_q}, tail LRU {cache.max_tail_entries})", flush=True)
+        except Exception:
+            # do not leak the main session reference when prefix build fails
+            del sess
+            gc.collect()
+            raise
     try:
         sess._frost_core_q = int(lookahead_q)  # tag: conv_state_next slice is built for this Q
+        sess._frost_graph_opts = tuple(opts)
+        sess._frost_linpos_cache = cache
     except Exception:  # noqa: BLE001 - tagging is best effort only
         pass
     return sess
@@ -568,8 +1232,11 @@ def single_shot_encode(encoder_session, mel_norm: np.ndarray) -> np.ndarray:
     """
     in_names = [i.name for i in encoder_session.get_inputs()]
     out_names = [o.name for o in encoder_session.get_outputs()]
-    if len(in_names) != 77 or len(out_names) != 74:
-        raise ValueError("encoder_session is not the patched combined graph (expected 77 in / 74 out)")
+    use_linpos = "linear_pos_0" in in_names
+    expected_in = 77 + (NL if use_linpos else 0)
+    if len(in_names) != expected_in or len(out_names) != 74:
+        raise ValueError(f"encoder_session is not the patched combined graph "
+                         f"(expected {expected_in} in / 74 out, got {len(in_names)} / {len(out_names)})")
     mel = np.ascontiguousarray(mel_norm, dtype=np.float32)
     if mel.ndim != 2 or mel.shape[0] != N_MELS:
         raise ValueError(f"mel_norm must be [128, T], got {mel.shape}")
@@ -586,6 +1253,16 @@ def single_shot_encode(encoder_session, mel_norm: np.ndarray) -> np.ndarray:
         feeds[f"conv_state_{k}"] = np.zeros((1, ENC_DIM, 4), dtype=np.float32)
         feeds[f"past_key_{k}"] = np.zeros((1, 8, 128, 0), dtype=np.float32)
         feeds[f"past_value_{k}"] = np.zeros((1, 8, 0, 128), dtype=np.float32)
+    if use_linpos:
+        cache = getattr(encoder_session, "_frost_linpos_cache", None)
+        if cache is None:
+            raise RuntimeError(
+                "encoder_session was built with the linear_pos cache graph option but carries no LinPosCache; "
+                "build the session with build_encoder_session(...) (which attaches _frost_linpos_cache) or "
+                "rebuild with graph_opts=None for the 77-input reference graph")
+        lpo = cache.get(T_new)   # T_total = T_new (cache_len = 0)
+        for k in range(NL):
+            feeds[f"linear_pos_{k}"] = lpo[k]
     outs = encoder_session.run(None, feeds)
     d = dict(zip(out_names, outs))
     out = d["outputs"]
@@ -1076,7 +1753,7 @@ class ChunkResult:
     window_mel: int               # number of mel frames fed in this call
     audio_ready_s: float          # audio duration needed to have produced the window mel
     masked_frac: float            # fraction of attn_mask entries that are True (masked)
-    enc_s: float                  # encoder ORT run time (seconds)
+    enc_s: float                  # encoder ORT run time (seconds, incl. linear_pos cache-miss compute)
     dec_s: float = 0.0            # TDT joiner/decoder time for this chunk's core frames
     tokens: list = field(default_factory=list)  # list[TokenEvent] emitted by this chunk
     emitted_before: int = 0       # absolute core encoder frames emitted before this chunk
@@ -1230,6 +1907,16 @@ class StatefulParakeetEncoder:
 
     ``lookahead < 20`` (legacy U16 A=16) is unreliable on long clips and emits
     a :class:`UserWarning`.
+
+    Graph options: sessions built by :func:`build_encoder_session` default to
+    the bit-exact optimized graph (:data:`DEFAULT_GRAPH_OPTS`): 101 inputs
+    (24 cached ``linear_pos_k`` fed from ``session._frost_linpos_cache``) or
+    77 for the reference graph.  Cache-miss compute for a new ``T_total`` is
+    included in ``ChunkResult.enc_s`` (and accumulated in
+    ``linpos_prefix_s``); cache hits cost only the feed-dict entries.  The
+    ``nomask`` graph option is rejected (``ValueError``) for configurations
+    whose attention mask can be non-trivial (``sliding``,
+    ``hide_lookahead_keys=True``, or unbounded KV cache with a finite ``L``).
     """
 
     def __init__(self, session, *, core_q: int = 16, lookahead: int = 24,
@@ -1239,9 +1926,23 @@ class StatefulParakeetEncoder:
         self.session = session
         self.in_names = [i.name for i in session.get_inputs()]
         self.out_names = [o.name for o in session.get_outputs()]
-        if len(self.in_names) != 77 or len(self.out_names) != 74:
+        self.use_linpos = "linear_pos_0" in self.in_names
+        expected_in = 77 + (NL if self.use_linpos else 0)
+        if len(self.in_names) != expected_in or len(self.out_names) != 74:
             raise ValueError(f"session is not the patched combined encoder graph (got {len(self.in_names)} in / "
-                             f"{len(self.out_names)} out, expected 77 / 74)")
+                             f"{len(self.out_names)} out, expected {expected_in} / 74)")
+        if self.use_linpos and any(f"linear_pos_{k}" not in self.in_names for k in range(NL)):
+            raise ValueError("encoder session is missing one or more linear_pos_k inputs")
+        self.graph_opts = tuple(getattr(session, "_frost_graph_opts", ()) or ())
+        self.linpos_cache = None
+        if self.use_linpos:
+            cache = getattr(session, "_frost_linpos_cache", None)
+            if cache is None or not hasattr(cache, "get_with_timing"):
+                raise RuntimeError(
+                    "encoder session was built with the linear_pos cache graph option but carries no LinPosCache; "
+                    "build it with build_encoder_session(...) (which creates and attaches _frost_linpos_cache) or "
+                    "rebuild with graph_opts=('dw_exact','nomask') / graph_opts=None")
+            self.linpos_cache = cache
         built_q = getattr(session, "_frost_core_q", None)
         if built_q is not None and int(built_q) != int(core_q):
             raise ValueError(f"encoder session was built for lookahead_q/core_q={built_q}; "
@@ -1266,6 +1967,23 @@ class StatefulParakeetEncoder:
         self.cache_window = cache_window   # effective W: max KV frames kept as past (None = unbounded)
         self.mask_mode = mask_mode
         self.hide_lookahead_keys = bool(hide_lookahead_keys)
+        if "nomask" in self.graph_opts:
+            # The nomask graph ignores attn_mask (mask Where/Cast removed): only exact when the mask is all-False
+            # for every chunk -> chunk_full, no hidden lookahead keys, and either L unlimited or effective W <= L.
+            mask_always_false = ((not self.hide_lookahead_keys) and self.mask_mode == "chunk_full" and (
+                self.left_cache is None or self.left_cache < 0 or
+                (self.cache_window is not None and self.cache_window <= self.left_cache)))
+            if not mask_always_false:
+                raise ValueError(
+                    "encoder session was built with the 'nomask' graph option (self-attention mask Where/Cast "
+                    "removed), which is only valid when attn_mask is all-False for every chunk (chunk_full, "
+                    "hide_lookahead_keys=False, and L unlimited or L >= W); got "
+                    f"mask_mode={self.mask_mode!r}, hide_lookahead_keys={self.hide_lookahead_keys}, "
+                    f"left_cache={self.left_cache}, cache_window={self.cache_window}. Rebuild the session with "
+                    "graph_opts=('linpos_cache','dw_exact') (or graph_opts=None for the reference graph).")
+        if self.linpos_cache is not None and hasattr(self.linpos_cache, "set_pin_policy"):
+            # pin the ramp/steady T_total values for this encoder's core_q + lookahead
+            self.linpos_cache.set_pin_policy(self.core_q + self.lookahead, self.core_q)
         self.reset()
 
     @property
@@ -1286,6 +2004,7 @@ class StatefulParakeetEncoder:
         self.n_chunks = 0
         self._cache8 = np.zeros((N_MELS, 8), dtype=np.float32)  # last 8 raw-mel frames before pos_core
         self._finished = False
+        self.linpos_prefix_s = 0.0                              # cumulative linear_pos cache-miss compute time (s)
 
     @property
     def cache8(self) -> np.ndarray:
@@ -1394,9 +2113,17 @@ class StatefulParakeetEncoder:
         feeds.update(self._conv_state)
         feeds.update(self._past_key)
         feeds.update(self._past_value)
+        prefix_s = 0.0
+        if self.linpos_cache is not None:
+            # bit-exact cached relative-position projection for this T_total (0 ms on cache hit;
+            # a miss runs the tiny prefix session once for a new T_total and is counted in enc_s)
+            lpo, prefix_s = self.linpos_cache.get_with_timing(T_total)
+            for k in range(NL):
+                feeds[f"linear_pos_{k}"] = lpo[k]
         t0 = time.perf_counter()
         outs = self.session.run(None, feeds)
-        enc_s = time.perf_counter() - t0
+        enc_s = time.perf_counter() - t0 + prefix_s
+        self.linpos_prefix_s += prefix_s
         d = dict(zip(self.out_names, outs))
         out = d["outputs"]
         if out.shape != (1, ENC_DIM, E):
@@ -1580,18 +2307,23 @@ class StatefulParakeetSession:
                         normalizer: Union[str, Normalizer] = DEFAULT_NORMALIZER, threads: int = 2,
                         model_dir: Union[str, Path, None] = None, cache_dir: Union[str, Path, None] = None,
                         verbose: bool = False, check: bool = True, arena: bool = True,
-                        on_chunk: Optional[Callable[[ChunkResult], None]] = None) -> "StatefulParakeetSession":
+                        on_chunk: Optional[Callable[[ChunkResult], None]] = None,
+                        graph_opts=DEFAULT_GRAPH_OPTS) -> "StatefulParakeetSession":
         """Build patched encoder + TDT sessions (heavy; one per process recommended).
 
         Default config is the fixed ``U24`` (Q=16, A=24, L=128, W=128).  Choosing
         the legacy experimental ``U16`` emits a reliability warning.
+        ``graph_opts`` defaults to :data:`DEFAULT_GRAPH_OPTS` (bit-exact optimized
+        graph); pass ``None`` / ``False`` / ``()`` for the unoptimized reference
+        graph, or e.g. ``("linpos_cache", "dw_exact")`` for configurations whose
+        attention mask can be non-trivial.
         """
         cfg = get_stream_config(config)
         if cfg.experimental and cfg.lookahead >= MIN_SAFE_LOOKAHEAD:
             warnings.warn(f"config {cfg.name} is experimental/unreliable: {cfg.notes}", UserWarning, stacklevel=2)
         paths = resolve_model_paths(model_dir)
         sess = build_encoder_session(paths.encoder, lookahead_q=cfg.core_q, threads=threads, arena=arena,
-                                     cache_dir=cache_dir, verbose=verbose, check=check)
+                                     cache_dir=cache_dir, verbose=verbose, check=check, graph_opts=graph_opts)
         tdt = TDTDecoder(paths.model_dir, threads=threads, decoder=paths.decoder, joiner=paths.joiner,
                          tokens=paths.tokens)
         encoder = StatefulParakeetEncoder(
@@ -1850,6 +2582,7 @@ __all__ = [
     "NL", "ENC_DIM", "N_MELS", "SAMPLE_RATE", "FRAME_S", "VOCAB", "BLANK_ID",
     "DEFAULT_CONFIG", "STREAM_CONFIGS", "StreamConfig", "get_stream_config",
     "DEFAULT_LEFT_WINDOW", "DEFAULT_CACHE_WINDOW", "MIN_SAFE_LOOKAHEAD",
+    "DEFAULT_GRAPH_OPTS", "LINPOS_MAX_T_TOTAL", "LinPosCache",
     "GATE_RAW_MEL_MAX", "MIN_PRIOR_TOKENS", "ZERO_RUN_K", "FIN_W", "FIN_MIN_SPEECH_S", "FIN_RATE",
     "DEFAULT_NORMALIZER", "ModelPaths", "default_model_dir", "resolve_model_paths",
     "build_patched_model", "build_patched_encoder_bytes", "build_encoder_session",

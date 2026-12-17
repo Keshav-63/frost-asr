@@ -369,12 +369,37 @@ class _SpySession:
         return outs
 
 
-@unittest.skipUnless(MODEL_OK and DATA.exists() and WAV.exists(),
-                     "parakeet06b-v2 model / golden reference / wav not available")
-class TestStatefulEncoderModel(unittest.TestCase):
+class _FakeBaselineSession:
+    """Minimal stand-in for an ORT session built with linpos_cache bytes but with no LinPosCache attached."""
+
+    class _Info:
+        def __init__(self, name):
+            self.name = name
+
+    def get_inputs(self):
+        names = ["audio_signal", "length", "sub_start", "attn_mask", "cache_len"]
+        names += [f"conv_state_{k}" for k in range(se.NL)]
+        names += [f"past_key_{k}" for k in range(se.NL)]
+        names += [f"past_value_{k}" for k in range(se.NL)]
+        names += [f"linear_pos_{k}" for k in range(se.NL)]
+        return [self._Info(n) for n in names]
+
+    def get_outputs(self):
+        names = ["outputs", "encoded_lengths"]
+        names += [f"conv_state_next_{k}" for k in range(se.NL)]
+        names += [f"present_key_{k}" for k in range(se.NL)]
+        names += [f"present_value_{k}" for k in range(se.NL)]
+        return [self._Info(n) for n in names]
+
+
+class _ModelTestBase(unittest.TestCase):
+    """Shared fixture for heavy model tests: one patched encoder session with ``GRAPH_OPTS`` + TDT decoder."""
+
+    GRAPH_OPTS = se.DEFAULT_GRAPH_OPTS
+
     @classmethod
     def setUpClass(cls):
-        cls.enc_sess = se.build_encoder_session(lookahead_q=16, threads=2)
+        cls.enc_sess = se.build_encoder_session(lookahead_q=16, threads=2, graph_opts=cls.GRAPH_OPTS)
         cls.tdt = se.TDTDecoder(threads=2)
         with np.load(DATA, allow_pickle=False) as z:
             cls.golden = {k: z[k] for k in z.files}
@@ -447,6 +472,101 @@ class TestStatefulEncoderModel(unittest.TestCase):
         self.assertEqual(emitted, T_expected)
         self.assertTrue(chunks[0].window_end_mel == 8 * (cfg.core_q + cfg.lookahead))
         return frames, T_mel, T_expected
+
+
+@unittest.skipUnless(MODEL_OK and DATA.exists() and WAV.exists(),
+                     "parakeet06b-v2 model / golden reference / wav not available")
+class TestStatefulEncoderModel(_ModelTestBase):
+    """Default session: bit-exact optimized graph (``linpos_cache`` + ``dw_exact`` + ``nomask``)."""
+
+    def test_default_graph_opts_session_and_linpos_cache(self):
+        self.assertEqual(se.DEFAULT_GRAPH_OPTS, ("linpos_cache", "dw_exact", "nomask"))
+        self.assertEqual(se._normalize_graph_opts(None), ())
+        self.assertEqual(se._normalize_graph_opts(False), ())
+        self.assertEqual(se._normalize_graph_opts("none"), ())
+        self.assertEqual(se._normalize_graph_opts(True), se.DEFAULT_GRAPH_OPTS)
+        self.assertEqual(se._normalize_graph_opts("linpos_cache+dw_exact+nomask"), se.DEFAULT_GRAPH_OPTS)
+        self.assertEqual(se._normalize_graph_opts(["linpos", "dw"]), ("linpos_cache", "dw_exact"))
+        with self.assertRaises(ValueError):
+            se._normalize_graph_opts(["nope"])
+        in_names = [i.name for i in self.enc_sess.get_inputs()]
+        out_names = [o.name for o in self.enc_sess.get_outputs()]
+        self.assertEqual((len(in_names), len(out_names)), (101, 74))
+        for k in range(se.NL):
+            self.assertIn(f"linear_pos_{k}", in_names)
+        self.assertEqual(self.enc_sess._frost_core_q, 16)
+        self.assertEqual(self.enc_sess._frost_graph_opts, se.DEFAULT_GRAPH_OPTS)
+        cache = self.enc_sess._frost_linpos_cache
+        self.assertIsInstance(cache, se.LinPosCache)
+        # default U24 pin policy = ramp/steady {40, 56, ..., 168} + tail LRU(2)
+        self.assertEqual((cache.pin_base, cache.pin_mod, cache.max_tail_entries), (40, 16, 2))
+
+    def test_linpos_cache_t_total_coverage_shapes_and_policy(self):
+        cache = self.enc_sess._frost_linpos_cache
+        cache.set_pin_policy(40, 16)
+        pinned = {40, 56, 72, 88, 104, 120, 136, 152, 168}
+        for T in sorted(pinned):
+            o = cache.get(T)
+            self.assertEqual(len(o), se.NL)
+            self.assertEqual(o[0].shape, (1, 2 * T - 1, 1024))
+            self.assertEqual(o[0].dtype, np.float32)
+            self.assertTrue(all(a.dtype == np.float32 and a.flags["C_CONTIGUOUS"] for a in o))
+            o2 = cache.get(T)
+            self.assertIs(o2, o)                     # cache hit returns the same arrays (no recompute)
+            self.assertIn(T, cache.pinned)
+        # fresh tail T_total: computed once, then served from the LRU
+        t_tail = 149
+        before = cache.compute_count.get(t_tail, 0)
+        o1 = cache.get(t_tail)
+        self.assertEqual(o1[0].shape, (1, 2 * t_tail - 1, 1024))
+        self.assertEqual(cache.compute_count.get(t_tail), before + 1)
+        o2 = cache.get(t_tail)
+        self.assertIs(o2, o1)
+        self.assertEqual(cache.compute_count.get(t_tail), before + 1)
+        # LRU bound: more tail values evict old tail entries, pinned entries stay untouched
+        for T in (151, 153, 155, 157):
+            cache.get(T)
+        self.assertLessEqual(len(cache.tail), cache.max_tail_entries)
+        self.assertTrue(pinned.issubset(set(cache.pinned.keys())))
+        self.assertIs(cache.get(168), cache.pinned[168])
+        self.assertLessEqual(cache.cache_bytes(), 270_000_000)   # 183 MB pinned + <= 66 MB tail
+        self.assertEqual(cache.entries(), len(cache.pinned) + len(cache.tail))
+        self.assertEqual(set(cache.stats()), {"hits", "misses", "evictions", "pinned", "tail", "entries",
+                                              "cache_mb", "pin_base", "pin_mod", "max_tail_entries"})
+        with self.assertRaises(ValueError):
+            cache.get(se.LINPOS_MAX_T_TOTAL + 1)
+        with self.assertRaises(ValueError):
+            cache.get(0)
+
+    def test_nomask_guard_and_compatible_configs(self):
+        # default U24 (L=W=128, chunk_full, no hidden lookahead keys) is accepted
+        enc = self._session("U24").encoder
+        self.assertEqual(enc.graph_opts, se.DEFAULT_GRAPH_OPTS)
+        self.assertTrue(enc.use_linpos)
+        self.assertIs(enc.linpos_cache, self.enc_sess._frost_linpos_cache)
+        # unbounded KV cache with finite L -> the attention mask can become non-trivial -> rejected on nomask graph
+        with self.assertRaises(ValueError):
+            se.StatefulParakeetEncoder(self.enc_sess, core_q=16, lookahead=24, left_cache=128, cache_window=None)
+        # hidden lookahead keys (masked) -> rejected
+        with self.assertRaises(ValueError):
+            se.StatefulParakeetEncoder(self.enc_sess, core_q=16, lookahead=24, left_cache=128, cache_window=128,
+                                       hide_lookahead_keys=True)
+        # sliding mask -> rejected
+        with self.assertRaises(ValueError):
+            se.StatefulParakeetEncoder(self.enc_sess, core_q=16, lookahead=24, left_cache=128, cache_window=128,
+                                       mask_mode="sliding")
+        try:
+            se.StatefulParakeetEncoder(self.enc_sess, left_cache=128, cache_window=None)
+            self.fail("expected ValueError for nomask + unbounded cache")
+        except ValueError as e:
+            self.assertIn("graph_opts", str(e))
+        # unlimited left window (chunk_full) -> mask always all-False -> accepted
+        enc_ok = se.StatefulParakeetEncoder(self.enc_sess, core_q=16, lookahead=24, left_cache=None, cache_window=128)
+        self.assertIsNone(enc_ok.left_cache)
+        # a session built without the linear_pos cache graph option gets the 77-input reference contract
+        fake = _FakeBaselineSession()
+        with self.assertRaises(RuntimeError):
+            se.StatefulParakeetEncoder(fake, left_cache=128, cache_window=128)
 
     def test_single_shot_patched_bit_exact_golden(self):
         g = self.golden
@@ -528,6 +648,9 @@ class TestStatefulEncoderModel(unittest.TestCase):
         self.assertTrue(sess.finished)
         with self.assertRaises(RuntimeError):
             sess.feed_audio(audio[:160])
+        # linear_pos cache: miss compute attributed to enc_s (linpos_prefix_s), later T_total hits cached
+        self.assertGreaterEqual(sess.encoder.linpos_prefix_s, 0.0)
+        self.assertGreaterEqual(self.enc_sess._frost_linpos_cache.hits, 1)
         # ---- reset: state cleared, second run identical, single-shot still bit-exact ----
         sess.reset()
         self.assertEqual(sess.encoder.cache_len, 0)
@@ -637,98 +760,6 @@ class TestStatefulEncoderModel(unittest.TestCase):
         with self.assertRaises(ValueError):
             se.StatefulParakeetEncoder(self.enc_sess, core_q=8, lookahead=8)
 
-    def test_bounded_kv_cache_matches_unbounded_and_bounds_t_total(self):
-        # 18 s real speech: KV cache exceeds W=128 frames (~10.2 s)
-        audio = _read_wav(WAV, 18 * 16000)
-        mel = se.mel_frontend(audio)
-        cfg_a = se.get_stream_config("U24")
-        self.assertEqual((cfg_a.left_cache, cfg_a.cache_window), (128, 128))
-        spy_a = _SpySession(self.enc_sess)
-        enc_a = se.StatefulParakeetEncoder(spy_a, core_q=16, lookahead=24, left_cache=128, cache_window=128)
-        sess_a = se.StatefulParakeetSession(enc_a, self.tdt, normalizer="running")
-        ra = sess_a.feed_mel(mel)
-        fa = sess_a.finish()
-        chunks_a = ra.chunks + fa.chunks
-        tokens_a = ra.tokens + fa.tokens
-        self.assertGreater(len(chunks_a), 10)
-        frames_a, T_mel, T_expected = self._check_chunk_geometry(chunks_a, cfg_a, len(audio), len(audio) / 16000.0)
-        # bounded slicing engaged: past_len pinned at W=128, T_total bounded by W + Q + A
-        W = 128
-        self.assertTrue(any(c.cache_len_before == W and c.cache_len_after == W for c in chunks_a))
-        self.assertTrue(all(c.cache_len_before <= W and c.cache_len_after <= W for c in chunks_a))
-        self.assertTrue(all(c.T_total <= W + cfg_a.core_q + cfg_a.lookahead for c in chunks_a))
-        self.assertEqual(max(c.T_total for c in chunks_a), W + cfg_a.core_q + cfg_a.lookahead)
-        self.assertEqual(enc_a.past_len, W)
-        self.assertEqual(enc_a.cache_len, T_expected)
-        for k in range(se.NL):
-            self.assertEqual(enc_a._past_key[f"past_key_{k}"].shape, (1, 8, 128, W))
-            self.assertEqual(enc_a._past_value[f"past_value_{k}"].shape, (1, 8, W, 128))
-        # what the graph is actually fed each call == slice geometry + exact last-W KV frames
-        self.assertEqual(len(spy_a.calls), len(chunks_a))
-        for call, ch in zip(spy_a.calls, chunks_a):
-            self.assertEqual(call["cache_len"], ch.cache_len_before)
-            self.assertEqual(call["sub_start"], ch.sub_start)
-            self.assertEqual(call["length"], ch.window_mel)
-            self.assertEqual(call["past_key_shape"], (1, 8, 128, ch.cache_len_before))
-            self.assertEqual(call["past_value_shape"], (1, 8, ch.cache_len_before, 128))
-            self.assertEqual(call["attn_mask_shape"], (1, 1, ch.T_new, ch.T_total))
-        self.assertEqual(spy_a.calls[0]["past_key_shape"], (1, 8, 128, 0))
-        n_dropped = 0
-        for i in range(1, len(spy_a.calls)):
-            prev, cur = spy_a.calls[i - 1], spy_a.calls[i]
-            prev_ch = chunks_a[i - 1]
-            keep = prev_ch.cache_len_after
-            lo = prev_ch.cache_len_before + prev_ch.core - keep
-            hi = prev_ch.cache_len_before + prev_ch.core
-            self.assertTrue(np.array_equal(cur["past_key_in"], prev["present_key_0"][:, :, :, lo:hi]),
-                            f"past_key fed at call {i} != present_key[{lo}:{hi}] from call {i - 1}")
-            self.assertTrue(np.array_equal(cur["past_value_in"], prev["present_value_0"][:, :, lo:hi, :]),
-                            f"past_value fed at call {i} != present_value[{lo}:{hi}] from call {i - 1}")
-            if keep == W and prev_ch.cache_len_before + prev_ch.core > W:
-                n_dropped += 1
-        self.assertGreater(n_dropped, 0)   # at least one call dropped oldest cached frames
-        # unbounded reference: same L=128 mask, no KV slicing (cache_window=None)
-        cfg_b = se.StreamConfig("U24_unbounded", core_q=16, lookahead=24, left_cache=128, cache_window=None)
-        spy_b = _SpySession(self.enc_sess)
-        enc_b = se.StatefulParakeetEncoder(spy_b, core_q=16, lookahead=24, left_cache=128, cache_window=None)
-        sess_b = se.StatefulParakeetSession(enc_b, self.tdt, normalizer="running")
-        rb = sess_b.feed_mel(mel)
-        fb = sess_b.finish()
-        chunks_b = rb.chunks + fb.chunks
-        tokens_b = rb.tokens + fb.tokens
-        frames_b, _, _ = self._check_chunk_geometry(chunks_b, cfg_b, len(audio), len(audio) / 16000.0)
-        self.assertEqual(enc_b.past_len, T_expected)
-        self.assertTrue(all(c.cache_len_after == c.emitted_after for c in chunks_b))
-        self.assertGreater(max(c.T_total for c in chunks_b), W + cfg_b.core_q + cfg_b.lookahead)
-        self.assertEqual(spy_b.calls[-1]["cache_len"], chunks_b[-1].cache_len_before)
-        # sliced vs unbounded: tiny numerical differences from reduction order, identical tokens/transcript
-        max_abs = float(np.abs(frames_a - frames_b).max())
-        mean_abs = float(np.abs(frames_a - frames_b).mean())
-        self.assertLess(max_abs, 0.25, f"slice-vs-unbounded max_abs={max_abs} mean_abs={mean_abs}")
-        self.assertEqual(len(tokens_a), len(tokens_b))
-        self.assertEqual([(e.frame, e.piece, e.t_s) for e in tokens_a], [(e.frame, e.piece, e.t_s) for e in tokens_b])
-        self.assertEqual(sess_a.text, sess_b.text)
-        self.assertTrue(sess_a.text)
-        # incremental TDT == batch TDT on the sliced frames as well
-        btext, bjoins = se.batch_tdt(self.tdt, frames_a)
-        self.assertEqual(sess_a.text, btext)
-        self.assertEqual(sess_a.tdt.joins, bjoins)
-        self.assertEqual(sum(c.n_tokens for c in chunks_a), len(tokens_a))
-        # feed_mel mode has no raw mel/audio: detector signals are None/inactive, no flag, no fallback
-        self.assertTrue(all(c.raw_mel_max is None and not c.speech_active for c in chunks_a))
-        self.assertFalse(sess_a.collapse_flagged)
-        self.assertEqual(sess_a.text_source, "streaming")
-        self.assertFalse(sess_a.replaced_provisional)
-        # texts from feed_mel and feed_audio(utterance) are identical (offline raw log-mel path)
-        sess_c = self._session("U24", "utterance")
-        rc = sess_c.feed_audio(audio)
-        fc2 = sess_c.finish()
-        self.assertTrue(np.array_equal(_concat_frames(rc.chunks + fc2.chunks), frames_a))
-        self.assertEqual(sess_c.text, sess_a.text)
-        self.assertFalse(sess_c.collapse_flagged)   # 18 s good speech clip: no alert, no fallback
-        self.assertEqual(fc2.text_source, "streaming")
-        self.assertTrue(all(c.speech_active for c in (rc.chunks + fc2.chunks)))
-
     def test_collapse_detector_and_whole_file_fallback_replacement(self):
         audio = self.audio5
         # (a) normal audio: detector signals populated, not flagged, no fallback
@@ -827,6 +858,128 @@ class TestStatefulEncoderModel(unittest.TestCase):
         self.assertEqual(fin3.text_source, "streaming")
         self.assertEqual(len(fin3.chunks) + len(res3.chunks), len(sess_ref.chunks))
 
+
+
+@unittest.skipUnless(MODEL_OK and DATA.exists() and WAV.exists(),
+                     "parakeet06b-v2 model / golden reference / wav not available")
+class TestStatefulEncoderMaskedGraph(_ModelTestBase):
+    """Session with linpos_cache + dw_exact but WITHOUT ``nomask`` (mask Where/Cast kept).
+
+    Required for configurations whose attention mask can be non-trivial: the unbounded-KV-cache
+    reference (past_len > L -> oldest keys masked), sliding masks, hide_lookahead_keys=True.
+    """
+
+    GRAPH_OPTS = ("linpos_cache", "dw_exact")
+
+    def test_session_graph_opts_tags_and_masked_configs(self):
+        in_names = [i.name for i in self.enc_sess.get_inputs()]
+        self.assertEqual((len(in_names), len(self.enc_sess.get_outputs())), (101, 74))
+        self.assertEqual(in_names.count("linear_pos_0"), 1)
+        self.assertEqual(self.enc_sess._frost_graph_opts, ("linpos_cache", "dw_exact"))
+        self.assertNotIn("nomask", self.enc_sess._frost_graph_opts)
+        cfg = se.get_stream_config("U24")
+        enc_hidden = se.StatefulParakeetEncoder(
+            self.enc_sess, core_q=cfg.core_q, lookahead=cfg.lookahead, left_cache=cfg.left_cache,
+            cache_window=cfg.cache_window, mask_mode=cfg.mask_mode, hide_lookahead_keys=True)
+        self.assertTrue(enc_hidden.hide_lookahead_keys)
+        self.assertEqual(enc_hidden.graph_opts, ("linpos_cache", "dw_exact"))
+        enc_slide = se.StatefulParakeetEncoder(self.enc_sess, core_q=16, lookahead=24, left_cache=128,
+                                               cache_window=128, mask_mode="sliding")
+        self.assertEqual(enc_slide.mask_mode, "sliding")
+        enc_unb = se.StatefulParakeetEncoder(self.enc_sess, core_q=16, lookahead=24, left_cache=128, cache_window=None)
+        self.assertIsNone(enc_unb.cache_window)
+
+    def test_bounded_kv_cache_matches_unbounded_and_bounds_t_total(self):
+        # 18 s real speech: KV cache exceeds W=128 frames (~10.2 s)
+        audio = _read_wav(WAV, 18 * 16000)
+        mel = se.mel_frontend(audio)
+        cfg_a = se.get_stream_config("U24")
+        self.assertEqual((cfg_a.left_cache, cfg_a.cache_window), (128, 128))
+        spy_a = _SpySession(self.enc_sess)
+        enc_a = se.StatefulParakeetEncoder(spy_a, core_q=16, lookahead=24, left_cache=128, cache_window=128)
+        sess_a = se.StatefulParakeetSession(enc_a, self.tdt, normalizer="running")
+        ra = sess_a.feed_mel(mel)
+        fa = sess_a.finish()
+        chunks_a = ra.chunks + fa.chunks
+        tokens_a = ra.tokens + fa.tokens
+        self.assertGreater(len(chunks_a), 10)
+        frames_a, T_mel, T_expected = self._check_chunk_geometry(chunks_a, cfg_a, len(audio), len(audio) / 16000.0)
+        # bounded slicing engaged: past_len pinned at W=128, T_total bounded by W + Q + A
+        W = 128
+        self.assertTrue(any(c.cache_len_before == W and c.cache_len_after == W for c in chunks_a))
+        self.assertTrue(all(c.cache_len_before <= W and c.cache_len_after <= W for c in chunks_a))
+        self.assertTrue(all(c.T_total <= W + cfg_a.core_q + cfg_a.lookahead for c in chunks_a))
+        self.assertEqual(max(c.T_total for c in chunks_a), W + cfg_a.core_q + cfg_a.lookahead)
+        self.assertEqual(enc_a.past_len, W)
+        self.assertEqual(enc_a.cache_len, T_expected)
+        for k in range(se.NL):
+            self.assertEqual(enc_a._past_key[f"past_key_{k}"].shape, (1, 8, 128, W))
+            self.assertEqual(enc_a._past_value[f"past_value_{k}"].shape, (1, 8, W, 128))
+        # what the graph is actually fed each call == slice geometry + exact last-W KV frames
+        self.assertEqual(len(spy_a.calls), len(chunks_a))
+        for call, ch in zip(spy_a.calls, chunks_a):
+            self.assertEqual(call["cache_len"], ch.cache_len_before)
+            self.assertEqual(call["sub_start"], ch.sub_start)
+            self.assertEqual(call["length"], ch.window_mel)
+            self.assertEqual(call["past_key_shape"], (1, 8, 128, ch.cache_len_before))
+            self.assertEqual(call["past_value_shape"], (1, 8, ch.cache_len_before, 128))
+            self.assertEqual(call["attn_mask_shape"], (1, 1, ch.T_new, ch.T_total))
+        self.assertEqual(spy_a.calls[0]["past_key_shape"], (1, 8, 128, 0))
+        n_dropped = 0
+        for i in range(1, len(spy_a.calls)):
+            prev, cur = spy_a.calls[i - 1], spy_a.calls[i]
+            prev_ch = chunks_a[i - 1]
+            keep = prev_ch.cache_len_after
+            lo = prev_ch.cache_len_before + prev_ch.core - keep
+            hi = prev_ch.cache_len_before + prev_ch.core
+            self.assertTrue(np.array_equal(cur["past_key_in"], prev["present_key_0"][:, :, :, lo:hi]),
+                            f"past_key fed at call {i} != present_key[{lo}:{hi}] from call {i - 1}")
+            self.assertTrue(np.array_equal(cur["past_value_in"], prev["present_value_0"][:, :, lo:hi, :]),
+                            f"past_value fed at call {i} != present_value[{lo}:{hi}] from call {i - 1}")
+            if keep == W and prev_ch.cache_len_before + prev_ch.core > W:
+                n_dropped += 1
+        self.assertGreater(n_dropped, 0)   # at least one call dropped oldest cached frames
+        # unbounded reference: same L=128 mask, no KV slicing (cache_window=None)
+        cfg_b = se.StreamConfig("U24_unbounded", core_q=16, lookahead=24, left_cache=128, cache_window=None)
+        spy_b = _SpySession(self.enc_sess)
+        enc_b = se.StatefulParakeetEncoder(spy_b, core_q=16, lookahead=24, left_cache=128, cache_window=None)
+        sess_b = se.StatefulParakeetSession(enc_b, self.tdt, normalizer="running")
+        rb = sess_b.feed_mel(mel)
+        fb = sess_b.finish()
+        chunks_b = rb.chunks + fb.chunks
+        tokens_b = rb.tokens + fb.tokens
+        frames_b, _, _ = self._check_chunk_geometry(chunks_b, cfg_b, len(audio), len(audio) / 16000.0)
+        self.assertEqual(enc_b.past_len, T_expected)
+        self.assertTrue(all(c.cache_len_after == c.emitted_after for c in chunks_b))
+        self.assertGreater(max(c.T_total for c in chunks_b), W + cfg_b.core_q + cfg_b.lookahead)
+        self.assertEqual(spy_b.calls[-1]["cache_len"], chunks_b[-1].cache_len_before)
+        # sliced vs unbounded: tiny numerical differences from reduction order, identical tokens/transcript
+        max_abs = float(np.abs(frames_a - frames_b).max())
+        mean_abs = float(np.abs(frames_a - frames_b).mean())
+        self.assertLess(max_abs, 0.25, f"slice-vs-unbounded max_abs={max_abs} mean_abs={mean_abs}")
+        self.assertEqual(len(tokens_a), len(tokens_b))
+        self.assertEqual([(e.frame, e.piece, e.t_s) for e in tokens_a], [(e.frame, e.piece, e.t_s) for e in tokens_b])
+        self.assertEqual(sess_a.text, sess_b.text)
+        self.assertTrue(sess_a.text)
+        # incremental TDT == batch TDT on the sliced frames as well
+        btext, bjoins = se.batch_tdt(self.tdt, frames_a)
+        self.assertEqual(sess_a.text, btext)
+        self.assertEqual(sess_a.tdt.joins, bjoins)
+        self.assertEqual(sum(c.n_tokens for c in chunks_a), len(tokens_a))
+        # feed_mel mode has no raw mel/audio: detector signals are None/inactive, no flag, no fallback
+        self.assertTrue(all(c.raw_mel_max is None and not c.speech_active for c in chunks_a))
+        self.assertFalse(sess_a.collapse_flagged)
+        self.assertEqual(sess_a.text_source, "streaming")
+        self.assertFalse(sess_a.replaced_provisional)
+        # texts from feed_mel and feed_audio(utterance) are identical (offline raw log-mel path)
+        sess_c = self._session("U24", "utterance")
+        rc = sess_c.feed_audio(audio)
+        fc2 = sess_c.finish()
+        self.assertTrue(np.array_equal(_concat_frames(rc.chunks + fc2.chunks), frames_a))
+        self.assertEqual(sess_c.text, sess_a.text)
+        self.assertFalse(sess_c.collapse_flagged)   # 18 s good speech clip: no alert, no fallback
+        self.assertEqual(fc2.text_source, "streaming")
+        self.assertTrue(all(c.speech_active for c in (rc.chunks + fc2.chunks)))
 
 if __name__ == "__main__":
     unittest.main()
