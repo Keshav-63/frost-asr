@@ -1,0 +1,326 @@
+{
+ "variants": {
+  "linpos": {
+   "transforms": [
+    "linpos"
+   ],
+   "info": {
+    "linpos_s": 4.41,
+    "prune_s": 5.46,
+    "bytes_mb": 586.0,
+    "n_inputs": 101,
+    "n_outputs": 74,
+    "n_nodes": 5699,
+    "build_s": 15.21
+   },
+   "session_create_s": 3.55,
+   "cmpA": {
+    "n_outputs": 74,
+    "n_bit_identical": 74,
+    "n_diff": 0,
+    "bit_identical_all": true,
+    "shape_mismatch": [],
+    "max_abs_diff_float": 0.0,
+    "diff_sample": {}
+   },
+   "cmpB": {
+    "n_outputs": 74,
+    "n_bit_identical": 74,
+    "n_diff": 0,
+    "bit_identical_all": true,
+    "shape_mismatch": [],
+    "max_abs_diff_float": 0.0,
+    "diff_sample": {}
+   },
+   "extra_geom": {
+    "ok": 8,
+    "n": 8,
+    "max_abs": 0.0,
+    "T_totals": [
+     40,
+     56,
+     152,
+     152,
+     77,
+     41,
+     104,
+     159
+    ]
+   },
+   "timing_A": {
+    "base": {
+     "n": 15,
+     "mean": 633.57,
+     "median": 526.73,
+     "min": 356.75,
+     "max": 1196.01,
+     "p95": 1097.58,
+     "std": 262.95
+    },
+    "var": {
+     "n": 15,
+     "mean": 858.16,
+     "median": 658.12,
+     "min": 312.45,
+     "max": 3365.66,
+     "p95": 1857.63,
+     "std": 762.18
+    },
+    "rounds": [
+     {
+      "base_mean": 705.15,
+      "var_mean": 1195.02,
+      "base_med": 540.57,
+      "var_med": 658.12,
+      "delta_mean": 489.87,
+      "delta_med": 117.55
+     },
+     {
+      "base_mean": 633.97,
+      "var_mean": 1046.42,
+      "base_med": 479.23,
+      "var_med": 1048.33,
+      "delta_mean": 412.45,
+      "delta_med": 569.1
+     },
+     {
+      "base_mean": 561.58,
+      "var_mean": 333.06,
+      "base_med": 519.01,
+      "var_med": 330.23,
+      "delta_mean": -228.52,
+      "delta_med": -188.78
+     }
+    ],
+    "delta_mean_all": 224.59,
+    "delta_median_all": 131.39,
+    "mean_round_delta": 224.6,
+    "speedup_mean": 0.7383
+   }
+  },
+  "nomask": {
+   "transforms": [
+    "nomask"
+   ],
+   "info": {
+    "nomask_s": 2.16,
+    "prune_s": 3.75,
+    "bytes_mb": 652.2,
+    "n_inputs": 77,
+    "n_outputs": 74,
+    "n_nodes": 5667,
+    "build_s": 21.35
+   },
+   "session_create_s": 11.46,
+   "cmpA": {
+    "n_outputs": 74,
+    "n_bit_identical": 74,
+    "n_diff": 0,
+    "bit_identical_all": true,
+    "shape_mismatch": [],
+    "max_abs_diff_float": 0.0,
+    "diff_sample": {}
+   },
+   "cmpB": {
+    "n_outputs": 74,
+    "n_bit_identical": 74,
+    "n_diff": 0,
+    "bit_identical_all": true,
+    "shape_mismatch": [],
+    "max_abs_diff_float": 0.0,
+    "diff_sample": {}
+   },
+   "extra_geom": {
+    "ok": 8,
+    "n": 8,
+    "max_abs": 0.0,
+    "T_totals": [
+     40,
+     56,
+     152,
+     152,
+     77,
+     41,
+     104,
+     159
+    ]
+   },
+   "timing_A": {
+    "base": {
+     "n": 15,
+     "mean": 495.31,
+     "median": 469.06,
+     "min": 394.63,
+     "max": 634.44,
+     "p95": 604.21,
+     "std": 73.89
+    },
+    "var": {
+     "n": 15,
+     "mean": 581.92,
+     "median": 456.28,
+     "min": 337.12,
+     "max": 1554.51,
+     "p95": 1132.15,
+     "std": 311.35
+    },
+    "rounds": [
+     {
+      "base_mean": 449.7,
+      "var_mean": 828.61,
+      "base_med": 434.19,
+      "var_med": 682.78,
+      "delta_mean": 378.91,
+      "delta_med": 248.59
+     },
+     {
+      "base_mean": 552.93,
+      "var_mean": 524.39,
+      "base_med": 563.46,
+      "var_med": 462.74,
+      "delta_mean": -28.54,
+      "delta_med": -100.72
+     },
+     {
+      "base_mean": 483.28,
+      "var_mean": 392.76,
+      "base_med": 468.23,
+      "var_med": 402.04,
+      "delta_mean": -90.52,
+      "delta_med": -66.19
+     }
+    ],
+    "delta_mean_all": 86.61,
+    "delta_median_all": -12.78,
+    "mean_round_delta": 86.62,
+    "speedup_mean": 0.8512
+   }
+  },
+  "dw:exact_intconv": {
+   "transforms": [
+    "dw:exact_intconv"
+   ],
+   "info": {
+    "dw:exact_intconv_s": 3.71,
+    "prune_s": 6.85,
+    "bytes_mb": 652.8,
+    "n_inputs": 77,
+    "n_outputs": 74,
+    "n_nodes": 5835,
+    "build_s": 34.83
+   },
+   "session_create_s": 5.37,
+   "cmpA": {
+    "n_outputs": 74,
+    "n_bit_identical": 74,
+    "n_diff": 0,
+    "bit_identical_all": true,
+    "shape_mismatch": [],
+    "max_abs_diff_float": 0.0,
+    "diff_sample": {}
+   },
+   "cmpB": {
+    "n_outputs": 74,
+    "n_bit_identical": 74,
+    "n_diff": 0,
+    "bit_identical_all": true,
+    "shape_mismatch": [],
+    "max_abs_diff_float": 0.0,
+    "diff_sample": {}
+   },
+   "extra_geom": {
+    "ok": 8,
+    "n": 8,
+    "max_abs": 0.0,
+    "T_totals": [
+     40,
+     56,
+     152,
+     152,
+     77,
+     41,
+     104,
+     159
+    ]
+   },
+   "timing_A": {
+    "base": {
+     "n": 15,
+     "mean": 539.54,
+     "median": 394.28,
+     "min": 337.11,
+     "max": 1441.7,
+     "p95": 1303.81,
+     "std": 337.69
+    },
+    "var": {
+     "n": 15,
+     "mean": 286.45,
+     "median": 284.49,
+     "min": 249.28,
+     "max": 316.44,
+     "p95": 315.66,
+     "std": 21.72
+    },
+    "rounds": [
+     {
+      "base_mean": 409.05,
+      "var_mean": 267.82,
+      "base_med": 394.28,
+      "var_med": 271.7,
+      "delta_mean": -141.23,
+      "delta_med": -122.58
+     },
+     {
+      "base_mean": 380.01,
+      "var_mean": 283.04,
+      "base_med": 371.02,
+      "var_med": 284.75,
+      "delta_mean": -96.97,
+      "delta_med": -86.27
+     },
+     {
+      "base_mean": 829.57,
+      "var_mean": 308.5,
+      "base_med": 667.64,
+      "var_med": 314.48,
+      "delta_mean": -521.07,
+      "delta_med": -353.16
+     }
+    ],
+    "delta_mean_all": -253.09,
+    "delta_median_all": -109.79,
+    "mean_round_delta": -253.09,
+    "speedup_mean": 1.8835
+   }
+  },
+  "linpos+nomask+dw:exact_intconv": {
+   "transforms": [
+    "linpos",
+    "nomask",
+    "dw:exact_intconv"
+   ],
+   "error": "",
+   "trace": "Traceback (most recent call last):\n  File \"C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\graph_opt\\bench_variants.py\", line 90, in main\n    b, info = G.build_model_bytes(tr)\n              ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\graph_opt\\gopt_lib.py\", line 569, in build_model_bytes\n    onnx.checker.check_model(model)\n  File \"C:\\Users\\Keshav suthar\\AppData\\Local\\Programs\\Python\\Python311\\Lib\\site-packages\\onnx\\checker.py\", line 155, in check_model\n    model if isinstance(model, bytes) else model.SerializeToString()\n                                           ^^^^^^^^^^^^^^^^^^^^^^^^^\nMemoryError\n"
+  }
+ },
+ "started": "2026-12-17 23:04:35",
+ "baseline_info": {
+  "prune_s": 0.84,
+  "bytes_mb": 652.2,
+  "n_inputs": 77,
+  "n_outputs": 74,
+  "n_nodes": 5811,
+  "build_s": 8.25
+ },
+ "prefix_compute_ms": {
+  "168": 118.63,
+  "40": 26.91,
+  "56": 28.52,
+  "152": 61.82,
+  "77": 68.11,
+  "41": 15.72,
+  "104": 33.18,
+  "159": 43.46
+ }
+}
