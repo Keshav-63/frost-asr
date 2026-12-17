@@ -1,0 +1,339 @@
+{
+ "module": "frost/stream/stateful_encoder.py (+ experiments/stateful_stream_cli.py, experiments/stateful_live_server.py)",
+ "checked": "2026-12-17",
+ "harness": {
+  "model": "models-native/parakeet06b-v2 (encoder.int8.onnx patched in memory, lookahead_q=16; decoder/joiner int8)",
+  "threads": 2,
+  "lock": "shared heavy_eval.lock",
+  "data": "LibriSpeech sweep subset test-clean 60 + test-other 30 (stride sample)",
+  "reference": "results/combined_stream_eval_sweep_q16.json"
+ },
+ "unit_tests": {
+  "tests/test_stateful_encoder.py": "11 passed (7 fast: incremental mel bit-exact vs offline, Welford causal/chunk-invariant, utterance norm, masks; 4 model: single-shot patched bit-exact vs original golden (max_abs 0.0), U24 incremental TDT == batch TDT + reset, utterance/feed_mel/running chunk invariance, U16 + encoder process_mel_window API)",
+  "existing_suite_untouched": "77 passed (python -m pytest tests -q --ignore=tests/test_stateful_encoder.py)",
+  "golden": "tests/data/stateful_golden.npz (267 KB): original encoder.int8.onnx first 2.0 s testing_video_english_16k.wav, text 'This one brand is finally fixing the', 26 frames x 1024, 12 tokens"
+ },
+ "sweep_parity_U24": {
+  "method": "StatefulParakeetSession(normalizer='utterance').feed_mel(sweep mel) + finish() per utterance, same chunk schedule",
+  "set_results": {
+   "test-clean": {
+    "n": 60,
+    "hyp_exact_matches": 60,
+    "geom_exact_matches": 60,
+    "wer": 0.0263,
+    "sweep_wer": 0.0263,
+    "cer": 0.011,
+    "sweep_cer": 0.011,
+    "frames": 5252,
+    "sweep_frames": 5252,
+    "chunks": 359,
+    "sweep_chunks": 359,
+    "tokens": 2337,
+    "sweep_tokens": 2337,
+    "joins": 2672,
+    "sweep_joins": 2672,
+    "enc_rtf": 0.2468,
+    "chunk_ms_mean": 287.2,
+    "chunk_ms_p95": 474.5,
+    "sweep_chunk_ms_mean": 247.9,
+    "sweep_chunk_ms_p95": 337.7
+   },
+   "test-other": {
+    "n": 30,
+    "hyp_exact_matches": 30,
+    "geom_exact_matches": 30,
+    "wer": 0.0297,
+    "sweep_wer": 0.0297,
+    "cer": 0.0098,
+    "sweep_cer": 0.0098,
+    "frames": 2628,
+    "sweep_frames": 2628,
+    "chunks": 177,
+    "sweep_chunks": 177,
+    "tokens": 1134,
+    "sweep_tokens": 1134,
+    "joins": 1317,
+    "sweep_joins": 1317,
+    "enc_rtf": 0.2085,
+    "chunk_ms_mean": 246.2,
+    "chunk_ms_p95": 325.5,
+    "sweep_chunk_ms_mean": 262.2,
+    "sweep_chunk_ms_p95": 374.8
+   }
+  },
+  "overall": {
+   "audio_s": 626.76,
+   "enc_s": 146.67,
+   "dec_s": 2.52,
+   "enc_rtf": 0.234,
+   "e2e_rtf": 0.238
+  },
+  "eval_s": 163.8,
+  "note": "Transcripts, token/join counts, frame totals and per-chunk geometry are exact on all 90/90 utterances. Timings were measured while the shared host was busy (validation agent evals): enc RTF 0.2468 clean / 0.2085 other vs sweep 0.2130 / 0.2220; treat timings as noisy, parity is exact on outputs."
+ },
+ "cli_spot_checks": {
+  "U24_test-clean_utt0": {
+   "wav": "libri_test-clean.wav",
+   "config": "U24",
+   "normalizer": "utterance",
+   "mode": "fast",
+   "audio_s": 3.505,
+   "mel_frames": 351,
+   "frames": 44,
+   "chunks_T_new": [
+    40,
+    28,
+    12
+   ],
+   "chunks_core": [
+    16,
+    16,
+    12
+   ],
+   "n_tokens": 18,
+   "n_joins": 21,
+   "enc_rtf": 0.1666,
+   "e2e_rtf": 0.1731,
+   "chunk_ms_enc": {
+    "n": 3,
+    "mean": 194.6,
+    "p50": 192.9,
+    "p95": 255.4,
+    "max": 262.3
+   },
+   "chunk_ms_total": {
+    "n": 3,
+    "mean": 202.3,
+    "p50": 197.7,
+    "p95": 270.2,
+    "max": 278.2
+   },
+   "token_lag_s": {
+    "n": 18,
+    "mean": 1.528,
+    "p50": 1.676,
+    "p95": 2.602,
+    "max": 2.806
+   },
+   "text": "Concord returned to its place amidst the tents.",
+   "sweep_hyp": "Concord returned to its place amidst the tents.",
+   "sweep_chunk_T_new": [
+    40,
+    28,
+    12
+   ],
+   "sweep_chunk_core": [
+    16,
+    16,
+    12
+   ],
+   "matches_sweep": true
+  },
+  "U16_test-clean_utt0": {
+   "wav": "libri_test-clean.wav",
+   "config": "U16",
+   "normalizer": "utterance",
+   "mode": "fast",
+   "audio_s": 3.505,
+   "mel_frames": 351,
+   "frames": 44,
+   "chunks_T_new": [
+    32,
+    28,
+    12
+   ],
+   "chunks_core": [
+    16,
+    16,
+    12
+   ],
+   "n_tokens": 18,
+   "n_joins": 24,
+   "enc_rtf": 0.1705,
+   "e2e_rtf": 0.1757,
+   "chunk_ms_enc": {
+    "n": 3,
+    "mean": 199.2,
+    "p50": 198.4,
+    "p95": 223.2,
+    "max": 225.9
+   },
+   "chunk_ms_total": {
+    "n": 3,
+    "mean": 205.3,
+    "p50": 205.6,
+    "p95": 228.8,
+    "max": 231.4
+   },
+   "token_lag_s": {
+    "n": 18,
+    "mean": 1.35,
+    "p50": 1.481,
+    "p95": 2.157,
+    "max": 2.166
+   },
+   "text": "Concord returned to its place amidst the tents.",
+   "sweep_hyp": "Concord returned to its place amidst the tents.",
+   "sweep_chunk_T_new": [
+    32,
+    28,
+    12
+   ],
+   "sweep_chunk_core": [
+    16,
+    16,
+    12
+   ],
+   "matches_sweep": true
+  },
+  "U16_test-other_utt0": {
+   "wav": "libri_test-other.wav",
+   "config": "U16",
+   "normalizer": "utterance",
+   "mode": "fast",
+   "audio_s": 2.095,
+   "mel_frames": 210,
+   "frames": 27,
+   "chunks_T_new": [
+    27,
+    11
+   ],
+   "chunks_core": [
+    16,
+    11
+   ],
+   "n_tokens": 15,
+   "n_joins": 18,
+   "enc_rtf": 0.1828,
+   "e2e_rtf": 0.1943,
+   "chunk_ms_enc": {
+    "n": 2,
+    "mean": 191.5,
+    "p50": 191.5,
+    "p95": 211.3,
+    "max": 213.6
+   },
+   "chunk_ms_total": {
+    "n": 2,
+    "mean": 203.5,
+    "p50": 203.5,
+    "p95": 224.2,
+    "max": 226.5
+   },
+   "token_lag_s": {
+    "n": 15,
+    "mean": 0.986,
+    "p50": 0.906,
+    "p95": 1.754,
+    "max": 1.866
+   },
+   "text": "I am from the cutter lying off the coast.",
+   "sweep_hyp": "I am from the cutter lying off the coast.",
+   "sweep_chunk_T_new": [
+    27,
+    11
+   ],
+   "sweep_chunk_core": [
+    16,
+    11
+   ],
+   "matches_sweep": true
+  }
+ },
+ "realtime_cli_5s_clip": {
+  "wav": "first 5.0 s of testing_video_english_16k.wav, U24, normalizer=running",
+  "fast_mode": {
+   "audio_s": 5.0,
+   "mel_frames": 501,
+   "frames": 63,
+   "n_chunks": 4,
+   "n_tokens": 23,
+   "n_joins": 26,
+   "enc_rtf": 0.1974,
+   "e2e_rtf": 0.2027,
+   "chunk_ms_enc": {
+    "n": 4,
+    "mean": 246.8,
+    "p50": 255.7,
+    "p95": 313.2,
+    "max": 320.1
+   },
+   "chunk_ms_total": {
+    "n": 4,
+    "mean": 253.4,
+    "p50": 265.0,
+    "p95": 320.1,
+    "max": 326.7
+   },
+   "token_lag_s": {
+    "n": 23,
+    "mean": 2.171,
+    "p50": 2.296,
+    "p95": 3.102,
+    "max": 3.126
+   },
+   "text": "This one brand is finally fixing the biggest TV problem we all face."
+  },
+  "realtime_mode": {
+   "audio_s": 5.0,
+   "mel_frames": 501,
+   "frames": 63,
+   "n_chunks": 4,
+   "n_tokens": 23,
+   "n_joins": 26,
+   "enc_rtf": 0.1981,
+   "e2e_rtf": 0.2033,
+   "feed_wall_s": 5.417,
+   "chunk_ms_enc": {
+    "n": 4,
+    "mean": 247.6,
+    "p50": 270.7,
+    "p95": 292.2,
+    "max": 292.3
+   },
+   "chunk_ms_total": {
+    "n": 4,
+    "mean": 254.2,
+    "p50": 274.8,
+    "p95": 307.4,
+    "max": 309.4
+   },
+   "token_lag_s": {
+    "n": 23,
+    "mean": 2.171,
+    "p50": 2.296,
+    "p95": 3.102,
+    "max": 3.126
+   },
+   "text": "This one brand is finally fixing the biggest TV problem we all face."
+  },
+  "fast_equals_realtime_frames_and_text": true
+ },
+ "live_server_test": {
+  "method": "HTTP/SSE client (no browser): GET / + /frost-capture.worklet.js, POST /api/start, second start -> 409, POST /api/audio (5 s clip, U24), POST /api/stop -> events started/commit x4/final/done, final.text == concatenated commit tokens, cleanup (status active=None, old sid audio -> 404), U16 session 3 s left to idle-timeout sweeper -> final/done, second start works",
+  "U24_final_text": "This one brand is finally fixing the biggest TV problem we all face.",
+  "U24_stats": {
+   "chunks": 4,
+   "frames": 63,
+   "mel_frames": 501,
+   "n_tokens": 23,
+   "audio_s": 5.0,
+   "enc_rtf": 0.187,
+   "chunk_ms_mean": 238.7,
+   "chunk_ms_p95": 265.7
+  },
+  "U16_idle_final_text": "This one brand is finally fixing the biggest TV problem.",
+  "U16_idle_stats": {
+   "chunks": 3,
+   "frames": 38,
+   "mel_frames": 301,
+   "n_tokens": 19,
+   "audio_s": 3.0,
+   "enc_rtf": 0.18,
+   "chunk_ms_mean": 184.0,
+   "chunk_ms_p95": 227.4
+  },
+  "result": "ALL LIVE SERVER TESTS PASSED",
+  "browser_mic_note": "Real microphone capture in a browser was not exercised in this headless environment; the page JS parses cleanly (node --check) and reuses the shipped web_ui/frost-capture.worklet.js."
+ }
+}
