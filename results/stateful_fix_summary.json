@@ -1,0 +1,4473 @@
+{
+ "generated": "2026-12-17 18:58:49",
+ "root_cause": {
+  "summary": "Greedy-TDT blank-run collapses triggered by streaming-encoder feature deviations on long clips; triggers: L=32 too short (U24 idx1008), A=16 too short (U16 1533/1701/567/1029), dynamic DQL noise contributes (static DQL rescues 1008/1533 only), KV growth causes long-audio cost (not truncation), tail not involved.",
+  "L_sweep": {
+   "U24_1008_L32": {
+    "key": "U24",
+    "idx": 1008,
+    "L": 32,
+    "n_tokens": 23,
+    "n_chunks": 12,
+    "wer": 0.7209,
+    "cer": 0.6812,
+    "text": "I can afford to smile because I am absolutely powerless before you.",
+    "chunk_tokens": [
+     6,
+     7,
+     8,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "enc_s": 3.909
+   },
+   "U24_1008_L64": {
+    "key": "U24",
+    "idx": 1008,
+    "L": 64,
+    "n_tokens": 69,
+    "n_chunks": 12,
+    "wer": 0.0233,
+    "cer": 0.0097,
+    "text": "I can afford to smile because I am absolutely powerless before you. But I do not the less feel that in a matter of which the progress of the world is concerned, I, or rather we, have been put down by brute force.",
+    "chunk_tokens": [
+     6,
+     7,
+     8,
+     2,
+     5,
+     4,
+     8,
+     10,
+     6,
+     4,
+     6,
+     3
+    ],
+    "enc_s": 4.147
+   },
+   "U24_1008_L128": {
+    "key": "U24",
+    "idx": 1008,
+    "L": 128,
+    "n_tokens": 69,
+    "n_chunks": 12,
+    "wer": 0.0233,
+    "cer": 0.0097,
+    "text": "I can afford to smile because I am absolutely powerless before you. But I do not the less feel that in a matter of which the progress of the world is concerned, I, or rather we, have been put down by brute force.",
+    "chunk_tokens": [
+     6,
+     7,
+     8,
+     2,
+     5,
+     4,
+     8,
+     10,
+     6,
+     4,
+     6,
+     3
+    ],
+    "enc_s": 3.686
+   },
+   "U24_1008_L-1": {
+    "key": "U24",
+    "idx": 1008,
+    "L": -1,
+    "n_tokens": 69,
+    "n_chunks": 12,
+    "wer": 0.0233,
+    "cer": 0.0097,
+    "text": "I can afford to smile because I am absolutely powerless before you. But I do not the less feel that in a matter of which the progress of the world is concerned, I, or rather we, have been put down by brute force.",
+    "chunk_tokens": [
+     6,
+     7,
+     8,
+     2,
+     5,
+     4,
+     8,
+     10,
+     6,
+     4,
+     6,
+     3
+    ],
+    "enc_s": 3.726
+   },
+   "U16_1533_L32": {
+    "key": "U16",
+    "idx": 1533,
+    "L": 32,
+    "n_tokens": 5,
+    "n_chunks": 9,
+    "wer": 0.9167,
+    "cer": 0.9286,
+    "text": "In winter.",
+    "chunk_tokens": [
+     5,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "enc_s": 1.994
+   },
+   "U16_1533_L64": {
+    "key": "U16",
+    "idx": 1533,
+    "L": 64,
+    "n_tokens": 5,
+    "n_chunks": 9,
+    "wer": 0.9167,
+    "cer": 0.9286,
+    "text": "In winter.",
+    "chunk_tokens": [
+     5,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "enc_s": 1.813
+   },
+   "U16_1533_L128": {
+    "key": "U16",
+    "idx": 1533,
+    "L": 128,
+    "n_tokens": 5,
+    "n_chunks": 9,
+    "wer": 0.9167,
+    "cer": 0.9286,
+    "text": "In winter.",
+    "chunk_tokens": [
+     5,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "enc_s": 1.953
+   },
+   "U16_1533_L-1": {
+    "key": "U16",
+    "idx": 1533,
+    "L": -1,
+    "n_tokens": 5,
+    "n_chunks": 9,
+    "wer": 0.9167,
+    "cer": 0.9286,
+    "text": "In winter.",
+    "chunk_tokens": [
+     5,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "enc_s": 1.818
+   },
+   "U16_1701_L32": {
+    "key": "U16",
+    "idx": 1701,
+    "L": 32,
+    "n_tokens": 16,
+    "n_chunks": 9,
+    "wer": 0.6667,
+    "cer": 0.7386,
+    "text": "I believe it, sir, and that is what I fear.",
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "enc_s": 2.041
+   },
+   "U16_1701_L64": {
+    "key": "U16",
+    "idx": 1701,
+    "L": 64,
+    "n_tokens": 16,
+    "n_chunks": 9,
+    "wer": 0.6667,
+    "cer": 0.7386,
+    "text": "I believe it, sir, and that is what I fear.",
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "enc_s": 2.111
+   },
+   "U16_1701_L128": {
+    "key": "U16",
+    "idx": 1701,
+    "L": 128,
+    "n_tokens": 16,
+    "n_chunks": 9,
+    "wer": 0.6667,
+    "cer": 0.7386,
+    "text": "I believe it, sir, and that is what I fear.",
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "enc_s": 2.183
+   },
+   "U16_1701_L-1": {
+    "key": "U16",
+    "idx": 1701,
+    "L": -1,
+    "n_tokens": 16,
+    "n_chunks": 9,
+    "wer": 0.6667,
+    "cer": 0.7386,
+    "text": "I believe it, sir, and that is what I fear.",
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "enc_s": 1.806
+   },
+   "U16_567_L32": {
+    "key": "U16",
+    "idx": 567,
+    "L": 32,
+    "n_tokens": 85,
+    "n_chunks": 16,
+    "wer": 0.3333,
+    "cer": 0.2968,
+    "text": "This compulsion leads Nemo into ugly contradictions. He works to save lives, both human and animal, yet he himself creates a Holocaust. He detests imperialism, yet he lays personal claim to the South Pole.",
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     0,
+     0,
+     0,
+     0,
+     4,
+     8,
+     9,
+     8,
+     6,
+     7,
+     9,
+     8,
+     5
+    ],
+    "enc_s": 4.149
+   },
+   "U16_567_L64": {
+    "key": "U16",
+    "idx": 567,
+    "L": 64,
+    "n_tokens": 104,
+    "n_chunks": 16,
+    "wer": 0.1176,
+    "cer": 0.0954,
+    "text": "This compulsion leads Nemo into ugly contradictions. Yet all who board his ship are imprisoned there for good. He works to save lives, both human and animal, yet he himself creates a Holocaust. He detests imperialism, yet he lays personal claim to the South Pole.",
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     0,
+     4,
+     7,
+     7,
+     5,
+     8,
+     9,
+     8,
+     6,
+     7,
+     9,
+     8,
+     5
+    ],
+    "enc_s": 4.41
+   },
+   "U16_567_L128": {
+    "key": "U16",
+    "idx": 567,
+    "L": 128,
+    "n_tokens": 104,
+    "n_chunks": 16,
+    "wer": 0.1176,
+    "cer": 0.0954,
+    "text": "This compulsion leads Nemo into ugly contradictions. Yet all who board his ship are imprisoned there for good. He works to save lives, both human and animal, yet he himself creates a Holocaust. He detests imperialism, yet he lays personal claim to the South Pole.",
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     0,
+     4,
+     7,
+     7,
+     5,
+     9,
+     8,
+     8,
+     6,
+     7,
+     9,
+     8,
+     5
+    ],
+    "enc_s": 4.212
+   },
+   "U16_567_L-1": {
+    "key": "U16",
+    "idx": 567,
+    "L": -1,
+    "n_tokens": 104,
+    "n_chunks": 16,
+    "wer": 0.1176,
+    "cer": 0.0954,
+    "text": "This compulsion leads Nemo into ugly contradictions. Yet all who board his ship are imprisoned there for good. He works to save lives, both human and animal, yet he himself creates a holocaust. He detests imperialism, yet he lays personal claim to the South Pole.",
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     0,
+     4,
+     7,
+     7,
+     5,
+     9,
+     8,
+     8,
+     6,
+     7,
+     9,
+     8,
+     5
+    ],
+    "enc_s": 4.167
+   },
+   "U16_1029_L32": {
+    "key": "U16",
+    "idx": 1029,
+    "L": 32,
+    "n_tokens": 29,
+    "n_chunks": 9,
+    "wer": 0.4583,
+    "cer": 0.5029,
+    "text": "But in their selection of a constitution, and hence has sprung their present difficulties.",
+    "chunk_tokens": [
+     5,
+     8,
+     0,
+     0,
+     0,
+     1,
+     6,
+     8,
+     1
+    ],
+    "enc_s": 1.876
+   },
+   "U16_1029_L64": {
+    "key": "U16",
+    "idx": 1029,
+    "L": 64,
+    "n_tokens": 28,
+    "n_chunks": 9,
+    "wer": 0.5,
+    "cer": 0.5257,
+    "text": "But in their selection of a constitution, hence has sprung their present difficulties.",
+    "chunk_tokens": [
+     5,
+     8,
+     0,
+     0,
+     0,
+     0,
+     6,
+     8,
+     1
+    ],
+    "enc_s": 1.956
+   },
+   "U16_1029_L128": {
+    "key": "U16",
+    "idx": 1029,
+    "L": 128,
+    "n_tokens": 28,
+    "n_chunks": 9,
+    "wer": 0.5,
+    "cer": 0.5257,
+    "text": "But in their selection of a constitution, hence has sprung their present difficulties.",
+    "chunk_tokens": [
+     5,
+     8,
+     0,
+     0,
+     0,
+     0,
+     6,
+     8,
+     1
+    ],
+    "enc_s": 2.048
+   },
+   "U16_1029_L-1": {
+    "key": "U16",
+    "idx": 1029,
+    "L": -1,
+    "n_tokens": 28,
+    "n_chunks": 9,
+    "wer": 0.5,
+    "cer": 0.5257,
+    "text": "But in their selection of a constitution, hence has sprung their present difficulties.",
+    "chunk_tokens": [
+     5,
+     8,
+     0,
+     0,
+     0,
+     0,
+     6,
+     8,
+     1
+    ],
+    "enc_s": 2.111
+   }
+  },
+  "A_L_sweep": {
+   "idx0_L32_A16": {
+    "idx": 0,
+    "L": 32,
+    "A": 16,
+    "n_tokens": 18,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     8,
+     5
+    ],
+    "text": "Concord returned to its place amidst the tents."
+   },
+   "idx0_L32_A20": {
+    "idx": 0,
+    "L": 32,
+    "A": 20,
+    "n_tokens": 18,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     8,
+     5
+    ],
+    "text": "Concord returned to its place amidst the tents."
+   },
+   "idx0_L32_A24": {
+    "idx": 0,
+    "L": 32,
+    "A": 24,
+    "n_tokens": 18,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     8,
+     5
+    ],
+    "text": "Concord returned to its place amidst the tents."
+   },
+   "idx0_L64_A16": {
+    "idx": 0,
+    "L": 64,
+    "A": 16,
+    "n_tokens": 18,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     8,
+     5
+    ],
+    "text": "Concord returned to its place amidst the tents."
+   },
+   "idx0_L64_A20": {
+    "idx": 0,
+    "L": 64,
+    "A": 20,
+    "n_tokens": 18,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     8,
+     5
+    ],
+    "text": "Concord returned to its place amidst the tents."
+   },
+   "idx0_L64_A24": {
+    "idx": 0,
+    "L": 64,
+    "A": 24,
+    "n_tokens": 18,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     8,
+     5
+    ],
+    "text": "Concord returned to its place amidst the tents."
+   },
+   "idx0_L-1_A16": {
+    "idx": 0,
+    "L": -1,
+    "A": 16,
+    "n_tokens": 18,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     8,
+     5
+    ],
+    "text": "Concord returned to its place amidst the tents."
+   },
+   "idx0_L-1_A20": {
+    "idx": 0,
+    "L": -1,
+    "A": 20,
+    "n_tokens": 18,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     8,
+     5
+    ],
+    "text": "Concord returned to its place amidst the tents."
+   },
+   "idx0_L-1_A24": {
+    "idx": 0,
+    "L": -1,
+    "A": 24,
+    "n_tokens": 18,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     8,
+     5
+    ],
+    "text": "Concord returned to its place amidst the tents."
+   },
+   "idx1533_L32_A16": {
+    "idx": 1533,
+    "L": 32,
+    "A": 16,
+    "n_tokens": 5,
+    "wer": 0.9167,
+    "cer": 0.9286,
+    "chunk_tokens": [
+     5,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "text": "In winter."
+   },
+   "idx1533_L32_A20": {
+    "idx": 1533,
+    "L": 32,
+    "A": 20,
+    "n_tokens": 46,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     5,
+     9,
+     7,
+     8,
+     3,
+     5,
+     5,
+     0
+    ],
+    "text": "In winter, when the snow lay glittering on the ground, a hare would often come leaping along and jump right over the little tree."
+   },
+   "idx1533_L32_A24": {
+    "idx": 1533,
+    "L": 32,
+    "A": 24,
+    "n_tokens": 46,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     5,
+     9,
+     7,
+     8,
+     3,
+     5,
+     5,
+     0
+    ],
+    "text": "In winter, when the snow lay glittering on the ground, a hare would often come leaping along and jump right over the little tree."
+   },
+   "idx1533_L64_A16": {
+    "idx": 1533,
+    "L": 64,
+    "A": 16,
+    "n_tokens": 5,
+    "wer": 0.9167,
+    "cer": 0.9286,
+    "chunk_tokens": [
+     5,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "text": "In winter."
+   },
+   "idx1533_L64_A20": {
+    "idx": 1533,
+    "L": 64,
+    "A": 20,
+    "n_tokens": 46,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     5,
+     9,
+     7,
+     8,
+     3,
+     5,
+     5,
+     0
+    ],
+    "text": "In winter, when the snow lay glittering on the ground, a hare would often come leaping along and jump right over the little tree."
+   },
+   "idx1533_L64_A24": {
+    "idx": 1533,
+    "L": 64,
+    "A": 24,
+    "n_tokens": 46,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     5,
+     9,
+     7,
+     8,
+     3,
+     5,
+     5,
+     0
+    ],
+    "text": "In winter, when the snow lay glittering on the ground, a hare would often come leaping along and jump right over the little tree."
+   },
+   "idx1533_L-1_A16": {
+    "idx": 1533,
+    "L": -1,
+    "A": 16,
+    "n_tokens": 5,
+    "wer": 0.9167,
+    "cer": 0.9286,
+    "chunk_tokens": [
+     5,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "text": "In winter."
+   },
+   "idx1533_L-1_A20": {
+    "idx": 1533,
+    "L": -1,
+    "A": 20,
+    "n_tokens": 46,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     5,
+     9,
+     7,
+     8,
+     3,
+     5,
+     5,
+     0
+    ],
+    "text": "In winter, when the snow lay glittering on the ground, a hare would often come leaping along and jump right over the little tree."
+   },
+   "idx1533_L-1_A24": {
+    "idx": 1533,
+    "L": -1,
+    "A": 24,
+    "n_tokens": 46,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     5,
+     9,
+     7,
+     8,
+     3,
+     5,
+     5,
+     0
+    ],
+    "text": "In winter, when the snow lay glittering on the ground, a hare would often come leaping along and jump right over the little tree."
+   },
+   "idx1701_L32_A16": {
+    "idx": 1701,
+    "L": 32,
+    "A": 16,
+    "n_tokens": 16,
+    "wer": 0.6667,
+    "cer": 0.7386,
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "text": "I believe it, sir, and that is what I fear."
+   },
+   "idx1701_L32_A20": {
+    "idx": 1701,
+    "L": 32,
+    "A": 20,
+    "n_tokens": 58,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     8,
+     9,
+     8,
+     7,
+     9,
+     2
+    ],
+    "text": "I believe it, sir, and that is what I fear. Therefore, the principal object of my visit here is to devote myself entirely to the study of the French language."
+   },
+   "idx1701_L32_A24": {
+    "idx": 1701,
+    "L": 32,
+    "A": 24,
+    "n_tokens": 58,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     8,
+     9,
+     8,
+     7,
+     9,
+     2
+    ],
+    "text": "I believe it, sir, and that is what I fear. Therefore, the principal object of my visit here is to devote myself entirely to the study of the French language."
+   },
+   "idx1701_L64_A16": {
+    "idx": 1701,
+    "L": 64,
+    "A": 16,
+    "n_tokens": 16,
+    "wer": 0.6667,
+    "cer": 0.7386,
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "text": "I believe it, sir, and that is what I fear."
+   },
+   "idx1701_L64_A20": {
+    "idx": 1701,
+    "L": 64,
+    "A": 20,
+    "n_tokens": 57,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     7,
+     9,
+     8,
+     7,
+     9,
+     2
+    ],
+    "text": "I believe it, sir, and that is what I fear. Therefore the principal object of my visit here is to devote myself entirely to the study of the French language."
+   },
+   "idx1701_L64_A24": {
+    "idx": 1701,
+    "L": 64,
+    "A": 24,
+    "n_tokens": 58,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     8,
+     9,
+     8,
+     7,
+     9,
+     2
+    ],
+    "text": "I believe it, sir, and that is what I fear. Therefore, the principal object of my visit here is to devote myself entirely to the study of the French language."
+   },
+   "idx1701_L-1_A16": {
+    "idx": 1701,
+    "L": -1,
+    "A": 16,
+    "n_tokens": 16,
+    "wer": 0.6667,
+    "cer": 0.7386,
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "text": "I believe it, sir, and that is what I fear."
+   },
+   "idx1701_L-1_A20": {
+    "idx": 1701,
+    "L": -1,
+    "A": 20,
+    "n_tokens": 57,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     7,
+     9,
+     8,
+     7,
+     9,
+     2
+    ],
+    "text": "I believe it, sir, and that is what I fear. Therefore the principal object of my visit here is to devote myself entirely to the study of the French language."
+   },
+   "idx1701_L-1_A24": {
+    "idx": 1701,
+    "L": -1,
+    "A": 24,
+    "n_tokens": 58,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     8,
+     9,
+     8,
+     7,
+     9,
+     2
+    ],
+    "text": "I believe it, sir, and that is what I fear. Therefore, the principal object of my visit here is to devote myself entirely to the study of the French language."
+   },
+   "idx567_L32_A16": {
+    "idx": 567,
+    "L": 32,
+    "A": 16,
+    "n_tokens": 85,
+    "wer": 0.3333,
+    "cer": 0.2968,
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     0,
+     0,
+     0,
+     0,
+     4,
+     8,
+     9,
+     8,
+     6,
+     7,
+     9,
+     8,
+     5
+    ],
+    "text": "This compulsion leads Nemo into ugly contradictions. He works to save lives, both human and animal, yet he himself creates a Holocaust. He detests imperialism, yet he lays personal claim to the South Pole."
+   },
+   "idx567_L32_A20": {
+    "idx": 567,
+    "L": 32,
+    "A": 20,
+    "n_tokens": 117,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     8,
+     9,
+     7,
+     7,
+     5,
+     8,
+     9,
+     8,
+     6,
+     7,
+     9,
+     8,
+     5
+    ],
+    "text": "This compulsion leads Nemo into ugly contradictions. He's a fighter for freedom, yet all who board his ship are imprisoned there for good. He works to save lives, both human and animal, yet he himself creates a holocaust. He detests imperialism, yet he lays personal claim to the South Pole."
+   },
+   "idx567_L32_A24": {
+    "idx": 567,
+    "L": 32,
+    "A": 24,
+    "n_tokens": 117,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     8,
+     9,
+     7,
+     7,
+     5,
+     8,
+     9,
+     8,
+     6,
+     7,
+     9,
+     8,
+     5
+    ],
+    "text": "This compulsion leads Nemo into ugly contradictions. He's a fighter for freedom, yet all who board his ship are imprisoned there for good. He works to save lives, both human and animal, yet he himself creates a holocaust. He detests imperialism, yet he lays personal claim to the South Pole."
+   },
+   "idx567_L64_A16": {
+    "idx": 567,
+    "L": 64,
+    "A": 16,
+    "n_tokens": 104,
+    "wer": 0.1176,
+    "cer": 0.0954,
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     0,
+     4,
+     7,
+     7,
+     5,
+     8,
+     9,
+     8,
+     6,
+     7,
+     9,
+     8,
+     5
+    ],
+    "text": "This compulsion leads Nemo into ugly contradictions. Yet all who board his ship are imprisoned there for good. He works to save lives, both human and animal, yet he himself creates a Holocaust. He detests imperialism, yet he lays personal claim to the South Pole."
+   },
+   "idx567_L64_A20": {
+    "idx": 567,
+    "L": 64,
+    "A": 20,
+    "n_tokens": 117,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     8,
+     9,
+     7,
+     7,
+     5,
+     8,
+     9,
+     8,
+     6,
+     7,
+     9,
+     8,
+     5
+    ],
+    "text": "This compulsion leads Nemo into ugly contradictions. He's a fighter for freedom, yet all who board his ship are imprisoned there for good. He works to save lives, both human and animal, yet he himself creates a holocaust. He detests imperialism, yet he lays personal claim to the South Pole."
+   },
+   "idx567_L64_A24": {
+    "idx": 567,
+    "L": 64,
+    "A": 24,
+    "n_tokens": 117,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     8,
+     9,
+     7,
+     7,
+     5,
+     8,
+     9,
+     8,
+     6,
+     7,
+     9,
+     8,
+     5
+    ],
+    "text": "This compulsion leads Nemo into ugly contradictions. He's a fighter for freedom, yet all who board his ship are imprisoned there for good. He works to save lives, both human and animal, yet he himself creates a Holocaust. He detests imperialism, yet he lays personal claim to the South Pole."
+   },
+   "idx567_L-1_A16": {
+    "idx": 567,
+    "L": -1,
+    "A": 16,
+    "n_tokens": 104,
+    "wer": 0.1176,
+    "cer": 0.0954,
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     0,
+     4,
+     7,
+     7,
+     5,
+     9,
+     8,
+     8,
+     6,
+     7,
+     9,
+     8,
+     5
+    ],
+    "text": "This compulsion leads Nemo into ugly contradictions. Yet all who board his ship are imprisoned there for good. He works to save lives, both human and animal, yet he himself creates a holocaust. He detests imperialism, yet he lays personal claim to the South Pole."
+   },
+   "idx567_L-1_A20": {
+    "idx": 567,
+    "L": -1,
+    "A": 20,
+    "n_tokens": 117,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     8,
+     9,
+     7,
+     7,
+     5,
+     8,
+     9,
+     8,
+     6,
+     7,
+     9,
+     8,
+     5
+    ],
+    "text": "This compulsion leads Nemo into ugly contradictions. He's a fighter for freedom, yet all who board his ship are imprisoned there for good. He works to save lives, both human and animal, yet he himself creates a holocaust. He detests imperialism, yet he lays personal claim to the South Pole."
+   },
+   "idx567_L-1_A24": {
+    "idx": 567,
+    "L": -1,
+    "A": 24,
+    "n_tokens": 117,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     8,
+     9,
+     7,
+     7,
+     5,
+     8,
+     9,
+     8,
+     6,
+     7,
+     9,
+     8,
+     5
+    ],
+    "text": "This compulsion leads Nemo into ugly contradictions. He's a fighter for freedom, yet all who board his ship are imprisoned there for good. He works to save lives, both human and animal, yet he himself creates a holocaust. He detests imperialism, yet he lays personal claim to the South Pole."
+   },
+   "idx1029_L32_A16": {
+    "idx": 1029,
+    "L": 32,
+    "A": 16,
+    "n_tokens": 29,
+    "wer": 0.4583,
+    "cer": 0.5029,
+    "chunk_tokens": [
+     5,
+     8,
+     0,
+     0,
+     0,
+     1,
+     6,
+     8,
+     1
+    ],
+    "text": "But in their selection of a constitution, and hence has sprung their present difficulties."
+   },
+   "idx1029_L32_A20": {
+    "idx": 1029,
+    "L": 32,
+    "A": 20,
+    "n_tokens": 64,
+    "wer": 0.1667,
+    "cer": 0.04,
+    "chunk_tokens": [
+     5,
+     8,
+     8,
+     10,
+     9,
+     9,
+     6,
+     8,
+     1
+    ],
+    "text": "But in their selection of a constitution, the Briton Eulists have unfortunately allowed themselves but one deliberate assembly, and hence has sprung their present difficulties."
+   },
+   "idx1029_L32_A24": {
+    "idx": 1029,
+    "L": 32,
+    "A": 24,
+    "n_tokens": 64,
+    "wer": 0.1667,
+    "cer": 0.04,
+    "chunk_tokens": [
+     5,
+     8,
+     8,
+     10,
+     9,
+     9,
+     6,
+     8,
+     1
+    ],
+    "text": "But in their selection of a constitution, the Briton Eulists have unfortunately allowed themselves but one deliberate assembly, and hence has sprung their present difficulties."
+   },
+   "idx1029_L64_A16": {
+    "idx": 1029,
+    "L": 64,
+    "A": 16,
+    "n_tokens": 28,
+    "wer": 0.5,
+    "cer": 0.5257,
+    "chunk_tokens": [
+     5,
+     8,
+     0,
+     0,
+     0,
+     0,
+     6,
+     8,
+     1
+    ],
+    "text": "But in their selection of a constitution, hence has sprung their present difficulties."
+   },
+   "idx1029_L64_A20": {
+    "idx": 1029,
+    "L": 64,
+    "A": 20,
+    "n_tokens": 64,
+    "wer": 0.1667,
+    "cer": 0.04,
+    "chunk_tokens": [
+     5,
+     8,
+     8,
+     10,
+     9,
+     9,
+     6,
+     8,
+     1
+    ],
+    "text": "But in their selection of a constitution, the Briton Eulists have unfortunately allowed themselves but one deliberate assembly, and hence has sprung their present difficulties."
+   },
+   "idx1029_L64_A24": {
+    "idx": 1029,
+    "L": 64,
+    "A": 24,
+    "n_tokens": 64,
+    "wer": 0.1667,
+    "cer": 0.04,
+    "chunk_tokens": [
+     5,
+     8,
+     8,
+     10,
+     9,
+     9,
+     6,
+     8,
+     1
+    ],
+    "text": "But in their selection of a constitution, the Briton Eulists have unfortunately allowed themselves but one deliberate assembly, and hence has sprung their present difficulties."
+   },
+   "idx1029_L-1_A16": {
+    "idx": 1029,
+    "L": -1,
+    "A": 16,
+    "n_tokens": 28,
+    "wer": 0.5,
+    "cer": 0.5257,
+    "chunk_tokens": [
+     5,
+     8,
+     0,
+     0,
+     0,
+     0,
+     6,
+     8,
+     1
+    ],
+    "text": "But in their selection of a constitution, hence has sprung their present difficulties."
+   },
+   "idx1029_L-1_A20": {
+    "idx": 1029,
+    "L": -1,
+    "A": 20,
+    "n_tokens": 64,
+    "wer": 0.1667,
+    "cer": 0.04,
+    "chunk_tokens": [
+     5,
+     8,
+     8,
+     10,
+     9,
+     9,
+     6,
+     8,
+     1
+    ],
+    "text": "But in their selection of a constitution, the Briton Eulists have unfortunately allowed themselves but one deliberate assembly, and hence has sprung their present difficulties."
+   },
+   "idx1029_L-1_A24": {
+    "idx": 1029,
+    "L": -1,
+    "A": 24,
+    "n_tokens": 64,
+    "wer": 0.1667,
+    "cer": 0.04,
+    "chunk_tokens": [
+     5,
+     8,
+     8,
+     10,
+     9,
+     9,
+     6,
+     8,
+     1
+    ],
+    "text": "But in their selection of a constitution, the Briton Eulists have unfortunately allowed themselves but one deliberate assembly, and hence has sprung their present difficulties."
+   },
+   "idx1247_L32_A16": {
+    "idx": 1247,
+    "L": 32,
+    "A": 16,
+    "n_tokens": 73,
+    "wer": 0.0312,
+    "cer": 0.0052,
+    "chunk_tokens": [
+     8,
+     10,
+     8,
+     6,
+     6,
+     5,
+     9,
+     8,
+     7,
+     6
+    ],
+    "text": "What the Latter-day Saints call celestial marriage is characteristic of the church and is in very general practice. But of celestial marriage, plurality of wives was an incident, never an essential."
+   },
+   "idx1247_L32_A20": {
+    "idx": 1247,
+    "L": 32,
+    "A": 20,
+    "n_tokens": 72,
+    "wer": 0.0312,
+    "cer": 0.0052,
+    "chunk_tokens": [
+     7,
+     10,
+     8,
+     6,
+     6,
+     5,
+     9,
+     8,
+     7,
+     6
+    ],
+    "text": "What the Latter day Saints call celestial marriage is characteristic of the Church and is in very general practice. But of celestial marriage, plurality of wives was an incident, never an essential."
+   },
+   "idx1247_L32_A24": {
+    "idx": 1247,
+    "L": 32,
+    "A": 24,
+    "n_tokens": 74,
+    "wer": 0.0312,
+    "cer": 0.0052,
+    "chunk_tokens": [
+     8,
+     10,
+     8,
+     7,
+     6,
+     5,
+     9,
+     8,
+     7,
+     6
+    ],
+    "text": "What the Latter-day Saints call celestial marriage is characteristic of the Church, and is in very general practice. But of celestial marriage, plurality of wives was an incident, never an essential."
+   },
+   "idx1247_L64_A16": {
+    "idx": 1247,
+    "L": 64,
+    "A": 16,
+    "n_tokens": 73,
+    "wer": 0.0312,
+    "cer": 0.0052,
+    "chunk_tokens": [
+     8,
+     10,
+     8,
+     6,
+     6,
+     5,
+     9,
+     8,
+     7,
+     6
+    ],
+    "text": "What the Latter-day Saints call celestial marriage is characteristic of the church and is in very general practice. But of celestial marriage, plurality of wives was an incident, never an essential."
+   },
+   "idx1247_L64_A20": {
+    "idx": 1247,
+    "L": 64,
+    "A": 20,
+    "n_tokens": 73,
+    "wer": 0.0312,
+    "cer": 0.0052,
+    "chunk_tokens": [
+     7,
+     10,
+     8,
+     7,
+     6,
+     5,
+     9,
+     8,
+     7,
+     6
+    ],
+    "text": "What the Latter day Saints call celestial marriage is characteristic of the Church, and is in very general practice. But of celestial marriage, plurality of wives was an incident, never an essential."
+   },
+   "idx1247_L64_A24": {
+    "idx": 1247,
+    "L": 64,
+    "A": 24,
+    "n_tokens": 74,
+    "wer": 0.0312,
+    "cer": 0.0052,
+    "chunk_tokens": [
+     8,
+     10,
+     8,
+     7,
+     6,
+     5,
+     9,
+     8,
+     7,
+     6
+    ],
+    "text": "What the Latter-day Saints call celestial marriage is characteristic of the Church, and is in very general practice. But of celestial marriage, plurality of wives was an incident, never an essential."
+   },
+   "idx1247_L-1_A16": {
+    "idx": 1247,
+    "L": -1,
+    "A": 16,
+    "n_tokens": 73,
+    "wer": 0.0312,
+    "cer": 0.0052,
+    "chunk_tokens": [
+     8,
+     10,
+     8,
+     6,
+     6,
+     5,
+     9,
+     8,
+     7,
+     6
+    ],
+    "text": "What the Latter-day Saints call celestial marriage is characteristic of the church and is in very general practice. But of celestial marriage, plurality of wives was an incident, never an essential."
+   },
+   "idx1247_L-1_A20": {
+    "idx": 1247,
+    "L": -1,
+    "A": 20,
+    "n_tokens": 73,
+    "wer": 0.0312,
+    "cer": 0.0052,
+    "chunk_tokens": [
+     7,
+     10,
+     8,
+     7,
+     6,
+     5,
+     9,
+     8,
+     7,
+     6
+    ],
+    "text": "What the Latter day Saints call celestial marriage is characteristic of the Church, and is in very general practice. But of celestial marriage, plurality of wives was an incident, never an essential."
+   },
+   "idx1247_L-1_A24": {
+    "idx": 1247,
+    "L": -1,
+    "A": 24,
+    "n_tokens": 74,
+    "wer": 0.0312,
+    "cer": 0.0052,
+    "chunk_tokens": [
+     8,
+     10,
+     8,
+     7,
+     6,
+     5,
+     9,
+     8,
+     7,
+     6
+    ],
+    "text": "What the Latter-day Saints call celestial marriage is characteristic of the Church, and is in very general practice. But of celestial marriage, plurality of wives was an incident, never an essential."
+   }
+  },
+  "tv_L_sweep": {
+   "L32": {
+    "n_tokens": 318,
+    "wer": 0.0366,
+    "cer": 0.01,
+    "enc_s": 13.169,
+    "chunk_ms_mean": 387.3,
+    "chunk_ms_p95": 490.0,
+    "text": "This one brand is finally fixing the biggest T V problem we all face: the lag. This is called the Lumio Vision 9. It's a 65-inch mini-LED TV with 50 watt loudspeakers, but that's not the crazy part. I'm sure you'll agree, most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage, and a fast MediaTech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast. Clicks register the moment you press the buttons. If you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that."
+   },
+   "L64": {
+    "n_tokens": 316,
+    "wer": 0.0366,
+    "cer": 0.01,
+    "enc_s": 12.183,
+    "chunk_ms_mean": 358.3,
+    "chunk_ms_p95": 447.3,
+    "text": "This one brand is finally fixing the biggest T V problem we all face. The lag. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers, but that's not the crazy part. I'm sure you'll agree, most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage, and a fast MediaTech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast. Clicks register the moment you press the buttons. If you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that."
+   },
+   "L128": {
+    "n_tokens": 314,
+    "wer": 0.0366,
+    "cer": 0.01,
+    "enc_s": 12.155,
+    "chunk_ms_mean": 357.5,
+    "chunk_ms_p95": 452.2,
+    "text": "This one brand is finally fixing the biggest T V problem we all face. The lag. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast. Clicks register the moment you press the buttons. If you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that."
+   },
+   "L-1": {
+    "n_tokens": 300,
+    "wer": 0.0671,
+    "cer": 0.0138,
+    "enc_s": 12.181,
+    "chunk_ms_mean": 358.3,
+    "chunk_ms_p95": 497.7,
+    "text": "This one brand is finally fixing the biggest T V problem we all face. The lag. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers but that's not the crazy part. I'm sure you'll agree most of the T V s have sluggish UIs and it just takes forever to open an app or even search for something and this happens with not just affordable TVs but even the expensive ones but this is supposed to fix just that. So this has got 3 GB RAM a fast 64 GB DDR4 storage and a fast Media Tech Pentonic 700 chipset and numbers aside this literally does not lag at all. The apps open crazy fast clicks register the moment you press the buttons if you've ever used an Apple TV this comes very close to that you know what drop your biggest TV problems and I'll tell you if this fixes that"
+   }
+  },
+  "h1_static_clips": {
+   "U24_1008": {
+    "key": "U24",
+    "idx": 1008,
+    "n_tokens": 69,
+    "n_chunks": 12,
+    "chunk_tokens": [
+     6,
+     7,
+     8,
+     2,
+     5,
+     4,
+     8,
+     10,
+     6,
+     4,
+     6,
+     3
+    ],
+    "wer": 0.0233,
+    "cer": 0.0097,
+    "text": "I can afford to smile because I am absolutely powerless before you. But I do not the less feel that in a matter of which the progress of the world is concerned, I, or rather we, have been put down by brute force.",
+    "whole_text": "I can afford to smile because I am absolutely powerless before you. But I do not the less feel that in a matter of which the progress of the world is concerned I, or rather we, have been put down by brute force.",
+    "whole_wer": 0.0233,
+    "vs_whole_cos_mean": 0.7836,
+    "vs_whole_cos_min": 0.0338,
+    "vs_whole_maxabs_max": 0.56,
+    "chunk_cos_mean": [
+     0.7511,
+     0.959,
+     0.8613,
+     0.5832,
+     0.7802,
+     0.8318,
+     0.7976,
+     0.9006,
+     0.6024,
+     0.9107,
+     0.8088,
+     0.5772
+    ],
+    "chunk_cos_min": [
+     0.3522,
+     0.914,
+     0.2782,
+     0.0338,
+     0.3987,
+     0.3238,
+     0.3206,
+     0.8132,
+     0.2382,
+     0.7336,
+     0.3177,
+     0.0727
+    ]
+   },
+   "U16_1533": {
+    "key": "U16",
+    "idx": 1533,
+    "n_tokens": 46,
+    "n_chunks": 9,
+    "chunk_tokens": [
+     4,
+     6,
+     8,
+     7,
+     8,
+     3,
+     5,
+     5,
+     0
+    ],
+    "wer": 0.0,
+    "cer": 0.0,
+    "text": "In winter, when the snow lay glittering on the ground, a hare would often come leaping along and jump right over the little tree.",
+    "whole_text": "In winter, when the snow lay glittering on the ground, a hare would often come leaping along and jump right over the little tree.",
+    "whole_wer": 0.0,
+    "vs_whole_cos_mean": 0.7499,
+    "vs_whole_cos_min": 0.0164,
+    "vs_whole_maxabs_max": 0.47,
+    "chunk_cos_mean": [
+     0.5048,
+     0.4264,
+     0.7853,
+     0.6797,
+     0.8727,
+     0.8179,
+     0.9732,
+     0.9285,
+     0.9241
+    ],
+    "chunk_cos_min": [
+     0.0164,
+     0.0774,
+     0.5334,
+     0.463,
+     0.7432,
+     0.6318,
+     0.9525,
+     0.6635,
+     0.9241
+    ]
+   },
+   "U16_1701": {
+    "key": "U16",
+    "idx": 1701,
+    "n_tokens": 16,
+    "n_chunks": 9,
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "wer": 0.6667,
+    "cer": 0.7386,
+    "text": "I believe it, sir, and that is what I fear.",
+    "whole_text": "I believe it, sir, and that is what I fear. Therefore the principal object of my visit here is to devote myself entirely to the study of the French language.",
+    "whole_wer": 0.0,
+    "vs_whole_cos_mean": 0.8142,
+    "vs_whole_cos_min": 0.1431,
+    "vs_whole_maxabs_max": 0.57,
+    "chunk_cos_mean": [
+     0.6333,
+     0.8692,
+     0.7494,
+     0.6717,
+     0.869,
+     0.8474,
+     0.9271,
+     0.9419,
+     0.8228
+    ],
+    "chunk_cos_min": [
+     0.209,
+     0.6752,
+     0.2978,
+     0.1431,
+     0.6578,
+     0.678,
+     0.8353,
+     0.8716,
+     0.7102
+    ]
+   },
+   "U16_567": {
+    "key": "U16",
+    "idx": 567,
+    "n_tokens": 51,
+    "n_chunks": 16,
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     7,
+     9,
+     8,
+     5
+    ],
+    "wer": 0.6275,
+    "cer": 0.5795,
+    "text": "This compulsion leads Nemo into ugly contradictions. He detests imperialism, yet he lays personal claim to the South Pole.",
+    "whole_text": "This compulsion leads Nemo into ugly contradictions. He is a fighter for freedom, yet all who board his ship are imprisoned there for good. He works to save lives, both human and animal, yet he himself creates a holocaust. He detests imperialism, yet he lays personal claim to the South Pole.",
+    "whole_wer": 0.0196,
+    "vs_whole_cos_mean": 0.7681,
+    "vs_whole_cos_min": 0.1038,
+    "vs_whole_maxabs_max": 0.56,
+    "chunk_cos_mean": [
+     0.724,
+     0.9439,
+     0.8206,
+     0.6266,
+     0.6713,
+     0.8217,
+     0.7408,
+     0.6066,
+     0.8161,
+     0.7414,
+     0.8092,
+     0.7163,
+     0.7744,
+     0.6922,
+     0.934,
+     0.8879
+    ],
+    "chunk_cos_min": [
+     0.1171,
+     0.8601,
+     0.6422,
+     0.1038,
+     0.1802,
+     0.6783,
+     0.2762,
+     0.1834,
+     0.6533,
+     0.5107,
+     0.6432,
+     0.3312,
+     0.2435,
+     0.2493,
+     0.7473,
+     0.7443
+    ]
+   },
+   "U16_1029": {
+    "key": "U16",
+    "idx": 1029,
+    "n_tokens": 29,
+    "n_chunks": 9,
+    "chunk_tokens": [
+     5,
+     8,
+     0,
+     0,
+     0,
+     1,
+     6,
+     8,
+     1
+    ],
+    "wer": 0.4583,
+    "cer": 0.5029,
+    "text": "But in their selection of a constitution, and hence has sprung their present difficulties.",
+    "whole_text": "But in their selection of a constitution the Briton Eulists have unfortunately allowed themselves but one deliberate assembly, and hence has sprung their present difficulties.",
+    "whole_wer": 0.1667,
+    "vs_whole_cos_mean": 0.8061,
+    "vs_whole_cos_min": 0.233,
+    "vs_whole_maxabs_max": 0.51,
+    "chunk_cos_mean": [
+     0.8136,
+     0.8255,
+     0.818,
+     0.7096,
+     0.8459,
+     0.6981,
+     0.8739,
+     0.9016,
+     0.7306
+    ],
+    "chunk_cos_min": [
+     0.233,
+     0.3517,
+     0.2554,
+     0.3176,
+     0.6497,
+     0.3385,
+     0.7069,
+     0.7842,
+     0.3229
+    ]
+   }
+  },
+  "h1_static_tv": {
+   "U24": {
+    "key": "U24",
+    "n_tokens": 318,
+    "n_chunks": 34,
+    "wer": 0.0366,
+    "cer": 0.01,
+    "enc_s": 13.045,
+    "enc_rtf": 0.3007,
+    "e2e_rtf": 0.3054,
+    "chunk_ms_mean": 383.7,
+    "chunk_ms_p50": 367.1,
+    "chunk_ms_p95": 539.7,
+    "chunk_ms_max": 585.9,
+    "text": "This one brand is finally fixing the biggest T V problem we all face: the lag. This is called the Lumio Vision 9. It's a 65-inch mini-LED TV with 50 watt loudspeakers, but that's not the crazy part. I'm sure you'll agree, most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage, and a fast MediaTech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast. Clicks register the moment you press the buttons. If you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that."
+   },
+   "U16": {
+    "key": "U16",
+    "n_tokens": 318,
+    "n_chunks": 34,
+    "wer": 0.061,
+    "cer": 0.015,
+    "enc_s": 11.681,
+    "enc_rtf": 0.2693,
+    "e2e_rtf": 0.2747,
+    "chunk_ms_mean": 343.6,
+    "chunk_ms_p50": 325.0,
+    "chunk_ms_p95": 434.5,
+    "chunk_ms_max": 519.1,
+    "text": "This one brand is finally fixing the biggest T V problem we all face: the lag. This is called the Lumio Vision 9. It's a 65-inch mini-LED TV with 50-watt loudspeakers, but that's not the crazy part. I'm sure you'll agree, most of the TVs have sluggish UIs, and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3 GB RAM of past 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast. Clicks register the moment you press the buttons. If you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that."
+   }
+  },
+  "kv_slice_parity": {
+   "idx1247_L32": {
+    "text_equal": true,
+    "full_tokens": 74,
+    "sliced_tokens": 74,
+    "full_wer": 0.0312,
+    "sliced_wer": 0.0312,
+    "sliced_vs_full_maxabs_max": 0.04,
+    "sliced_vs_full_cos_min": 0.98837,
+    "chunk_maxabs_max": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.032,
+     0.04,
+     0.035,
+     0.028
+    ],
+    "chunk_cos_min": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.99745,
+     0.98837,
+     0.99627,
+     0.99755
+    ],
+    "full_text": "What the Latter-day Saints call celestial marriage is characteristic of the Church, and is in very general practice. But of celestial marriage, plurality of wives was an incident, never an essential.",
+    "sliced_text": "What the Latter-day Saints call celestial marriage is characteristic of the Church, and is in very general practice. But of celestial marriage, plurality of wives was an incident, never an essential.",
+    "full_chunk_ms_mean": 273.1,
+    "sliced_chunk_ms_mean": 252.6
+   },
+   "idx1008_L64": {
+    "text_equal": true,
+    "full_tokens": 69,
+    "sliced_tokens": 69,
+    "full_wer": 0.0233,
+    "sliced_wer": 0.0233,
+    "sliced_vs_full_maxabs_max": 0.04,
+    "sliced_vs_full_cos_min": 0.98948,
+    "full_chunk_tokens": [
+     6,
+     7,
+     8,
+     2,
+     5,
+     4,
+     8,
+     10,
+     6,
+     4,
+     6,
+     3
+    ],
+    "sliced_chunk_tokens": [
+     6,
+     7,
+     8,
+     2,
+     5,
+     4,
+     8,
+     10,
+     6,
+     4,
+     6,
+     3
+    ],
+    "full_text": "I can afford to smile because I am absolutely powerless before you. But I do not the less feel that in a matter of which the progress of the world is concerned, I, or rather we, have been put down by brute force.",
+    "sliced_text": "I can afford to smile because I am absolutely powerless before you. But I do not the less feel that in a matter of which the progress of the world is concerned, I, or rather we, have been put down by brute force."
+   },
+   "static": {
+    "idx1247_U24_L32": {
+     "text_equal": true,
+     "maxabs_max": 0.057374,
+     "cos_min": 0.994585,
+     "full_tokens": 74,
+     "sliced_tokens": 74,
+     "full_wer": 0.0312,
+     "sliced_wer": 0.0312,
+     "chunk_tokens_full": [
+      8,
+      10,
+      8,
+      7,
+      6,
+      5,
+      9,
+      8,
+      7,
+      6
+     ],
+     "chunk_tokens_sliced": [
+      8,
+      10,
+      8,
+      7,
+      6,
+      5,
+      9,
+      8,
+      7,
+      6
+     ]
+    },
+    "idx1247_U24_L128": {
+     "text_equal": true,
+     "maxabs_max": 0.03935,
+     "cos_min": 0.994806,
+     "full_tokens": 74,
+     "sliced_tokens": 74,
+     "full_wer": 0.0312,
+     "sliced_wer": 0.0312,
+     "chunk_tokens_full": [
+      8,
+      10,
+      8,
+      7,
+      6,
+      5,
+      9,
+      8,
+      7,
+      6
+     ],
+     "chunk_tokens_sliced": [
+      8,
+      10,
+      8,
+      7,
+      6,
+      5,
+      9,
+      8,
+      7,
+      6
+     ]
+    }
+   }
+  },
+  "tail": {
+   "U24_1008": {
+    "n_tokens": 23,
+    "wer": 0.7209,
+    "chunk_tokens": [
+     6,
+     7,
+     8,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "last_chunk_E": 40,
+    "last_chunk_core": 13,
+    "cos_last16_mean": 0.4107,
+    "cos_min": 0.0241,
+    "text": "I can afford to smile because I am absolutely powerless before you.",
+    "whole_text": "I can afford to smile because I am absolutely powerless before you. But I do not the less feel that in a matter of which the progress of the world is concerned I, or rather we, have been put down by brute force."
+   },
+   "U24_0": {
+    "n_tokens": 18,
+    "wer": 0.0,
+    "chunk_tokens": [
+     5,
+     8,
+     5
+    ],
+    "last_chunk_E": 40,
+    "last_chunk_core": 12,
+    "cos_last16_mean": 0.8171,
+    "cos_min": 0.1957,
+    "text": "Concord returned to its place amidst the tents.",
+    "whole_text": "Concord returned to its place amidst the tents."
+   }
+  },
+  "idx258_L": {
+   "L32_full": {
+    "tokens": 98,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     7,
+     2,
+     10,
+     9,
+     8,
+     7,
+     6,
+     10,
+     7,
+     9,
+     8,
+     9,
+     6
+    ],
+    "enc_s": 3.977,
+    "text": "We shall be blown up but no the dazzling disk of mysterious light nimbly leaps aside. It approaches Hans, who fixes his blue eye upon it steadily. It threatens the head of my uncle, who falls upon his knees, with his head down to avoid it."
+   },
+   "L32_s32": {
+    "tokens": 98,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     7,
+     2,
+     10,
+     9,
+     8,
+     7,
+     6,
+     10,
+     7,
+     9,
+     8,
+     9,
+     6
+    ],
+    "enc_s": 4.24,
+    "text": "We shall be blown up but no the dazzling disk of mysterious light nimbly leaps aside. It approaches Hans, who fixes his blue eye upon it steadily. It threatens the head of my uncle, who falls upon his knees, with his head down to avoid it."
+   },
+   "L64_full": {
+    "tokens": 36,
+    "wer": 0.6522,
+    "cer": 0.6395,
+    "chunk_tokens": [
+     7,
+     2,
+     10,
+     9,
+     8,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "enc_s": 3.936,
+    "text": "We shall be blown up but no the dazzling disk of mysterious light nimbly leaps aside."
+   },
+   "L64_s64": {
+    "tokens": 36,
+    "wer": 0.6522,
+    "cer": 0.6395,
+    "chunk_tokens": [
+     7,
+     2,
+     10,
+     9,
+     8,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "enc_s": 3.497,
+    "text": "We shall be blown up but no the dazzling disk of mysterious light nimbly leaps aside."
+   },
+   "L128_full": {
+    "tokens": 99,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     7,
+     2,
+     10,
+     9,
+     8,
+     7,
+     6,
+     10,
+     7,
+     9,
+     8,
+     10,
+     6
+    ],
+    "enc_s": 4.128,
+    "text": "We shall be blown up but no the dazzling disk of mysterious light nimbly leaps aside. It approaches Hans, who fixes his blue eye upon it steadily. It threatens the head of my uncle, who falls upon his knees, with his head down, to avoid it."
+   },
+   "L128_s128": {
+    "tokens": 99,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     7,
+     2,
+     10,
+     9,
+     8,
+     7,
+     6,
+     10,
+     7,
+     9,
+     8,
+     10,
+     6
+    ],
+    "enc_s": 3.91,
+    "text": "We shall be blown up but no the dazzling disk of mysterious light nimbly leaps aside. It approaches Hans, who fixes his blue eye upon it steadily. It threatens the head of my uncle, who falls upon his knees, with his head down, to avoid it."
+   },
+   "L-1_full": {
+    "tokens": 98,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     7,
+     2,
+     10,
+     9,
+     8,
+     7,
+     6,
+     10,
+     7,
+     9,
+     9,
+     8,
+     6
+    ],
+    "enc_s": 3.94,
+    "text": "We shall be blown up but no the dazzling disk of mysterious light nimbly leaps aside. It approaches Hans, who fixes his blue eye upon it steadily. It threatens the head of my uncle, who falls upon his knees, with his head down to avoid it,"
+   },
+   "L64_s64_A20": {
+    "tokens": 59,
+    "wer": 0.3913,
+    "cer": 0.3991,
+    "chunk_tokens": [
+     7,
+     2,
+     10,
+     9,
+     8,
+     0,
+     0,
+     0,
+     0,
+     0,
+     10,
+     7,
+     6
+    ],
+    "enc_s": 3.285,
+    "text": "We shall be blown up but no the dazzling disk of mysterious light nimbly leaps aside. Who falls upon his knees with his head down to avoid it."
+   },
+   "L64_s64_A28": {
+    "tokens": 100,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     7,
+     3,
+     10,
+     9,
+     8,
+     7,
+     7,
+     9,
+     7,
+     9,
+     8,
+     10,
+     6
+    ],
+    "enc_s": 4.014,
+    "text": "We shall be blown up but no, the dazzling disk of mysterious light nimbly leaps aside. It approaches Hans, who fixes his blue eye upon it steadily. It threatens the head of my uncle, who falls upon his knees, with his head down, to avoid it."
+   },
+   "L64_s64_A32": {
+    "tokens": 97,
+    "wer": 0.0217,
+    "cer": 0.0472,
+    "chunk_tokens": [
+     7,
+     4,
+     10,
+     5,
+     8,
+     7,
+     7,
+     9,
+     7,
+     9,
+     8,
+     10,
+     6
+    ],
+    "enc_s": 4.509,
+    "text": "We shall be blown up, but no, the dazzling disk of light nimbly leaps aside. It approaches Hans, who fixes his blue eye upon it steadily. It threatens the head of my uncle, who falls upon his knees, with his head down, to avoid it."
+   },
+   "L128_s128_A28": {
+    "tokens": 100,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     7,
+     3,
+     10,
+     9,
+     8,
+     7,
+     7,
+     9,
+     7,
+     9,
+     8,
+     10,
+     6
+    ],
+    "enc_s": 4.061,
+    "text": "We shall be blown up but no, the dazzling disk of mysterious light nimbly leaps aside. It approaches Hans, who fixes his blue eye upon it steadily. It threatens the head of my uncle, who falls upon his knees, with his head down, to avoid it."
+   }
+  },
+  "robust_probe": {
+   "dynamic": {
+    "idx1455_L128_s128_A24": {
+     "tokens": 39,
+     "wer": 0.6327,
+     "cer": 0.6165,
+     "chunk_tokens": [
+      8,
+      3,
+      8,
+      4,
+      7,
+      8,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "enc_s": 6.336,
+     "text": "Five hundred men more who had been levied by the Covenanters were persuaded to embrace the royal cause."
+    },
+    "idx1455_L128_s128_A28": {
+     "tokens": 115,
+     "wer": 0.1429,
+     "cer": 0.1203,
+     "chunk_tokens": [
+      8,
+      3,
+      8,
+      3,
+      7,
+      8,
+      15,
+      7,
+      7,
+      6,
+      6,
+      8,
+      7,
+      8,
+      5,
+      7,
+      2
+     ],
+     "enc_s": 5.545,
+     "text": "Five hundred men more who had been levied by the covenanters were persuaded to embrace the royal cause, and the family of the colours and with this combined force he hastened to attack Lord Elko, who lay at Perth with an army of six thousand men, assembled upon the first news of the Irish invasion."
+    },
+    "idx1455_L128_s128_A32": {
+     "tokens": 108,
+     "wer": 0.0204,
+     "cer": 0.0075,
+     "chunk_tokens": [
+      7,
+      5,
+      8,
+      5,
+      7,
+      8,
+      4,
+      8,
+      7,
+      6,
+      6,
+      8,
+      7,
+      8,
+      5,
+      7,
+      2
+     ],
+     "enc_s": 5.109,
+     "text": "Five hundred men more, who had been levied by the Covenanters, were persuaded to embrace the royal cause, and with this combined force, he hastened to attack Lord Elko, who lay at Perth with an army of six thousand men, assembled upon the first news of the Irish invasion."
+    },
+    "idx1455_L64_s64_A28": {
+     "tokens": 104,
+     "wer": 0.0204,
+     "cer": 0.0075,
+     "chunk_tokens": [
+      8,
+      3,
+      8,
+      3,
+      7,
+      7,
+      5,
+      7,
+      7,
+      6,
+      6,
+      8,
+      7,
+      8,
+      5,
+      7,
+      2
+     ],
+     "enc_s": 4.656,
+     "text": "Five hundred men more who had been levied by the covenanters were persuaded to embrace the royal cause, and with this combined force he hastened to attack Lord Elko, who lay at Perth with an army of six thousand men, assembled upon the first news of the Irish invasion."
+    },
+    "idx1455_L256_s256_A24": {
+     "tokens": 39,
+     "wer": 0.6327,
+     "cer": 0.6165,
+     "chunk_tokens": [
+      8,
+      3,
+      8,
+      4,
+      7,
+      8,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "enc_s": 5.009,
+     "text": "Five hundred men more who had been levied by the Covenanters were persuaded to embrace the royal cause."
+    },
+    "idx258_L128_s128_A28": {
+     "tokens": 100,
+     "wer": 0.0,
+     "cer": 0.0,
+     "chunk_tokens": [
+      7,
+      3,
+      10,
+      9,
+      8,
+      7,
+      7,
+      9,
+      7,
+      9,
+      8,
+      10,
+      6
+     ],
+     "enc_s": 3.984
+    },
+    "idx1008_L128_s128_A28": {
+     "tokens": 23,
+     "wer": 0.7209,
+     "cer": 0.6812,
+     "chunk_tokens": [
+      6,
+      7,
+      8,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "enc_s": 6.632
+    },
+    "idx1701_L128_s128_A28": {
+     "tokens": 58,
+     "wer": 0.0,
+     "cer": 0.0,
+     "chunk_tokens": [
+      4,
+      6,
+      5,
+      8,
+      9,
+      8,
+      7,
+      9,
+      2
+     ],
+     "enc_s": 5.296
+    },
+    "idx567_L128_s128_A28": {
+     "tokens": 117,
+     "wer": 0.0,
+     "cer": 0.0,
+     "chunk_tokens": [
+      5,
+      9,
+      7,
+      8,
+      9,
+      7,
+      7,
+      5,
+      8,
+      9,
+      8,
+      6,
+      7,
+      9,
+      8,
+      5
+     ],
+     "enc_s": 4.818
+    }
+   },
+   "static": {
+    "idx1455_L128_s128_A24": {
+     "tokens": 39,
+     "wer": 0.6327,
+     "cer": 0.6165,
+     "chunk_tokens": [
+      8,
+      3,
+      8,
+      4,
+      7,
+      8,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "enc_s": 5.032
+    },
+    "idx1455_L64_s64_A24": {
+     "tokens": 105,
+     "wer": 0.0204,
+     "cer": 0.0075,
+     "chunk_tokens": [
+      8,
+      3,
+      8,
+      4,
+      7,
+      8,
+      4,
+      7,
+      7,
+      6,
+      6,
+      8,
+      7,
+      8,
+      5,
+      7,
+      2
+     ],
+     "enc_s": 4.522
+    },
+    "idx1455_L32_s32_A24": {
+     "tokens": 105,
+     "wer": 0.0204,
+     "cer": 0.0075,
+     "chunk_tokens": [
+      8,
+      3,
+      8,
+      4,
+      7,
+      8,
+      4,
+      7,
+      7,
+      6,
+      6,
+      8,
+      7,
+      8,
+      5,
+      7,
+      2
+     ],
+     "enc_s": 4.465
+    },
+    "idx258_L64_s64_A24": {
+     "tokens": 99,
+     "wer": 0.0,
+     "cer": 0.0,
+     "chunk_tokens": [
+      7,
+      2,
+      10,
+      9,
+      8,
+      7,
+      6,
+      10,
+      7,
+      9,
+      8,
+      10,
+      6
+     ],
+     "enc_s": 3.312
+    },
+    "idx1008_L32_s32_A24": {
+     "tokens": 69,
+     "wer": 0.0233,
+     "cer": 0.0097,
+     "chunk_tokens": [
+      6,
+      7,
+      8,
+      2,
+      5,
+      4,
+      8,
+      11,
+      5,
+      4,
+      6,
+      3
+     ],
+     "enc_s": 2.915
+    },
+    "idx1701_L128_s128_A24": {
+     "tokens": 58,
+     "wer": 0.0,
+     "cer": 0.0,
+     "chunk_tokens": [
+      4,
+      6,
+      5,
+      8,
+      9,
+      8,
+      7,
+      9,
+      2
+     ],
+     "enc_s": 2.28
+    },
+    "idx567_L128_s128_A24": {
+     "tokens": 117,
+     "wer": 0.0,
+     "cer": 0.0,
+     "chunk_tokens": [
+      5,
+      9,
+      7,
+      8,
+      9,
+      7,
+      7,
+      5,
+      8,
+      9,
+      8,
+      6,
+      7,
+      9,
+      8,
+      5
+     ],
+     "enc_s": 4.828
+    }
+   }
+  },
+  "blankloop": {
+   "1455_L128_s128_A24": {
+    "idx": 1455,
+    "dur_s": 21.255,
+    "n_tokens": 39,
+    "chunk_tokens": [
+     8,
+     3,
+     8,
+     4,
+     7,
+     8,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "base_wer": 0.6327,
+    "text": "Five hundred men more who had been levied by the Covenanters were persuaded to embrace the royal cause.",
+    "collapse_chunk": 7,
+    "tail_start_frame": 112,
+    "tail_fresh_text": "",
+    "tail_fresh_tokens": 0,
+    "guard": {
+     "thr8": {
+      "tokens": 39,
+      "resets": 19,
+      "wer": 0.6327,
+      "text": "Five hundred men more who had been levied by the Covenanters were persuaded to embrace the royal cause."
+     },
+     "thr12": {
+      "tokens": 39,
+      "resets": 12,
+      "wer": 0.6327,
+      "text": "Five hundred men more who had been levied by the Covenanters were persuaded to embrace the royal cause."
+     },
+     "thr16": {
+      "tokens": 39,
+      "resets": 9,
+      "wer": 0.6327,
+      "text": "Five hundred men more who had been levied by the Covenanters were persuaded to embrace the royal cause."
+     },
+     "thr24": {
+      "tokens": 39,
+      "resets": 6,
+      "wer": 0.6327,
+      "text": "Five hundred men more who had been levied by the Covenanters were persuaded to embrace the royal cause."
+     },
+     "thr32": {
+      "tokens": 39,
+      "resets": 4,
+      "wer": 0.6327,
+      "text": "Five hundred men more who had been levied by the Covenanters were persuaded to embrace the royal cause."
+     }
+    }
+   },
+   "1008_L32_full_A24": {
+    "idx": 1008,
+    "dur_s": 15.065,
+    "n_tokens": 23,
+    "chunk_tokens": [
+     6,
+     7,
+     8,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "base_wer": 0.7209,
+    "text": "I can afford to smile because I am absolutely powerless before you.",
+    "collapse_chunk": 4,
+    "tail_start_frame": 64,
+    "tail_fresh_text": "But I do not the less feel that in a matter of which the progress of the world is concerned, I, or rather we, have been put down by brute force.",
+    "tail_fresh_tokens": 31,
+    "guard": {
+     "thr8": {
+      "tokens": 69,
+      "resets": 1,
+      "wer": 0.0233,
+      "text": "I can afford to smile because I am absolutely powerless before you. But I do not the less feel that in a matter of which the progress of the world is concerned, I, or rather we, have been put down by brute force."
+     },
+     "thr12": {
+      "tokens": 23,
+      "resets": 9,
+      "wer": 0.7209,
+      "text": "I can afford to smile because I am absolutely powerless before you."
+     },
+     "thr16": {
+      "tokens": 23,
+      "resets": 7,
+      "wer": 0.7209,
+      "text": "I can afford to smile because I am absolutely powerless before you."
+     },
+     "thr24": {
+      "tokens": 23,
+      "resets": 5,
+      "wer": 0.7209,
+      "text": "I can afford to smile because I am absolutely powerless before you."
+     },
+     "thr32": {
+      "tokens": 23,
+      "resets": 3,
+      "wer": 0.7209,
+      "text": "I can afford to smile because I am absolutely powerless before you."
+     }
+    }
+   },
+   "258_L64_full_A24": {
+    "idx": 258,
+    "dur_s": 16.04,
+    "n_tokens": 36,
+    "chunk_tokens": [
+     7,
+     2,
+     10,
+     9,
+     8,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "base_wer": 0.6522,
+    "text": "We shall be blown up but no the dazzling disk of mysterious light nimbly leaps aside.",
+    "collapse_chunk": 5,
+    "tail_start_frame": 80,
+    "tail_fresh_text": "",
+    "tail_fresh_tokens": 0,
+    "guard": {
+     "thr8": {
+      "tokens": 36,
+      "resets": 14,
+      "wer": 0.6522,
+      "text": "We shall be blown up but no the dazzling disk of mysterious light nimbly leaps aside."
+     },
+     "thr12": {
+      "tokens": 36,
+      "resets": 9,
+      "wer": 0.6522,
+      "text": "We shall be blown up but no the dazzling disk of mysterious light nimbly leaps aside."
+     },
+     "thr16": {
+      "tokens": 36,
+      "resets": 7,
+      "wer": 0.6522,
+      "text": "We shall be blown up but no the dazzling disk of mysterious light nimbly leaps aside."
+     },
+     "thr24": {
+      "tokens": 36,
+      "resets": 4,
+      "wer": 0.6522,
+      "text": "We shall be blown up but no the dazzling disk of mysterious light nimbly leaps aside."
+     },
+     "thr32": {
+      "tokens": 36,
+      "resets": 3,
+      "wer": 0.6522,
+      "text": "We shall be blown up but no the dazzling disk of mysterious light nimbly leaps aside."
+     }
+    }
+   },
+   "1701_U16_L32_A16": {
+    "idx": 1701,
+    "dur_s": 10.895,
+    "n_tokens": 16,
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "base_wer": 0.6667,
+    "text": "I believe it, sir, and that is what I fear.",
+    "collapse_chunk": 4,
+    "tail_start_frame": 64,
+    "tail_fresh_text": "",
+    "tail_fresh_tokens": 0,
+    "guard": {
+     "thr8": {
+      "tokens": 16,
+      "resets": 10,
+      "wer": 0.6667,
+      "text": "I believe it, sir, and that is what I fear."
+     },
+     "thr12": {
+      "tokens": 16,
+      "resets": 6,
+      "wer": 0.6667,
+      "text": "I believe it, sir, and that is what I fear."
+     },
+     "thr16": {
+      "tokens": 16,
+      "resets": 5,
+      "wer": 0.6667,
+      "text": "I believe it, sir, and that is what I fear."
+     },
+     "thr24": {
+      "tokens": 16,
+      "resets": 3,
+      "wer": 0.6667,
+      "text": "I believe it, sir, and that is what I fear."
+     },
+     "thr32": {
+      "tokens": 16,
+      "resets": 2,
+      "wer": 0.6667,
+      "text": "I believe it, sir, and that is what I fear."
+     }
+    }
+   },
+   "1533_U16_L32_A16": {
+    "idx": 1533,
+    "dur_s": 10.25,
+    "n_tokens": 5,
+    "chunk_tokens": [
+     5,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "base_wer": 0.9167,
+    "text": "In winter.",
+    "collapse_chunk": 1,
+    "tail_start_frame": 16,
+    "tail_fresh_text": "When the snow lay glittering on the ground, a hare would often come leaping along and jump right over the little tree.",
+    "tail_fresh_tokens": 22,
+    "guard": {
+     "thr8": {
+      "tokens": 47,
+      "resets": 1,
+      "wer": 0.0,
+      "text": "In winter. When the snow lay glittering on the ground, a hare would often come leaping along and jump right over the little tree."
+     },
+     "thr12": {
+      "tokens": 45,
+      "resets": 1,
+      "wer": 0.0417,
+      "text": "In winter. The snow lay glittering on the ground, a hare would often come leaping along and jump right over the little tree."
+     },
+     "thr16": {
+      "tokens": 5,
+      "resets": 6,
+      "wer": 0.9167,
+      "text": "In winter."
+     },
+     "thr24": {
+      "tokens": 5,
+      "resets": 4,
+      "wer": 0.9167,
+      "text": "In winter."
+     },
+     "thr32": {
+      "tokens": 5,
+      "resets": 3,
+      "wer": 0.9167,
+      "text": "In winter."
+     }
+    }
+   },
+   "567_U16_L32_A16": {
+    "idx": 567,
+    "dur_s": 20.005,
+    "n_tokens": 85,
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     0,
+     0,
+     0,
+     0,
+     4,
+     8,
+     9,
+     8,
+     6,
+     7,
+     9,
+     8,
+     5
+    ],
+    "base_wer": 0.3333,
+    "text": "This compulsion leads Nemo into ugly contradictions. He works to save lives, both human and animal, yet he himself creates a Holocaust. He detests imperialism, yet he lays personal claim to the South Pole.",
+    "collapse_chunk": null,
+    "guard": {
+     "thr8": {
+      "tokens": 85,
+      "resets": 8,
+      "wer": 0.3333,
+      "text": "This compulsion leads Nemo into ugly contradictions. He works to save lives, both human and animal, yet he himself creates a holocaust. He detests imperialism, yet he lays personal claim to the South Pole."
+     },
+     "thr12": {
+      "tokens": 85,
+      "resets": 5,
+      "wer": 0.3333,
+      "text": "This compulsion leads Nemo into ugly contradictions. He works to save lives, both human and animal, yet he himself creates a holocaust. He detests imperialism, yet he lays personal claim to the South Pole."
+     },
+     "thr16": {
+      "tokens": 85,
+      "resets": 4,
+      "wer": 0.3333,
+      "text": "This compulsion leads Nemo into ugly contradictions. He works to save lives, both human and animal, yet he himself creates a holocaust. He detests imperialism, yet he lays personal claim to the South Pole."
+     },
+     "thr24": {
+      "tokens": 85,
+      "resets": 2,
+      "wer": 0.3333,
+      "text": "This compulsion leads Nemo into ugly contradictions. He works to save lives, both human and animal, yet he himself creates a holocaust. He detests imperialism, yet he lays personal claim to the South Pole."
+     },
+     "thr32": {
+      "tokens": 85,
+      "resets": 2,
+      "wer": 0.3333,
+      "text": "This compulsion leads Nemo into ugly contradictions. He works to save lives, both human and animal, yet he himself creates a holocaust. He detests imperialism, yet he lays personal claim to the South Pole."
+     }
+    }
+   },
+   "1029_U16_L32_A16": {
+    "idx": 1029,
+    "dur_s": 10.81,
+    "n_tokens": 29,
+    "chunk_tokens": [
+     5,
+     8,
+     0,
+     0,
+     0,
+     1,
+     6,
+     8,
+     1
+    ],
+    "base_wer": 0.4583,
+    "text": "But in their selection of a constitution, and hence has sprung their present difficulties.",
+    "collapse_chunk": null,
+    "guard": {
+     "thr8": {
+      "tokens": 13,
+      "resets": 11,
+      "wer": 0.7083,
+      "text": "But in their selection of a constitution,"
+     },
+     "thr12": {
+      "tokens": 13,
+      "resets": 8,
+      "wer": 0.7083,
+      "text": "But in their selection of a constitution,"
+     },
+     "thr16": {
+      "tokens": 13,
+      "resets": 6,
+      "wer": 0.7083,
+      "text": "But in their selection of a constitution,"
+     },
+     "thr24": {
+      "tokens": 13,
+      "resets": 4,
+      "wer": 0.7083,
+      "text": "But in their selection of a constitution,"
+     },
+     "thr32": {
+      "tokens": 13,
+      "resets": 3,
+      "wer": 0.7083,
+      "text": "But in their selection of a constitution,"
+     }
+    }
+   },
+   "control_0_L32_A24": {
+    "idx": 0,
+    "dur_s": 3.505,
+    "n_tokens": 18,
+    "chunk_tokens": [
+     5,
+     8,
+     5
+    ],
+    "base_wer": 0.0,
+    "text": "Concord returned to its place amidst the tents.",
+    "collapse_chunk": null,
+    "guard": {
+     "thr8": {
+      "tokens": 18,
+      "resets": 0,
+      "wer": 0.0,
+      "text": "Concord returned to its place amidst the tents."
+     },
+     "thr12": {
+      "tokens": 18,
+      "resets": 0,
+      "wer": 0.0,
+      "text": "Concord returned to its place amidst the tents."
+     },
+     "thr16": {
+      "tokens": 18,
+      "resets": 0,
+      "wer": 0.0,
+      "text": "Concord returned to its place amidst the tents."
+     },
+     "thr24": {
+      "tokens": 18,
+      "resets": 0,
+      "wer": 0.0,
+      "text": "Concord returned to its place amidst the tents."
+     },
+     "thr32": {
+      "tokens": 18,
+      "resets": 0,
+      "wer": 0.0,
+      "text": "Concord returned to its place amidst the tents."
+     }
+    }
+   }
+  }
+ },
+ "fix": {
+  "name": "runner-side KV slice (W=L=128) + chunk_full L=128, A=24 (U24); U16 family requires A>=20",
+  "needs_static_dql": false,
+  "changes": "keep last min(past_len+core,128) KV frames; pass cache_len=past_len; rebuild attn_mask/T_total; no graph/weight/calib change"
+ },
+ "fixed_eval_L128_slice128": {
+  "P1_clips": {
+   "idx1008": {
+    "idx": 1008,
+    "dur_s": 15.065,
+    "n_tokens": 69,
+    "wer": 0.0233,
+    "cer": 0.0097,
+    "chunk_tokens": [
+     6,
+     7,
+     8,
+     2,
+     5,
+     4,
+     8,
+     10,
+     6,
+     4,
+     6,
+     3
+    ]
+   },
+   "idx1533": {
+    "idx": 1533,
+    "dur_s": 10.25,
+    "n_tokens": 46,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     5,
+     9,
+     7,
+     8,
+     3,
+     5,
+     5,
+     0
+    ]
+   },
+   "idx1701": {
+    "idx": 1701,
+    "dur_s": 10.895,
+    "n_tokens": 58,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     8,
+     9,
+     8,
+     7,
+     9,
+     2
+    ]
+   },
+   "idx567": {
+    "idx": 567,
+    "dur_s": 20.005,
+    "n_tokens": 117,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     8,
+     9,
+     7,
+     7,
+     5,
+     8,
+     9,
+     8,
+     6,
+     7,
+     9,
+     8,
+     5
+    ]
+   },
+   "idx1029": {
+    "idx": 1029,
+    "dur_s": 10.81,
+    "n_tokens": 64,
+    "wer": 0.1667,
+    "cer": 0.04,
+    "chunk_tokens": [
+     5,
+     8,
+     8,
+     10,
+     9,
+     9,
+     6,
+     8,
+     1
+    ]
+   },
+   "idx258": {
+    "idx": 258,
+    "dur_s": 16.04,
+    "n_tokens": 99,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     7,
+     2,
+     10,
+     9,
+     8,
+     7,
+     6,
+     10,
+     7,
+     9,
+     8,
+     10,
+     6
+    ]
+   },
+   "idx0": {
+    "idx": 0,
+    "dur_s": 3.505,
+    "n_tokens": 18,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     8,
+     5
+    ]
+   }
+  },
+  "P2_tv_monsoon": {
+   "tv": {
+    "n": 1,
+    "wer": 0.0366,
+    "cer": 0.01,
+    "enc_rtf": 0.2711,
+    "end2end_rtf": 0.2771,
+    "chunk_s_mean_ms": 345.8,
+    "chunk_s_p95_ms": 571.6,
+    "n_chunks": 34,
+    "n_tokens": 314
+   },
+   "monsoon6": {
+    "n": 6,
+    "wer": 0.0638,
+    "cer": 0.0243,
+    "enc_rtf": 0.2975,
+    "end2end_rtf": 0.3039,
+    "chunk_s_mean_ms": 342.5,
+    "chunk_s_p95_ms": 526.4,
+    "n_chunks": 32,
+    "n_tokens": 166
+   }
+  },
+  "P3_libri90": {
+   "test-clean": {
+    "n": 60,
+    "wer": 0.0263,
+    "cer": 0.011,
+    "enc_rtf": 0.3021,
+    "end2end_rtf": 0.3085,
+    "chunk_s_mean_ms": 351.5,
+    "chunk_s_p95_ms": 818.3,
+    "n_chunks": 359,
+    "n_tokens": 2335
+   },
+   "test-other": {
+    "n": 30,
+    "wer": 0.0313,
+    "cer": 0.0108,
+    "enc_rtf": 0.2408,
+    "end2end_rtf": 0.2455,
+    "chunk_s_mean_ms": 284.4,
+    "chunk_s_p95_ms": 409.2,
+    "n_chunks": 177,
+    "n_tokens": 1131
+   }
+  },
+  "P4_libri180": {
+   "test-clean": {
+    "n": 120,
+    "wer": 0.0246,
+    "cer": 0.0096,
+    "enc_rtf": 0.2424,
+    "end2end_rtf": 0.2472,
+    "chunk_s_mean_ms": 286.1,
+    "chunk_s_p95_ms": 414.6,
+    "n_chunks": 709,
+    "n_tokens": 4626
+   },
+   "test-other": {
+    "n": 60,
+    "wer": 0.0331,
+    "cer": 0.0154,
+    "enc_rtf": 0.2472,
+    "end2end_rtf": 0.2521,
+    "chunk_s_mean_ms": 287.1,
+    "chunk_s_p95_ms": 419.9,
+    "n_chunks": 321,
+    "n_tokens": 2050
+   }
+  }
+ },
+ "fixed_eval_L64_slice64": {
+  "phase1_failing": {
+   "U24fix_L64_s64_idx1008": {
+    "idx": 1008,
+    "n_tokens": 69,
+    "wer": 0.0233,
+    "cer": 0.0097,
+    "chunk_tokens": [
+     6,
+     7,
+     8,
+     2,
+     5,
+     4,
+     8,
+     10,
+     6,
+     4,
+     6,
+     3
+    ]
+   },
+   "U24fix_L64_s64_idx1533": {
+    "idx": 1533,
+    "n_tokens": 46,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     5,
+     9,
+     7,
+     8,
+     3,
+     5,
+     5,
+     0
+    ]
+   },
+   "U24fix_L64_s64_idx1701": {
+    "idx": 1701,
+    "n_tokens": 58,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     8,
+     9,
+     8,
+     7,
+     9,
+     2
+    ]
+   },
+   "U24fix_L64_s64_idx567": {
+    "idx": 567,
+    "n_tokens": 117,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     8,
+     9,
+     7,
+     7,
+     5,
+     8,
+     9,
+     8,
+     6,
+     7,
+     9,
+     8,
+     5
+    ]
+   },
+   "U24fix_L64_s64_idx1029": {
+    "idx": 1029,
+    "n_tokens": 64,
+    "wer": 0.1667,
+    "cer": 0.04,
+    "chunk_tokens": [
+     5,
+     8,
+     8,
+     10,
+     9,
+     9,
+     6,
+     8,
+     1
+    ]
+   },
+   "U24fix_L64_s64_idx0": {
+    "idx": 0,
+    "n_tokens": 18,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     8,
+     5
+    ]
+   },
+   "U20fix_L64_s64_idx1008": {
+    "idx": 1008,
+    "n_tokens": 69,
+    "wer": 0.0233,
+    "cer": 0.0097,
+    "chunk_tokens": [
+     6,
+     7,
+     8,
+     2,
+     5,
+     4,
+     8,
+     11,
+     5,
+     4,
+     6,
+     3
+    ]
+   },
+   "U20fix_L64_s64_idx1533": {
+    "idx": 1533,
+    "n_tokens": 46,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     5,
+     9,
+     7,
+     8,
+     3,
+     5,
+     5,
+     0
+    ]
+   },
+   "U20fix_L64_s64_idx1701": {
+    "idx": 1701,
+    "n_tokens": 57,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     7,
+     9,
+     8,
+     7,
+     9,
+     2
+    ]
+   },
+   "U20fix_L64_s64_idx567": {
+    "idx": 567,
+    "n_tokens": 117,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     8,
+     9,
+     7,
+     7,
+     5,
+     8,
+     9,
+     8,
+     6,
+     7,
+     9,
+     8,
+     5
+    ]
+   },
+   "U20fix_L64_s64_idx1029": {
+    "idx": 1029,
+    "n_tokens": 64,
+    "wer": 0.1667,
+    "cer": 0.04,
+    "chunk_tokens": [
+     5,
+     8,
+     8,
+     10,
+     9,
+     9,
+     6,
+     8,
+     1
+    ]
+   },
+   "U20fix_L64_s64_idx0": {
+    "idx": 0,
+    "n_tokens": 18,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     8,
+     5
+    ]
+   }
+  },
+  "phase2_tv_monsoon": {
+   "U24fix_L64_s64": {
+    "tv": {
+     "n": 1,
+     "wer": 0.0366,
+     "cer": 0.01,
+     "enc_rtf": 0.2148,
+     "end2end_rtf": 0.2199,
+     "chunk_s_mean_ms": 274.0,
+     "chunk_s_p95_ms": 312.1,
+     "n_chunks": 34,
+     "n_tokens": 316
+    },
+    "monsoon6": {
+     "n": 6,
+     "wer": 0.0638,
+     "cer": 0.0243,
+     "enc_rtf": 0.1985,
+     "end2end_rtf": 0.202,
+     "chunk_s_mean_ms": 228.5,
+     "chunk_s_p95_ms": 295.1,
+     "n_chunks": 32,
+     "n_tokens": 167
+    }
+   },
+   "U20fix_L64_s64": {
+    "tv": {
+     "n": 1,
+     "wer": 0.0366,
+     "cer": 0.01,
+     "enc_rtf": 0.2161,
+     "end2end_rtf": 0.2212,
+     "chunk_s_mean_ms": 275.6,
+     "chunk_s_p95_ms": 320.8,
+     "n_chunks": 34,
+     "n_tokens": 315
+    },
+    "monsoon6": {
+     "n": 6,
+     "wer": 0.0638,
+     "cer": 0.0243,
+     "enc_rtf": 0.1933,
+     "end2end_rtf": 0.1973,
+     "chunk_s_mean_ms": 222.6,
+     "chunk_s_p95_ms": 300.3,
+     "n_chunks": 32,
+     "n_tokens": 166
+    }
+   }
+  },
+  "phase3_libri90": {
+   "U24fix_L64_s64": {
+    "test-clean": {
+     "n": 60,
+     "wer": 0.0535,
+     "cer": 0.0362,
+     "enc_rtf": 0.2006,
+     "end2end_rtf": 0.2043,
+     "chunk_s_mean_ms": 233.4,
+     "chunk_s_p95_ms": 308.3
+    },
+    "test-other": {
+     "n": 30,
+     "wer": 0.0313,
+     "cer": 0.0108,
+     "enc_rtf": 0.203,
+     "end2end_rtf": 0.2068,
+     "chunk_s_mean_ms": 239.8,
+     "chunk_s_p95_ms": 317.0
+    }
+   },
+   "U20fix_L64_s64": {
+    "test-clean": {
+     "n": 60,
+     "wer": 0.0465,
+     "cer": 0.028,
+     "enc_rtf": 0.1933,
+     "end2end_rtf": 0.1972,
+     "chunk_s_mean_ms": 225.0,
+     "chunk_s_p95_ms": 295.0
+    },
+    "test-other": {
+     "n": 30,
+     "wer": 0.0379,
+     "cer": 0.0164,
+     "enc_rtf": 0.1994,
+     "end2end_rtf": 0.2034,
+     "chunk_s_mean_ms": 235.6,
+     "chunk_s_p95_ms": 299.4
+    }
+   }
+  },
+  "phase4_libri180": {
+   "test-clean": {
+    "n": 120,
+    "wer": 0.0255,
+    "cer": 0.0105,
+    "enc_rtf": 0.1996,
+    "chunk_s_mean_ms": 235.5,
+    "chunk_s_p95_ms": 313.2
+   },
+   "test-other": {
+    "n": 60,
+    "wer": 0.0359,
+    "cer": 0.0176,
+    "enc_rtf": 0.1991,
+    "chunk_s_mean_ms": 231.3,
+    "chunk_s_p95_ms": 313.0
+   }
+  }
+ },
+ "static_dql_optional": {
+  "tv_monsoon_static_L128_s128": {
+   "tv": {
+    "n": 1,
+    "wer": 0.0244,
+    "cer": 0.0088,
+    "enc_rtf": 0.2519,
+    "end2end_rtf": 0.2579,
+    "chunk_s_mean_ms": 321.4,
+    "chunk_s_p95_ms": 375.3,
+    "n_chunks": 34,
+    "n_tokens": 313
+   },
+   "monsoon6": {
+    "n": 6,
+    "wer": 0.0745,
+    "cer": 0.0304,
+    "enc_rtf": 0.2376,
+    "end2end_rtf": 0.2424,
+    "chunk_s_mean_ms": 273.5,
+    "chunk_s_p95_ms": 419.7,
+    "n_chunks": 32,
+    "n_tokens": 168
+   }
+  },
+  "tv_static_L64_s64": {
+   "n_tokens": 313,
+   "wer": 0.0366,
+   "enc_s": 9.842,
+   "enc_rtf": 0.2269,
+   "chunk_ms_mean": 289.5,
+   "chunk_ms_p95": 326.7
+  },
+  "clips_static": {
+   "idx258_U24_L64_s64": {
+    "tokens": 99,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     7,
+     2,
+     10,
+     9,
+     8,
+     7,
+     6,
+     10,
+     7,
+     9,
+     8,
+     10,
+     6
+    ]
+   },
+   "idx258_U24_L128_s128": {
+    "tokens": 99,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     7,
+     2,
+     10,
+     9,
+     8,
+     7,
+     6,
+     10,
+     7,
+     9,
+     8,
+     10,
+     6
+    ]
+   },
+   "idx258_U16_L128_s128": {
+    "tokens": 100,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     7,
+     3,
+     10,
+     9,
+     8,
+     7,
+     7,
+     9,
+     7,
+     9,
+     9,
+     9,
+     6
+    ]
+   },
+   "idx1008_U24_L32_s32": {
+    "tokens": 69,
+    "wer": 0.0233,
+    "cer": 0.0097,
+    "chunk_tokens": [
+     6,
+     7,
+     8,
+     2,
+     5,
+     4,
+     8,
+     11,
+     5,
+     4,
+     6,
+     3
+    ]
+   },
+   "idx1008_U24_L64_s64": {
+    "tokens": 69,
+    "wer": 0.0233,
+    "cer": 0.0097,
+    "chunk_tokens": [
+     6,
+     7,
+     8,
+     2,
+     5,
+     4,
+     8,
+     10,
+     6,
+     4,
+     6,
+     3
+    ]
+   },
+   "idx1008_U24_L128_s128": {
+    "tokens": 69,
+    "wer": 0.0233,
+    "cer": 0.0097,
+    "chunk_tokens": [
+     6,
+     7,
+     8,
+     2,
+     5,
+     4,
+     8,
+     10,
+     6,
+     4,
+     6,
+     3
+    ]
+   },
+   "idx1008_U16_L128_s128": {
+    "tokens": 69,
+    "wer": 0.0233,
+    "cer": 0.0097,
+    "chunk_tokens": [
+     6,
+     7,
+     8,
+     2,
+     5,
+     4,
+     8,
+     10,
+     6,
+     4,
+     6,
+     3
+    ]
+   },
+   "idx1533_U24_L128_s128": {
+    "tokens": 46,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     5,
+     9,
+     7,
+     8,
+     3,
+     5,
+     5,
+     0
+    ]
+   },
+   "idx1533_U16_L128_s128": {
+    "tokens": 46,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     6,
+     8,
+     7,
+     8,
+     3,
+     5,
+     5,
+     0
+    ]
+   },
+   "idx1533_U16_L32_s32": {
+    "tokens": 46,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     6,
+     8,
+     7,
+     8,
+     3,
+     5,
+     5,
+     0
+    ]
+   },
+   "idx1701_U24_L128_s128": {
+    "tokens": 58,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     8,
+     9,
+     8,
+     7,
+     9,
+     2
+    ]
+   },
+   "idx1701_U16_L128_s128": {
+    "tokens": 16,
+    "wer": 0.6667,
+    "cer": 0.7386,
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "idx1701_U16_L32_s32": {
+    "tokens": 16,
+    "wer": 0.6667,
+    "cer": 0.7386,
+    "chunk_tokens": [
+     4,
+     6,
+     5,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "idx567_U24_L128_s128": {
+    "tokens": 117,
+    "wer": 0.0,
+    "cer": 0.0,
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     8,
+     9,
+     7,
+     7,
+     5,
+     8,
+     9,
+     8,
+     6,
+     7,
+     9,
+     8,
+     5
+    ]
+   },
+   "idx567_U16_L128_s128": {
+    "tokens": 53,
+    "wer": 0.5294,
+    "cer": 0.523,
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     8,
+     9,
+     7,
+     7,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "idx567_U16_L32_s32": {
+    "tokens": 85,
+    "wer": 0.3333,
+    "cer": 0.2968,
+    "chunk_tokens": [
+     5,
+     9,
+     7,
+     0,
+     0,
+     0,
+     0,
+     4,
+     8,
+     9,
+     8,
+     6,
+     7,
+     9,
+     8,
+     5
+    ]
+   },
+   "idx1029_U24_L128_s128": {
+    "tokens": 64,
+    "wer": 0.1667,
+    "cer": 0.04,
+    "chunk_tokens": [
+     5,
+     8,
+     8,
+     10,
+     9,
+     9,
+     6,
+     8,
+     1
+    ]
+   },
+   "idx1029_U16_L128_s128": {
+    "tokens": 28,
+    "wer": 0.5,
+    "cer": 0.5257,
+    "chunk_tokens": [
+     5,
+     8,
+     0,
+     0,
+     0,
+     0,
+     6,
+     8,
+     1
+    ]
+   },
+   "idx1029_U16_L32_s32": {
+    "tokens": 29,
+    "wer": 0.4583,
+    "cer": 0.5029,
+    "chunk_tokens": [
+     5,
+     8,
+     0,
+     0,
+     0,
+     1,
+     6,
+     8,
+     1
+    ]
+   }
+  }
+ },
+ "timing_compare_2rep_means": {
+  "U24_L32_full": {
+   "tv": [
+    {
+     "enc_s": 12.57,
+     "enc_rtf": 0.2898,
+     "chunk_ms_mean": 369.7,
+     "chunk_ms_p50": 353.9,
+     "chunk_ms_p95": 532.0,
+     "chunk_ms_max": 638.6,
+     "n_tokens": 318,
+     "wer": 0.0366,
+     "cer": 0.01
+    },
+    {
+     "enc_s": 13.519,
+     "enc_rtf": 0.3117,
+     "chunk_ms_mean": 397.6,
+     "chunk_ms_p50": 381.4,
+     "chunk_ms_p95": 546.1,
+     "chunk_ms_max": 725.6,
+     "n_tokens": 318,
+     "wer": 0.0366,
+     "cer": 0.01
+    }
+   ],
+   "monsoon": [
+    {
+     "enc_s": 7.754,
+     "enc_rtf": 0.2105,
+     "e2e_rtf": 0.2143,
+     "chunk_ms_mean": 242.3,
+     "chunk_ms_p95": 312.4,
+     "wer": 0.0638,
+     "cer": 0.0243
+    },
+    {
+     "enc_s": 7.818,
+     "enc_rtf": 0.2122,
+     "e2e_rtf": 0.2156,
+     "chunk_ms_mean": 244.3,
+     "chunk_ms_p95": 332.1,
+     "wer": 0.0638,
+     "cer": 0.0243
+    }
+   ],
+   "idx1455": [
+    {
+     "enc_s": 5.409,
+     "enc_rtf": 0.2545,
+     "chunk_ms_mean": 318.2,
+     "chunk_ms_p95": 366.8,
+     "chunk_ms_max": 368.6,
+     "n_tokens": 105,
+     "wer": 0.0204
+    },
+    {
+     "enc_s": 5.247,
+     "enc_rtf": 0.2468,
+     "chunk_ms_mean": 308.6,
+     "chunk_ms_p95": 371.9,
+     "chunk_ms_max": 379.0,
+     "n_tokens": 105,
+     "wer": 0.0204
+    }
+   ]
+  },
+  "U24_L64_s64": {
+   "tv": [
+    {
+     "enc_s": 9.871,
+     "enc_rtf": 0.2276,
+     "chunk_ms_mean": 290.3,
+     "chunk_ms_p50": 286.0,
+     "chunk_ms_p95": 317.6,
+     "chunk_ms_max": 420.3,
+     "n_tokens": 316,
+     "wer": 0.0366,
+     "cer": 0.01
+    },
+    {
+     "enc_s": 9.752,
+     "enc_rtf": 0.2248,
+     "chunk_ms_mean": 286.8,
+     "chunk_ms_p50": 286.1,
+     "chunk_ms_p95": 342.3,
+     "chunk_ms_max": 425.7,
+     "n_tokens": 316,
+     "wer": 0.0366,
+     "cer": 0.01
+    }
+   ],
+   "monsoon": [
+    {
+     "enc_s": 7.951,
+     "enc_rtf": 0.2158,
+     "e2e_rtf": 0.2198,
+     "chunk_ms_mean": 248.5,
+     "chunk_ms_p95": 338.8,
+     "wer": 0.0638,
+     "cer": 0.0243
+    },
+    {
+     "enc_s": 7.497,
+     "enc_rtf": 0.2035,
+     "e2e_rtf": 0.2071,
+     "chunk_ms_mean": 234.3,
+     "chunk_ms_p95": 340.6,
+     "wer": 0.0638,
+     "cer": 0.0243
+    }
+   ],
+   "idx1455": [
+    {
+     "enc_s": 4.818,
+     "enc_rtf": 0.2267,
+     "chunk_ms_mean": 283.4,
+     "chunk_ms_p95": 328.6,
+     "chunk_ms_max": 332.6,
+     "n_tokens": 105,
+     "wer": 0.0204
+    },
+    {
+     "enc_s": 4.441,
+     "enc_rtf": 0.2089,
+     "chunk_ms_mean": 261.2,
+     "chunk_ms_p95": 298.6,
+     "chunk_ms_max": 304.4,
+     "n_tokens": 105,
+     "wer": 0.0204
+    }
+   ]
+  },
+  "U24_L128_s128": {
+   "tv": [
+    {
+     "enc_s": 12.906,
+     "enc_rtf": 0.2976,
+     "chunk_ms_mean": 379.6,
+     "chunk_ms_p50": 325.1,
+     "chunk_ms_p95": 612.2,
+     "chunk_ms_max": 907.4,
+     "n_tokens": 314,
+     "wer": 0.0366,
+     "cer": 0.01
+    },
+    {
+     "enc_s": 10.361,
+     "enc_rtf": 0.2389,
+     "chunk_ms_mean": 304.7,
+     "chunk_ms_p50": 309.2,
+     "chunk_ms_p95": 358.3,
+     "chunk_ms_max": 370.6,
+     "n_tokens": 314,
+     "wer": 0.0366,
+     "cer": 0.01
+    }
+   ],
+   "monsoon": [
+    {
+     "enc_s": 8.958,
+     "enc_rtf": 0.2432,
+     "e2e_rtf": 0.2471,
+     "chunk_ms_mean": 279.9,
+     "chunk_ms_p95": 516.9,
+     "wer": 0.0638,
+     "cer": 0.0243
+    },
+    {
+     "enc_s": 7.615,
+     "enc_rtf": 0.2067,
+     "e2e_rtf": 0.2104,
+     "chunk_ms_mean": 238.0,
+     "chunk_ms_p95": 328.6,
+     "wer": 0.0638,
+     "cer": 0.0243
+    }
+   ],
+   "idx1455": [
+    {
+     "enc_s": 4.904,
+     "enc_rtf": 0.2307,
+     "chunk_ms_mean": 288.5,
+     "chunk_ms_p95": 327.7,
+     "chunk_ms_max": 357.9,
+     "n_tokens": 39,
+     "wer": 0.6327
+    },
+    {
+     "enc_s": 5.031,
+     "enc_rtf": 0.2367,
+     "chunk_ms_mean": 296.0,
+     "chunk_ms_p95": 428.6,
+     "chunk_ms_max": 628.6,
+     "n_tokens": 39,
+     "wer": 0.6327
+    }
+   ]
+  }
+ },
+ "before": {
+  "libri180_U24": {
+   "U24": {
+    "test-clean": {
+     "n": 120,
+     "wer": 0.038,
+     "cer": 0.0223,
+     "enc_rtf": 0.2366,
+     "end2end_rtf": 0.2415,
+     "chunk_s_mean_ms": 279.3,
+     "chunk_s_p95_ms": 444.6,
+     "n_chunks": 709,
+     "n_tokens": 4578
+    },
+    "test-other": {
+     "n": 60,
+     "wer": 0.0406,
+     "cer": 0.0203,
+     "enc_rtf": 0.2368,
+     "end2end_rtf": 0.2416,
+     "chunk_s_mean_ms": 275.1,
+     "chunk_s_p95_ms": 400.1,
+     "n_chunks": 321,
+     "n_tokens": 2048
+    }
+   }
+  },
+  "libri60_30_U24": {
+   "test-clean": {
+    "n": 60,
+    "wer": 0.0263,
+    "cer": 0.011,
+    "audio_s": 417.71,
+    "enc_s": 91.83,
+    "dec_s": 1.77,
+    "wall_s": 95.61,
+    "enc_rtf": 0.2199,
+    "end2end_rtf": 0.2241,
+    "total_wall_rtf": 0.2289,
+    "frames": 5252,
+    "n_chunks": 359,
+    "chunk_s_mean_ms": 255.8,
+    "chunk_s_p50_ms": 269.6,
+    "chunk_s_p95_ms": 351.7,
+    "chunk_s_max_ms": 461.5,
+    "n_tokens": 2337,
+    "n_joins": 2672,
+    "norm_s_mean_per_utt_ms": 1.07,
+    "parity_first_utt": null
+   },
+   "test-other": {
+    "n": 30,
+    "wer": 0.0297,
+    "cer": 0.0098,
+    "audio_s": 209.05,
+    "enc_s": 44.98,
+    "dec_s": 0.88,
+    "wall_s": 46.78,
+    "enc_rtf": 0.2152,
+    "end2end_rtf": 0.2194,
+    "total_wall_rtf": 0.2238,
+    "frames": 2628,
+    "n_chunks": 177,
+    "chunk_s_mean_ms": 254.1,
+    "chunk_s_p50_ms": 263.0,
+    "chunk_s_p95_ms": 364.1,
+    "chunk_s_max_ms": 519.8,
+    "n_tokens": 1134,
+    "n_joins": 1317,
+    "norm_s_mean_per_utt_ms": 1.59,
+    "parity_first_utt": null
+   }
+  },
+  "tv_monsoon6_U24": {
+   "U24": {
+    "tv": {
+     "n": 1,
+     "wer": 0.0366,
+     "cer": 0.01,
+     "enc_rtf": 0.3606,
+     "end2end_rtf": 0.3673,
+     "chunk_s_mean_ms": 460.0,
+     "chunk_s_p95_ms": 676.3,
+     "n_chunks": 34,
+     "n_tokens": 318
+    },
+    "monsoon6": {
+     "n": 6,
+     "wer": 0.0638,
+     "cer": 0.0243,
+     "enc_rtf": 0.2527,
+     "end2end_rtf": 0.2567,
+     "chunk_s_mean_ms": 290.9,
+     "chunk_s_p95_ms": 429.8,
+     "n_chunks": 32,
+     "n_tokens": 166
+    }
+   },
+   "U16": {
+    "tv": {
+     "n": 1,
+     "wer": 0.061,
+     "cer": 0.015,
+     "enc_rtf": 0.3096,
+     "end2end_rtf": 0.3173,
+     "chunk_s_mean_ms": 395.0,
+     "chunk_s_p95_ms": 491.7,
+     "n_chunks": 34,
+     "n_tokens": 315
+    },
+    "monsoon6": {
+     "n": 6,
+     "wer": 0.0745,
+     "cer": 0.0284,
+     "enc_rtf": 0.1864,
+     "end2end_rtf": 0.19,
+     "chunk_s_mean_ms": 214.6,
+     "chunk_s_p95_ms": 288.7,
+     "n_chunks": 32,
+     "n_tokens": 167
+    }
+   }
+  }
+ },
+ "committed_refs": {
+  "direct_180": {
+   "test-clean": {
+    "n": 120,
+    "wer": 0.0259,
+    "cer": 0.0071,
+    "audio_s": 836.8,
+    "decode_s": 97.9,
+    "rtf": 0.117
+   },
+   "test-other": {
+    "n": 60,
+    "wer": 0.0312,
+    "cer": 0.0117,
+    "audio_s": 372.9,
+    "decode_s": 45.1,
+    "rtf": 0.121
+   }
+  },
+  "session_wave7_180": {
+   "test-clean": {
+    "n": 120,
+    "wer": 0.0328,
+    "cer": 0.0178,
+    "audio_s": 836.8,
+    "wall_s": 423.9,
+    "rtf_wall": 0.507,
+    "push_commits": 78,
+    "lag_p50_s": 2.04,
+    "lag_p95_s": 7.36
+   },
+   "test-other": {
+    "n": 60,
+    "wer": 0.0473,
+    "cer": 0.0241,
+    "audio_s": 372.9,
+    "wall_s": 185.3,
+    "rtf_wall": 0.497,
+    "push_commits": 23,
+    "lag_p50_s": 1.64,
+    "lag_p95_s": 6.88
+   }
+  },
+  "masked_R16": {
+   "monsoon6_wer": 0.0638,
+   "monsoon6_cer": 0.0243,
+   "tv_wer_vs_06b_offline": 0.0244,
+   "tv_cer_vs_06b_offline": 0.005,
+   "tv_dt_s": 5.71
+  }
+ }
+}
