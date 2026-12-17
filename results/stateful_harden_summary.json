@@ -1,0 +1,668 @@
+{
+ "generated": "2026-12-17 19:25:06",
+ "fixed_config": {
+  "name": "U24_fix",
+  "Q": 16,
+  "A": 24,
+  "L": 128,
+  "kv_slice_W": 128,
+  "normalizer": "utterance pop-norm harness"
+ },
+ "collapse_rate": {
+  "out_of_set_long_40": {
+   "n": 40,
+   "collapses": 1,
+   "rate": 0.025,
+   "wilson95": [
+    0.0044,
+    0.1288
+   ],
+   "clean": "1/20",
+   "other": "0/20",
+   "collapsed_clips": [
+    "test-clean_long:1790"
+   ]
+  },
+  "known_7": {
+   "n": 7,
+   "collapses": 1,
+   "collapsed_clips": [
+    "known:1455"
+   ]
+  },
+  "combined_long_out_plus_known": {
+   "n": 47,
+   "collapses": 2,
+   "rate": 0.0426,
+   "wilson95": [
+    0.0117,
+    0.1425
+   ]
+  },
+  "sample60_30": {
+   "n": 30,
+   "collapses": 0
+  },
+  "short_16": {
+   "n": 16,
+   "collapses": 0
+  },
+  "synth_speech_2": {
+   "n": 2,
+   "collapses": 0
+  },
+  "synth_silence_noise_6": {
+   "n": 6,
+   "collapses": 0
+  },
+  "collapse_details": {
+   "test-clean_long:1790": {
+    "dur_s": 13.93,
+    "n_chunks": 11,
+    "chunk_tokens": [
+     7,
+     7,
+     8,
+     8,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "stream_tokens": 32,
+    "stream_wer": 0.6562,
+    "whole_wer": 0.0,
+    "cos_mean": 0.7912,
+    "cos_min": -0.069,
+    "collapse_start_chunk": 5
+   },
+   "known:1455": {
+    "dur_s": 21.255,
+    "n_chunks": 17,
+    "chunk_tokens": [
+     8,
+     3,
+     8,
+     4,
+     7,
+     8,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "stream_tokens": 39,
+    "stream_wer": 0.6327,
+    "whole_wer": 0.0204,
+    "cos_mean": 0.8875,
+    "cos_min": 0.1517,
+    "collapse_start_chunk": 7
+   }
+  }
+ },
+ "detector": {
+  "recommended": {
+   "name": "Z_K2",
+   "gate_raw_mel_max": -12.0,
+   "min_prior_tokens": 3,
+   "zero_run_K": 2,
+   "finish_belt": {
+    "W": 4,
+    "min_speech_sec": 2.0,
+    "tokens_per_speech_sec_lt": 0.3
+   }
+  },
+  "TP": 2,
+  "n_collapse": 2,
+  "FPR_good_speech": 0,
+  "n_good_speech": 93,
+  "FPR_nonspeech": 0,
+  "n_nonspeech": 6,
+  "detection": {
+   "test-clean_long:1790": {
+    "dur_s": 13.93,
+    "stream_tokens": 32,
+    "stream_wer": 0.6562,
+    "whole_wer": 0.0,
+    "detected": true,
+    "flag_chunk": 6,
+    "reason": "zero_run_2",
+    "flag_audio_s": 8.96,
+    "collapse_start_chunk": 5,
+    "collapse_start_audio_s": 6.4,
+    "detect_after_collapse_start_s": 2.56,
+    "fallback_extra_s": 1.524,
+    "whole_text": "The large letter contains, indeed, entirely feeble and ill drawn figures that is merely childish and failing work of an inferior hand. It is not characteristic of Gothic, or any other school.",
+    "stream_text": "The large letter contains, indeed, entirely feeble and ill-drawn figures."
+   },
+   "known:1455": {
+    "dur_s": 21.255,
+    "stream_tokens": 39,
+    "stream_wer": 0.6327,
+    "whole_wer": 0.0204,
+    "detected": true,
+    "flag_chunk": 8,
+    "reason": "zero_run_2",
+    "flag_audio_s": 11.52,
+    "collapse_start_chunk": 7,
+    "collapse_start_audio_s": 8.96,
+    "detect_after_collapse_start_s": 2.56,
+    "fallback_extra_s": 2.036,
+    "whole_text": "Five hundred men more, who had been levied by the Covenanters, were persuaded to embrace the royal cause and with this combined force he hastened to attack Lord Elko, who lay at Perth with an army of six thousand men, assembled upon the first news of the Irish invasion.",
+    "stream_text": "Five hundred men more who had been levied by the Covenanters were persuaded to embrace the royal cause."
+   }
+  },
+  "rules": {
+   "Z_K2 (recommended?)": {
+    "TP": 2,
+    "n_collapse": 2,
+    "latency_chunks": [
+     1,
+     1
+    ],
+    "FP_good_speech": 0,
+    "FP_long": 0,
+    "FP_known": 0,
+    "FP_short": 0,
+    "FP_sample60_30": 0,
+    "FP_synth_speech": 0,
+    "FP_nonspeech": 0
+   },
+   "Z_K3": {
+    "TP": 2,
+    "n_collapse": 2,
+    "latency_chunks": [
+     2,
+     2
+    ],
+    "FP_good_speech": 0,
+    "FP_long": 0,
+    "FP_known": 0,
+    "FP_short": 0,
+    "FP_sample60_30": 0,
+    "FP_synth_speech": 0,
+    "FP_nonspeech": 0
+   },
+   "Z_K4": {
+    "TP": 2,
+    "n_collapse": 2,
+    "latency_chunks": [
+     3,
+     3
+    ],
+    "FP_good_speech": 0,
+    "FP_long": 0,
+    "FP_known": 0,
+    "FP_short": 0,
+    "FP_sample60_30": 0,
+    "FP_synth_speech": 0,
+    "FP_nonspeech": 0
+   },
+   "B(p.98,m5)": {
+    "TP": 2,
+    "n_collapse": 2,
+    "latency_chunks": [
+     0,
+     0
+    ],
+    "FP_good_speech": 15,
+    "FP_long": 4,
+    "FP_known": 1,
+    "FP_short": 3,
+    "FP_sample60_30": 5,
+    "FP_synth_speech": 2,
+    "FP_nonspeech": 0
+   },
+   "B(p.95,m3)": {
+    "TP": 2,
+    "n_collapse": 2,
+    "latency_chunks": [
+     0,
+     0
+    ],
+    "FP_good_speech": 15,
+    "FP_long": 4,
+    "FP_known": 1,
+    "FP_short": 3,
+    "FP_sample60_30": 5,
+    "FP_synth_speech": 2,
+    "FP_nonspeech": 0
+   },
+   "R_W3<0.3": {
+    "TP": 2,
+    "n_collapse": 2,
+    "latency_chunks": [
+     2,
+     1
+    ],
+    "FP_good_speech": 0,
+    "FP_long": 0,
+    "FP_known": 0,
+    "FP_short": 0,
+    "FP_sample60_30": 0,
+    "FP_synth_speech": 0,
+    "FP_nonspeech": 0
+   },
+   "R_W4<0.3": {
+    "TP": 2,
+    "n_collapse": 2,
+    "latency_chunks": [
+     3,
+     2
+    ],
+    "FP_good_speech": 0,
+    "FP_long": 0,
+    "FP_known": 0,
+    "FP_short": 0,
+    "FP_sample60_30": 0,
+    "FP_synth_speech": 0,
+    "FP_nonspeech": 0
+   },
+   "Z_K2+W4<0.3+fin": {
+    "TP": 2,
+    "n_collapse": 2,
+    "latency_chunks": [
+     1,
+     1
+    ],
+    "FP_good_speech": 0,
+    "FP_long": 0,
+    "FP_known": 0,
+    "FP_short": 0,
+    "FP_sample60_30": 0,
+    "FP_synth_speech": 0,
+    "FP_nonspeech": 0
+   },
+   "Z_K2+W4<0.3+fin (W4=0.2)": {
+    "TP": 2,
+    "n_collapse": 2,
+    "latency_chunks": [
+     1,
+     1
+    ],
+    "FP_good_speech": 0,
+    "FP_long": 0,
+    "FP_known": 0,
+    "FP_short": 0,
+    "FP_sample60_30": 0,
+    "FP_synth_speech": 0,
+    "FP_nonspeech": 0
+   },
+   "Z_K3+B(.98,5)+fin": {
+    "TP": 2,
+    "n_collapse": 2,
+    "latency_chunks": [
+     0,
+     0
+    ],
+    "FP_good_speech": 15,
+    "FP_long": 4,
+    "FP_known": 1,
+    "FP_short": 3,
+    "FP_sample60_30": 5,
+    "FP_synth_speech": 2,
+    "FP_nonspeech": 0
+   },
+   "Z_K2+B(.98,5)+W4<0.2+fin": {
+    "TP": 2,
+    "n_collapse": 2,
+    "latency_chunks": [
+     0,
+     0
+    ],
+    "FP_good_speech": 15,
+    "FP_long": 4,
+    "FP_known": 1,
+    "FP_short": 3,
+    "FP_sample60_30": 5,
+    "FP_synth_speech": 2,
+    "FP_nonspeech": 0
+   }
+  }
+ },
+ "fallback": {
+  "type": "whole single-shot encoder + batch greedy TDT on buffered utterance",
+  "groups": {
+   "long_out_40": {
+    "n": 40,
+    "audio_s": 588.52,
+    "n_flagged": 1,
+    "flagged": [
+     "test-clean_long:1790"
+    ],
+    "fallback_rate": 0.025,
+    "flagged_audio_frac": 0.0237,
+    "WER_stream": 0.0409,
+    "CER_stream": 0.0213,
+    "WER_whole": 0.0232,
+    "CER_whole": 0.0053,
+    "WER_fallback": 0.0281,
+    "CER_fallback": 0.008,
+    "fallback_extra_s": 1.52,
+    "extra_RTF_over_all_audio": 0.0026,
+    "stream_total_s": 175.84,
+    "fallback_overhead_pct_of_stream_compute": 0.87
+   },
+   "known_7": {
+    "n": 7,
+    "audio_s": 104.32,
+    "n_flagged": 1,
+    "flagged": [
+     "known:1455"
+    ],
+    "fallback_rate": 0.1429,
+    "flagged_audio_frac": 0.2037,
+    "WER_stream": 0.1348,
+    "CER_stream": 0.1199,
+    "WER_whole": 0.0262,
+    "CER_whole": 0.0083,
+    "WER_fallback": 0.0225,
+    "CER_fallback": 0.0076,
+    "fallback_extra_s": 2.04,
+    "extra_RTF_over_all_audio": 0.0195,
+    "stream_total_s": 35.91,
+    "fallback_overhead_pct_of_stream_compute": 5.67
+   },
+   "sample60_30": {
+    "n": 30,
+    "audio_s": 212.92,
+    "n_flagged": 0,
+    "flagged": [],
+    "fallback_rate": 0.0,
+    "flagged_audio_frac": 0.0,
+    "WER_stream": 0.0295,
+    "CER_stream": 0.0104,
+    "WER_whole": 0.023,
+    "CER_whole": 0.0107,
+    "WER_fallback": 0.0295,
+    "CER_fallback": 0.0104,
+    "fallback_extra_s": 0,
+    "extra_RTF_over_all_audio": 0.0,
+    "stream_total_s": 51.12,
+    "fallback_overhead_pct_of_stream_compute": 0.0
+   },
+   "short_16": {
+    "n": 16,
+    "audio_s": 54.26,
+    "n_flagged": 0,
+    "flagged": [],
+    "fallback_rate": 0.0,
+    "flagged_audio_frac": 0.0,
+    "WER_stream": 0.0576,
+    "CER_stream": 0.0202,
+    "WER_whole": 0.0576,
+    "CER_whole": 0.0202,
+    "WER_fallback": 0.0576,
+    "CER_fallback": 0.0202,
+    "fallback_extra_s": 0,
+    "extra_RTF_over_all_audio": 0.0,
+    "stream_total_s": 13.1,
+    "fallback_overhead_pct_of_stream_compute": 0.0
+   },
+   "synth_speech_2": {
+    "n": 2,
+    "audio_s": 36.45,
+    "n_flagged": 0,
+    "flagged": [],
+    "fallback_rate": 0.0,
+    "flagged_audio_frac": 0.0,
+    "WER_stream": 0.0116,
+    "CER_stream": 0.013,
+    "WER_whole": 0.0116,
+    "CER_whole": 0.013,
+    "WER_fallback": 0.0116,
+    "CER_fallback": 0.013,
+    "fallback_extra_s": 0,
+    "extra_RTF_over_all_audio": 0.0,
+    "stream_total_s": 10.29,
+    "fallback_overhead_pct_of_stream_compute": 0.0
+   }
+  },
+  "per_collapse": {
+   "test-clean_long:1790": {
+    "dur_s": 13.93,
+    "stream_tokens": 32,
+    "stream_wer": 0.6562,
+    "whole_wer": 0.0,
+    "detected": true,
+    "flag_chunk": 6,
+    "reason": "zero_run_2",
+    "flag_audio_s": 8.96,
+    "collapse_start_chunk": 5,
+    "collapse_start_audio_s": 6.4,
+    "detect_after_collapse_start_s": 2.56,
+    "fallback_extra_s": 1.524,
+    "whole_text": "The large letter contains, indeed, entirely feeble and ill drawn figures that is merely childish and failing work of an inferior hand. It is not characteristic of Gothic, or any other school.",
+    "stream_text": "The large letter contains, indeed, entirely feeble and ill-drawn figures."
+   },
+   "known:1455": {
+    "dur_s": 21.255,
+    "stream_tokens": 39,
+    "stream_wer": 0.6327,
+    "whole_wer": 0.0204,
+    "detected": true,
+    "flag_chunk": 8,
+    "reason": "zero_run_2",
+    "flag_audio_s": 11.52,
+    "collapse_start_chunk": 7,
+    "collapse_start_audio_s": 8.96,
+    "detect_after_collapse_start_s": 2.56,
+    "fallback_extra_s": 2.036,
+    "whole_text": "Five hundred men more, who had been levied by the Covenanters, were persuaded to embrace the royal cause and with this combined force he hastened to attack Lord Elko, who lay at Perth with an army of six thousand men, assembled upon the first news of the Irish invasion.",
+    "stream_text": "Five hundred men more who had been levied by the Covenanters were persuaded to embrace the royal cause."
+   }
+  },
+  "alt_configs_on_collapses": {
+   "test-clean_long:1790": {
+    "A32_L128_s128": {
+     "tokens": 32,
+     "wer": 0.6562,
+     "chunk_tokens": [
+      7,
+      7,
+      8,
+      8,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "enc_s": 4.618,
+     "text": "The large letter contains, indeed, entirely feeble and ill-drawn figures."
+    },
+    "A28_L128_s128": {
+     "tokens": 75,
+     "wer": 0.0,
+     "chunk_tokens": [
+      7,
+      7,
+      8,
+      8,
+      2,
+      7,
+      8,
+      8,
+      9,
+      6,
+      5
+     ],
+     "enc_s": 3.532,
+     "text": "The large letter contains, indeed, entirely feeble and ill-drawn figures. That is merely childish and failing work of an inferior hand. It is not characteristic of Gothic or any other school."
+    },
+    "A24_L64_s64": {
+     "tokens": 32,
+     "wer": 0.6562,
+     "chunk_tokens": [
+      7,
+      7,
+      8,
+      8,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "enc_s": 3.703,
+     "text": "The large letter contains, indeed, entirely feeble and ill-drawn figures."
+    },
+    "A24_L32_full": {
+     "tokens": 75,
+     "wer": 0.0,
+     "chunk_tokens": [
+      7,
+      7,
+      8,
+      8,
+      2,
+      7,
+      8,
+      8,
+      9,
+      6,
+      5
+     ],
+     "enc_s": 5.902,
+     "text": "The large letter contains, indeed, entirely feeble and ill-drawn figures. That is merely childish and failing work of an inferior hand. It is not characteristic of Gothic or any other school."
+    }
+   },
+   "known:1455": {
+    "A32_L128_s128": {
+     "tokens": 108,
+     "wer": 0.0204,
+     "chunk_tokens": [
+      7,
+      5,
+      8,
+      5,
+      7,
+      8,
+      4,
+      8,
+      7,
+      6,
+      6,
+      8,
+      7,
+      8,
+      5,
+      7,
+      2
+     ],
+     "enc_s": 9.004,
+     "text": "Five hundred men more, who had been levied by the Covenanters, were persuaded to embrace the royal cause, and with this combined force, he hastened to attack Lord Elko, who lay at Perth with an army of six thousand men, assembled upon the first news of the Irish invasion."
+    },
+    "A28_L128_s128": {
+     "tokens": 115,
+     "wer": 0.1429,
+     "chunk_tokens": [
+      8,
+      3,
+      8,
+      3,
+      7,
+      8,
+      15,
+      7,
+      7,
+      6,
+      6,
+      8,
+      7,
+      8,
+      5,
+      7,
+      2
+     ],
+     "enc_s": 7.255,
+     "text": "Five hundred men more who had been levied by the covenanters were persuaded to embrace the royal cause, and the family of the colours and with this combined force he hastened to attack Lord Elko, who lay at Perth with an army of six thousand men, assembled upon the first news of the Irish invasion."
+    },
+    "A24_L64_s64": {
+     "tokens": 105,
+     "wer": 0.0204,
+     "chunk_tokens": [
+      8,
+      3,
+      8,
+      4,
+      7,
+      8,
+      4,
+      7,
+      7,
+      6,
+      6,
+      8,
+      7,
+      8,
+      5,
+      7,
+      2
+     ],
+     "enc_s": 8.374,
+     "text": "Five hundred men more who had been levied by the Covenanters were persuaded to embrace the royal cause, and with this combined force he hastened to attack Lord Elko, who lay at Perth with an army of six thousand men, assembled upon the first news of the Irish invasion."
+    },
+    "A24_L32_full": {
+     "tokens": 105,
+     "wer": 0.0204,
+     "chunk_tokens": [
+      8,
+      3,
+      8,
+      4,
+      7,
+      8,
+      4,
+      7,
+      7,
+      6,
+      6,
+      8,
+      7,
+      8,
+      5,
+      7,
+      2
+     ],
+     "enc_s": 11.385,
+     "text": "Five hundred men more who had been levied by the Covenanters were persuaded to embrace the royal cause, and with this combined force he hastened to attack Lord Elko, who lay at Perth with an army of six thousand men, assembled upon the first news of the Irish invasion."
+    }
+   }
+  }
+ },
+ "integration_contract": {
+  "fields": [
+   "ChunkResult.tokens_emitted",
+   "ChunkResult.tokens_cumulative",
+   "ChunkResult.speech_active",
+   "ChunkResult.raw_mel_max",
+   "StepResult.collapse_alert",
+   "session.collapse_flagged",
+   "FinishResult.text_source/replaced_provisional/provisional_text"
+  ],
+  "thresholds": {
+   "raw_mel_max_gt": -12.0,
+   "cum_tokens_ge": 3,
+   "zero_run_K": 2,
+   "finish_W": 4,
+   "finish_min_speech_s": 2.0,
+   "finish_rate_lt": 0.3
+  },
+  "trigger": "online flag mid-stream; run fallback once at finish(); replace whole utterance final text with fallback via final_replace event"
+ }
+}
