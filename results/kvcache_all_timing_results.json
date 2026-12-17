@@ -1,0 +1,123 @@
+{
+  "settings": {
+    "intra_op_threads": 4,
+    "inter_op_threads": 1,
+    "arena": false,
+    "mem_pattern": false,
+    "graph_opt": "ORT_ENABLE_ALL",
+    "reps": 20,
+    "warmup": 3
+  },
+  "whole_cached_R16_oneshot_T64_512mel": {
+    "median_s": 1.0165,
+    "mean_s": 1.0276,
+    "min_s": 0.9068,
+    "p10_s": 0.9307
+  },
+  "whole_cached_unmasked_oneshot_T64_512mel": {
+    "median_s": 1.0238,
+    "mean_s": 1.0232,
+    "min_s": 0.9171,
+    "p10_s": 0.9343
+  },
+  "chunked_cached_R16_T64_512mel": {
+    "per_chunk": [
+      {
+        "median_s": 0.3289,
+        "mean_s": 0.3314,
+        "min_s": 0.2608,
+        "p10_s": 0.3021
+      },
+      {
+        "median_s": 0.3356,
+        "mean_s": 0.3395,
+        "min_s": 0.2969,
+        "p10_s": 0.3112
+      },
+      {
+        "median_s": 0.3413,
+        "mean_s": 0.3549,
+        "min_s": 0.3207,
+        "p10_s": 0.3298
+      },
+      {
+        "median_s": 0.3646,
+        "mean_s": 0.3743,
+        "min_s": 0.3264,
+        "p10_s": 0.3331
+      }
+    ],
+    "total": {
+      "median_s": 1.4018,
+      "mean_s": 1.4,
+      "min_s": 1.2331,
+      "p10_s": 1.2709
+    },
+    "n_chunks": 4
+  },
+  "whole_cached_R16_oneshot_T80_640mel": {
+    "median_s": 1.2636,
+    "mean_s": 1.2443,
+    "min_s": 0.9248,
+    "p10_s": 1.1444
+  },
+  "whole_cached_unmasked_oneshot_T80_640mel": {
+    "median_s": 1.2469,
+    "mean_s": 1.3149,
+    "min_s": 1.1019,
+    "p10_s": 1.1659
+  },
+  "chunked_cached_R16_T80_640mel": {
+    "per_chunk": [
+      {
+        "median_s": 0.3158,
+        "mean_s": 0.3169,
+        "min_s": 0.2217,
+        "p10_s": 0.2957
+      },
+      {
+        "median_s": 0.3211,
+        "mean_s": 0.3294,
+        "min_s": 0.271,
+        "p10_s": 0.2976
+      },
+      {
+        "median_s": 0.3566,
+        "mean_s": 0.3535,
+        "min_s": 0.2972,
+        "p10_s": 0.3199
+      },
+      {
+        "median_s": 0.3747,
+        "mean_s": 0.3732,
+        "min_s": 0.2796,
+        "p10_s": 0.3544
+      },
+      {
+        "median_s": 0.3882,
+        "mean_s": 0.3873,
+        "min_s": 0.2627,
+        "p10_s": 0.3628
+      }
+    ],
+    "total": {
+      "median_s": 1.7778,
+      "mean_s": 1.7604,
+      "min_s": 1.4943,
+      "p10_s": 1.5951
+    },
+    "n_chunks": 5
+  },
+  "whole_orig_T64_512mel": {
+    "median_s": 0.468,
+    "mean_s": 0.4706,
+    "min_s": 0.4252,
+    "p10_s": 0.428
+  },
+  "whole_orig_T80_640mel": {
+    "median_s": 0.562,
+    "mean_s": 0.5663,
+    "min_s": 0.5247,
+    "p10_s": 0.5284
+  }
+}

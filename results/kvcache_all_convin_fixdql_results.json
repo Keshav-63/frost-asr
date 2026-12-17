@@ -1,0 +1,663 @@
+{
+  "whole_convin_fixdql_vs_whole_R0_ref": {
+    "max_abs": 0.0,
+    "mean_abs": 0.0,
+    "max_rel_to_peak": 0.0,
+    "ref_peak": 0.5995424389839172,
+    "ref_mean_abs": 0.04529023978446012
+  },
+  "chunked_convin_fixdql_vs_whole_R0": {
+    "overall": {
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "max_rel_to_peak": 0.0,
+      "ref_peak": 0.5995424389839172,
+      "ref_mean_abs": 0.04529023978446012
+    },
+    "per_chunk": [
+      {
+        "max_abs": 0.0,
+        "mean_abs": 0.0,
+        "max_rel_to_peak": 0.0,
+        "ref_peak": 0.4847756326198578,
+        "ref_mean_abs": 0.03993826080636964
+      },
+      {
+        "max_abs": 0.0,
+        "mean_abs": 0.0,
+        "max_rel_to_peak": 0.0,
+        "ref_peak": 0.5501265525817871,
+        "ref_mean_abs": 0.04209758065609481
+      },
+      {
+        "max_abs": 0.0,
+        "mean_abs": 0.0,
+        "max_rel_to_peak": 0.0,
+        "ref_peak": 0.5995424389839172,
+        "ref_mean_abs": 0.050431501510480814
+      },
+      {
+        "max_abs": 0.0,
+        "mean_abs": 0.0,
+        "max_rel_to_peak": 0.0,
+        "ref_peak": 0.3965166509151459,
+        "ref_mean_abs": 0.048693616164895204
+      }
+    ],
+    "per_frame_max_abs": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "steps": [
+      {
+        "chunk": 0,
+        "global_frames": [
+          0,
+          16
+        ],
+        "cache_len_in": 0,
+        "T_past_in": 0,
+        "attn_mask_shape": [
+          1,
+          1,
+          16,
+          16
+        ],
+        "masked_frac": 0.46875,
+        "present_key_shape": [
+          1,
+          8,
+          128,
+          16
+        ],
+        "present_value_shape": [
+          1,
+          8,
+          16,
+          128
+        ],
+        "encoded_lengths": [
+          16
+        ],
+        "sec": 0.055
+      },
+      {
+        "chunk": 1,
+        "global_frames": [
+          16,
+          32
+        ],
+        "cache_len_in": 16,
+        "T_past_in": 16,
+        "attn_mask_shape": [
+          1,
+          1,
+          16,
+          32
+        ],
+        "masked_frac": 0.234375,
+        "present_key_shape": [
+          1,
+          8,
+          128,
+          32
+        ],
+        "present_value_shape": [
+          1,
+          8,
+          32,
+          128
+        ],
+        "encoded_lengths": [
+          16
+        ],
+        "sec": 0.059
+      },
+      {
+        "chunk": 2,
+        "global_frames": [
+          32,
+          48
+        ],
+        "cache_len_in": 32,
+        "T_past_in": 32,
+        "attn_mask_shape": [
+          1,
+          1,
+          16,
+          48
+        ],
+        "masked_frac": 0.3125,
+        "present_key_shape": [
+          1,
+          8,
+          128,
+          48
+        ],
+        "present_value_shape": [
+          1,
+          8,
+          48,
+          128
+        ],
+        "encoded_lengths": [
+          16
+        ],
+        "sec": 0.064
+      },
+      {
+        "chunk": 3,
+        "global_frames": [
+          48,
+          64
+        ],
+        "cache_len_in": 48,
+        "T_past_in": 48,
+        "attn_mask_shape": [
+          1,
+          1,
+          16,
+          64
+        ],
+        "masked_frac": 0.484375,
+        "present_key_shape": [
+          1,
+          8,
+          128,
+          64
+        ],
+        "present_value_shape": [
+          1,
+          8,
+          64,
+          128
+        ],
+        "encoded_lengths": [
+          16
+        ],
+        "sec": 0.069
+      }
+    ]
+  },
+  "cache_vs_whole_all_layers": [
+    {
+      "layer": 0,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 1,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 2,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 3,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 4,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 5,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 6,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 7,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 8,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 9,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 10,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 11,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 12,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 13,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 14,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 15,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 16,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 17,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 18,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 19,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 20,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 21,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 22,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    },
+    {
+      "layer": 23,
+      "key_max_abs": 0.0,
+      "value_max_abs": 0.0,
+      "key_shape": [
+        1,
+        8,
+        128,
+        64
+      ],
+      "value_shape": [
+        1,
+        8,
+        64,
+        128
+      ]
+    }
+  ],
+  "max_cache_key_abs_diff": 0.0,
+  "max_cache_value_abs_diff": 0.0,
+  "vs_whole_convin_whole": {
+    "max_abs": 0.0,
+    "mean_abs": 0.0,
+    "max_rel_to_peak": 0.0,
+    "ref_peak": 0.5995424389839172,
+    "ref_mean_abs": 0.04529023978446012
+  }
+}
