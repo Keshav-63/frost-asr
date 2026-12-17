@@ -1,0 +1,231 @@
+{
+ "wave8_summary": {
+  "R_fine_sweep_libri": {
+   "R12": {
+    "L": -1,
+    "R": 12,
+    "test-clean": {
+     "wer": 0.0298,
+     "cer": 0.0156,
+     "rtf": 0.217
+    },
+    "test-other": {
+     "wer": 0.0478,
+     "cer": 0.0256,
+     "rtf": 0.219
+    },
+    "elapsed_s": 185.8
+   },
+   "R16": {
+    "L": -1,
+    "R": 16,
+    "test-clean": {
+     "wer": 0.0307,
+     "cer": 0.0153,
+     "rtf": 0.222
+    },
+    "test-other": {
+     "wer": 0.0346,
+     "cer": 0.0134,
+     "rtf": 0.237
+    },
+    "elapsed_s": 175.1
+   },
+   "R20": {
+    "L": -1,
+    "R": 20,
+    "test-clean": {
+     "wer": 0.0316,
+     "cer": 0.0143,
+     "rtf": 0.243
+    },
+    "test-other": {
+     "wer": 0.0329,
+     "cer": 0.0134,
+     "rtf": 0.362
+    },
+    "elapsed_s": 203.3
+   },
+   "R24": {
+    "L": -1,
+    "R": 24,
+    "test-clean": {
+     "wer": 0.0289,
+     "cer": 0.0131,
+     "rtf": 0.208
+    },
+    "test-other": {
+     "wer": 0.0362,
+     "cer": 0.0141,
+     "rtf": 0.178
+    },
+    "elapsed_s": 148.5
+   }
+  },
+  "L_sweep_partial": {
+   "L-1": {
+    "test-clean": {
+     "wer": 0.0307,
+     "cer": 0.0153,
+     "rtf": 0.128
+    },
+    "test-other": {
+     "wer": 0.0346,
+     "cer": 0.0134,
+     "rtf": 0.128
+    },
+    "L": -1,
+    "R": 16
+   },
+   "L8": {
+    "L": 8,
+    "R": 16,
+    "patch_s": 19.6,
+    "eval_s": 291.4,
+    "test-clean": {
+     "wer": 0.0351,
+     "cer": 0.0169,
+     "rtf": 0.363
+    },
+    "test-other": {
+     "wer": 0.0626,
+     "cer": 0.0298,
+     "rtf": 0.427
+    }
+   }
+  },
+  "chunk_right_sweep": {
+   "libri": {
+    "c2.0_l4.0_r3.2": {
+     "test-clean": {
+      "wer": 0.0359,
+      "cer": 0.0173,
+      "enc_rtf": 0.44
+     },
+     "test-other": {
+      "wer": 0.0412,
+      "cer": 0.0216,
+      "enc_rtf": 0.552
+     }
+    },
+    "c4.0_l4.0_r1.6": {
+     "test-clean": {
+      "wer": 0.0456,
+      "cer": 0.0264,
+      "enc_rtf": 0.291
+     },
+     "test-other": {
+      "wer": 0.0461,
+      "cer": 0.0243,
+      "enc_rtf": 0.214
+     }
+    },
+    "c4.0_l4.0_r2.4": {
+     "test-clean": {
+      "wer": 0.0421,
+      "cer": 0.0237,
+      "enc_rtf": 0.515
+     },
+     "test-other": {
+      "wer": 0.0428,
+      "cer": 0.0216,
+      "enc_rtf": 0.351
+     }
+    },
+    "c2.0_l4.0_r2.4": {
+     "test-clean": {
+      "wer": 0.0386,
+      "cer": 0.0181,
+      "enc_rtf": 0.837
+     },
+     "test-other": {
+      "wer": 0.0428,
+      "cer": 0.0216,
+      "enc_rtf": 0.795
+     }
+    }
+   },
+   "tv_best": {
+    "config": "c2.0_l4.0_r3.2",
+    "wer": 0.0488,
+    "cer": 0.0138,
+    "enc_s": 33.66,
+    "enc_rtf": 0.776,
+    "n_chunks": 22,
+    "chunk_med_s": 1.518
+   },
+   "best_by_mean_wer": "c2.0_l4.0_r3.2"
+  },
+  "layer_extract_public_api": null,
+  "key_results_text": {
+   "mask_edit": "single shared mask node /And_1_output_0 -> window allowed (q-L<=k<=q+R)",
+   "R_sweep": {
+    "baseline_clean": 0.0245,
+    "baseline_other": 0.028,
+    "R12": [
+     0.0298,
+     0.0478
+    ],
+    "R16": [
+     0.0307,
+     0.0346
+    ],
+    "R20": [
+     0.0316,
+     0.0329
+    ],
+    "R24": [
+     0.0289,
+     0.0362
+    ]
+   },
+   "L_sweep_partial": {
+    "L8": [
+     0.0351,
+     0.0626
+    ],
+    "unlimited": [
+     0.0307,
+     0.0346
+    ]
+   },
+   "chunked_masked_R16_libri": {
+    "c4_l4_r1.6": [
+     0.0456,
+     0.0461
+    ],
+    "c4_l4_r2.4": [
+     0.0421,
+     0.0428
+    ],
+    "c2_l4_r2.4": [
+     0.0386,
+     0.0428
+    ],
+    "c2_l4_r3.2": [
+     0.0359,
+     0.0412
+    ]
+   },
+   "global_norm_c4_l4_r1.6": {
+    "clean": 0.0377,
+    "other": 0.0428
+   },
+   "causal_conv_pad": "rejected (cos 0.34-0.44, blank output)",
+   "error_analysis": {
+    "delta_edits": 7,
+    "bootstrap_CI_pp": [
+     -0.1,
+     1.37
+    ],
+    "p_sign": 0.109,
+    "last_1280ms_new_errors": 0
+   },
+   "kv_cache_layer0": "bit-exact float 0.0; int8 drift only DQL per-chunk (0.2-0.4% peak); fixed-scale 0.0",
+   "conv_cache": "8 GLU frames per layer exact float; int8 DQL drift ~5% rel RMSE per-chunk vs batch",
+   "subsampling": "exact structurally with 8-mel overlap alignment; int8 DQL noise cos 0.999",
+   "incremental_tdt": "bit-identical to batch, 0 revisions; token age mean 356ms (block 8 frames)",
+   "layer_extract": "24 layers separable bit-exact; 26 ORT sessions 1.4-2.3x slower than whole graph"
+  }
+ }
+}
