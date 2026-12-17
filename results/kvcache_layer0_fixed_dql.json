@@ -1,0 +1,84 @@
+{
+  "dql_params": {
+    "x_scale": 0.0033467935863882303,
+    "x_zp": 124,
+    "out_scale": 0.0979415625333786,
+    "out_zp": 146
+  },
+  "T8_chunked_i8_fixedDQL": [
+    {
+      "chunk": [
+        0,
+        30
+      ],
+      "vs_orig_fixq_on_prefix": {
+        "max_abs": 0.0,
+        "mean_abs": 0.0,
+        "max_rel_to_peak": 0.0
+      }
+    },
+    {
+      "chunk": [
+        30,
+        60
+      ],
+      "vs_orig_fixq_on_prefix": {
+        "max_abs": 0.0,
+        "mean_abs": 0.0,
+        "max_rel_to_peak": 0.0
+      }
+    },
+    {
+      "chunk": [
+        60,
+        80
+      ],
+      "vs_orig_fixq_on_prefix": {
+        "max_abs": 0.0,
+        "mean_abs": 0.0,
+        "max_rel_to_peak": 0.0
+      },
+      "last_chunk_vs_unmodified_orig_i8_full": {
+        "max_abs": 0.0,
+        "mean_abs": 0.0,
+        "max_rel_to_peak": 0.0
+      },
+      "present_key_vs_full_orig_i8_Kt(with debug)": null
+    }
+  ],
+  "T4b_chunked_f32_masked_vs_masked_full": [
+    {
+      "chunk": [
+        0,
+        24
+      ],
+      "vs_masked_full_sequence_rows": {
+        "max_abs": 32.19944763183594,
+        "mean_abs": 5.8311068435007956,
+        "max_rel_to_peak": 0.03971451256584949
+      }
+    },
+    {
+      "chunk": [
+        24,
+        40
+      ],
+      "vs_masked_full_sequence_rows": {
+        "max_abs": 15.676742553710938,
+        "mean_abs": 2.9474690976858255,
+        "max_rel_to_peak": 0.019331507818886307
+      }
+    },
+    {
+      "chunk": [
+        40,
+        60
+      ],
+      "vs_masked_full_sequence_rows": {
+        "max_abs": 0.0,
+        "mean_abs": 0.0,
+        "max_rel_to_peak": 0.0
+      }
+    }
+  ]
+}
