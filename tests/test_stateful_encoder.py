@@ -6,15 +6,19 @@ Model tests build the patched encoder in memory from
 use the golden single-shot reference in ``tests/data/stateful_golden.npz``,
 which was generated from the *original* ``encoder.int8.onnx`` on the first
 2.0 s of ``testing_video_english_16k.wav`` (audio, mel_norm, encoder frames,
-greedy TDT text).
+greedy TDT text).  The fixed default U24 (Q=16, A=24, L=128 left window, W=128
+bounded KV cache) is additionally checked against an unbounded-cache reference
+on 18 s of that wav (sliced vs unsliced frames/tokens/transcript).
 """
 from __future__ import annotations
 
 import gc
 import sys
 import unittest
+import warnings
 import wave
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -69,11 +73,18 @@ class TestFrontendNormalizersMask(unittest.TestCase):
     def test_configs(self):
         u24 = se.get_stream_config("u24")
         self.assertIs(u24, se.STREAM_CONFIGS["U24"])
-        self.assertEqual((u24.core_q, u24.lookahead, u24.left_cache, u24.hide_lookahead_keys), (16, 24, 32, False))
+        # fixed default: Q=16 core, A=24 lookahead, L=128 left window, W=128 bounded KV cache
+        self.assertEqual((u24.core_q, u24.lookahead, u24.left_cache, u24.left_window, u24.cache_window),
+                         (16, 24, 128, 128, 128))
+        self.assertEqual((u24.mask_mode, u24.hide_lookahead_keys, u24.experimental),
+                         ("chunk_full", False, False))
         u16 = se.get_stream_config("U16")
         self.assertEqual((u16.core_q, u16.lookahead), (16, 16))
+        self.assertTrue(u16.experimental)
+        self.assertIn("unreliable", u16.notes)
         self.assertEqual(se.DEFAULT_CONFIG, "U24")
         self.assertEqual(se.DEFAULT_NORMALIZER, "running")
+        self.assertEqual((se.DEFAULT_LEFT_WINDOW, se.DEFAULT_CACHE_WINDOW, se.MIN_SAFE_LOOKAHEAD), (128, 128, 20))
         with self.assertRaises(ValueError):
             se.get_stream_config("Q8U8")
 
@@ -87,7 +98,12 @@ class TestFrontendNormalizersMask(unittest.TestCase):
         self.assertTrue(allow[:, 5:].all())            # keys 5..11 allowed for every query
         # left_cache None/-1 -> nothing masked
         self.assertFalse(se.make_attn_mask(4, 8, -1, "chunk_full").any())
-        self.assertFalse(se.make_attn_mask(4, 0, 32, "chunk_full").any())
+        self.assertFalse(se.make_attn_mask(4, 0, 128, "chunk_full").any())
+        # default L is the fixed 128-frame window: with 200 cached frames keys 0..71 are masked
+        m = ~se.make_attn_mask(4, 200)[0, 0]
+        self.assertEqual(m.shape, (4, 204))
+        self.assertFalse(m[:, :72].any())
+        self.assertTrue(m[:, 72:204].all())
 
     def test_make_attn_mask_sliding(self):
         m = ~se.make_attn_mask(3, 4, 2, "sliding")[0, 0]
@@ -179,8 +195,180 @@ class TestFrontendNormalizersMask(unittest.TestCase):
 
 
 # ===========================================================================
+# Collapse detector rule tests (pure state machine, synthetic chunk sequence)
+# ===========================================================================
+def _det_chunk(idx: int, n_tokens: int, raw_mel_max, core: int = 16) -> se.ChunkResult:
+    """Synthetic ChunkResult carrying only the signals the detector reads."""
+    return se.ChunkResult(
+        chunk=idx, frames=np.zeros((core, 1024), dtype=np.float32), core=core, T_new=core,
+        sub_start=0 if idx == 0 else 1, cache_len_before=0, cache_len_after=core,
+        pos_core=8 * idx * core, T_total=core, window_start_mel=0, window_end_mel=core,
+        window_mel=core, audio_ready_s=0.0, masked_frac=0.0, enc_s=0.0, tokens=[object()] * n_tokens,
+        emitted_before=idx * core, emitted_after=(idx + 1) * core, raw_mel_max=raw_mel_max,
+        tokens_cumulative=0)
+
+
+def _simulate_detector(chunks, cfg=None):
+    """Feed synthetic chunks through the detector; returns (first_alert_or_None, detector)."""
+    det = se.CollapseDetector(cfg)
+    online = [det.update(ch) for ch in chunks]
+    first = next((a for a in online if a is not None), None)
+    if first is None:
+        first = det.finish(chunks)
+    return first, det
+
+
+class TestCollapseDetector(unittest.TestCase):
+    def test_defaults(self):
+        cfg = se.DetectorConfig()
+        self.assertEqual((cfg.gate_raw_mel_max, cfg.min_prior_tokens, cfg.zero_run_k), (-12.0, 3, 2))
+        self.assertEqual((cfg.fin_w, cfg.fin_min_speech_s, cfg.fin_rate), (4, 2.0, 0.3))
+        self.assertEqual((se.GATE_RAW_MEL_MAX, se.MIN_PRIOR_TOKENS, se.ZERO_RUN_K), (-12.0, 3, 2))
+        self.assertEqual((se.FIN_W, se.FIN_MIN_SPEECH_S, se.FIN_RATE), (4, 2.0, 0.3))
+        # ChunkResult accessors used by the detector
+        ch = _det_chunk(2, 0, -0.5)
+        self.assertEqual((ch.tokens_emitted, ch.zero_token, ch.speech_active), (0, True, True))
+        self.assertAlmostEqual(ch.core_start_s, 2 * 1.28, places=9)
+        self.assertAlmostEqual(ch.core_end_s, 3 * 1.28, places=9)
+        self.assertFalse(_det_chunk(0, 0, -16.5).speech_active)   # below the -12.0 speech gate
+        self.assertTrue(_det_chunk(0, 0, -11.5).speech_active)    # strictly above -12.0
+
+    def test_good_final_zero_chunk_not_flagged(self):
+        # typical good clip: normal chunks then one speech-active zero-token tail chunk
+        chunks = [_det_chunk(0, 8, -0.5), _det_chunk(1, 6, -0.6), _det_chunk(2, 0, -0.7)]
+        alert, det = _simulate_detector(chunks)
+        self.assertIsNone(alert)
+        self.assertFalse(det.flagged)
+        # an isolated speech-active zero chunk followed by tokens and another isolated zero
+        chunks = [_det_chunk(0, 4, -0.5), _det_chunk(1, 0, -0.5), _det_chunk(2, 5, -0.5), _det_chunk(3, 0, -0.8)]
+        alert, det = _simulate_detector(chunks)
+        self.assertIsNone(alert)
+        self.assertFalse(det.flagged)
+        # long good clip with a final zero tail chunk
+        chunks = [_det_chunk(i, 8, -0.6) for i in range(12)] + [_det_chunk(12, 0, -0.7)]
+        alert, det = _simulate_detector(chunks)
+        self.assertIsNone(alert)
+        self.assertFalse(det.flagged)
+
+    def test_speech_initial_zeros_and_noise_not_flagged(self):
+        # leading silence (speech-inactive zeros) and speech-initial speech-active zeros before any tokens
+        chunks = [_det_chunk(0, 0, -16.6), _det_chunk(1, 0, -16.6), _det_chunk(2, 0, -0.5),
+                  _det_chunk(3, 0, -0.6), _det_chunk(4, 5, -0.5), _det_chunk(5, 6, -0.5)]
+        alert, det = _simulate_detector(chunks)
+        self.assertIsNone(alert)
+        self.assertFalse(det.flagged)
+        # loud noise: speech-active zero-token chunks from the start, but never >= 3 tokens
+        chunks = [_det_chunk(i, 0, -5.0) for i in range(12)]
+        alert, det = _simulate_detector(chunks)
+        self.assertIsNone(alert)
+        self.assertFalse(det.flagged)
+        # zero-token speech-active run when fewer than MIN_PRIOR_TOKENS (3) tokens exist is ignored
+        chunks = [_det_chunk(0, 2, -0.5), _det_chunk(1, 0, -0.5), _det_chunk(2, 0, -0.5)]
+        alert, det = _simulate_detector(chunks)
+        self.assertIsNone(alert)
+        self.assertFalse(det.flagged)
+        # a non-speech zero chunk resets the consecutive speech-active zero run
+        chunks = [_det_chunk(0, 4, -0.5), _det_chunk(1, 0, -0.5), _det_chunk(2, 0, -16.5), _det_chunk(3, 0, -0.5)]
+        alert, det = _simulate_detector(chunks)
+        self.assertIsNone(alert)
+        self.assertFalse(det.flagged)
+
+    def test_two_consecutive_speech_active_zero_chunks_flagged_online(self):
+        chunks = [_det_chunk(0, 2, -0.5), _det_chunk(1, 2, -0.5), _det_chunk(2, 0, -0.5),
+                  _det_chunk(3, 0, -0.6), _det_chunk(4, 0, -0.5), _det_chunk(5, 1, -0.5)]
+        det = se.CollapseDetector()
+        alerts = [det.update(ch) for ch in chunks]
+        self.assertEqual([i for i, a in enumerate(alerts) if a is not None], [3])   # fires on 2nd zero chunk
+        alert = alerts[3]
+        self.assertEqual(set(alert), {"chunk", "audio_end_s", "reason", "tokens_cumulative", "speech_sec"})
+        self.assertEqual(alert["chunk"], 3)
+        self.assertEqual(alert["reason"], "zero_run_2")
+        self.assertEqual(alert["tokens_cumulative"], 4)
+        self.assertAlmostEqual(alert["audio_end_s"], (3 + 1) * 1.28, places=6)
+        self.assertAlmostEqual(alert["speech_sec"], 4 * 1.28, places=3)
+        self.assertTrue(det.flagged)
+        self.assertEqual(det.alert, alert)
+        self.assertIsNone(det.finish(chunks))   # belt does not overwrite an online alert
+        # alert fires as soon as the second consecutive speech-active zero chunk completes
+        chunks2 = [_det_chunk(0, 1, -0.5), _det_chunk(1, 2, -0.5), _det_chunk(2, 1, -0.5),
+                   _det_chunk(3, 0, -16.5), _det_chunk(4, 0, -0.5), _det_chunk(5, 0, -0.5)]
+        alert2, det2 = _simulate_detector(chunks2)
+        self.assertEqual((alert2["chunk"], alert2["reason"], alert2["tokens_cumulative"]), (5, "zero_run_2", 4))
+        self.assertTrue(det2.flagged)
+
+    def test_finish_belt_flags_low_trailing_speech_rate(self):
+        # alternating speech-active zero chunks and speech-inactive zero chunks never reach a 2-run online,
+        # but the trailing 4-chunk tokens/speech-second rate is 0 -> finish belt fires
+        chunks = [_det_chunk(0, 4, -0.5), _det_chunk(1, 0, -0.5), _det_chunk(2, 0, -16.5),
+                  _det_chunk(3, 0, -0.5), _det_chunk(4, 0, -16.5)]
+        det = se.CollapseDetector()
+        online = [det.update(ch) for ch in chunks]
+        self.assertTrue(all(a is None for a in online))
+        self.assertFalse(det.flagged)
+        alert = det.finish(chunks)
+        self.assertIsNotNone(alert)
+        self.assertTrue(det.flagged)
+        self.assertEqual(alert["chunk"], 4)
+        self.assertEqual(alert["reason"], "finish_rate_W4<0.3")
+        self.assertEqual(alert["tokens_cumulative"], 4)
+        self.assertAlmostEqual(alert["audio_end_s"], 5 * 1.28, places=6)
+        self.assertAlmostEqual(alert["speech_sec"], 3 * 1.28, places=3)   # chunks 0, 1, 3 are speech-active
+        self.assertIsNone(det.finish(chunks))   # belt fires once
+        # below MIN_SPEECH_SEC (2.0 s) in the trailing window -> no belt flag
+        chunks = [_det_chunk(0, 4, -0.5)] + [_det_chunk(i, 0, -16.5) for i in range(1, 6)]
+        alert, _ = _simulate_detector(chunks)
+        self.assertIsNone(alert)
+        # rate >= 0.3 tokens/speech-second -> no belt flag
+        chunks = [_det_chunk(0, 4, -0.5), _det_chunk(1, 2, -0.5), _det_chunk(2, 2, -0.5),
+                  _det_chunk(3, 0, -0.5), _det_chunk(4, 0, -16.5)]
+        alert, _ = _simulate_detector(chunks)
+        self.assertIsNone(alert)
+        # fewer than MIN_PRIOR_TOKENS total -> belt silent
+        chunks = [_det_chunk(0, 2, -0.5), _det_chunk(1, 0, -0.5), _det_chunk(2, 0, -16.5),
+                  _det_chunk(3, 0, -16.5), _det_chunk(4, 0, -16.5)]
+        alert, _ = _simulate_detector(chunks)
+        self.assertIsNone(alert)
+
+
+# ===========================================================================
 # Model tests (heavy: patched encoder built once in memory)
 # ===========================================================================
+class _SpySession:
+    """Delegating ORT-session proxy recording what the encoder feeds/gets per graph call."""
+
+    def __init__(self, sess):
+        self._sess = sess
+        self.out_names = [o.name for o in sess.get_outputs()]
+        self.calls = []
+
+    def get_inputs(self):
+        return self._sess.get_inputs()
+
+    def get_outputs(self):
+        return self._sess.get_outputs()
+
+    def __getattr__(self, name):
+        return getattr(self._sess, name)
+
+    def run(self, out_names, feeds):
+        rec = {
+            "cache_len": int(np.asarray(feeds["cache_len"]).reshape(())),
+            "sub_start": int(feeds["sub_start"][0]),
+            "length": int(feeds["length"][0]),
+            "past_key_shape": tuple(feeds["past_key_0"].shape),
+            "past_value_shape": tuple(feeds["past_value_0"].shape),
+            "attn_mask_shape": tuple(feeds["attn_mask"].shape),
+            "past_key_in": feeds["past_key_0"],
+            "past_value_in": feeds["past_value_0"],
+        }
+        outs = self._sess.run(out_names, feeds)
+        d = dict(zip(self.out_names, outs))
+        rec["present_key_0"] = d["present_key_0"]
+        rec["present_value_0"] = d["present_value_0"]
+        self.calls.append(rec)
+        return outs
+
+
 @unittest.skipUnless(MODEL_OK and DATA.exists() and WAV.exists(),
                      "parakeet06b-v2 model / golden reference / wav not available")
 class TestStatefulEncoderModel(unittest.TestCase):
@@ -197,28 +385,43 @@ class TestStatefulEncoderModel(unittest.TestCase):
         del cls.enc_sess, cls.tdt
         gc.collect()
 
-    def _session(self, config="U24", normalizer="running") -> se.StatefulParakeetSession:
+    def _session(self, config="U24", normalizer="running", on_chunk=None) -> se.StatefulParakeetSession:
         cfg = se.get_stream_config(config)
         enc = se.StatefulParakeetEncoder(
             self.enc_sess, core_q=cfg.core_q, lookahead=cfg.lookahead, left_cache=cfg.left_cache,
-            mask_mode=cfg.mask_mode, hide_lookahead_keys=cfg.hide_lookahead_keys)
-        return se.StatefulParakeetSession(enc, self.tdt, normalizer=normalizer)
+            cache_window=cfg.cache_window, mask_mode=cfg.mask_mode, hide_lookahead_keys=cfg.hide_lookahead_keys)
+        return se.StatefulParakeetSession(enc, self.tdt, normalizer=normalizer, on_chunk=on_chunk)
+
+    @staticmethod
+    def _kv_window(cfg):
+        """Effective KV past bound W used by the encoder (None = unbounded)."""
+        if cfg.cache_window is None:
+            return None
+        if cfg.left_cache is not None and cfg.left_cache >= 0:
+            return max(int(cfg.cache_window), int(cfg.left_cache))
+        return int(cfg.cache_window)
 
     def _check_chunk_geometry(self, chunks, cfg, n_samples, audio_s_fed):
         T_mel = n_samples // 160 + 1
         T_expected = (T_mel + 7) // 8
+        W = self._kv_window(cfg)
         frames = _concat_frames(chunks)
         self.assertEqual(frames.shape, (T_expected, 1024))
         self.assertEqual(sum(c.core for c in chunks), T_expected)
-        cache = 0
+        emitted, past = 0, 0
         for i, ch in enumerate(chunks):
             self.assertEqual(ch.chunk, i)
-            self.assertEqual(ch.cache_len_before, cache)
-            self.assertEqual(ch.cache_len_after, cache + ch.core)
-            self.assertEqual(ch.pos_core, 8 * cache)
-            self.assertEqual(ch.sub_start, 0 if cache == 0 else 1)
-            self.assertEqual(ch.window_start_mel, 0 if cache == 0 else 8 * cache - 8)
-            self.assertEqual(ch.T_total, cache + ch.T_new)
+            self.assertEqual(ch.emitted_before, emitted)
+            self.assertEqual(ch.emitted_after, emitted + ch.core)
+            self.assertEqual(ch.cache_len_before, past)            # KV frames fed as past this call
+            exp_past = past + ch.core
+            if W is not None:
+                exp_past = min(exp_past, W)
+            self.assertEqual(ch.cache_len_after, exp_past)         # KV frames kept for next call
+            self.assertEqual(ch.pos_core, 8 * emitted)
+            self.assertEqual(ch.sub_start, 0 if emitted == 0 else 1)
+            self.assertEqual(ch.window_start_mel, 0 if emitted == 0 else 8 * emitted - 8)
+            self.assertEqual(ch.T_total, ch.cache_len_before + ch.T_new)
             self.assertEqual(ch.window_mel, ch.window_end_mel - ch.window_start_mel)
             self.assertEqual(ch.T_new, -(-ch.window_mel // 8) - ch.sub_start)
             self.assertLessEqual(ch.core, cfg.core_q)
@@ -227,14 +430,21 @@ class TestStatefulEncoderModel(unittest.TestCase):
             exp_ready = ((ch.window_end_mel - 1) * 160 + 512 // 2) / 16000.0
             self.assertAlmostEqual(ch.audio_ready_s, exp_ready, places=9)
             self.assertLessEqual(ch.audio_ready_s, audio_s_fed + 0.02)
+            self.assertAlmostEqual(ch.core_start_s, (ch.pos_core / 8.0) * 0.08, places=12)
+            self.assertAlmostEqual(ch.core_end_s, ((ch.pos_core / 8.0) + ch.core) * 0.08, places=12)
+            self.assertAlmostEqual(ch.core_end_s, ch.emitted_after * 0.08, places=12)
+            self.assertEqual(ch.n_tokens, len(ch.tokens))
+            self.assertEqual(ch.zero_token, len(ch.tokens) == 0)
+            self.assertEqual(ch.token_pieces, [t.piece for t in ch.tokens])
             full = ch.window_end_mel == ch.pos_core + 8 * (cfg.core_q + cfg.lookahead)
             if full:  # full lookahead window: core == Q, T_new == Q + A
                 self.assertEqual(ch.core, cfg.core_q)
                 self.assertEqual(ch.T_new, cfg.core_q + cfg.lookahead)
             else:     # tail chunk: fewer remaining frames than a full window
                 self.assertEqual(ch.window_end_mel, T_mel)
-            cache += ch.core
-        self.assertEqual(cache, T_expected)
+            emitted += ch.core
+            past = exp_past
+        self.assertEqual(emitted, T_expected)
         self.assertTrue(chunks[0].window_end_mel == 8 * (cfg.core_q + cfg.lookahead))
         return frames, T_mel, T_expected
 
@@ -256,10 +466,38 @@ class TestStatefulEncoderModel(unittest.TestCase):
     def test_streaming_u24_matches_batch_tdt_and_resets(self):
         cfg = se.get_stream_config("U24")
         audio = self.audio5
-        sess = self._session("U24", "running")
+        hook: list = []
+        sess = self._session("U24", "running", on_chunk=hook.append)
         chunks, tokens = _run_chunks(sess, audio, [1600, 800, 3200, 400, 1600])
         self.assertGreaterEqual(len(chunks), 4)  # full chunks mid-stream + tail chunks
         frames, T_mel, T_expected = self._check_chunk_geometry(chunks, cfg, len(audio), len(audio) / 16000.0)
+        # per-chunk hook + session.chunks exposure (collapse-detector hooks)
+        self.assertEqual(len(hook), len(chunks))
+        self.assertEqual([c.chunk for c in hook], [c.chunk for c in chunks])
+        self.assertIs(hook[0], chunks[0])
+        self.assertEqual([c.n_tokens for c in hook], [len(c.tokens) for c in chunks])
+        self.assertEqual([(e.frame, e.piece) for c in hook for e in c.tokens],
+                         [(e.frame, e.piece) for e in tokens])
+        self.assertEqual([c.emitted_after for c in sess.chunks], [c.emitted_after for c in chunks])
+        self.assertEqual(sess.chunk_token_counts, [len(c.tokens) for c in chunks])
+        self.assertEqual(sess.encoder.past_len, chunks[-1].cache_len_after)
+        # detector signals on every chunk; normal 5 s clip is not flagged
+        self.assertFalse(sess.collapse_flagged)
+        self.assertIsNone(sess.collapse_alert)
+        self.assertEqual(sess.text_source, "streaming")
+        self.assertFalse(sess.replaced_provisional)
+        cumulative = 0
+        for ch in chunks:
+            cumulative += ch.tokens_emitted
+            self.assertEqual(ch.tokens_emitted, len(ch.tokens))
+            self.assertEqual(ch.tokens_cumulative, cumulative)
+            self.assertIsNotNone(ch.raw_mel_max)
+            self.assertEqual(ch.speech_active, ch.raw_mel_max > se.GATE_RAW_MEL_MAX)
+            self.assertTrue(ch.speech_active)   # 5 s of real speech
+            self.assertIsInstance(ch.joiner, dict)
+            self.assertEqual(set(ch.joiner), {"n_joins", "n_blank_joins", "frames_advanced"})
+            self.assertLess(ch.raw_mel_max, 10.0)
+        self.assertEqual(cumulative, len(tokens))
         self.assertEqual(sess.encoder.n_mel, T_mel)
         self.assertEqual(T_expected, -(-T_mel // 8))
         # incremental TDT == batch TDT on the exact encoder frames
@@ -293,8 +531,11 @@ class TestStatefulEncoderModel(unittest.TestCase):
         # ---- reset: state cleared, second run identical, single-shot still bit-exact ----
         sess.reset()
         self.assertEqual(sess.encoder.cache_len, 0)
+        self.assertEqual(sess.encoder.past_len, 0)
         self.assertEqual(sess.encoder.n_mel, 0)
         self.assertEqual(len(sess.tokens), 0)
+        self.assertEqual(sess.chunks, [])
+        self.assertEqual(sess.chunk_token_counts, [])
         self.assertEqual(sess.text, "")
         self.assertFalse(sess.finished)
         for st in sess.encoder._conv_state.values():
@@ -302,7 +543,9 @@ class TestStatefulEncoderModel(unittest.TestCase):
         for k in range(se.NL):
             self.assertEqual(sess.encoder._past_key[f"past_key_{k}"].shape, (1, 8, 128, 0))
             self.assertEqual(sess.encoder._past_value[f"past_value_{k}"].shape, (1, 8, 0, 128))
+        hook.clear()
         chunks2, tokens2 = _run_chunks(sess, audio, [1600, 800, 3200, 400, 1600])
+        self.assertEqual(len(hook), len(chunks))
         self.assertEqual(len(chunks2), len(chunks))
         self.assertTrue(np.array_equal(_concat_frames(chunks2), frames))
         self.assertEqual(sess.text, btext)
@@ -350,10 +593,15 @@ class TestStatefulEncoderModel(unittest.TestCase):
         # running vs utterance normalization differ (sanity: causal stats are actually used)
         self.assertFalse(np.array_equal(_concat_frames(chunks_s), frames_u))
 
-    def test_u16_config_and_encoder_api(self):
+    def test_u16_experimental_warning_and_encoder_api(self):
         cfg = se.get_stream_config("U16")
+        self.assertTrue(cfg.experimental)
         audio = self.audio5
-        sess = self._session("U16", "utterance")
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            sess = self._session("U16", "utterance")
+        self.assertTrue(any(issubclass(w.category, UserWarning) and "unreliable" in str(w.message) for w in caught),
+                        [str(w.message) for w in caught])
         chunks, tokens = _run_chunks(sess, audio, [1600, 800, 3200])
         frames, T_mel, T_expected = self._check_chunk_geometry(chunks, cfg, len(audio), len(audio) / 16000.0)
         self.assertEqual(chunks[0].T_new, 32)   # Q16 + A16
@@ -362,27 +610,222 @@ class TestStatefulEncoderModel(unittest.TestCase):
         self.assertEqual(sess.text, btext)
         self.assertTrue(sess.text)
         self.assertEqual(sess.tdt.joins, bjoins)
-        # encoder-level API: process_mel_window returns core frames and supports final flush
+        # encoder-level API: defaults are the fixed U24 (L=128, W=128)
         enc = se.StatefulParakeetEncoder(self.enc_sess, core_q=16, lookahead=24)
+        self.assertEqual((enc.left_cache, enc.cache_window, enc.kv_window), (128, 128, 128))
         mel = se.mel_frontend(audio)
         f1 = enc.process_mel_window(mel[:, :8 * 40])       # exactly one full window (Q+A)
         self.assertEqual(f1.shape, (16, 1024))
-        self.assertEqual(enc.cache_len, 16)
+        self.assertEqual((enc.cache_len, enc.past_len), (16, 16))
         self.assertEqual(enc.cache8.shape, (128, 8))
         self.assertTrue(np.array_equal(enc.cache8, mel[:, 8 * 16 - 8:8 * 16]))
         f2 = enc.process_mel_window(mel[:, 8 * 40:], final=True)
         all_f = np.concatenate([f1, f2], axis=0)
         self.assertEqual(all_f.shape, (T_expected, 1024))
         self.assertEqual(enc.cache_len, T_expected)
+        self.assertEqual(enc.past_len, min(T_expected, 128))
         # fresh U24 session fed via feed_mel must produce the same first chunk
         sess2 = self._session("U24", "running")
         s2 = sess2.feed_mel(mel[:, :8 * 40])
         self.assertEqual(len(s2.chunks), 1)
         self.assertTrue(np.array_equal(s2.chunks[0].frames, f1))
         self.assertEqual(sess2.encoder.cache_len, 16)
+        # effective KV window is never allowed below L (slicing must not drop keys the mask attends to)
+        enc_w = se.StatefulParakeetEncoder(self.enc_sess, core_q=16, lookahead=24, left_cache=96, cache_window=32)
+        self.assertEqual(enc_w.cache_window, 96)
         # mismatched core_q against session built for 16 is rejected
         with self.assertRaises(ValueError):
             se.StatefulParakeetEncoder(self.enc_sess, core_q=8, lookahead=8)
+
+    def test_bounded_kv_cache_matches_unbounded_and_bounds_t_total(self):
+        # 18 s real speech: KV cache exceeds W=128 frames (~10.2 s)
+        audio = _read_wav(WAV, 18 * 16000)
+        mel = se.mel_frontend(audio)
+        cfg_a = se.get_stream_config("U24")
+        self.assertEqual((cfg_a.left_cache, cfg_a.cache_window), (128, 128))
+        spy_a = _SpySession(self.enc_sess)
+        enc_a = se.StatefulParakeetEncoder(spy_a, core_q=16, lookahead=24, left_cache=128, cache_window=128)
+        sess_a = se.StatefulParakeetSession(enc_a, self.tdt, normalizer="running")
+        ra = sess_a.feed_mel(mel)
+        fa = sess_a.finish()
+        chunks_a = ra.chunks + fa.chunks
+        tokens_a = ra.tokens + fa.tokens
+        self.assertGreater(len(chunks_a), 10)
+        frames_a, T_mel, T_expected = self._check_chunk_geometry(chunks_a, cfg_a, len(audio), len(audio) / 16000.0)
+        # bounded slicing engaged: past_len pinned at W=128, T_total bounded by W + Q + A
+        W = 128
+        self.assertTrue(any(c.cache_len_before == W and c.cache_len_after == W for c in chunks_a))
+        self.assertTrue(all(c.cache_len_before <= W and c.cache_len_after <= W for c in chunks_a))
+        self.assertTrue(all(c.T_total <= W + cfg_a.core_q + cfg_a.lookahead for c in chunks_a))
+        self.assertEqual(max(c.T_total for c in chunks_a), W + cfg_a.core_q + cfg_a.lookahead)
+        self.assertEqual(enc_a.past_len, W)
+        self.assertEqual(enc_a.cache_len, T_expected)
+        for k in range(se.NL):
+            self.assertEqual(enc_a._past_key[f"past_key_{k}"].shape, (1, 8, 128, W))
+            self.assertEqual(enc_a._past_value[f"past_value_{k}"].shape, (1, 8, W, 128))
+        # what the graph is actually fed each call == slice geometry + exact last-W KV frames
+        self.assertEqual(len(spy_a.calls), len(chunks_a))
+        for call, ch in zip(spy_a.calls, chunks_a):
+            self.assertEqual(call["cache_len"], ch.cache_len_before)
+            self.assertEqual(call["sub_start"], ch.sub_start)
+            self.assertEqual(call["length"], ch.window_mel)
+            self.assertEqual(call["past_key_shape"], (1, 8, 128, ch.cache_len_before))
+            self.assertEqual(call["past_value_shape"], (1, 8, ch.cache_len_before, 128))
+            self.assertEqual(call["attn_mask_shape"], (1, 1, ch.T_new, ch.T_total))
+        self.assertEqual(spy_a.calls[0]["past_key_shape"], (1, 8, 128, 0))
+        n_dropped = 0
+        for i in range(1, len(spy_a.calls)):
+            prev, cur = spy_a.calls[i - 1], spy_a.calls[i]
+            prev_ch = chunks_a[i - 1]
+            keep = prev_ch.cache_len_after
+            lo = prev_ch.cache_len_before + prev_ch.core - keep
+            hi = prev_ch.cache_len_before + prev_ch.core
+            self.assertTrue(np.array_equal(cur["past_key_in"], prev["present_key_0"][:, :, :, lo:hi]),
+                            f"past_key fed at call {i} != present_key[{lo}:{hi}] from call {i - 1}")
+            self.assertTrue(np.array_equal(cur["past_value_in"], prev["present_value_0"][:, :, lo:hi, :]),
+                            f"past_value fed at call {i} != present_value[{lo}:{hi}] from call {i - 1}")
+            if keep == W and prev_ch.cache_len_before + prev_ch.core > W:
+                n_dropped += 1
+        self.assertGreater(n_dropped, 0)   # at least one call dropped oldest cached frames
+        # unbounded reference: same L=128 mask, no KV slicing (cache_window=None)
+        cfg_b = se.StreamConfig("U24_unbounded", core_q=16, lookahead=24, left_cache=128, cache_window=None)
+        spy_b = _SpySession(self.enc_sess)
+        enc_b = se.StatefulParakeetEncoder(spy_b, core_q=16, lookahead=24, left_cache=128, cache_window=None)
+        sess_b = se.StatefulParakeetSession(enc_b, self.tdt, normalizer="running")
+        rb = sess_b.feed_mel(mel)
+        fb = sess_b.finish()
+        chunks_b = rb.chunks + fb.chunks
+        tokens_b = rb.tokens + fb.tokens
+        frames_b, _, _ = self._check_chunk_geometry(chunks_b, cfg_b, len(audio), len(audio) / 16000.0)
+        self.assertEqual(enc_b.past_len, T_expected)
+        self.assertTrue(all(c.cache_len_after == c.emitted_after for c in chunks_b))
+        self.assertGreater(max(c.T_total for c in chunks_b), W + cfg_b.core_q + cfg_b.lookahead)
+        self.assertEqual(spy_b.calls[-1]["cache_len"], chunks_b[-1].cache_len_before)
+        # sliced vs unbounded: tiny numerical differences from reduction order, identical tokens/transcript
+        max_abs = float(np.abs(frames_a - frames_b).max())
+        mean_abs = float(np.abs(frames_a - frames_b).mean())
+        self.assertLess(max_abs, 0.25, f"slice-vs-unbounded max_abs={max_abs} mean_abs={mean_abs}")
+        self.assertEqual(len(tokens_a), len(tokens_b))
+        self.assertEqual([(e.frame, e.piece, e.t_s) for e in tokens_a], [(e.frame, e.piece, e.t_s) for e in tokens_b])
+        self.assertEqual(sess_a.text, sess_b.text)
+        self.assertTrue(sess_a.text)
+        # incremental TDT == batch TDT on the sliced frames as well
+        btext, bjoins = se.batch_tdt(self.tdt, frames_a)
+        self.assertEqual(sess_a.text, btext)
+        self.assertEqual(sess_a.tdt.joins, bjoins)
+        self.assertEqual(sum(c.n_tokens for c in chunks_a), len(tokens_a))
+        # feed_mel mode has no raw mel/audio: detector signals are None/inactive, no flag, no fallback
+        self.assertTrue(all(c.raw_mel_max is None and not c.speech_active for c in chunks_a))
+        self.assertFalse(sess_a.collapse_flagged)
+        self.assertEqual(sess_a.text_source, "streaming")
+        self.assertFalse(sess_a.replaced_provisional)
+        # texts from feed_mel and feed_audio(utterance) are identical (offline raw log-mel path)
+        sess_c = self._session("U24", "utterance")
+        rc = sess_c.feed_audio(audio)
+        fc2 = sess_c.finish()
+        self.assertTrue(np.array_equal(_concat_frames(rc.chunks + fc2.chunks), frames_a))
+        self.assertEqual(sess_c.text, sess_a.text)
+        self.assertFalse(sess_c.collapse_flagged)   # 18 s good speech clip: no alert, no fallback
+        self.assertEqual(fc2.text_source, "streaming")
+        self.assertTrue(all(c.speech_active for c in (rc.chunks + fc2.chunks)))
+
+    def test_collapse_detector_and_whole_file_fallback_replacement(self):
+        audio = self.audio5
+        # (a) normal audio: detector signals populated, not flagged, no fallback
+        sess = self._session("U24", "running")
+        res = sess.feed_audio(audio)
+        chunks, tokens = list(res.chunks), list(res.tokens)
+        fin = sess.finish()
+        chunks += fin.chunks
+        tokens += fin.tokens
+        self.assertFalse(sess.collapse_flagged)
+        self.assertIsNone(sess.collapse_alert)
+        self.assertFalse(fin.replaced_provisional)
+        self.assertFalse(sess.replaced_provisional)
+        self.assertEqual(fin.text_source, "streaming")
+        self.assertEqual(sess.text_source, "streaming")
+        self.assertIsNone(fin.provisional_text)
+        self.assertIsNone(fin.fallback_elapsed_s)
+        self.assertEqual(fin.text, sess.text)
+        self.assertEqual(fin.text, se.batch_tdt(self.tdt, _concat_frames(chunks))[0])
+        self.assertIsNone(res.collapse_alert)
+        # (b) forced flag: finish() runs the whole-file fallback once and replaces the provisional text
+        class _ForceFlag(se.CollapseDetector):
+            def update(self, chunk):
+                if self.alert is None:
+                    self.alert = {"chunk": 0, "audio_end_s": round(chunk.core_end_s, 4), "reason": "forced_test",
+                                  "tokens_cumulative": 0, "speech_sec": 0.0}
+                    return self.alert
+                return None
+
+        # streaming reference on the same audio (no detector) for the provisional text
+        sess_ref = self._session("U24", "running")
+        r_ref = sess_ref.feed_audio(audio)
+        f_ref = sess_ref.finish()
+        stream_ref_text = sess_ref.text
+        self.assertTrue(stream_ref_text)
+
+        sess2 = self._session("U24", "running")
+        sess2.detector = _ForceFlag()
+        res = sess2.feed_audio(audio)
+        live_tokens = list(res.tokens)
+        self.assertIsNotNone(res.collapse_alert)
+        self.assertEqual(res.collapse_alert["reason"], "forced_test")
+        self.assertTrue(sess2.collapse_flagged)
+        self.assertEqual(sess2.text_source, "streaming")   # fallback only runs in finish()
+        with mock.patch.object(se, "single_shot_encode", wraps=se.single_shot_encode) as spy_single, \
+                mock.patch.object(se, "batch_tdt", wraps=se.batch_tdt) as spy_batch:
+            fin = sess2.finish()
+        self.assertEqual((spy_single.call_count, spy_batch.call_count), (1, 1))
+        self.assertTrue(fin.replaced_provisional)
+        self.assertTrue(sess2.replaced_provisional)
+        self.assertEqual(fin.text_source, "fallback_whole")
+        self.assertEqual(sess2.text_source, "fallback_whole")
+        self.assertEqual(fin.collapse_alert["reason"], "forced_test")
+        self.assertEqual(sess2.collapse_alert, fin.collapse_alert)
+        self.assertIsNotNone(fin.fallback_elapsed_s)
+        self.assertGreater(fin.fallback_elapsed_s, 0.0)
+        self.assertEqual(fin.fallback_elapsed_s, sess2.fallback_elapsed_s)
+        # fallback text == independent whole-file single-shot encode + batch TDT on utterance-normalized mel
+        ref_mel = se.mel_frontend(audio)
+        ref_frames = se.single_shot_encode(self.enc_sess, ref_mel)
+        ref_text, ref_joins, ref_trace = se.batch_tdt(self.tdt, ref_frames, return_trace=True)
+        self.assertEqual(fin.text, ref_text)
+        self.assertEqual(sess2.text, ref_text)
+        self.assertEqual(sess2.raw, "".join(t["piece"] for t in ref_trace))
+        self.assertEqual(fin.provisional_text, stream_ref_text)
+        self.assertEqual(sess2.provisional_text, stream_ref_text)
+        self.assertEqual(fin.text, sess2.text)
+        self.assertEqual(sess2.fallback_stats["n_tokens"], len(ref_trace))
+        self.assertEqual(sess2.fallback_stats["frames"], ref_frames.shape[0])
+        # finish is idempotent: fallback not re-run, same replacement result
+        with mock.patch.object(se, "single_shot_encode", wraps=se.single_shot_encode) as spy_single2:
+            fin2 = sess2.finish()
+        self.assertEqual(spy_single2.call_count, 0)
+        self.assertTrue(fin2.replaced_provisional)
+        self.assertEqual(fin2.text, ref_text)
+        self.assertEqual(fin2.provisional_text, stream_ref_text)
+        self.assertEqual(fin2.fallback_elapsed_s, fin.fallback_elapsed_s)
+        self.assertEqual(fin2.chunks, [])
+        # reset clears detector + fallback state
+        sess2.reset()
+        self.assertFalse(sess2.collapse_flagged)
+        self.assertIsNone(sess2.collapse_alert)
+        self.assertFalse(sess2.replaced_provisional)
+        self.assertEqual(sess2.text_source, "streaming")
+        self.assertEqual(sess2.text, "")
+        self.assertIsNone(sess2.fallback_elapsed_s)
+        self.assertEqual(sess2.chunks, [])
+        self.assertEqual(sess2.tokens, [])
+        # after reset, swap the synthetic detector back to the default one: same session streams normally again
+        sess2.detector = se.CollapseDetector()
+        res3 = sess2.feed_audio(audio)
+        fin3 = sess2.finish()
+        self.assertFalse(sess2.collapse_flagged)
+        self.assertFalse(fin3.replaced_provisional)
+        self.assertEqual(fin3.text, stream_ref_text)
+        self.assertEqual(fin3.text_source, "streaming")
+        self.assertEqual(len(fin3.chunks) + len(res3.chunks), len(sess_ref.chunks))
 
 
 if __name__ == "__main__":

@@ -5,8 +5,9 @@ Self-contained localhost server (stdlib HTTP + SSE; no edits to ``web_ui/``):
 
     browser mic --(AudioWorklet / ScriptProcessor, int16 PCM POSTs)-->
     /api/audio --> per-session worker thread --> StatefulParakeetSession
-    (incremental 128-mel, causal Welford normalization by default, state-cached
-    encoder with U24/U16 lookahead schedule, incremental greedy TDT) -->
+    (incremental 128-mel, causal Welford normalization by default, fixed
+    state-cached U24 encoder: Q=16 core, A=24 attention lookahead, L=128 left
+    window, W=128 bounded KV cache; incremental greedy TDT) -->
     commit events (SSE) --> live committed text in the page.
 
 The patched encoder (~650 MB, built in memory) + TDT sessions are created once
@@ -19,15 +20,30 @@ Run:
 Open http://127.0.0.1:8765/ in Chrome/Edge, click "Start microphone".
 
 Notes:
+* The live server runs only the fixed, validated **U24** config (L=128, W=128;
+  see ``docs/STATEFUL_FIX_REPORT.md``).  The legacy U16 preset (A=16) is
+  experimental/unreliable (collapses on long clips) and is rejected by
+  ``/api/start``.
 * Greedy TDT in this engine is append-only: "live text" = tokens committed so
   far for the current utterance (no provisional rewrites).  U24 commits tokens
-  ~2.0-3.2 s behind the audio clock, U16 ~1.4-2.6 s (inherent lookahead).
+  ~1.9-3.1 s behind the audio clock (inherent lookahead), in 1.28 s chunks.
+* Rare long-clip blank-run collapses are detected online (2 consecutive
+  speech-active zero-token chunks after >= 3 tokens) or by the finish
+  trailing-rate belt (``docs/STATEFUL_HARDEN_REPORT.md``).  Commit events carry
+  per-chunk ``n_tokens`` / ``zero_token`` / ``raw_mel_max`` / ``speech_active``
+  / ``tokens_cumulative`` (plus ``collapse_alert`` on the firing step); when
+  flagged, the worker runs the whole-file single-shot fallback once in
+  ``finish()`` and emits a single ``final_replace`` event
+  ``{utterance_id, text, text_source: "fallback_whole", replaced_commits,
+  alert, fallback_elapsed_s, stats}`` instead of ``final``; the page replaces
+  the utterance bubble/text rather than appending.  Otherwise the normal
+  ``final`` event appends as before.
 * The page reuses the shipped read-only ``web_ui/frost-capture.worklet.js``
   capture processor (falls back to ScriptProcessor if AudioWorklet fails) and
   resamples non-16 kHz contexts server-side (scipy polyphase / linear fallback).
-* ``--normalizer utterance`` is non-causal (buffers the utterance and commits
-  everything at Stop) - kept only for parity experiments; live default is
-  ``running`` (causal per-feature Welford).
+* ``normalizer: "utterance"`` via the API is non-causal (buffers the utterance
+  and commits everything at Stop) - kept only for parity experiments; live
+  default is ``running`` (causal per-feature Welford).
 """
 from __future__ import annotations
 
@@ -170,7 +186,8 @@ class LiveSession:
             cfg = self.cfg
             encoder = StatefulParakeetEncoder(
                 ENGINE["enc_sess"], core_q=cfg.core_q, lookahead=cfg.lookahead, left_cache=cfg.left_cache,
-                mask_mode=cfg.mask_mode, hide_lookahead_keys=cfg.hide_lookahead_keys)
+                cache_window=cfg.cache_window, mask_mode=cfg.mask_mode,
+                hide_lookahead_keys=cfg.hide_lookahead_keys)
             sess = StatefulParakeetSession(encoder, ENGINE["tdt"], normalizer=self.normalizer)
             self.events.put({"type": "started", "sid": self.sid, "config": cfg.name,
                              "normalizer": self.normalizer})
@@ -189,33 +206,54 @@ class LiveSession:
                 # feed in 100 ms quanta so chunks fire close to their audio-clock boundary
                 for a in range(0, len(x), 1600):
                     res = sess.feed_audio(x[a:a + 1600], SAMPLE_RATE)
-                    self._emit_chunks(res.chunks, res.audio_s, chunks, t_wall0)
-            res = sess.finish()
-            self._emit_chunks(res.chunks, res.audio_s, chunks, t_wall0)
+                    self._emit_chunks(res.chunks, res.audio_s, chunks, t_wall0, step_alert=res.collapse_alert)
+            fin = sess.finish()
+            self._emit_chunks(fin.chunks, fin.audio_s, chunks, t_wall0)
             enc_s = float(sum(c.enc_s for c in chunks))
             dec_s = float(sum(c.dec_s for c in chunks))
             audio_s = float(sess.audio_s)
             ms = [((c.enc_s + c.dec_s) * 1000.0) for c in chunks]
-            final = {
-                "type": "final", "text": sess.text, "raw": sess.raw,
-                "tokens": [{"index": t.index, "frame": t.frame, "token": t.token, "piece": t.piece,
-                            "t_s": round(t.t_s, 3), "lag_s": round(max(0.0, t.lag_s), 3),
-                            "chunk": t.chunk, "chunk_audio_ready_s": round(t.chunk_audio_ready_s, 3)}
-                           for t in sess.tokens],
-                "stats": {
-                    "config": cfg.name, "normalizer": self.normalizer, "chunks": len(chunks),
-                    "frames": int(sess.encoder.cache_len), "mel_frames": int(sess.encoder.n_mel),
-                    "n_tokens": len(sess.tokens), "n_joins": int(sess.tdt.joins),
-                    "audio_s": round(audio_s, 3),
-                    "wall_s": round(time.monotonic() - t_wall0, 3),
-                    "enc_s": round(enc_s, 3), "dec_s": round(dec_s, 3),
-                    "enc_rtf": round(enc_s / audio_s, 3) if audio_s > 0 else None,
-                    "e2e_rtf": round((enc_s + dec_s) / audio_s, 3) if audio_s > 0 else None,
-                    "chunk_ms_mean": round(float(np.mean(ms)), 1) if ms else 0.0,
-                    "chunk_ms_p95": round(float(np.percentile(ms, 95)), 1) if ms else 0.0,
-                },
+            stats = {
+                "config": cfg.name, "left_cache": encoder.left_cache, "cache_window": encoder.cache_window,
+                "normalizer": self.normalizer, "chunks": len(chunks),
+                "chunk_n_tokens": [len(c.tokens) for c in chunks],
+                "frames": int(sess.encoder.cache_len), "mel_frames": int(sess.encoder.n_mel),
+                "kv_past_end": int(sess.encoder.past_len), "kv_t_total_max": int(max((c.T_total for c in chunks), default=0)),
+                "n_tokens": len(sess.tokens), "n_joins": int(sess.tdt.joins),
+                "audio_s": round(audio_s, 3),
+                "wall_s": round(time.monotonic() - t_wall0, 3),
+                "enc_s": round(enc_s, 3), "dec_s": round(dec_s, 3),
+                "enc_rtf": round(enc_s / audio_s, 3) if audio_s > 0 else None,
+                "e2e_rtf": round((enc_s + dec_s) / audio_s, 3) if audio_s > 0 else None,
+                "chunk_ms_mean": round(float(np.mean(ms)), 1) if ms else 0.0,
+                "chunk_ms_p95": round(float(np.percentile(ms, 95)), 1) if ms else 0.0,
+                "collapse_flagged": bool(sess.collapse_flagged), "collapse_alert": sess.collapse_alert,
+                "text_source": sess.text_source, "replaced_provisional": bool(fin.replaced_provisional),
+                "fallback_elapsed_s": (round(sess.fallback_elapsed_s, 3) if sess.fallback_elapsed_s is not None else None),
+                "fallback_stats": sess.fallback_stats,
             }
-            self.events.put(final)
+            if fin.replaced_provisional:
+                # single replacement event: discard provisional commits, replace the utterance text/bubble
+                ev = {
+                    "type": "final_replace", "utterance_id": self.sid, "text": fin.text, "raw": sess.raw,
+                    "text_source": "fallback_whole",
+                    "replaced_commits": len(chunks),          # number of commit events sent for this utterance
+                    "replaced_tokens": len(sess.tokens),       # number of provisional tokens discarded
+                    "provisional_text": fin.provisional_text, "alert": fin.collapse_alert,
+                    "fallback_elapsed_s": round(fin.fallback_elapsed_s, 3), "stats": stats,
+                }
+                print(f"[live] final_replace sid={self.sid} replaced_commits={len(chunks)} "
+                      f"fallback_s={fin.fallback_elapsed_s:.2f}", flush=True)
+            else:
+                ev = {
+                    "type": "final", "text": sess.text, "raw": sess.raw,
+                    "tokens": [{"index": t.index, "frame": t.frame, "token": t.token, "piece": t.piece,
+                                "t_s": round(t.t_s, 3), "lag_s": round(max(0.0, t.lag_s), 3),
+                                "chunk": t.chunk, "chunk_audio_ready_s": round(t.chunk_audio_ready_s, 3)}
+                               for t in sess.tokens],
+                    "stats": stats,
+                }
+            self.events.put(ev)
         except Exception as e:  # noqa: BLE001 - surface failure to the page
             traceback.print_exc()
             self.events.put({"type": "error", "error": f"{type(e).__name__}: {e}"})
@@ -224,17 +262,28 @@ class LiveSession:
             self.events.put({"type": "done"})
             self.events.close()
 
-    def _emit_chunks(self, step_chunks, audio_s: float, chunks: list, t_wall0: float) -> None:
+    def _emit_chunks(self, step_chunks, audio_s: float, chunks: list, t_wall0: float,
+                     step_alert: dict | None = None) -> None:
         for ch in step_chunks:
             chunks.append(ch)
-            self.events.put({
+            ev = {
                 "type": "commit", "chunk": ch.chunk, "core": ch.core, "T_new": ch.T_new,
+                "emitted_before": ch.emitted_before, "emitted_after": ch.emitted_after,
+                "kv_past_before": ch.cache_len_before, "kv_past_after": ch.cache_len_after,
+                "core_start_s": round(ch.core_start_s, 3), "core_end_s": round(ch.core_end_s, 3),
                 "audio_ready_s": round(ch.audio_ready_s, 3), "audio_s": round(float(audio_s), 3),
                 "wall_s": round(time.monotonic() - t_wall0, 3),
                 "enc_ms": round(ch.enc_s * 1000.0, 1), "dec_ms": round(ch.dec_s * 1000.0, 1),
+                "n_tokens": len(ch.tokens), "tokens_cumulative": ch.tokens_cumulative,
+                "zero_token": len(ch.tokens) == 0,
+                "raw_mel_max": (round(ch.raw_mel_max, 3) if ch.raw_mel_max is not None else None),
+                "speech_active": bool(ch.speech_active), "joiner": ch.joiner,
                 "tokens": [{"piece": t.piece, "frame": t.frame, "t_s": round(t.t_s, 3),
                             "lag_s": round(max(0.0, t.lag_s), 3)} for t in ch.tokens],
-            })
+            }
+            if step_alert is not None:
+                ev["collapse_alert"] = step_alert
+            self.events.put(ev)
 
 
 def sweeper(stop_evt: threading.Event) -> None:
@@ -383,12 +432,17 @@ class Handler(BaseHTTPRequestHandler):
             config = req.get("config", DEFAULT_CONFIG)
             normalizer = req.get("normalizer", "running")
             if not isinstance(config, str) or config.upper() not in STREAM_CONFIGS:
-                self._json(400, {"error": f"bad config {config!r}; choose from {sorted(STREAM_CONFIGS)}"})
+                self._json(400, {"error": f"bad config {config!r}; the live server runs the fixed default "
+                                           f"{DEFAULT_CONFIG!r} (legacy U16 is experimental/unreliable)"})
+                return
+            cfg = get_stream_config(config)
+            if cfg.experimental or cfg.name != DEFAULT_CONFIG:
+                self._json(400, {"error": f"config {cfg.name} is experimental/unreliable ({cfg.notes}); "
+                                           f"the live server only runs the fixed default {DEFAULT_CONFIG}"})
                 return
             if normalizer not in ("running", "utterance"):
                 self._json(400, {"error": f"bad normalizer {normalizer!r}"})
                 return
-            cfg = get_stream_config(config)
             with ACTIVE_LOCK:
                 if ACTIVE["sess"] is not None:
                     self._json(409, {"error": "a session is already active — stop it first"})
@@ -457,6 +511,7 @@ PAGE_HTML = r"""<!DOCTYPE html>
   #meter { display:block; height:100%; width:0%; background:#2ea043; transition:width .08s linear; }
   #status { color:#8b9aa8; font-size:13px; }
   #caps { font-size:26px; line-height:1.45; min-height:110px; max-width:1100px; margin-bottom:22px; padding:16px 18px; background:#161d25; border:1px solid #232e3a; border-radius:12px; }
+  #caps.replaced { border-color:#b58900; }
   #caps:empty::before { content:'committed tokens will appear here…'; color:#4d5b69; font-size:18px; }
   #tokens { max-height:240px; overflow:auto; font-size:12.5px; color:#a9b7c4; line-height:1.55; border-top:1px solid #232e3a; padding-top:10px; }
   .tok { white-space:pre; }
@@ -469,8 +524,7 @@ PAGE_HTML = r"""<!DOCTYPE html>
 <div class="row">
   <label>config
     <select id="cfg">
-      <option value="U24" selected>U24 — best accuracy (~0.22 enc RTF, ~2.0–3.2 s lag)</option>
-      <option value="U16">U16 — cheaper elbow (~0.18 enc RTF, ~1.4–2.6 s lag)</option>
+      <option value="U24" selected>U24 fixed — Q16 A24, left window L=128, KV cache W=128 (~2–3 s lag)</option>
     </select>
   </label>
   <button id="btn">Start microphone</button>
@@ -479,7 +533,7 @@ PAGE_HTML = r"""<!DOCTYPE html>
 </div>
 <div id="caps"></div>
 <div id="tokens"></div>
-<p class="hint">Committed text is append-only (greedy TDT; no provisional rewrites). Tokens commit in 1.28 s chunks once lookahead audio has arrived, so text trails speech by ~1.4–3.2 s depending on config — speak in sentences and click Stop to flush the tail. One utterance per Start/Stop cycle.</p>
+<p class="hint">Committed text is append-only (greedy TDT; no provisional rewrites). Fixed U24 config: tokens commit in 1.28 s chunks once lookahead audio has arrived, so text trails speech by ~1.9–3.1 s — speak in sentences and click Stop to flush the tail. One utterance per Start/Stop cycle.</p>
 <script>
 const $ = id => document.getElementById(id);
 let live = false, starting = false, sid = null, evSrc = null, ctx = null, micStream = null;
@@ -536,14 +590,31 @@ async function start() {
     const j = await r.json();
     if (!r.ok || !j.sid) throw new Error(j.error || ('start failed (' + r.status + ')'));
     sid = j.sid; text = ''; tokenCount = 0; carry = []; sendChain = Promise.resolve();
-    $('caps').textContent = ''; $('tokens').innerHTML = '';
+    $('caps').textContent = ''; $('caps').classList.remove('replaced'); $('tokens').innerHTML = '';
     const es = new EventSource('/api/events?sid=' + sid);
     evSrc = es;
     es.onmessage = ev => {
       const m = JSON.parse(ev.data);
       if (m.type === 'commit') {
         if (m.tokens && m.tokens.length) appendTokens(m.tokens, m.audio_ready_s);
-        setStatus('listening — chunk ' + m.chunk + ' (' + m.enc_ms.toFixed(0) + ' ms), audio ' + m.audio_s.toFixed(2) + ' s, tokens ' + tokenCount);
+        const ca = m.collapse_alert ? ' · collapse alert (' + m.collapse_alert.reason + '), fallback at stop' : '';
+        setStatus('listening — chunk ' + m.chunk + ' (' + m.enc_ms.toFixed(0) + ' ms), audio ' + m.audio_s.toFixed(2) + ' s, tokens ' + tokenCount + ca);
+      } else if (m.type === 'final_replace') {
+        // whole-file fallback replaces the provisional utterance text (never appended)
+        text = m.text || ''; tokenCount = 0;
+        $('caps').textContent = m.text || '';
+        $('caps').classList.add('replaced');
+        $('tokens').innerHTML = '';
+        const al = m.alert || {};
+        const note = document.createElement('div'); note.className = 'tok';
+        note.textContent = '[fallback_whole] replaced ' + m.replaced_commits + ' provisional commit(s) (' +
+          (m.replaced_tokens || 0) + ' tokens) — alert ' + (al.reason || '?') + ' at chunk ' + al.chunk + ' / ' +
+          Number(al.audio_end_s || 0).toFixed(2) + ' s; fallback ' + Number(m.fallback_elapsed_s || 0).toFixed(2) + ' s';
+        $('tokens').appendChild(note);
+        const st = m.stats || {};
+        const fbt = (st.fallback_stats && st.fallback_stats.n_tokens) || 0;
+        setStatus('final (fallback whole-file) — replaced ' + m.replaced_commits + ' provisional commit(s) with ' +
+                  fbt + ' fallback tokens, enc RTF ' + st.enc_rtf);
       } else if (m.type === 'final') {
         $('caps').textContent = m.text || '';
         const st = m.stats || {};

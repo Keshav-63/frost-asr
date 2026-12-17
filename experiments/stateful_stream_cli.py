@@ -10,26 +10,42 @@ possible (tests / parity harness).  No microphone needed.
 
 Examples
 --------
-    python experiments/stateful_stream_cli.py mic_ptrons.wav
-    python experiments/stateful_stream_cli.py mic_ptrons.wav --config U16 --no-realtime
+    python experiments/stateful_stream_cli.py testing_video_english_16k.wav
     python experiments/stateful_stream_cli.py clip.wav --no-realtime --norm utterance --json out.json
 
 Notes
 -----
+* Default config is the fixed **U24** (Q=16 core, A=24 attention lookahead, L=128
+  left attention window, W=128 bounded KV cache kept as past; verified in
+  ``docs/STATEFUL_FIX_REPORT.md``: Libri 180 clean/other WER 2.46/3.31,
+  Libri 60+30 2.63/3.13, TV 3.66/1.00, Monsoon6 6.38/2.43, enc RTF ~0.24).
+* ``--config U16`` is a **legacy, experimental, unreliable** preset kept only
+  to reproduce old experiments: A=16 lookahead collapses on several 10-20 s
+  clips even with L=128; it prints a warning.  Use U24.
 * ``--norm running`` (default, causal Welford per-feature stats) is the live
-  default.  ``--norm utterance`` reproduces the sweep harness normalization
-  (non-causal; audio is buffered until ``finish()``) and is the mode to use
-  when comparing transcripts/tokens against
-  ``results/combined_stream_eval_sweep_q16.json``.
+  default.  ``--norm utterance`` reproduces the validation/fix harness
+  normalization (non-causal; audio is buffered until ``finish()``) and is the
+  mode to use when comparing transcripts against
+  ``docs/STATEFUL_FIX_REPORT.md`` / ``results/stateful_encoder_fix_parity.json``.
 * ``[t=...]`` is the audio-clock time needed to produce the chunk's mel window
   (``chunk.audio_ready_s``), i.e. when the chunk can commit in a real stream.
-  Tokens commit ``(Q+A)*80 ms`` minus their own frame end behind the audio:
-  U24 ~2.0-3.2 s, U16 ~1.4-2.6 s.  A token's own audio end time is
-  ``(frame+1)*0.08 s`` ("end=").
+  Tokens commit ~1.9-3.1 s (U24) behind the audio clock.  A token's own audio
+  end time is ``(frame+1)*0.08 s`` ("end=").
 * The patched encoder is built in memory from
   ``models-native/parakeet06b-v2/encoder.int8.onnx`` (override with
   ``--model-dir`` or ``FROST_STATEFUL_MODEL_DIR``).  Nothing is written to disk
   unless ``--cache-dir`` is given explicitly (~650 MB file).
+* The summary/JSON include per-chunk token counts (``chunk_n_tokens``),
+  detector signals (``raw_mel_max``, ``speech_active``, ``tokens_cumulative``)
+  and chunk/KV geometry, handy for spotting rare blank-run collapses.
+* Collapse detector + fallback: in audio mode the session flags rare long-clip
+  blank runs (2 consecutive speech-active zero-token chunks after >= 3 tokens,
+  or the finish trailing-rate belt) and, once in ``finish()``, replaces the
+  provisional streaming text with a whole-file single-shot fallback (see
+  ``docs/STATEFUL_HARDEN_REPORT.md``).  Tokens printed live stay the
+  provisional streaming commits; a ``[collapse]`` / ``[fallback]`` notice is
+  printed and the summary/JSON report ``text_source``, ``replaced_provisional``,
+  ``provisional_text``, ``collapse_alert`` and ``fallback_elapsed_s``.
 """
 from __future__ import annotations
 
@@ -109,7 +125,8 @@ def main(argv: list[str] | None = None) -> int:
         formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     ap.add_argument("wav", help="16 kHz mono WAV file")
     ap.add_argument("--config", default=DEFAULT_CONFIG, choices=sorted(STREAM_CONFIGS),
-                    help="streaming config: U24 (best accuracy, default) or U16 (cheaper elbow)")
+                    help="streaming config: U24 (fixed default: Q16 A24 L128 W128) or U16 "
+                         "(legacy/experimental/unreliable: A=16 collapses on long clips)")
     ap.add_argument("--no-realtime", action="store_true", help="feed as fast as possible (no sleeping)")
     ap.add_argument("--pace-ms", type=float, default=10.0,
                     help="audio quantum in realtime mode (milliseconds; 10 ms = one mel frame)")
@@ -129,6 +146,8 @@ def main(argv: list[str] | None = None) -> int:
         sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
     cfg = get_stream_config(args.config)
+    if cfg.experimental:
+        print(f"WARNING: config {cfg.name} is experimental/unreliable: {cfg.notes}", file=sys.stderr, flush=True)
     try:
         x = read_wav_16k(args.wav)
     except Exception as e:  # noqa: BLE001
@@ -147,15 +166,24 @@ def main(argv: list[str] | None = None) -> int:
     load_s = time.perf_counter() - t_load
     print(f"[load] patched encoder + TDT ready in {load_s:.1f}s", file=sys.stderr, flush=True)
     mode = "fast" if args.no_realtime else "realtime"
-    print(f"config={cfg.name} Q={cfg.core_q} A={cfg.lookahead} L={cfg.left_cache} norm={args.norm} "
+    L_eff = session.encoder.left_cache
+    W_eff = session.encoder.cache_window
+    print(f"config={cfg.name} Q={cfg.core_q} A={cfg.lookahead} L={L_eff} W={W_eff} norm={args.norm} "
           f"mode={mode} audio={audio_s:.2f}s samples={len(x)} threads={args.threads} wav={Path(args.wav).name}",
           flush=True)
 
     chunks: list = []
     tokens: list = []
+    alert_shown = False
     session.reset()
 
     def handle(res) -> None:
+        nonlocal alert_shown
+        if res.collapse_alert is not None and not alert_shown:
+            alert_shown = True
+            a = res.collapse_alert
+            print(f"[collapse] alert: chunk={a['chunk']} audio_end={a['audio_end_s']:.2f}s reason={a['reason']} "
+                  f"tokens_cumulative={a['tokens_cumulative']} speech_sec={a['speech_sec']:.2f}", flush=True)
         for ch in res.chunks:
             chunks.append(ch)
             tokens.extend(ch.tokens)
@@ -165,14 +193,18 @@ def main(argv: list[str] | None = None) -> int:
                           f"lag={max(0.0, ev.lag_s):5.2f}s chunk={ch.chunk} enc={ch.enc_s * 1000:5.0f}ms",
                           flush=True)
             if args.verbose:
+                rm = "n/a" if ch.raw_mel_max is None else f"{ch.raw_mel_max:.2f}"
                 print(f"[t={ch.audio_ready_s:7.2f}s] (chunk {ch.chunk}: core={ch.core} T_new={ch.T_new} "
-                      f"cache={ch.cache_len_before}->{ch.cache_len_after} window_mel={ch.window_mel} "
-                      f"enc={ch.enc_s * 1000:.0f}ms dec={ch.dec_s * 1000:.0f}ms tokens={len(ch.tokens)})", flush=True)
+                      f"emitted={ch.emitted_before}->{ch.emitted_after} kv_past={ch.cache_len_before}->"
+                      f"{ch.cache_len_after} T_total={ch.T_total} window_mel={ch.window_mel} raw_mel_max={rm} "
+                      f"speech={ch.speech_active} enc={ch.enc_s * 1000:.0f}ms dec={ch.dec_s * 1000:.0f}ms "
+                      f"tokens={len(ch.tokens)})", flush=True)
 
     t_feed = time.perf_counter()
     if args.no_realtime:
         handle(session.feed_audio(x))
-        handle(session.finish())
+        fin_res = session.finish()
+        handle(fin_res)
         wall_s = time.perf_counter() - t_feed
     else:
         step = max(1, int(round(SAMPLE_RATE * args.pace_ms / 1000.0)))
@@ -187,8 +219,14 @@ def main(argv: list[str] | None = None) -> int:
         dt = t0 + audio_s - time.perf_counter()
         if dt > 0:
             time.sleep(dt)
-        handle(session.finish())
+        fin_res = session.finish()
+        handle(fin_res)
         wall_s = time.perf_counter() - t0
+    if fin_res.replaced_provisional:
+        print(f"[fallback] whole-file single-shot fallback replaced the provisional streaming text "
+              f"(elapsed {fin_res.fallback_elapsed_s:.2f}s)", flush=True)
+        print(f"[fallback] provisional: {fin_res.provisional_text}", flush=True)
+        print(f"[fallback] final: {fin_res.text}", flush=True)
 
     # ---- summary -----------------------------------------------------------
     enc_s = float(sum(ch.enc_s for ch in chunks))
@@ -200,9 +238,11 @@ def main(argv: list[str] | None = None) -> int:
     text = session.text
     frames = int(session.encoder.cache_len)
     mel_frames = int(session.encoder.n_mel)
+    chunk_token_counts = [len(ch.tokens) for ch in chunks]
     summary = {
         "wav": str(args.wav),
-        "config": cfg.name, "core_q": cfg.core_q, "lookahead": cfg.lookahead, "left_cache": cfg.left_cache,
+        "config": cfg.name, "core_q": cfg.core_q, "lookahead": cfg.lookahead,
+        "left_cache": L_eff, "cache_window": W_eff, "experimental": bool(cfg.experimental),
         "normalizer": args.norm, "mode": mode, "threads": int(args.threads),
         "audio_s": round(audio_s, 4), "samples": int(len(x)),
         "load_s": round(load_s, 2), "feed_wall_s": round(wall_s, 3),
@@ -214,23 +254,43 @@ def main(argv: list[str] | None = None) -> int:
         "e2e_rtf": round((enc_s + dec_s) / audio_s, 4) if audio_s > 0 else None,
         "wall_rtf": round(wall_s / audio_s, 4) if audio_s > 0 else None,
         "chunk_ms_enc": enc_ms, "chunk_ms_total": tot_ms, "token_lag_s": lag_stats,
+        "chunk_n_tokens": chunk_token_counts,
+        "chunk_zero_token": [i for i, n in enumerate(chunk_token_counts) if n == 0],
+        "collapse_flagged": bool(session.collapse_flagged), "collapse_alert": session.collapse_alert,
+        "text_source": session.text_source, "replaced_provisional": bool(session.replaced_provisional),
+        "provisional_text": (session.provisional_text if session.replaced_provisional else None),
+        "fallback_elapsed_s": (round(session.fallback_elapsed_s, 3) if session.fallback_elapsed_s is not None else None),
+        "fallback_stats": session.fallback_stats,
+        "fallback_runs": 1 if session.replaced_provisional else 0,
         "text": text, "raw": session.raw,
         "tokens": [
             {"index": ev.index, "frame": ev.frame, "token": ev.token, "piece": ev.piece, "t_s": round(ev.t_s, 3),
              "chunk_audio_ready_s": round(ev.chunk_audio_ready_s, 3), "lag_s": round(max(0.0, ev.lag_s), 3),
-             "chunk": ev.chunk} for ev in tokens],
+             "chunk": ev.chunk, "streaming_only": bool(session.replaced_provisional)} for ev in tokens],
         "chunks": [
             {"chunk": ch.chunk, "T_new": ch.T_new, "core": ch.core, "sub_start": ch.sub_start,
+             "emitted_before": ch.emitted_before, "emitted_after": ch.emitted_after, "pos_core": ch.pos_core,
              "cache_len_before": ch.cache_len_before, "cache_len_after": ch.cache_len_after,
              "T_total": ch.T_total, "window_start_mel": ch.window_start_mel, "window_end_mel": ch.window_end_mel,
              "window_mel": ch.window_mel, "audio_ready_s": round(ch.audio_ready_s, 3),
+             "core_start_s": round(ch.core_start_s, 3), "core_end_s": round(ch.core_end_s, 3),
              "masked_frac": round(ch.masked_frac, 5), "enc_ms": round(ch.enc_s * 1000.0, 1),
-             "dec_ms": round(ch.dec_s * 1000.0, 1), "n_tokens": len(ch.tokens)} for ch in chunks],
+             "dec_ms": round(ch.dec_s * 1000.0, 1), "n_tokens": len(ch.tokens),
+             "zero_token": len(ch.tokens) == 0, "tokens_cumulative": ch.tokens_cumulative,
+             "raw_mel_max": (round(ch.raw_mel_max, 3) if ch.raw_mel_max is not None else None),
+             "speech_active": bool(ch.speech_active), "joiner": ch.joiner} for ch in chunks],
     }
     print("-" * 72)
     print(f"text: {text}")
+    print(f"text_source={summary['text_source']} replaced_provisional={summary['replaced_provisional']} "
+          f"collapse_flagged={summary['collapse_flagged']} fallback_elapsed_s={summary['fallback_elapsed_s']}")
+    if summary["replaced_provisional"]:
+        print(f"provisional_text: {summary['provisional_text']}")
+    if summary["collapse_alert"] is not None:
+        print(f"collapse_alert: {summary['collapse_alert']}")
     print(f"tokens={len(tokens)} joins={summary['n_joins']} frames={frames}/{summary['frames_expected']} "
           f"mel_frames={mel_frames} chunks={len(chunks)}")
+    print(f"chunk_tokens: {chunk_token_counts}")
     print(f"audio={audio_s:.2f}s load={load_s:.1f}s feed_wall={wall_s:.2f}s wall_rtf={summary['wall_rtf']} "
           f"enc_rtf={summary['enc_rtf']} dec_rtf={summary['dec_rtf']} e2e_rtf={summary['e2e_rtf']}")
     print(f"chunk_ms[enc]   mean={enc_ms['mean']} p50={enc_ms['p50']} p95={enc_ms['p95']} max={enc_ms['max']}")

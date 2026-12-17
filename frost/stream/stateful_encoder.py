@@ -32,10 +32,21 @@ What it does
    frames, with the previous 8 raw-mel frames prepended as cache and
    ``sub_start=1``).  Only the first ``core`` outputs and KV entries are kept;
    lookahead keys are visible to attention (``hide_lookahead_keys=False``, the
-   verified "U" variants).  ``cache_len`` advances by ``core`` so lookahead
-   frames are recomputed as core frames in the next call.  Tail chunks emit
-   exactly the remaining frames (no mel padding beyond the frontend's own
-   centre padding).
+   verified "U" variants).  The absolute emitted-frame counter advances by
+   ``core`` so lookahead frames are recomputed as core frames in the next call.
+   Tail chunks emit exactly the remaining frames (no mel padding beyond the
+   frontend's own centre padding).
+
+   **Fixed long-utterance configuration (default U24)**: left attention window
+   ``L = left_cache = 128`` frames *and* a bounded KV cache
+   ``W = cache_window = 128`` frames.  After each call only the last ``W`` KV
+   frames (of cached + core frames) are kept as ``past_key/value``; the next
+   call is fed ``cache_len = past_len`` (kept frames) and the attention mask /
+   ``T_total`` are rebuilt for ``past_len + E``.  With ``W >= L`` the attended
+   key set and all relative query-key distances are identical to an unbounded
+   cache, while attention cost stays bounded on long audio.  The old ``L=32``
+   default collapsed (greedy-TDT blank runs) on 15 s+ clips after cached frames
+   exceeded 32; see ``docs/STATEFUL_FIX_REPORT.md``.
 
 3. **Incremental greedy TDT** (:class:`TDTDecoder`, :class:`IncrementalTDT`,
    :func:`batch_tdt`): exact greedy TDT rule (blank=1024, durations 0..4,
@@ -64,25 +75,42 @@ What it does
    utterance on the same ORT sessions.  ``feed_mel()`` accepts pre-normalized
    mel for harness/parity tests.
 
-Verified sweep numbers (LibriSpeech test-clean 60 / test-other 30 stride subset,
-threads=2; see ``docs/COMBINED_STREAMING_SWEEP_REPORT.md``):
+Verified fixed-config numbers (``docs/STATEFUL_FIX_REPORT.md``; LibriSpeech
+test-clean / test-other, utterance-normalized mel, threads=2):
 
-    U24 (Q=16, A=24): WER 2.63 / 2.97, CER 1.10 / 0.98, enc RTF 0.218
-    U16 (Q=16, A=16): WER 3.77 / 3.29, CER 1.46 / 1.28, enc RTF 0.185
+    U24 (Q=16, A=24, L=128, W=128): Libri 60+30 WER 2.63 / 3.13 (CER 1.10 / 1.08);
+        Libri 180 (120+60) WER 2.46 / 3.31 (CER 0.96 / 1.54); TV 3.66 / 1.00;
+        Monsoon6 6.38 / 2.43; enc RTF ~0.24, chunk ms ~286 / 415.
+    U16 (Q=16, A=16, L=128, W=128): **legacy, experimental, unreliable** -
+        A=16 collapses on several 10-20 s clips even with L=128 / unlimited
+        cache; needs A >= 20.  Kept only to reproduce earlier sweeps; emits a
+        warning and is rejected by the live server.
 
 Caveats
 -------
 * With attention lookahead the encoder needs ``(Q + A) * 80 ms`` of audio
   before it can commit the first chunk; steady-state chunk cadence is
-  ``Q * 80 ms = 1.28 s``.  Tokens therefore commit ``~1.9-3.1 s`` (U24) or
-  ``~1.4-2.6 s`` (U16) behind the audio clock.  This is inherent to the
-  verified U-configuration, not buffering in the wrapper.
+  ``Q * 80 ms = 1.28 s``.  Tokens therefore commit ``~1.9-3.1 s`` (U24) behind
+  the audio clock.  This is inherent to the verified U-configuration, not
+  buffering in the wrapper.
+* **Residual collapse risk + mitigation**: the fixed U24 default (L=128, W=128)
+  had no truncations on Libri 180 / 60+30 / TV / Monsoon6, but rare long-clip
+  greedy-TDT blank-run collapses remain on out-of-set audio (~1/40 long clips).
+  :class:`StatefulParakeetSession` now runs the validated streaming detector
+  (:class:`CollapseDetector`: 2 consecutive speech-active zero-token chunks
+  after >= 3 tokens, plus a finish trailing-rate belt) and, when flagged, a
+  whole-file single-shot fallback once in ``finish()`` (replacing the
+  provisional streaming text; see ``docs/STATEFUL_HARDEN_REPORT.md``).  Per
+  chunk signals are exposed on :class:`ChunkResult` (``tokens_emitted``,
+  ``tokens_cumulative``, ``raw_mel_max``, ``speech_active``, ``joiner``),
+  ``session.chunks``, ``StepResult`` fields and ``on_chunk`` callback.
+  ``feed_mel`` mode has no raw mel/audio, so the detector is inactive there.
 * TDT greedy decoding is append-only; there is no provisional/partial text
   inside the stateful engine - "partial" in the live server means tokens
   committed so far for the current utterance.
 * ``running`` normalization is causal and differs from the utterance-normalized
-  WER sweep numbers; use ``normalizer="utterance"`` (or ``feed_mel`` with
-  :func:`mel_frontend`) to reproduce the sweep exactly.
+  WER numbers; use ``normalizer="utterance"`` (or ``feed_mel`` with
+  :func:`mel_frontend`) to reproduce the reported numbers exactly.
 * Model paths default to ``<repo>/models-native/parakeet06b-v2``; override with
   ``FROST_STATEFUL_MODEL_DIR`` (or legacy ``FROST_06B_DIR``) or explicit
   arguments.  Build one encoder session at a time (~2 GB RAM peak during build).
@@ -94,9 +122,10 @@ import gc
 import math
 import os
 import time
+import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional, Sequence, Union
+from typing import Callable, Optional, Sequence, Union
 
 import numpy as np
 
@@ -158,22 +187,58 @@ def resolve_model_paths(model_dir: Union[str, Path, None] = None, *,
     )
 
 
+DEFAULT_LEFT_WINDOW = 128   # L: verified attention left window for chunk_full (docs/STATEFUL_FIX_REPORT.md)
+DEFAULT_CACHE_WINDOW = 128  # W: verified bounded KV-cache slice (last W frames kept as past)
+MIN_SAFE_LOOKAHEAD = 20     # A < 20 (e.g. U16's A=16) collapses on long clips; A=24 (U24) is verified
+
+# Collapse-detector thresholds (docs/STATEFUL_HARDEN_REPORT.md: Z_K2 + finish belt)
+GATE_RAW_MEL_MAX = -12.0    # speech-active chunk iff core raw-mel max > this (dB log-mel)
+MIN_PRIOR_TOKENS = 3        # require >= 3 streaming tokens before flagging (excludes silence / pure noise)
+ZERO_RUN_K = 2              # online: consecutive speech-active zero-token chunks that trigger the flag
+FIN_W = 4                   # finish belt: trailing window of chunks
+FIN_MIN_SPEECH_S = 2.0      # finish belt: minimum speech-active seconds inside the window
+FIN_RATE = 0.3              # finish belt: tokens per speech-second below this flags a collapse
+
+
 @dataclass(frozen=True)
 class StreamConfig:
-    """Streaming configuration (verified sweep variants)."""
+    """Streaming configuration.
+
+    Fields: ``core_q`` = Q core frames per chunk; ``lookahead`` = A future
+    encoder frames visible to attention (default 24); ``left_cache`` = L left
+    attention window for ``chunk_full`` (keys allowed are cached keys
+    ``k >= past_len - L`` plus all current-chunk keys; ``None``/``-1`` =
+    unlimited); ``cache_window`` = W maximum KV frames kept as past between
+    calls (``None`` = unbounded; the effective bound is ``max(W, L)`` when the
+    mask is windowed, so slicing never drops keys the mask would still allow).
+    ``experimental=True`` marks presets that are not validated for general use.
+    """
     name: str
     core_q: int
     lookahead: int
-    left_cache: int = 32
+    left_cache: Optional[int] = DEFAULT_LEFT_WINDOW
     mask_mode: str = "chunk_full"
     hide_lookahead_keys: bool = False
+    cache_window: Optional[int] = DEFAULT_CACHE_WINDOW
+    experimental: bool = False
+    notes: str = ""
+
+    @property
+    def left_window(self) -> Optional[int]:
+        """Alias for ``left_cache`` (the L of the mask)."""
+        return self.left_cache
 
 
 STREAM_CONFIGS = {
-    # Accuracy parity with whole-file ASR (default; enc RTF ~0.218, 2.0-3.2 s lag)
-    "U24": StreamConfig("U24", core_q=16, lookahead=24),
-    # Cheaper elbow (~0.185 RTF, 1.4-2.6 s lag, +1.1/+0.3 WER pts vs U24)
-    "U16": StreamConfig("U16", core_q=16, lookahead=16),
+    # Verified fixed default: Q=16 core, A=24 lookahead, L=128 left window, W=128 bounded KV cache.
+    # Libri 180 clean/other WER 2.46/3.31, Libri 60+30 2.63/3.13, TV 3.66/1.00, Monsoon6 6.38/2.43.
+    "U24": StreamConfig("U24", core_q=16, lookahead=24, left_cache=128, cache_window=128),
+    # LEGACY / EXPERIMENTAL / UNRELIABLE: A=16 lookahead collapses on several 10-20 s clips even
+    # with L=128 / unlimited cache (needs A>=20).  Kept only to reproduce old experiments; emits a
+    # warning from StatefulParakeetEncoder and is rejected by the live server.
+    "U16": StreamConfig(
+        "U16", core_q=16, lookahead=16, left_cache=128, cache_window=128, experimental=True,
+        notes="A=16 lookahead collapses on several long clips (needs A>=20); legacy/unreliable - use U24"),
 }
 DEFAULT_CONFIG = "U24"
 
@@ -461,14 +526,16 @@ def build_encoder_session(encoder_path: Union[str, Path, None] = None, *, lookah
     return sess
 
 
-def make_attn_mask(T_new: int, cache_len: int, left_cache: Optional[int] = 32,
+def make_attn_mask(T_new: int, cache_len: int, left_cache: Optional[int] = DEFAULT_LEFT_WINDOW,
                    mode: str = "chunk_full") -> np.ndarray:
     """Attention mask ``[1, 1, T_new, T_total]`` bool, True = masked.
 
-    Global key positions ``0..T_total-1``; global query positions
-    ``q = cache_len + i``.  ``chunk_full``: every query sees all current-chunk
-    keys plus cached keys ``k >= cache_len - left_cache`` (``None``/``-1`` =
-    everything).  ``sliding``: per-query causal window ``q - L <= k <= q``.
+    Global (relative) key positions ``0..T_total-1``; query positions
+    ``q = cache_len + i`` where ``cache_len`` is the number of KV frames passed
+    as past (bounded by the runner's cache window).  ``chunk_full``: every
+    query sees all current-chunk keys plus cached keys ``k >= cache_len -
+    left_cache`` (``None``/``-1`` = everything).  ``sliding``: per-query causal
+    window ``q - L <= k <= q``.
     """
     T_total = cache_len + T_new
     k = np.arange(T_total, dtype=np.int64)[None, :]
@@ -582,6 +649,7 @@ class IncrementalTDT:
     """
 
     def __init__(self, tdt: TDTDecoder):
+        self.decoder = tdt          # original TDTDecoder (kept for the whole-file fallback's batch_tdt)
         self._run_dec = tdt.run_dec
         self._join = tdt.join
         self._tokens = tdt.tokens
@@ -597,6 +665,7 @@ class IncrementalTDT:
         self.joins = 0
         self.pieces: list[str] = []
         self.trace: list[dict] = []
+        self.last_feed_stats: Optional[dict] = None
 
     def feed(self, frames: np.ndarray) -> list[dict]:
         frames = np.ascontiguousarray(frames, dtype=np.float32)
@@ -605,6 +674,9 @@ class IncrementalTDT:
         self.n_frames += len(frames)
         assert self.next_frame >= start, (self.next_frame, start)
         emitted: list[dict] = []
+        joins0 = self.joins
+        next0 = self.next_frame
+        blanks = 0
         while self.next_frame < self.n_frames:
             t = self.next_frame
             enc_f = np.ascontiguousarray(frames[t - start].reshape(1, ENC_DIM, 1))
@@ -612,6 +684,8 @@ class IncrementalTDT:
             self.joins += 1
             y = int(np.argmax(logits[:TDTDecoder.VOCAB]))
             skip = int(np.argmax(logits[TDTDecoder.VOCAB:TDTDecoder.VOCAB + TDTDecoder.N_DUR]))
+            if y == TDTDecoder.BLANK:
+                blanks += 1
             if y != TDTDecoder.BLANK:
                 piece = self._tokens[y]
                 idx = len(self.pieces)
@@ -630,6 +704,8 @@ class IncrementalTDT:
                 self.tf = 0
                 skip = 1
             self.next_frame = t + skip
+        self.last_feed_stats = {"n_joins": self.joins - joins0, "n_blank_joins": blanks,
+                                "frames_advanced": self.next_frame - next0}
         return emitted
 
     @property
@@ -971,16 +1047,24 @@ def make_normalizer(normalizer: Union[str, Normalizer] = DEFAULT_NORMALIZER, **k
 # ===========================================================================
 @dataclass
 class ChunkResult:
-    """One graph call of :class:`StatefulParakeetEncoder` (+ decode stats/tokens)."""
+    """One graph call of :class:`StatefulParakeetEncoder` (+ decode stats/tokens).
+
+    KV-cache fields: ``cache_len_before`` is the number of KV frames fed as past
+    this call (``past_len``; the graph's ``cache_len`` input),
+    ``cache_len_after`` is the number kept afterwards
+    (``min(cache_len_before + core, kv_window)``), and
+    ``T_total = cache_len_before + T_new``.  Absolute emitted-frame counters are
+    ``emitted_before`` / ``emitted_after``; ``pos_core = 8 * emitted_before``.
+    """
     chunk: int                    # 0-based chunk index within the utterance
     frames: np.ndarray            # [core, 1024] float32 core encoder frames
     core: int                     # core frames kept this call (<= core_q)
     T_new: int                    # E: encoder frames computed this call (core + lookahead)
     sub_start: int                # 0 on chunk 0, 1 afterwards (drops the 8-frame raw-mel cache)
-    cache_len_before: int         # core frames emitted before this call
-    cache_len_after: int
-    pos_core: int                 # mel index of first core frame (8 * cache_len_before)
-    T_total: int                  # KV length during this call (cache_len_before + E)
+    cache_len_before: int         # KV frames fed as past (past_len; graph cache_len input)
+    cache_len_after: int          # KV frames kept after this call (past_len for the next call)
+    pos_core: int                 # mel index of first core frame (8 * emitted_before)
+    T_total: int                  # KV length during this call (cache_len_before + T_new)
     window_start_mel: int         # absolute mel slice [window_start_mel, window_end_mel)
     window_end_mel: int
     window_mel: int               # number of mel frames fed in this call
@@ -989,6 +1073,135 @@ class ChunkResult:
     enc_s: float                  # encoder ORT run time (seconds)
     dec_s: float = 0.0            # TDT joiner/decoder time for this chunk's core frames
     tokens: list = field(default_factory=list)  # list[TokenEvent] emitted by this chunk
+    emitted_before: int = 0       # absolute core encoder frames emitted before this chunk
+    emitted_after: int = 0        # absolute core encoder frames emitted after this chunk
+    # -- detector / fallback signals (filled by StatefulParakeetSession._decode_chunks)
+    raw_mel_max: Optional[float] = None   # max raw log-mel over this chunk's core frames (None if no raw mel)
+    tokens_cumulative: int = 0    # streaming tokens emitted up to and including this chunk
+    joiner: Optional[dict] = None  # {"n_joins", "n_blank_joins", "frames_advanced"} (diagnostics)
+
+    # -- convenience accessors (collapse-detector / reporting hooks) ----------
+    @property
+    def n_tokens(self) -> int:
+        """Number of tokens emitted while decoding this chunk's core frames."""
+        return len(self.tokens)
+
+    @property
+    def tokens_emitted(self) -> int:
+        """Tokens emitted by this chunk (== len(self.tokens))."""
+        return len(self.tokens)
+
+    @property
+    def token_pieces(self) -> list[str]:
+        return [t.piece for t in self.tokens]
+
+    @property
+    def speech_active(self) -> bool:
+        """True iff the chunk's core raw-mel max exceeds ``GATE_RAW_MEL_MAX`` (-12.0)."""
+        return self.raw_mel_max is not None and self.raw_mel_max > GATE_RAW_MEL_MAX
+
+    @property
+    def core_start_s(self) -> float:
+        """Audio-clock start time of this chunk's core frames (seconds)."""
+        return (self.pos_core / float(SUBSAMPLE)) * FRAME_S
+
+    @property
+    def core_end_s(self) -> float:
+        """Audio-clock end time of this chunk's core frames (seconds)."""
+        return (self.pos_core / float(SUBSAMPLE) + self.core) * FRAME_S
+
+    @property
+    def zero_token(self) -> bool:
+        """True when the chunk emitted no tokens (blank-run indicator)."""
+        return len(self.tokens) == 0
+
+
+@dataclass(frozen=True)
+class DetectorConfig:
+    """Thresholds of the streaming collapse detector (validated in docs/STATEFUL_HARDEN_REPORT.md)."""
+    gate_raw_mel_max: float = GATE_RAW_MEL_MAX
+    min_prior_tokens: int = MIN_PRIOR_TOKENS
+    zero_run_k: int = ZERO_RUN_K
+    fin_w: int = FIN_W
+    fin_min_speech_s: float = FIN_MIN_SPEECH_S
+    fin_rate: float = FIN_RATE
+
+
+class CollapseDetector:
+    """Streaming greedy-TDT blank-run collapse detector (reference-free, rule ``Z_K2`` + finish belt).
+
+    Per chunk (``update(chunk)``), with ``chunk`` exposing ``chunk`` index,
+    ``core`` frames, ``core_end_s``, ``tokens_emitted`` and ``speech_active``:
+
+    * online rule: while fewer than ``min_prior_tokens`` (3) tokens have been
+      emitted, nothing is flagged; afterwards ``zero_run_k`` (2) consecutive
+      speech-active chunks with zero tokens emit an alert
+      ``{"chunk", "audio_end_s", "reason": "zero_run_2", "tokens_cumulative", "speech_sec"}``;
+    * finish belt (``finish(chunks)``, only if not already flagged): over the
+      last ``fin_w`` (4) chunks, if cumulative tokens >= 3, speech-active
+      seconds >= ``fin_min_speech_s`` (2.0) and tokens / speech-second <
+      ``fin_rate`` (0.3), emit an alert with reason ``"finish_rate_W4<0.3"``.
+
+    ``update`` returns the alert only on the call where it first fires;
+    :attr:`alert` stays set afterwards.  ``reset()`` clears all state.
+    """
+
+    def __init__(self, config: Optional[DetectorConfig] = None):
+        self.config = config or DetectorConfig()
+        self.reset()
+
+    def reset(self) -> None:
+        self.zero_speech_run = 0
+        self.tokens_total = 0
+        self.speech_sec = 0.0
+        self.alert: Optional[dict] = None
+
+    @property
+    def flagged(self) -> bool:
+        return self.alert is not None
+
+    def _make_alert(self, chunk, reason: str) -> dict:
+        return {
+            "chunk": int(chunk.chunk),
+            "audio_end_s": round(float(chunk.core_end_s), 4),
+            "reason": reason,
+            "tokens_cumulative": int(self.tokens_total),
+            "speech_sec": round(float(self.speech_sec), 3),
+        }
+
+    def update(self, chunk) -> Optional[dict]:
+        """Consume one decoded chunk; return the alert dict when the online rule first fires."""
+        cfg = self.config
+        tok = int(chunk.tokens_emitted)
+        speech = bool(chunk.speech_active)
+        if tok == 0 and speech:
+            self.zero_speech_run += 1
+        else:
+            self.zero_speech_run = 0
+        self.tokens_total += tok
+        if speech:
+            self.speech_sec += float(chunk.core) * FRAME_S
+        if self.alert is None and self.tokens_total >= cfg.min_prior_tokens and self.zero_speech_run >= cfg.zero_run_k:
+            self.alert = self._make_alert(chunk, f"zero_run_{cfg.zero_run_k}")
+            return self.alert
+        return None
+
+    def finish(self, chunks: Sequence) -> Optional[dict]:
+        """End-of-utterance trailing-rate belt; returns an alert only if not flagged online."""
+        if self.alert is not None:
+            return None
+        cfg = self.config
+        if not chunks or self.tokens_total < cfg.min_prior_tokens:
+            return None
+        win = list(chunks)[-cfg.fin_w:] if cfg.fin_w > 0 else []
+        if not win:
+            return None
+        speech_win_s = sum(float(c.core) * FRAME_S for c in win if c.speech_active)
+        tok_w = sum(int(c.tokens_emitted) for c in win)
+        if speech_win_s >= cfg.fin_min_speech_s and (tok_w / speech_win_s) < cfg.fin_rate:
+            self.alert = self._make_alert(win[-1], f"finish_rate_W{cfg.fin_w}<{cfg.fin_rate}")
+            return self.alert
+        return None
 
 
 class StatefulParakeetEncoder:
@@ -1000,14 +1213,22 @@ class StatefulParakeetEncoder:
     frames, no extra mel padding).  ``process_mel_window(chunk_mel, final=False)``
     is a convenience wrapper returning the concatenated core frames.
 
-    State carried between calls: the 8-frame raw-mel cache before ``pos_core``,
-    per-layer depthwise-conv state, all-24-layer KV cache and ``cache_len``.
-    Only the first ``core`` frames' outputs and KV entries are kept; lookahead
-    outputs/KV are dropped and recomputed as core frames in the next call.
-    ``reset()`` clears everything for a new utterance.
+    Defaults are the fixed U24 configuration: ``core_q=16``, ``lookahead=24``,
+    ``left_cache=128`` (L), ``cache_window=128`` (W).  State carried between
+    calls: the 8-frame raw-mel cache before ``pos_core``, per-layer
+    depthwise-conv state, all-24-layer KV cache (bounded to the last ``W``
+    frames) and absolute emitted-frame counter ``cache_len``.  Only the first
+    ``core`` frames' outputs and KV entries are kept; lookahead outputs/KV are
+    dropped and recomputed as core frames in the next call.  ``reset()`` clears
+    everything for a new utterance.
+
+    ``lookahead < 20`` (legacy U16 A=16) is unreliable on long clips and emits
+    a :class:`UserWarning`.
     """
 
-    def __init__(self, session, *, core_q: int = 16, lookahead: int = 24, left_cache: Optional[int] = 32,
+    def __init__(self, session, *, core_q: int = 16, lookahead: int = 24,
+                 left_cache: Optional[int] = DEFAULT_LEFT_WINDOW,
+                 cache_window: Optional[int] = DEFAULT_CACHE_WINDOW,
                  mask_mode: str = "chunk_full", hide_lookahead_keys: bool = False):
         self.session = session
         self.in_names = [i.name for i in session.get_inputs()]
@@ -1023,10 +1244,28 @@ class StatefulParakeetEncoder:
         self.lookahead = int(lookahead)
         if self.core_q < 1 or self.lookahead < 0:
             raise ValueError(f"invalid core_q/lookahead {core_q}/{lookahead}")
-        self.left_cache = left_cache
+        if self.lookahead < MIN_SAFE_LOOKAHEAD:
+            warnings.warn(
+                f"lookahead={self.lookahead} (< {MIN_SAFE_LOOKAHEAD}) is experimental/unreliable: A=16 lookahead "
+                "collapses on several 10-20 s clips even with L=128 / unlimited cache; use U24 (A=24) or A>=20",
+                UserWarning, stacklevel=2)
+        self.left_cache = None if left_cache is None else int(left_cache)
+        if cache_window is not None:
+            cache_window = int(cache_window)
+            if cache_window <= 0:
+                raise ValueError("cache_window must be a positive int or None")
+            if self.left_cache is not None and self.left_cache >= 0:
+                # never slice away keys the windowed mask would still attend to
+                cache_window = max(cache_window, self.left_cache)
+        self.cache_window = cache_window   # effective W: max KV frames kept as past (None = unbounded)
         self.mask_mode = mask_mode
         self.hide_lookahead_keys = bool(hide_lookahead_keys)
         self.reset()
+
+    @property
+    def kv_window(self) -> Optional[int]:
+        """Effective KV past bound W (None = unbounded)."""
+        return self.cache_window
 
     # -- state ---------------------------------------------------------------
     def reset(self) -> None:
@@ -1036,7 +1275,8 @@ class StatefulParakeetEncoder:
         self._mel = np.zeros((N_MELS, 0), dtype=np.float32)   # normalized mel from _mel_start .. n_mel
         self._mel_start = 0
         self.n_mel = 0                                         # total normalized mel frames received
-        self.cache_len = 0                                     # core frames emitted (== 8*pos_core)
+        self.cache_len = 0                                     # absolute core frames emitted (== 8*pos_core//8)
+        self.past_len = 0                                      # KV frames currently held as past (<= cache_window)
         self.n_chunks = 0
         self._cache8 = np.zeros((N_MELS, 8), dtype=np.float32)  # last 8 raw-mel frames before pos_core
         self._finished = False
@@ -1048,7 +1288,7 @@ class StatefulParakeetEncoder:
 
     @property
     def frames(self) -> int:
-        """Core encoder frames emitted so far."""
+        """Absolute core encoder frames emitted so far."""
         return self.cache_len
 
     @property
@@ -1112,8 +1352,9 @@ class StatefulParakeetEncoder:
     def _run_chunk(self, T_expected: Optional[int]) -> ChunkResult:
         from frost.frontend.sherpa_mel import N_FFT
 
-        pos_core = SUBSAMPLE * self.cache_len
-        if self.cache_len == 0:
+        emitted_before = self.cache_len
+        pos_core = SUBSAMPLE * emitted_before
+        if emitted_before == 0:
             start_mel, sub_start = 0, 0
         else:
             start_mel, sub_start = pos_core - SUBSAMPLE, 1   # prepend 8-frame raw-mel cache
@@ -1128,20 +1369,21 @@ class StatefulParakeetEncoder:
         if T_expected is None:
             core = min(self.core_q, E)
         else:
-            core = min(self.core_q, E, T_expected - self.cache_len)
+            core = min(self.core_q, E, T_expected - emitted_before)
         if E <= 0 or core <= 0:
-            raise RuntimeError(f"invalid chunk geometry: E={E} core={core} cache_len={self.cache_len}")
-        T_total = self.cache_len + E
-        mask = make_attn_mask(E, self.cache_len, self.left_cache, self.mask_mode)
+            raise RuntimeError(f"invalid chunk geometry: E={E} core={core} emitted={emitted_before}")
+        past_len = self.past_len
+        T_total = past_len + E
+        mask = make_attn_mask(E, past_len, self.left_cache, self.mask_mode)
         if self.hide_lookahead_keys and E > core:
             mask = mask.copy()
-            mask[:, :, :, self.cache_len + core:] = True
+            mask[:, :, :, past_len + core:] = True
         feeds = {
             "audio_signal": np.ascontiguousarray(window[None].astype(np.float32)),
             "length": np.array([window.shape[1]], dtype=np.int64),
             "sub_start": np.array([sub_start], dtype=np.int64),
             "attn_mask": mask,
-            "cache_len": np.array(self.cache_len, dtype=np.int64),
+            "cache_len": np.array(past_len, dtype=np.int64),   # KV past length actually fed (bounded)
         }
         feeds.update(self._conv_state)
         feeds.update(self._past_key)
@@ -1156,7 +1398,16 @@ class StatefulParakeetEncoder:
         if int(d["encoded_lengths"][0]) != E:
             raise RuntimeError(f"encoded_lengths {d['encoded_lengths']} != E={E}")
         frames = np.ascontiguousarray(out[0, :, :core].T)  # [core, 1024] float32
-        keep = self.cache_len + core
+        emitted_after = emitted_before + core
+        # Bounded KV cache: keep only the last `keep` frames of (past_len cached + core kept) frames.
+        # lo..hi drops both the lookahead KV beyond core and the oldest cached frames beyond W.
+        keep = past_len + core
+        if self.cache_window is not None and keep > self.cache_window:
+            keep = self.cache_window
+        lo = past_len + core - keep
+        hi = past_len + core
+        if not (0 <= lo <= hi <= T_total and keep == hi - lo):
+            raise RuntimeError(f"invalid KV slice lo={lo} hi={hi} keep={keep} T_total={T_total}")
         for k in range(NL):
             csn = d[f"conv_state_next_{k}"]
             if csn.shape == (1, ENC_DIM, 4):
@@ -1169,25 +1420,27 @@ class StatefulParakeetEncoder:
                 # (core == remaining frames), so no later call consumes it.
                 if not (csn.ndim == 3 and csn.shape[0] == 1 and csn.shape[1] == ENC_DIM):
                     raise RuntimeError(f"conv_state_next_{k} shape {csn.shape}")
-                if T_expected is None or self.cache_len + core != T_expected:
+                if T_expected is None or emitted_after != T_expected:
                     raise RuntimeError(f"short conv_state_next_{k} shape {csn.shape} outside the final tail chunk "
-                                       f"(E={E}, core={core}, cache_len={self.cache_len}, T_expected={T_expected})")
+                                       f"(E={E}, core={core}, emitted={emitted_before}, T_expected={T_expected})")
             pk = d[f"present_key_{k}"]
             pv = d[f"present_value_{k}"]
-            if pk.shape[:3] != (1, 8, 128) or pv.shape[:2] != (1, 8):
-                raise RuntimeError(f"present KV shape {pk.shape}/{pv.shape} at layer {k}")
-            self._past_key[f"past_key_{k}"] = np.ascontiguousarray(pk[:, :, :, :keep])
-            self._past_value[f"past_value_{k}"] = np.ascontiguousarray(pv[:, :, :keep, :])
+            if pk.shape != (1, 8, 128, T_total) or pv.shape != (1, 8, T_total, 128):
+                raise RuntimeError(f"present KV shape {pk.shape}/{pv.shape}, expected T_total={T_total} at layer {k}")
+            self._past_key[f"past_key_{k}"] = np.ascontiguousarray(pk[:, :, :, lo:hi])
+            self._past_value[f"past_value_{k}"] = np.ascontiguousarray(pv[:, :, lo:hi, :])
         audio_ready_s = ((end_mel - 1) * MEL_HOP + N_FFT // 2) / float(SAMPLE_RATE)
         rec = ChunkResult(
             chunk=self.n_chunks, frames=frames, core=core, T_new=E, sub_start=sub_start,
-            cache_len_before=self.cache_len, cache_len_after=keep, pos_core=pos_core, T_total=T_total,
+            cache_len_before=past_len, cache_len_after=keep, pos_core=pos_core, T_total=T_total,
             window_start_mel=start_mel, window_end_mel=end_mel, window_mel=int(window.shape[1]),
-            audio_ready_s=audio_ready_s, masked_frac=float(mask.mean()), enc_s=enc_s)
+            audio_ready_s=audio_ready_s, masked_frac=float(mask.mean()), enc_s=enc_s,
+            emitted_before=emitted_before, emitted_after=emitted_after)
         self.n_chunks += 1
-        self.cache_len = keep
+        self.cache_len = emitted_after     # absolute scheduling position (mel windows)
+        self.past_len = keep               # KV frames actually held as past for the next call
         # drop consumed mel history; keep last 8 frames before new pos_core + pending lookahead
-        new_start = SUBSAMPLE * keep - SUBSAMPLE
+        new_start = SUBSAMPLE * emitted_after - SUBSAMPLE
         drop = new_start - self._mel_start
         if drop > 0:
             self._mel = np.ascontiguousarray(self._mel[:, drop:])
@@ -1220,11 +1473,37 @@ class TokenEvent:
 
 @dataclass
 class StepResult:
-    """Returned by ``feed_audio`` / ``feed_mel`` / ``finish``."""
-    tokens: list = field(default_factory=list)   # list[TokenEvent] newly committed
+    """Returned by ``feed_audio`` / ``feed_mel`` / ``finish``.
+
+    ``text`` is the current effective utterance text (after ``finish()`` with
+    ``replaced_provisional=True`` it is the whole-file fallback transcript).
+    ``provisional_text`` is the append-only streaming TDT text that was replaced
+    (set on the flagged ``finish()`` result); ``collapse_alert`` is the detector
+    alert that first fired on this step (for ``finish()``: the session alert,
+    whether fired online earlier or by the finish belt).
+    """
+    tokens: list = field(default_factory=list)   # list[TokenEvent] newly committed (streaming/provisional)
     chunks: list = field(default_factory=list)   # list[ChunkResult] graph calls run
     audio_s: float = 0.0                         # total audio fed via feed_audio so far
-    text: str = ""                               # committed text so far
+    text: str = ""                               # effective text so far (fallback text after replacement)
+    collapse_alert: Optional[dict] = None        # alert fired on this step / final alert on finish
+    text_source: str = "streaming"               # "streaming" or "fallback_whole"
+    replaced_provisional: bool = False           # True when finish() replaced streaming text with the fallback
+    provisional_text: Optional[str] = None       # old streaming text when replaced_provisional
+    fallback_elapsed_s: Optional[float] = None   # whole-file fallback time (mel + single-shot encode + batch TDT)
+
+    @property
+    def n_tokens(self) -> int:
+        return len(self.tokens)
+
+    @property
+    def n_chunks(self) -> int:
+        return len(self.chunks)
+
+    @property
+    def chunk_token_counts(self) -> list[int]:
+        """Tokens emitted per chunk in this step (zero entries = blank-run chunks)."""
+        return [len(c.tokens) for c in self.chunks]
 
 
 class StatefulParakeetSession:
@@ -1239,12 +1518,40 @@ class StatefulParakeetSession:
     and :class:`ChunkResult` s as they commit.
 
     ``feed_mel(mel_norm)`` bypasses the frontend for pre-normalized mel streams
-    (parity with the sweep harness); ``finish()`` flushes the mel and the tail
-    chunks; ``reset()`` starts a fresh utterance on the same ORT sessions.
+    (parity with the sweep harness); no raw mel/audio is available in that mode,
+    so the collapse detector is inactive and no fallback can run.
+    ``finish()`` flushes the mel and the tail chunks; ``reset()`` starts a fresh
+    utterance on the same ORT sessions.
+
+    Collapse detector + whole-file fallback (docs/STATEFUL_HARDEN_REPORT.md)
+    -------------------------------------------------------------------------
+    * Raw 16 kHz audio is buffered for the utterance (float32, ~64 KB/s) and so
+      is the raw log-mel history.  Every decoded chunk gets ``raw_mel_max``,
+      ``speech_active`` (``raw_mel_max > -12.0``), ``tokens_emitted``,
+      ``tokens_cumulative`` and joiner counters; chunks are appended to
+      :attr:`chunks` and, if set, passed to ``on_chunk(chunk)``.
+    * :attr:`detector` (:class:`CollapseDetector`) flags a collapse online when
+      >= 3 tokens were emitted and two consecutive speech-active chunks emit
+      zero tokens (alert ``{"chunk", "audio_end_s", "reason": "zero_run_2",
+      "tokens_cumulative", "speech_sec"}``), or at ``finish()`` via the trailing
+      belt (last 4 chunks tokens/speech-second < 0.3).  While streaming, tokens
+      remain append-only provisional commits; the alert is exposed on the
+      firing ``StepResult.collapse_alert`` and via :attr:`collapse_flagged` /
+      :attr:`collapse_alert`.
+    * If flagged (online or by the finish belt), ``finish()`` runs the fallback
+      **once**: utterance-normalized mel from the buffered raw audio via
+      :func:`mel_frontend`, :func:`single_shot_encode` on the same encoder
+      session, :func:`batch_tdt`; returns ``text=fallback_text``,
+      ``provisional_text=<old streaming text>``, ``replaced_provisional=True``,
+      ``text_source="fallback_whole"``, ``collapse_alert``,
+      ``fallback_elapsed_s``.  :attr:`text` / :attr:`raw` then return the
+      fallback transcript (replacing, not concatenating, the provisional text);
+      :attr:`provisional_text` keeps the streaming text.
     """
 
     def __init__(self, encoder: StatefulParakeetEncoder, tdt: Union[TDTDecoder, IncrementalTDT], *,
-                 normalizer: Union[str, Normalizer] = DEFAULT_NORMALIZER):
+                 normalizer: Union[str, Normalizer] = DEFAULT_NORMALIZER,
+                 on_chunk: Optional[Callable[[ChunkResult], None]] = None):
         if not isinstance(encoder, StatefulParakeetEncoder):
             raise TypeError("encoder must be a StatefulParakeetEncoder")
         self.encoder = encoder
@@ -1257,6 +1564,8 @@ class StatefulParakeetSession:
         else:
             raise TypeError("tdt must be a TDTDecoder or IncrementalTDT")
         self.normalizer = make_normalizer(normalizer)
+        self.on_chunk: Optional[Callable[[ChunkResult], None]] = on_chunk
+        self.detector = CollapseDetector()
         self._mel = StreamingLogMel()
         self.reset()
 
@@ -1264,9 +1573,16 @@ class StatefulParakeetSession:
     def from_pretrained(cls, config: Union[str, StreamConfig] = DEFAULT_CONFIG, *,
                         normalizer: Union[str, Normalizer] = DEFAULT_NORMALIZER, threads: int = 2,
                         model_dir: Union[str, Path, None] = None, cache_dir: Union[str, Path, None] = None,
-                        verbose: bool = False, check: bool = True, arena: bool = True) -> "StatefulParakeetSession":
-        """Build patched encoder + TDT sessions (heavy; one per process recommended)."""
+                        verbose: bool = False, check: bool = True, arena: bool = True,
+                        on_chunk: Optional[Callable[[ChunkResult], None]] = None) -> "StatefulParakeetSession":
+        """Build patched encoder + TDT sessions (heavy; one per process recommended).
+
+        Default config is the fixed ``U24`` (Q=16, A=24, L=128, W=128).  Choosing
+        the legacy experimental ``U16`` emits a reliability warning.
+        """
         cfg = get_stream_config(config)
+        if cfg.experimental and cfg.lookahead >= MIN_SAFE_LOOKAHEAD:
+            warnings.warn(f"config {cfg.name} is experimental/unreliable: {cfg.notes}", UserWarning, stacklevel=2)
         paths = resolve_model_paths(model_dir)
         sess = build_encoder_session(paths.encoder, lookahead_q=cfg.core_q, threads=threads, arena=arena,
                                      cache_dir=cache_dir, verbose=verbose, check=check)
@@ -1274,31 +1590,84 @@ class StatefulParakeetSession:
                          tokens=paths.tokens)
         encoder = StatefulParakeetEncoder(
             sess, core_q=cfg.core_q, lookahead=cfg.lookahead, left_cache=cfg.left_cache,
-            mask_mode=cfg.mask_mode, hide_lookahead_keys=cfg.hide_lookahead_keys)
-        return cls(encoder, tdt, normalizer=normalizer)
+            cache_window=cfg.cache_window, mask_mode=cfg.mask_mode,
+            hide_lookahead_keys=cfg.hide_lookahead_keys)
+        return cls(encoder, tdt, normalizer=normalizer, on_chunk=on_chunk)
 
     # -- state ---------------------------------------------------------------
     def reset(self) -> None:
-        """Reset encoder caches, mel/normalizer statistics and TDT predictor state."""
+        """Reset encoder caches, mel/normalizer statistics, TDT predictor state, detector and fallback."""
         self.encoder.reset()
         self._mel.reset()
         self.normalizer.reset()
         self.tdt.reset()
-        self._audio_buf: list[np.ndarray] = []
+        self.detector.reset()
+        self._audio_buf: list[np.ndarray] = []              # ALL raw 16 kHz audio of the utterance (for fallback)
+        self._raw_mel = np.zeros((N_MELS, 0), dtype=np.float32)  # raw log-mel history (detector speech gate)
         self.audio_s = 0.0
         self.tokens: list[TokenEvent] = []
+        self._chunks: list[ChunkResult] = []
+        self._collapse_alert: Optional[dict] = None
+        self._step_alert: Optional[dict] = None
+        self._fallback_text: Optional[str] = None
+        self._fallback_raw: Optional[str] = None
+        self._fallback_elapsed_s: Optional[float] = None
+        self._fallback_stats: Optional[dict] = None
         self._finished = False
         self._mode: Optional[str] = None   # "audio" | "mel"
 
     @property
+    def chunks(self) -> list[ChunkResult]:
+        """All decoded chunks of the current utterance (in order; tokens + detector signals attached)."""
+        return list(self._chunks)
+
+    @property
+    def chunk_token_counts(self) -> list[int]:
+        """Tokens emitted per chunk so far (0 entries flag blank-run chunks)."""
+        return [len(c.tokens) for c in self._chunks]
+
+    @property
+    def collapse_flagged(self) -> bool:
+        """True once the collapse detector (online rule or finish belt) has flagged this utterance."""
+        return self._collapse_alert is not None
+
+    @property
+    def collapse_alert(self) -> Optional[dict]:
+        """Copy of the detector alert dict, or None."""
+        return dict(self._collapse_alert) if self._collapse_alert is not None else None
+
+    @property
     def text(self) -> str:
-        """Committed text so far (append-only)."""
-        return self.tdt.text
+        """Effective utterance text: fallback transcript once replaced, else streaming text so far."""
+        return self._fallback_text if self._fallback_text is not None else self.tdt.text
 
     @property
     def raw(self) -> str:
-        """Committed raw sentencepiece pieces so far."""
-        return self.tdt.raw
+        """Effective raw sentencepiece pieces (fallback after replacement, else streaming)."""
+        return self._fallback_raw if self._fallback_raw is not None else self.tdt.raw
+
+    @property
+    def provisional_text(self) -> str:
+        """Append-only streaming TDT text (kept even when finish() replaces it with the fallback)."""
+        return self.tdt.text
+
+    @property
+    def text_source(self) -> str:
+        """``"streaming"`` or ``"fallback_whole"`` (after a flagged finish())."""
+        return "fallback_whole" if self._fallback_text is not None else "streaming"
+
+    @property
+    def replaced_provisional(self) -> bool:
+        """True iff finish() replaced the provisional streaming text with the whole-file fallback."""
+        return self._fallback_text is not None
+
+    @property
+    def fallback_elapsed_s(self) -> Optional[float]:
+        return self._fallback_elapsed_s
+
+    @property
+    def fallback_stats(self) -> Optional[dict]:
+        return dict(self._fallback_stats) if self._fallback_stats is not None else None
 
     @property
     def pieces(self) -> list[str]:
@@ -1314,7 +1683,7 @@ class StatefulParakeetSession:
 
     # -- feeding -------------------------------------------------------------
     def feed_audio(self, samples: np.ndarray, sample_rate: int = SAMPLE_RATE) -> StepResult:
-        """Feed raw 16 kHz float audio samples; returns newly committed tokens/chunks."""
+        """Feed raw 16 kHz float audio samples; returns newly committed tokens/chunks (+ alert)."""
         if self._finished:
             raise RuntimeError("session is finished; call reset() for a new utterance")
         if int(sample_rate) != SAMPLE_RATE:
@@ -1322,24 +1691,26 @@ class StatefulParakeetSession:
         if self._mode == "mel":
             raise RuntimeError("cannot mix feed_mel() and feed_audio() within one utterance")
         self._mode = "audio"
+        self._step_alert = None
         x = np.asarray(samples, dtype=np.float32).ravel()
         if x.size == 0:
             return StepResult(audio_s=self.audio_s, text=self.text)
         self.audio_s += x.size / float(SAMPLE_RATE)
+        self._audio_buf.append(x)          # always buffered (float32, ~64 KB/s): needed by the fallback
         if not self.normalizer.causal:
             # utterance normalization needs the whole utterance: buffer audio until finish()
-            self._audio_buf.append(x)
             return StepResult(audio_s=self.audio_s, text=self.text)
         raw = self._mel.process(x)
         return self._process_raw(raw)
 
     def feed_mel(self, mel_norm: np.ndarray) -> StepResult:
-        """Feed already-normalized mel frames ``[128, n]`` (harness / parity path)."""
+        """Feed already-normalized mel frames ``[128, n]`` (harness / parity path; detector inactive)."""
         if self._finished:
             raise RuntimeError("session is finished; call reset() for a new utterance")
         if self._mode == "audio":
             raise RuntimeError("cannot mix feed_audio() and feed_mel() within one utterance")
         self._mode = "mel"
+        self._step_alert = None
         mel = np.asarray(mel_norm, dtype=np.float32)
         if mel.ndim != 2 or mel.shape[0] != N_MELS:
             raise ValueError(f"mel_norm must be [128, n], got {mel.shape}")
@@ -1348,6 +1719,11 @@ class StatefulParakeetSession:
     def _process_raw(self, raw: np.ndarray) -> StepResult:
         if raw.shape[1] == 0:
             return StepResult(audio_s=self.audio_s, text=self.text)
+        raw = np.ascontiguousarray(raw, dtype=np.float32)
+        if self._raw_mel.size == 0:
+            self._raw_mel = raw
+        else:
+            self._raw_mel = np.ascontiguousarray(np.concatenate([self._raw_mel, raw], axis=1))
         mel_norm = self.normalizer.update(raw)
         if mel_norm.shape != raw.shape:
             raise RuntimeError(f"normalizer returned {mel_norm.shape} for input {raw.shape}")
@@ -1356,7 +1732,17 @@ class StatefulParakeetSession:
     def _feed_normalized(self, mel_norm: np.ndarray) -> StepResult:
         chunks = self.encoder.feed_mel(mel_norm)
         tokens = self._decode_chunks(chunks)
-        return StepResult(tokens=tokens, chunks=chunks, audio_s=self.audio_s, text=self.text)
+        return StepResult(tokens=tokens, chunks=chunks, audio_s=self.audio_s, text=self.text,
+                          collapse_alert=self._step_alert)
+
+    def _chunk_raw_mel_max(self, ch: ChunkResult) -> Optional[float]:
+        """Max raw log-mel value over this chunk's core mel frames (None when no raw mel is known)."""
+        n_raw = int(self._raw_mel.shape[1]) if self._raw_mel.ndim == 2 else 0
+        a0 = SUBSAMPLE * ch.emitted_before
+        a1 = min(n_raw, SUBSAMPLE * (ch.emitted_before + ch.core))
+        if a1 <= a0:
+            return None
+        return float(self._raw_mel[:, a0:a1].max())
 
     def _decode_chunks(self, chunks: Sequence[ChunkResult]) -> list[TokenEvent]:
         events: list[TokenEvent] = []
@@ -1374,12 +1760,50 @@ class StatefulParakeetSession:
                 events.append(ev)
             ch.tokens = toks
             self.tokens.extend(toks)
+            # -- per-chunk detector signals (docs/STATEFUL_HARDEN_REPORT.md) --
+            ch.tokens_cumulative = len(self.tokens)
+            ch.raw_mel_max = self._chunk_raw_mel_max(ch)
+            ch.joiner = dict(self.tdt.last_feed_stats) if self.tdt.last_feed_stats is not None else None
+            self._chunks.append(ch)
+            alert = self.detector.update(ch)
+            if alert is not None and self._step_alert is None:
+                self._step_alert = alert
+                self._collapse_alert = alert
+            if self.on_chunk is not None:
+                self.on_chunk(ch)   # per-chunk hook (custom detector / logging / fallback layer)
         return events
 
+    def _run_whole_file_fallback(self) -> None:
+        """Whole-file single-shot encode + batch greedy TDT over the buffered utterance audio."""
+        t0 = time.perf_counter()
+        decoder = self._tdt_decoder if self._tdt_decoder is not None else getattr(self.tdt, "decoder", None)
+        if decoder is None:
+            raise RuntimeError("whole-file fallback requires the session's TDTDecoder reference")
+        x = np.concatenate(self._audio_buf) if self._audio_buf else np.zeros(0, dtype=np.float32)
+        mel_fb = mel_frontend(x)                       # utterance-normalized raw log-mel from raw audio
+        frames_fb = single_shot_encode(self.encoder.session, mel_fb)
+        fb_text, fb_joins, fb_trace = batch_tdt(decoder, frames_fb, return_trace=True)
+        self._fallback_elapsed_s = float(time.perf_counter() - t0)
+        self._fallback_text = fb_text
+        self._fallback_raw = "".join(t["piece"] for t in fb_trace)
+        self._fallback_stats = {"mel_frames": int(mel_fb.shape[1]), "frames": int(frames_fb.shape[0]),
+                                "n_tokens": len(fb_trace), "n_joins": int(fb_joins),
+                                "elapsed_s": self._fallback_elapsed_s}
+
+    def _finish_result(self, tokens: list, chunks: list) -> StepResult:
+        replaced = self.replaced_provisional
+        return StepResult(
+            tokens=tokens, chunks=chunks, audio_s=self.audio_s, text=self.text,
+            collapse_alert=self.collapse_alert, text_source=self.text_source,
+            replaced_provisional=replaced,
+            provisional_text=(self.tdt.text if replaced else None),
+            fallback_elapsed_s=self._fallback_elapsed_s)
+
     def finish(self) -> StepResult:
-        """End of utterance: flush mel, tail chunks and decoder; returns remaining commits."""
+        """End of utterance: flush mel, tail chunks, decoder, detector belt and (if flagged) fallback."""
         if self._finished:
-            return StepResult(audio_s=self.audio_s, text=self.text)
+            return self._finish_result([], [])
+        self._step_alert = None
         if self._mode is None:
             self._mode = "audio"
         chunks_all: list[ChunkResult] = []
@@ -1393,8 +1817,8 @@ class StatefulParakeetSession:
                     tokens_all += r.tokens
             else:
                 x = np.concatenate(self._audio_buf) if self._audio_buf else np.zeros(0, dtype=np.float32)
-                self._audio_buf = []
                 raw = raw_logmel_offline(x)
+                self._raw_mel = np.ascontiguousarray(raw, dtype=np.float32)   # full raw log-mel (speech gate)
                 mel_norm = self.normalizer.transform(raw)
                 r = self._feed_normalized(mel_norm)
                 chunks_all += r.chunks
@@ -1403,19 +1827,31 @@ class StatefulParakeetSession:
         if tail:
             tokens_all += self._decode_chunks(tail)
             chunks_all += tail
+        # finish belt: trailing tokens / speech-second over the last FIN_W chunks
+        belt = self.detector.finish(self._chunks)
+        if belt is not None:
+            self._collapse_alert = belt
+            if self._step_alert is None:
+                self._step_alert = belt
+        # whole-file fallback: once, only when flagged (audio mode only; feed_mel mode is detector-free)
+        if self._collapse_alert is not None and self._mode == "audio" and not self.replaced_provisional:
+            self._run_whole_file_fallback()
         self._finished = True
-        return StepResult(tokens=tokens_all, chunks=chunks_all, audio_s=self.audio_s, text=self.text)
+        return self._finish_result(tokens_all, chunks_all)
 
 
 __all__ = [
     "NL", "ENC_DIM", "N_MELS", "SAMPLE_RATE", "FRAME_S", "VOCAB", "BLANK_ID",
     "DEFAULT_CONFIG", "STREAM_CONFIGS", "StreamConfig", "get_stream_config",
+    "DEFAULT_LEFT_WINDOW", "DEFAULT_CACHE_WINDOW", "MIN_SAFE_LOOKAHEAD",
+    "GATE_RAW_MEL_MAX", "MIN_PRIOR_TOKENS", "ZERO_RUN_K", "FIN_W", "FIN_MIN_SPEECH_S", "FIN_RATE",
     "DEFAULT_NORMALIZER", "ModelPaths", "default_model_dir", "resolve_model_paths",
     "build_patched_model", "build_patched_encoder_bytes", "build_encoder_session",
     "create_ort_session", "make_attn_mask", "single_shot_encode",
     "TDTDecoder", "IncrementalTDT", "batch_tdt",
     "get_mel_filterbank", "StreamingLogMel", "raw_logmel_offline", "normalize_utterance_raw",
     "mel_frontend", "Normalizer", "RunningNormalizer", "UtteranceNormalizer", "make_normalizer",
-    "ChunkResult", "StatefulParakeetEncoder", "TokenEvent", "StepResult", "StatefulParakeetSession",
+    "ChunkResult", "DetectorConfig", "CollapseDetector", "StatefulParakeetEncoder",
+    "TokenEvent", "StepResult", "StatefulParakeetSession",
 ]
 
