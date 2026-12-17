@@ -1,0 +1,1718 @@
+{
+ "meta": {
+  "title": "LLM-style document structure for Frost-ASR transcripts — cue audit, structural view prototype, latency, LLM add-on contract",
+  "date": "2026-12-17",
+  "repo": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr",
+  "temp_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\formatting_view",
+  "repo_edits": false,
+  "data": [
+   "results/parakeet06b_v2_local.json (TV 158w, mic 154w)",
+   "results/stateful_harden_probe_long.json (65 non-empty stream_text)",
+   "results/combined_stream_eval_sweep_q16.json U24 (90 hyps)",
+   "results/provisional_display_analysis_main.json + temp provisional_display/main_raw.json (6 baseline token traces incl. 43.4s TV, 310 tokens)",
+   "results/latency_sweep_libri90_results.json U24_baseline (90 utts, 536 chunks, token pieces + t_s)",
+   "results/provisional_display_analysis_quality.json / summary (quality context)"
+  ],
+  "model_loads": "none (pure Python + Node benchmark; no ORT/encoder load)"
+ },
+ "executive_summary": {
+  "cue_audit": "Existing Parakeet transcripts contain essentially no explicit spoken document structure: 0 true enumerations, 0 bullets, 0 heading cues across 157 transcripts / 4,090 words / 268 sentences. Only false-positive-like hits: 3 bare-number starts (“One drop…”, “One afternoon…”, “Five hundred men…”), 1 weak “Then he kissed…”, 1 strong comma “Then, she suddenly remarked,” (narrative), 2 weak sweep transitions (“Then Mr. Lilburn…”, “After that story came out…”); mid-sentence markers such as “is finally fixing” and “I also have to use this” are not cues. 94/268 (35.1%) sentences are <=8 words, so naive short-heading detection would badly over-format; conservative rule view produces only paragraphs on real data (157/157).",
+  "pause_audit": "Token t_s gaps (80ms grid): TV intra-word gaps max 0.32s; TV sentence-boundary gaps mostly 0.08-0.32s with one 1.6s pause after opening sentence. libri90: intra-word max 0.96s; 19 sentence boundaries <=0.64s (p50 0.32, max 0.64); 0 boundaries >0.8s. Recommended paragraph pause threshold 0.8s (TV 1/13 breaks, libri90 0/19) plus fallback every 4 sentences / 80 words; thresholds 0.56-0.64 capture 2-4 libri boundaries but risks normal sentence pauses; never split mid-sentence.",
+  "prototype": "structure_core.py + frost_structure.py: sentences -> blocks [{type:h1|h2|para|ol|ul, items:[{text, raw_text, marker, raw_marker, cue_words, sentence_indices, word_start, word_end, start_s, end_s}]}]; supports first/second/third/finally, number one/two, point/step one/two, bare one/two/three only after counted lead-in, generic next/after that/then/finally only inside active list, bullets also/plus/another thing/besides/in addition/moreover/furthermore, unmarked bullets after several/following lead-in, h1 title/heading label, h2 Part/Section/Chapter/Module/Lesson/Unit N, topic cues (Let’s talk about/Today we’ll cover/in this video), conservative timed short-title heading. 76 tests, 0 failures; 300-seed random streaming stress 0 failures.",
+  "evaluation": "Static rule view on 157 real texts: 100% valid, all paragraphs only, raw hashes unchanged 247/247 (157 real + 90 libri90); no-list texts have markdown-stripped words identical to raw (157/157 exact word count). Synthetic 8 fixtures produce expected h1/h2/ol/ul/para; validation restores exact raw word sequence (consumed enumerator cues = only removed words, recorded and restorable; added words 0). TV timed trace gives 5 paragraphs (1 sent isolated by 1.6s pause, then 4/4/4/1) and 14 SRT/VTT cues. libri90 90/90 valid.",
+  "streaming": "StreamingStructuredView with dynamic pending frontier (holds only unconfirmed list starts / heading candidates) + raw tail: TV 34 chunks -> 12 stable block growth updates, 0 stable changes, tail nonempty 30/34 chunks, finalize==static, raw roundtrip; libri90 536 chunks -> 88 block updates, 0 stable changes, 90/90 finalize==static, 90/90 raw roundtrip; synthetic word-by-word 7 fixtures -> 0 stable changes, finalize==static; 300 random seeds -> 0 stable changes/mismatches.",
+  "latency": "Python p50: TV 158w 482 µs static (mean 485), mic 154w 754 µs, probe avg 60 µs, sweep avg 40 µs, all 157 avg 44 µs; markdown/txt export ~3 µs, SRT/VTT ~45 µs, validation ~42 µs; streaming per TV chunk p50 388 µs, libri90 chunk p50 65 µs; 3,200-word long synthetic in 30-word chunks 2.26 s total (O(n²) prototype recompute). JS mirror p50: TV 80 µs, mic 93 µs, probe 10 µs, sweep 6 µs, 20-40w chunks 8-9 µs, markdown 1.8 µs; 3,160w 0.81 ms. Zero ASR/encoder cost.",
+  "llm_contract": "Optional async structural pass runs after Stop/export or debounced idle background (never encoder path); returns blocks/annotations with word spans only; deterministic gate validates spans cover raw words once in order, exact text on non-ol items, cue-only replacement on ol items, sequential markers; any mismatch/timeout/malformed output rejects and keeps rule blocks. Prototype accept_llm_structure() implements gate + fallback (tested)."
+ },
+ "cue_audit": {
+  "summary_rows": {
+   "testing_video": {
+    "texts": 1,
+    "sentences": 14,
+    "sentence_start_any": {},
+    "strong_cues": {},
+    "weak_cues": {},
+    "short_sentences_le8": 5,
+    "short_pct": 35.7,
+    "transitions_sentence_start": {
+     "but": 2,
+     "and": 2,
+     "so": 2,
+     "you know": 1
+    },
+    "mid_sentence_occurrences": {
+     "finally": 1
+    }
+   },
+   "mic_laptop": {
+    "texts": 1,
+    "sentences": 28,
+    "sentence_start_any": {},
+    "strong_cues": {},
+    "weak_cues": {},
+    "short_sentences_le8": 23,
+    "short_pct": 82.1,
+    "transitions_sentence_start": {
+     "and": 1
+    },
+    "mid_sentence_occurrences": {
+     "also": 1
+    }
+   },
+   "probe_stream": {
+    "texts": 65,
+    "sentences": 107,
+    "sentence_start_any": {
+     "bare_num": 3,
+     "generic": 1,
+     "leadin_several": 1
+    },
+    "strong_cues": {},
+    "weak_cues": {
+     "bare_num": 3,
+     "generic": 1
+    },
+    "short_sentences_le8": 26,
+    "short_pct": 24.3,
+    "transitions_sentence_start": {
+     "another": 1,
+     "but": 7,
+     "and": 4,
+     "then": 1,
+     "now": 1
+    },
+    "mid_sentence_occurrences": {
+     "next": 3,
+     "then": 3,
+     "finally": 1
+    }
+   },
+   "sweep_U24": {
+    "texts": 90,
+    "sentences": 114,
+    "sentence_start_any": {
+     "generic": 3
+    },
+    "strong_cues": {
+     "generic": 1
+    },
+    "weak_cues": {
+     "generic": 2
+    },
+    "short_sentences_le8": 40,
+    "short_pct": 35.1,
+    "transitions_sentence_start": {
+     "and": 3,
+     "but": 7,
+     "then": 1,
+     "after that": 1
+    },
+    "mid_sentence_occurrences": {
+     "then": 3,
+     "another": 2,
+     "finally": 1,
+     "first": 1
+    }
+   }
+  },
+  "overall_real_157": {
+   "texts": 157,
+   "sentences": 268,
+   "true_enumerations": 0,
+   "true_bullets": 0,
+   "true_headings": 0,
+   "strong_false_positive_generic": 1,
+   "weak_generic_candidates": 2,
+   "bare_number_false_positives": 3,
+   "leadin_count": 0,
+   "leadin_several_unanchored_false_positive": 1,
+   "short_sentences_le8": 94,
+   "short_pct": 35.1,
+   "conservative_auto_headings_on_real": 0,
+   "auto_list_cue_words_consumed_on_real": 0
+  },
+  "false_positive_examples": {
+   "testing_video": [
+    "mid-sentence “is finally fixing” (finally is not sentence-start)",
+    "“The lag.” / “You know what?” / “But that’s not the crazy part.” are short standalone sentences, not headings",
+    "“But…”, “So…”, “And…” sentence starts are discourse transitions, not list cues"
+   ],
+   "mic_laptop": [
+    "mid-sentence “I also have to use this.” (also is not sentence-start)",
+    "23/28 sentences <=8 words; naive heading over-formats greetings/commands like “Hello.”, “Listen.”, “Happy.”"
+   ],
+   "probe_stream": [
+    "bare numbers without lead-in: “One drop of nicotine…”, “One afternoon…”, “Five hundred men…”",
+    "“Then he kissed the eunuch’s head…” weak generic, not in a list",
+    "“Another case, said John Wesley…” starts with “Another” but not a bullet pattern",
+    "“many kinds of which…” is mid-sentence “several/many + noun”, not a lead-in (anchored structure detector returns 0)",
+    "mid-sentence: next day, then, finally, but finally subdued"
+   ],
+   "sweep_U24": [
+    "strong generic false positive: “Then, she suddenly remarked,” (dialogue narrative, not list)",
+    "weak: “Then Mr. Lilburn…” ; “After that story came out…” (“after that” modifies story, no comma)",
+    "mid-sentence “first sleep”, “then more generally”, “finally to argue”, “not in another”"
+   ]
+  },
+  "leadin_evidence": {
+   "leadin_count_real": 0,
+   "leadin_several_real_anchored": 0,
+   "note": "“There are others.” (probe test-clean_short:1981) is not a list lead-in; “There are two classes” (sweep test-clean:2451) has no following one/two/three cue sequence."
+  },
+  "libri_enumerations": "No explicit sentence-start enumeration sequences in probe (65) or sweep U24 (90) Libri outputs; Libri references are literary prose with few spoken-list cues. Synthetic spoken-style fixtures are therefore used to validate list/bullet/heading logic.",
+  "audit_source": "structure_cue_audit.py / structure_cue_audit.json; structure_word_stats.py / structure_word_stats.json"
+ },
+ "pause_gap_analysis": {
+  "method": "Token pieces grouped into words by leading ▁; word start_s=first token t_s, end_s=last token t_s (t_s=(frame+1)*0.08s). Sentence start/end from first/last word. gap = next sentence first token t_s - previous sentence last token t_s. TV trace = temp provisional_display/main_raw.json baseline tv:0 (43.37s, 310 tokens, 153 words, 14 sentences; differs slightly from local TV raw which includes “The lag.”). libri90 = results/latency_sweep_libri90_results.json U24_baseline (90 utts, 109 sentences, 19 boundaries, 536 chunks).",
+  "tables": {
+   "main_raw_tv": {
+    "utts": 1,
+    "sentences": 14,
+    "sentence_boundaries": 13,
+    "intra_word_pairs": 139,
+    "intra_gap_s": {
+     "mean": 0.1491,
+     "p50": 0.16,
+     "p90": 0.24,
+     "p95": 0.24,
+     "p99": 0.32,
+     "max": 0.32
+    },
+    "boundary_gap_s": {
+     "mean": 0.2708,
+     "p50": 0.16,
+     "p75": 0.24,
+     "p90": 0.304,
+     "p95": 0.832,
+     "p99": 1.446,
+     "max": 1.6
+    },
+    "thresholds": {
+     "0.4": {
+      "boundaries_above": 1,
+      "boundaries_pct": 7.692,
+      "intra_above_info_only": 0
+     },
+     "0.56": {
+      "boundaries_above": 1,
+      "boundaries_pct": 7.692,
+      "intra_above_info_only": 0
+     },
+     "0.64": {
+      "boundaries_above": 1,
+      "boundaries_pct": 7.692,
+      "intra_above_info_only": 0
+     },
+     "0.8": {
+      "boundaries_above": 1,
+      "boundaries_pct": 7.692,
+      "intra_above_info_only": 0
+     },
+     "1.0": {
+      "boundaries_above": 1,
+      "boundaries_pct": 7.692,
+      "intra_above_info_only": 0
+     },
+     "1.2": {
+      "boundaries_above": 1,
+      "boundaries_pct": 7.692,
+      "intra_above_info_only": 0
+     },
+     "1.5": {
+      "boundaries_above": 1,
+      "boundaries_pct": 7.692,
+      "intra_above_info_only": 0
+     },
+     "1.6": {
+      "boundaries_above": 1,
+      "boundaries_pct": 7.692,
+      "intra_above_info_only": 0
+     },
+     "2.0": {
+      "boundaries_above": 0,
+      "boundaries_pct": 0.0,
+      "intra_above_info_only": 0
+     }
+    },
+    "hist": {
+     "0.16": 5,
+     "0.08": 4,
+     "0.24": 2,
+     "1.6": 1,
+     "0.32": 1
+    }
+   },
+   "libri90": {
+    "utts": 90,
+    "sentences": 109,
+    "sentence_boundaries": 19,
+    "intra_word_pairs": 1613,
+    "intra_gap_s": {
+     "mean": 0.1931,
+     "p50": 0.16,
+     "p90": 0.32,
+     "p95": 0.32,
+     "p99": 0.48,
+     "max": 0.96
+    },
+    "boundary_gap_s": {
+     "mean": 0.3705,
+     "p50": 0.32,
+     "p75": 0.36,
+     "p90": 0.576,
+     "p95": 0.64,
+     "p99": 0.64,
+     "max": 0.64
+    },
+    "thresholds": {
+     "0.4": {
+      "boundaries_above": 4,
+      "boundaries_pct": 21.053,
+      "intra_above_info_only": 35
+     },
+     "0.56": {
+      "boundaries_above": 3,
+      "boundaries_pct": 15.789,
+      "intra_above_info_only": 6
+     },
+     "0.64": {
+      "boundaries_above": 2,
+      "boundaries_pct": 10.526,
+      "intra_above_info_only": 4
+     },
+     "0.8": {
+      "boundaries_above": 0,
+      "boundaries_pct": 0.0,
+      "intra_above_info_only": 1
+     },
+     "1.0": {
+      "boundaries_above": 0,
+      "boundaries_pct": 0.0,
+      "intra_above_info_only": 0
+     },
+     "1.2": {
+      "boundaries_above": 0,
+      "boundaries_pct": 0.0,
+      "intra_above_info_only": 0
+     },
+     "1.5": {
+      "boundaries_above": 0,
+      "boundaries_pct": 0.0,
+      "intra_above_info_only": 0
+     },
+     "1.6": {
+      "boundaries_above": 0,
+      "boundaries_pct": 0.0,
+      "intra_above_info_only": 0
+     },
+     "2.0": {
+      "boundaries_above": 0,
+      "boundaries_pct": 0.0,
+      "intra_above_info_only": 0
+     }
+    },
+    "hist": {
+     "0.32": 11,
+     "0.24": 3,
+     "0.56": 2,
+     "0.64": 2,
+     "0.4": 1
+    }
+   }
+  },
+  "recommendation": {
+   "pause_threshold_s_default": 0.8,
+   "range": "0.6-1.2",
+   "why": "TV: catches 1.6s opening pause (1/13) with 0 false breaks; libri90: 0/19 (all real boundaries <=0.64s) so no noisy breaks; 0.56-0.64 would catch 2-4/19 Libri boundaries but may treat ordinary sentence pauses as paragraph breaks. Since breaks happen only at sentence boundaries, intra-sentence gaps (even 0.96s max) can never split a sentence.",
+   "fallback_budget": "every 4 sentences or >=80 words (configurable); works with no timestamps or for monotone read speech"
+  }
+ },
+ "prototype": {
+  "files": [
+   "structure_core.py (config, token->word grouper, cue/lead-in regexes, sentence prep)",
+   "frost_structure.py (classification, blocks, markdown/txt/json/srt/vtt, validation, StreamingStructuredView, accept_llm_structure)",
+   "structure_view.js (JS latency mirror)",
+   "test_structure_suite.py (76 assertions, 0 failures)",
+   "stress_structure_streaming.py (300 random seeds, 0 failures)",
+   "evaluate_structure.py",
+   "structure_cue_audit.py",
+   "structure_word_stats.py",
+   "structure_gap_analysis.py",
+   "bench_structure.py",
+   "build_structure_report.py"
+  ],
+  "block_schema": {
+   "block": {
+    "type": "h1|h2|para|ol|ul",
+    "items": [
+     "item..."
+    ],
+    "word_start": "int",
+    "word_end": "int",
+    "start_s": "float|null",
+    "end_s": "float|null",
+    "n_words": "int",
+    "n_raw_words": "int"
+   },
+   "item": {
+    "id": "s{sentence_index}",
+    "text": "view text (raw sentence, or ordered item content without cue)",
+    "raw_text": "exact raw sentence",
+    "marker": "#|##|1.|2.|-",
+    "raw_marker": "raw enumerator prefix replaced (ordered items only)",
+    "cue_words": "int (ordered items only)",
+    "sentence_indices": "[int]",
+    "word_start": "int",
+    "word_end": "int",
+    "char_start": "int",
+    "char_end": "int",
+    "start_s": "float|null",
+    "end_s": "float|null"
+   }
+  },
+  "rules": {
+   "ordered_lists": [
+    "first/firstly/first of all/first off/first and foremost/to begin with/to start with + comma/colon/semicolon; second/secondly, third..., fourth..tenth -> value",
+    "next/then/after that/afterwards continue an already-started list only (never start one alone)",
+    "finally/lastly/last but not least/last + delimiter end a confirmed list",
+    "number|point|step|item one/two/three... + delimiter",
+    "bare one/two/three... + delimiter only when previous sentence is counted lead-in (there are/here are/N reasons|things|steps|ways|points|...) and first item is one",
+    "list only confirmed with >=2 valid items; sequence break ends list; first alone stays paragraph (pending in streaming)"
+   ],
+   "bullets": [
+    "explicit sentence-start cues with comma/colon: also, plus, besides, moreover, furthermore, additionally, in addition, on top of that, what’s more, for one thing; another thing/reason/point/factor/benefit/option/example/way",
+    "unmarked bullets: after anchored several/following/these things/reasons/... lead-in, >=2 consecutive qualifying sentences (2..20 words, not question, not another cue/lead-in, not starting with discourse/stop words like but/so/however/for example)"
+   ],
+   "headings": [
+    "h1: Title: / Heading: label at sentence start",
+    "h2: Part/Section/Chapter/Module/Lesson/Unit + number/word at sentence start",
+    "h2: topic cues Let’s talk about / Let us start with / Today we’ll/we will cover / In this video|section|episode|guide|tutorial / This video covers / Here’s what we’ll cover / The topic is",
+    "h2 short-title heuristic (conservative): 2..8 words, not question/exclamation, not pronoun/discourse start, no finite verb/auxiliary, pause gap >= threshold available, and next sentence is structural cue (confirmed list/bullet or heading/lead-in); without timing falls back to paragraph"
+   ],
+   "paragraphs": [
+    "break at sentence boundary when timing gap > pause_threshold_s (0.8s default), or current paragraph already has max_sentences_per_para (4), or adding next sentence would exceed max_words_per_para (80)",
+    "never split mid-sentence; sections/lists always break paragraphs"
+   ]
+  },
+  "streaming_algorithm": "Recompute rule structure over all complete sentences received; emit stable blocks only up to earliest pending sentence. Pending = ordered first item without second yet, first unmarked bullet item without second yet, or short-title candidate awaiting next sentence/confirmation. Everything from pending sentence onward plus current incomplete words stays in raw tail_raw. Blocks may grow by appending items; existing items/blocks never change. finalize() emits all blocks (== static build_structure) and clears tail. append_tokens(tokens), append_words(words), append_text(delta, word_times?) supported.",
+  "validation": "validate_structure(raw, blocks): spans cover raw words exactly once in order; raw_text==span; ordered item raw_marker==cue span words and item.text==remaining span words; markers sequential; non-ol item.text==raw span; plain content words==raw minus consumed cues; restoring raw cue words reproduces raw words exactly; no added words. accept_llm_structure(raw, llm_output, fallback) applies same gate and falls back on any failure.",
+  "exports": [
+   "blocks_to_markdown: #/## headings, blank-line paragraphs, 1./2. ordered items, - bullets, blank line between blocks",
+   "blocks_to_txt: same without markdown heading hashes",
+   "blocks_to_json: JSON-serializable blocks with word spans/timestamps",
+   "blocks_to_srt / blocks_to_vtt: one cue per block item using start_s/end_s (min 0.2s), e.g. TV trace 14 cues"
+  ]
+ },
+ "static_eval": {
+  "real": {
+   "testing_video": {
+    "n_texts": 1,
+    "total_blocks": 4,
+    "block_types": {
+     "para": 4
+    },
+    "sequence_counts": {
+     "para+para+para+para": 1
+    },
+    "validation_ok": 1,
+    "exact_word_count_texts": 1,
+    "consumed_cue_words": 0,
+    "texts_changed_by_layout_or_markers": 1,
+    "errors": []
+   },
+   "mic_laptop": {
+    "n_texts": 1,
+    "total_blocks": 7,
+    "block_types": {
+     "para": 7
+    },
+    "sequence_counts": {
+     "para+para+para+para+para+para+para": 1
+    },
+    "validation_ok": 1,
+    "exact_word_count_texts": 1,
+    "consumed_cue_words": 0,
+    "texts_changed_by_layout_or_markers": 1,
+    "errors": []
+   },
+   "probe_stream_65": {
+    "n_texts": 65,
+    "total_blocks": 68,
+    "block_types": {
+     "para": 68
+    },
+    "sequence_counts": {
+     "para": 62,
+     "para+para": 3
+    },
+    "validation_ok": 65,
+    "exact_word_count_texts": 65,
+    "consumed_cue_words": 0,
+    "texts_changed_by_layout_or_markers": 3,
+    "errors": []
+   },
+   "sweep_U24_90": {
+    "n_texts": 90,
+    "total_blocks": 90,
+    "block_types": {
+     "para": 90
+    },
+    "sequence_counts": {
+     "para": 90
+    },
+    "validation_ok": 90,
+    "exact_word_count_texts": 90,
+    "consumed_cue_words": 0,
+    "texts_changed_by_layout_or_markers": 0,
+    "errors": []
+   }
+  },
+  "synthetic": {
+   "enum_first": {
+    "raw": "Today we'll cover three things. First, preheat the oven. Second, mix the flour and sugar. Third, bake for thirty minutes. Finally, let it cool.",
+    "markdown": "## Today we'll cover three things.\n\n1. preheat the oven.\n2. mix the flour and sugar.\n3. bake for thirty minutes.\n4. let it cool.",
+    "blocks_summary": {
+     "n_blocks": 2,
+     "block_types": {
+      "h2": 1,
+      "ol": 1
+     },
+     "item_counts": {
+      "h2": 1,
+      "ol": 4
+     },
+     "sequence": [
+      "h2",
+      "ol"
+     ]
+    },
+    "validation": {
+     "ok": true,
+     "raw_word_count": 24,
+     "view_content_word_count": 20,
+     "consumed_cue_word_count": 4,
+     "added_words": 0,
+     "errors": []
+    },
+    "markdown_stripped_words": [
+     "Today",
+     "we'll",
+     "cover",
+     "three",
+     "things.",
+     "preheat",
+     "the",
+     "oven.",
+     "mix",
+     "the",
+     "flour",
+     "and",
+     "sugar.",
+     "bake",
+     "for",
+     "thirty",
+     "minutes.",
+     "let",
+     "it",
+     "cool."
+    ],
+    "raw_words": [
+     "Today",
+     "we'll",
+     "cover",
+     "three",
+     "things.",
+     "First,",
+     "preheat",
+     "the",
+     "oven.",
+     "Second,",
+     "mix",
+     "the",
+     "flour",
+     "and",
+     "sugar.",
+     "Third,",
+     "bake",
+     "for",
+     "thirty",
+     "minutes.",
+     "Finally,",
+     "let",
+     "it",
+     "cool."
+    ]
+   },
+   "number_one": {
+    "raw": "There are two reasons to do this. Number one, it saves time. Number two, it reduces errors.",
+    "markdown": "There are two reasons to do this.\n\n1. it saves time.\n2. it reduces errors.",
+    "blocks_summary": {
+     "n_blocks": 2,
+     "block_types": {
+      "para": 1,
+      "ol": 1
+     },
+     "item_counts": {
+      "para": 1,
+      "ol": 2
+     },
+     "sequence": [
+      "para",
+      "ol"
+     ]
+    },
+    "validation": {
+     "ok": true,
+     "raw_word_count": 17,
+     "view_content_word_count": 13,
+     "consumed_cue_word_count": 4,
+     "added_words": 0,
+     "errors": []
+    },
+    "markdown_stripped_words": [
+     "There",
+     "are",
+     "two",
+     "reasons",
+     "to",
+     "do",
+     "this.",
+     "it",
+     "saves",
+     "time.",
+     "it",
+     "reduces",
+     "errors."
+    ],
+    "raw_words": [
+     "There",
+     "are",
+     "two",
+     "reasons",
+     "to",
+     "do",
+     "this.",
+     "Number",
+     "one,",
+     "it",
+     "saves",
+     "time.",
+     "Number",
+     "two,",
+     "it",
+     "reduces",
+     "errors."
+    ]
+   },
+   "bare_one_after_leadin": {
+    "raw": "There are three things to check. One, the microphone. Two, the network. Three, the storage.",
+    "markdown": "There are three things to check.\n\n1. the microphone.\n2. the network.\n3. the storage.",
+    "blocks_summary": {
+     "n_blocks": 2,
+     "block_types": {
+      "para": 1,
+      "ol": 1
+     },
+     "item_counts": {
+      "para": 1,
+      "ol": 3
+     },
+     "sequence": [
+      "para",
+      "ol"
+     ]
+    },
+    "validation": {
+     "ok": true,
+     "raw_word_count": 15,
+     "view_content_word_count": 12,
+     "consumed_cue_word_count": 3,
+     "added_words": 0,
+     "errors": []
+    },
+    "markdown_stripped_words": [
+     "There",
+     "are",
+     "three",
+     "things",
+     "to",
+     "check.",
+     "the",
+     "microphone.",
+     "the",
+     "network.",
+     "the",
+     "storage."
+    ],
+    "raw_words": [
+     "There",
+     "are",
+     "three",
+     "things",
+     "to",
+     "check.",
+     "One,",
+     "the",
+     "microphone.",
+     "Two,",
+     "the",
+     "network.",
+     "Three,",
+     "the",
+     "storage."
+    ]
+   },
+   "bare_one_without_leadin": {
+    "raw": "One, the microphone. Two, the network. Three, the storage.",
+    "markdown": "One, the microphone. Two, the network. Three, the storage.",
+    "blocks_summary": {
+     "n_blocks": 1,
+     "block_types": {
+      "para": 1
+     },
+     "item_counts": {
+      "para": 3
+     },
+     "sequence": [
+      "para"
+     ]
+    },
+    "validation": {
+     "ok": true,
+     "raw_word_count": 9,
+     "view_content_word_count": 9,
+     "consumed_cue_word_count": 0,
+     "added_words": 0,
+     "errors": []
+    },
+    "markdown_stripped_words": [
+     "One,",
+     "the",
+     "microphone.",
+     "Two,",
+     "the",
+     "network.",
+     "Three,",
+     "the",
+     "storage."
+    ],
+    "raw_words": [
+     "One,",
+     "the",
+     "microphone.",
+     "Two,",
+     "the",
+     "network.",
+     "Three,",
+     "the",
+     "storage."
+    ]
+   },
+   "bullets_also": {
+    "raw": "Let's talk about pricing. The setup cost is low. Also, support is included. Plus, training is available. Another thing is the updates are free. Besides, it scales well. In addition, it runs on two cores.",
+    "markdown": "## Let's talk about pricing.\n\nThe setup cost is low.\n\n- Also, support is included.\n- Plus, training is available.\n- Another thing is the updates are free.\n- Besides, it scales well.\n- In addition, it runs on two cores.",
+    "blocks_summary": {
+     "n_blocks": 3,
+     "block_types": {
+      "h2": 1,
+      "para": 1,
+      "ul": 1
+     },
+     "item_counts": {
+      "h2": 1,
+      "para": 1,
+      "ul": 5
+     },
+     "sequence": [
+      "h2",
+      "para",
+      "ul"
+     ]
+    },
+    "validation": {
+     "ok": true,
+     "raw_word_count": 35,
+     "view_content_word_count": 35,
+     "consumed_cue_word_count": 0,
+     "added_words": 0,
+     "errors": []
+    },
+    "markdown_stripped_words": [
+     "Let's",
+     "talk",
+     "about",
+     "pricing.",
+     "The",
+     "setup",
+     "cost",
+     "is",
+     "low.",
+     "Also,",
+     "support",
+     "is",
+     "included.",
+     "Plus,",
+     "training",
+     "is",
+     "available.",
+     "Another",
+     "thing",
+     "is",
+     "the",
+     "updates",
+     "are",
+     "free.",
+     "Besides,",
+     "it",
+     "scales",
+     "well.",
+     "In",
+     "addition,",
+     "it",
+     "runs",
+     "on",
+     "two",
+     "cores."
+    ],
+    "raw_words": [
+     "Let's",
+     "talk",
+     "about",
+     "pricing.",
+     "The",
+     "setup",
+     "cost",
+     "is",
+     "low.",
+     "Also,",
+     "support",
+     "is",
+     "included.",
+     "Plus,",
+     "training",
+     "is",
+     "available.",
+     "Another",
+     "thing",
+     "is",
+     "the",
+     "updates",
+     "are",
+     "free.",
+     "Besides,",
+     "it",
+     "scales",
+     "well.",
+     "In",
+     "addition,",
+     "it",
+     "runs",
+     "on",
+     "two",
+     "cores."
+    ]
+   },
+   "several_unmarked": {
+    "raw": "There are several things to consider. The setup cost is low. Support is included. Training takes one day. But this depends on your team.",
+    "markdown": "There are several things to consider.\n\n- The setup cost is low.\n- Support is included.\n- Training takes one day.\n\nBut this depends on your team.",
+    "blocks_summary": {
+     "n_blocks": 3,
+     "block_types": {
+      "para": 2,
+      "ul": 1
+     },
+     "item_counts": {
+      "para": 2,
+      "ul": 3
+     },
+     "sequence": [
+      "para",
+      "ul",
+      "para"
+     ]
+    },
+    "validation": {
+     "ok": true,
+     "raw_word_count": 24,
+     "view_content_word_count": 24,
+     "consumed_cue_word_count": 0,
+     "added_words": 0,
+     "errors": []
+    },
+    "markdown_stripped_words": [
+     "There",
+     "are",
+     "several",
+     "things",
+     "to",
+     "consider.",
+     "The",
+     "setup",
+     "cost",
+     "is",
+     "low.",
+     "Support",
+     "is",
+     "included.",
+     "Training",
+     "takes",
+     "one",
+     "day.",
+     "But",
+     "this",
+     "depends",
+     "on",
+     "your",
+     "team."
+    ],
+    "raw_words": [
+     "There",
+     "are",
+     "several",
+     "things",
+     "to",
+     "consider.",
+     "The",
+     "setup",
+     "cost",
+     "is",
+     "low.",
+     "Support",
+     "is",
+     "included.",
+     "Training",
+     "takes",
+     "one",
+     "day.",
+     "But",
+     "this",
+     "depends",
+     "on",
+     "your",
+     "team."
+    ]
+   },
+   "headings": {
+    "raw": "Title: Setting Up Frost ASR. Part one. Getting started. First, install the app. Second, open the settings. Next, choose your microphone. After that, test your audio. Finally, save the file.",
+    "markdown": "# Title: Setting Up Frost ASR.\n\n## Part one.\n\n## Getting started.\n\n1. install the app.\n2. open the settings.\n3. choose your microphone.\n4. test your audio.\n5. save the file.",
+    "blocks_summary": {
+     "n_blocks": 4,
+     "block_types": {
+      "h1": 1,
+      "h2": 2,
+      "ol": 1
+     },
+     "item_counts": {
+      "h1": 1,
+      "h2": 2,
+      "ol": 5
+     },
+     "sequence": [
+      "h1",
+      "h2",
+      "h2",
+      "ol"
+     ]
+    },
+    "validation": {
+     "ok": true,
+     "raw_word_count": 30,
+     "view_content_word_count": 24,
+     "consumed_cue_word_count": 6,
+     "added_words": 0,
+     "errors": []
+    },
+    "markdown_stripped_words": [
+     "Title:",
+     "Setting",
+     "Up",
+     "Frost",
+     "ASR.",
+     "Part",
+     "one.",
+     "Getting",
+     "started.",
+     "install",
+     "the",
+     "app.",
+     "open",
+     "the",
+     "settings.",
+     "choose",
+     "your",
+     "microphone.",
+     "test",
+     "your",
+     "audio.",
+     "save",
+     "the",
+     "file."
+    ],
+    "raw_words": [
+     "Title:",
+     "Setting",
+     "Up",
+     "Frost",
+     "ASR.",
+     "Part",
+     "one.",
+     "Getting",
+     "started.",
+     "First,",
+     "install",
+     "the",
+     "app.",
+     "Second,",
+     "open",
+     "the",
+     "settings.",
+     "Next,",
+     "choose",
+     "your",
+     "microphone.",
+     "After",
+     "that,",
+     "test",
+     "your",
+     "audio.",
+     "Finally,",
+     "save",
+     "the",
+     "file."
+    ]
+   },
+   "list_break": {
+    "raw": "First, open the app. Second, click settings. However, this is optional. Third, restart.",
+    "markdown": "1. open the app.\n2. click settings.\n\nHowever, this is optional. Third, restart.",
+    "blocks_summary": {
+     "n_blocks": 2,
+     "block_types": {
+      "ol": 1,
+      "para": 1
+     },
+     "item_counts": {
+      "ol": 2,
+      "para": 2
+     },
+     "sequence": [
+      "ol",
+      "para"
+     ]
+    },
+    "validation": {
+     "ok": true,
+     "raw_word_count": 13,
+     "view_content_word_count": 11,
+     "consumed_cue_word_count": 2,
+     "added_words": 0,
+     "errors": []
+    },
+    "markdown_stripped_words": [
+     "open",
+     "the",
+     "app.",
+     "click",
+     "settings.",
+     "However,",
+     "this",
+     "is",
+     "optional.",
+     "Third,",
+     "restart."
+    ],
+    "raw_words": [
+     "First,",
+     "open",
+     "the",
+     "app.",
+     "Second,",
+     "click",
+     "settings.",
+     "However,",
+     "this",
+     "is",
+     "optional.",
+     "Third,",
+     "restart."
+    ]
+   }
+  },
+  "real_timing_tv": {
+   "blocks": {
+    "n_blocks": 5,
+    "block_types": {
+     "para": 5
+    },
+    "item_counts": {
+     "para": 14
+    },
+    "sequence": [
+     "para",
+     "para",
+     "para",
+     "para",
+     "para"
+    ]
+   },
+   "validation": {
+    "ok": true,
+    "raw_word_count": 153,
+    "view_content_word_count": 153,
+    "consumed_cue_word_count": 0,
+    "added_words": 0
+   },
+   "markdown": "This one brand is finally fixing the biggest TV problem we all face.\n\nThis is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something.\n\nAnd this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset. And numbers aside, this literally does not lag at all.\n\nThe apps open crazy fast. Clicks register the moment you press the buttons. If you've ever used an Apple TV, this comes very close to that. You know what?\n\nDrop your biggest TV problems and I'll tell you if this fixes that.",
+   "block_sentence_indices": [
+    [
+     0
+    ],
+    [
+     1,
+     2,
+     3,
+     4
+    ],
+    [
+     5,
+     6,
+     7,
+     8
+    ],
+    [
+     9,
+     10,
+     11,
+     12
+    ],
+    [
+     13
+    ]
+   ],
+   "srt": "1\n00:00:00,080 --> 00:00:04,880\nThis one brand is finally fixing the biggest TV problem we all face.\n\n2\n00:00:06,480 --> 00:00:08,000\nThis is called the Lumio Vision 9.\n\n3\n00:00:08,080 --> 00:00:11,760\nIt's a 65 inch mini LED TV with 50 watt loudspeakers.\n\n4\n00:00:11,920 --> 00:00:13,040\nBut that's not the crazy part.\n\n5\n00:00:13,280 --> 00:00:18,800\nI'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something.\n\n6\n00:00:19,120 --> 00:00:22,400\nAnd this happens with not just affordable TVs, but even the expensive ones.\n\n7\n00:00:22,560 --> 00:00:24,480\nBut this is supposed to fix just that.\n\n8\n00:00:24,640 --> 00:00:30,720\nSo this has got 3GB RAM, a fast 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset.\n\n9\n00:00:30,800 --> 00:00:33,120\nAnd numbers aside, this literally does not lag at all.\n\n10\n00:00:33,280 --> 00:00:34,640\nThe apps open crazy fast.\n\n11\n00:00:34,800 --> 00:00:36,960\nClicks register the moment you press the buttons.\n\n12\n00:00:37,200 --> 00:00:39,760\nIf you've ever used an Apple TV, this comes very close to that.\n\n13\n00:00:39,840 --> 00:00:40,240\nYou know what?\n\n14\n00:00:40,320 --> 00:00:43,360\nDrop your biggest TV problems and I'll tell you if this fixes that.\n",
+   "vtt": "WEBVTT\n\n1\n00:00:00.080 --> 00:00:04.880\nThis one brand is finally fixing the biggest TV problem we all face.\n\n2\n00:00:06.480 --> 00:00:08.000\nThis is called the Lumio Vision 9.\n\n3\n00:00:08.080 --> 00:00:11.760\nIt's a 65 inch mini LED TV with 50 watt loudspeakers.\n\n4\n00:00:11.920 --> 00:00:13.040\nBut that's not the crazy part.\n\n5\n00:00:13.280 --> 00:00:18.800\nI'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something.\n\n6\n00:00:19.120 --> 00:00:22.400\nAnd this happens with not just affordable TVs, but even the expensive ones.\n\n7\n00:00:22.560 --> 00:00:24.480\nBut this is supposed to fix just that.\n\n8\n00:00:24.640 --> 00:00:30.720\nSo this has got 3GB RAM, a fast 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset.\n\n9\n00:00:30.800 --> 00:00:33.120\nAnd numbers aside, this literally does not lag at all.\n\n10\n00:00:33.280 --> 00:00:34.640\nThe apps open crazy fast.\n\n11\n00:00:34.800 --> 00:00:36.960\nClicks register the moment you press the buttons.\n\n12\n00:00:37.200 --> 00:00:39.760\nIf you've ever used an Apple TV, this comes very close to that.\n\n13\n00:00:39.840 --> 00:00:40.240\nYou know what?\n\n14\n00:00:40.320 --> 00:00:43.360\nDrop your biggest TV problems and I'll tell you if this fixes that.\n"
+  },
+  "libri90_timing": {
+   "valid": 90,
+   "block_types": {
+    "para": 90
+   },
+   "multi_block_utts": [],
+   "exact_word_utts": 90,
+   "consumed_cue_words": 0
+  },
+  "hash_check": {
+   "texts_checked": 247,
+   "raw_hash_unchanged": 247,
+   "markdown_export_does_not_mutate_blocks": 157,
+   "raw_words_unchanged_count": 157,
+   "with_markers_restored_exact": 247,
+   "errors": []
+  },
+  "tests": {
+   "tests": 76,
+   "failures": []
+  }
+ },
+ "streaming_eval": {
+  "real_and_synthetic": {
+   "tv": {
+    "chunks": 34,
+    "tokens_fed": 310,
+    "total_tokens": 310,
+    "stable_updates": 12,
+    "stable_changes": 0,
+    "tail_nonempty_chunks": 30,
+    "final_blocks": [
+     "para",
+     "para",
+     "para",
+     "para",
+     "para"
+    ],
+    "tail_cleared": true,
+    "final_equals_static": true,
+    "raw_roundtrip": true,
+    "validation_ok": true
+   },
+   "libri90": {
+    "utts": 90,
+    "final_equals_static": 90,
+    "raw_roundtrip": 90,
+    "validation_ok": 90,
+    "stable_changes": 0,
+    "chunks": 536,
+    "stable_updates": 88,
+    "tail_nonempty_chunks": 436
+   },
+   "synthetic": {
+    "enum_first": {
+     "words_fed": 24,
+     "stable_updates": 4,
+     "stable_changes": 0,
+     "tail_nonempty_feeds": 20,
+     "final_equals_static": true,
+     "raw_roundtrip": true,
+     "tail_cleared": true,
+     "block_seq": [
+      "h2",
+      "ol"
+     ]
+    },
+    "number_one": {
+     "words_fed": 17,
+     "stable_updates": 2,
+     "stable_changes": 0,
+     "tail_nonempty_feeds": 15,
+     "final_equals_static": true,
+     "raw_roundtrip": true,
+     "tail_cleared": true,
+     "block_seq": [
+      "para",
+      "ol"
+     ]
+    },
+    "bare_one_after_leadin": {
+     "words_fed": 15,
+     "stable_updates": 3,
+     "stable_changes": 0,
+     "tail_nonempty_feeds": 12,
+     "final_equals_static": true,
+     "raw_roundtrip": true,
+     "tail_cleared": true,
+     "block_seq": [
+      "para",
+      "ol"
+     ]
+    },
+    "bullets_also": {
+     "words_fed": 35,
+     "stable_updates": 7,
+     "stable_changes": 0,
+     "tail_nonempty_feeds": 28,
+     "final_equals_static": true,
+     "raw_roundtrip": true,
+     "tail_cleared": true,
+     "block_seq": [
+      "h2",
+      "para",
+      "ul"
+     ]
+    },
+    "several_unmarked": {
+     "words_fed": 24,
+     "stable_updates": 4,
+     "stable_changes": 0,
+     "tail_nonempty_feeds": 20,
+     "final_equals_static": true,
+     "raw_roundtrip": true,
+     "tail_cleared": true,
+     "block_seq": [
+      "para",
+      "ul",
+      "para"
+     ]
+    },
+    "headings": {
+     "words_fed": 30,
+     "stable_updates": 6,
+     "stable_changes": 0,
+     "tail_nonempty_feeds": 24,
+     "final_equals_static": true,
+     "raw_roundtrip": true,
+     "tail_cleared": true,
+     "block_seq": [
+      "h1",
+      "h2",
+      "h2",
+      "ol"
+     ]
+    },
+    "list_break": {
+     "words_fed": 13,
+     "stable_updates": 3,
+     "stable_changes": 0,
+     "tail_nonempty_feeds": 10,
+     "final_equals_static": true,
+     "raw_roundtrip": true,
+     "tail_cleared": true,
+     "block_seq": [
+      "ol",
+      "para"
+     ]
+    }
+   }
+  },
+  "stress": {
+   "seeds": 300,
+   "failures": 0,
+   "examples": []
+  }
+ },
+ "cost": {
+  "python": {
+   "clock": "perf_counter_ns wall-clock batch/mean (us per call); shared CPU caveat",
+   "python": "3.11.4",
+   "static_full": {
+    "testing_video_158w": {
+     "words_mean": 158.0,
+     "measurements": 20,
+     "inner": 30,
+     "mean_us": 484.55,
+     "p50_us": 481.97,
+     "p95_us": 572.04,
+     "p99_us": 586.74,
+     "min_us": 389.88,
+     "max_us": 590.42
+    },
+    "mic_laptop_154w": {
+     "words_mean": 154.0,
+     "measurements": 20,
+     "inner": 30,
+     "mean_us": 745.93,
+     "p50_us": 753.72,
+     "p95_us": 799.26,
+     "p99_us": 895.53,
+     "min_us": 675.26,
+     "max_us": 919.6
+    },
+    "probe_65_utts": {
+     "words_mean": 31.7,
+     "measurements": 260,
+     "inner": 8,
+     "mean_us": 77.05,
+     "p50_us": 60.37,
+     "p95_us": 181.04,
+     "p99_us": 377.3,
+     "min_us": 15.86,
+     "max_us": 494.66
+    },
+    "sweep_U24_90_utts": {
+     "words_mean": 19.1,
+     "measurements": 360,
+     "inner": 8,
+     "mean_us": 51.1,
+     "p50_us": 40.04,
+     "p95_us": 103.65,
+     "p99_us": 306.54,
+     "min_us": 16.57,
+     "max_us": 445.11
+    },
+    "all_157_utts": {
+     "words_mean": 26.1,
+     "measurements": 471,
+     "inner": 4,
+     "mean_us": 64.87,
+     "p50_us": 44.48,
+     "p95_us": 121.65,
+     "p99_us": 558.95,
+     "min_us": 16.52,
+     "max_us": 1228.92
+    }
+   },
+   "exports_tv": {
+    "markdown": {
+     "mean_us": 3.45,
+     "p50_us": 2.85,
+     "p95_us": 6.77
+    },
+    "txt": {
+     "mean_us": 3.29,
+     "p50_us": 2.87,
+     "p95_us": 5.27
+    },
+    "srt": {
+     "mean_us": 52.91,
+     "p50_us": 44.24,
+     "p95_us": 77.18
+    },
+    "vtt": {
+     "mean_us": 53.19,
+     "p50_us": 46.11,
+     "p95_us": 73.33
+    },
+    "validate": {
+     "mean_us": 42.59,
+     "p50_us": 42.08,
+     "p95_us": 55.71
+    }
+   },
+   "token_static": {
+    "tv_trace_310tok_153w": {
+     "mean_us": 820.47,
+     "p50_us": 819.13,
+     "p95_us": 879.92
+    },
+    "libri90_each_from_tokens": {
+     "mean_us": 96.56,
+     "p50_us": 73.57,
+     "p95_us": 254.78
+    },
+    "synthetic_enum_first_from_text": {
+     "mean_us": 118.4,
+     "p50_us": 118.72,
+     "p95_us": 129.02
+    },
+    "synthetic_headings_timed": {
+     "mean_us": 260.31,
+     "p50_us": 239.2,
+     "p95_us": 334.74
+    }
+   },
+   "streaming": {
+    "tv_chunks_plus_finalize": {
+     "calls": 350,
+     "mean_us": 473.61,
+     "p50_us": 388.35,
+     "p95_us": 1035.55,
+     "p99_us": 2901.71,
+     "min_us": 34.7,
+     "max_us": 3288.3
+    },
+    "libri90_all_chunks_plus_finalize": {
+     "calls": 3130,
+     "mean_us": 90.87,
+     "p50_us": 65.3,
+     "p95_us": 185.71,
+     "p99_us": 400.6,
+     "min_us": 19.6,
+     "max_us": 2990.6
+    },
+    "synthetic_enum_first_word_by_word": {
+     "calls": 250,
+     "mean_us": 122.36,
+     "p50_us": 96.85,
+     "p95_us": 171.36,
+     "p99_us": 436.87,
+     "min_us": 18.1,
+     "max_us": 2860.8
+    },
+    "long_3200w_30w_chunks_total_ms": 2256.847,
+    "long_chunks": 106,
+    "long_words": 3160,
+    "long_final_blocks": 70,
+    "long_raw_ok": true
+   }
+  },
+  "js": {
+   "engine": "v23.7.0",
+   "clock": "process.hrtime.bigint wall batch mean (us/call)",
+   "static_full": {
+    "testing_video_158w": {
+     "words_mean": 158,
+     "measurements": 20,
+     "mean_us": 126.53,
+     "p50_us": 80.44,
+     "p95_us": 371.49,
+     "p99_us": 400.08
+    },
+    "mic_laptop_154w": {
+     "words_mean": 154,
+     "measurements": 20,
+     "mean_us": 117.11,
+     "p50_us": 93.22,
+     "p95_us": 194.96,
+     "p99_us": 244.7
+    },
+    "probe_65_utts": {
+     "words_mean": 31.7,
+     "measurements": 260,
+     "mean_us": 17.25,
+     "p50_us": 9.84,
+     "p95_us": 32.12,
+     "p99_us": 189.72
+    },
+    "sweep_U24_90_utts": {
+     "words_mean": 19.1,
+     "measurements": 360,
+     "mean_us": 10.74,
+     "p50_us": 6.18,
+     "p95_us": 26.7,
+     "p99_us": 46
+    }
+   },
+   "chunks": {
+    "20w": {
+     "n_chunks": 168,
+     "measurements": 672,
+     "mean_us": 13.91,
+     "p50_us": 8.43,
+     "p95_us": 34.43,
+     "p99_us": 115.77
+    },
+    "30w": {
+     "n_chunks": 85,
+     "measurements": 340,
+     "mean_us": 25.74,
+     "p50_us": 8.33,
+     "p95_us": 75.97,
+     "p99_us": 237.47
+    },
+    "40w": {
+     "n_chunks": 44,
+     "measurements": 176,
+     "mean_us": 13.54,
+     "p50_us": 8.88,
+     "p95_us": 32.55,
+     "p99_us": 69.64
+    }
+   },
+   "long_3160w": {
+    "words": 3160,
+    "buildStructure": {
+     "measurements": 12,
+     "mean_us": 1199.09,
+     "p50_us": 813.33,
+     "p95_us": 2469.55,
+     "p99_us": 3073.03
+    }
+   },
+   "markdown_ops": {
+    "measurements": 10,
+    "mean_us": 2.6,
+    "p50_us": 1.77,
+    "p95_us": 6.86,
+    "p99_us": 9.84
+   },
+   "caveat": "JS mirror covers sentence split (abbrev), ordered lists, bullets, lead-ins, topic/explicit headings, paragraph sentence budget, markdown + word validation; timing-based short-title heuristic is omitted; latency estimate only."
+  },
+  "verdict": "Python static structural build p50 40-60 µs per typical utterance, 482 µs TV 158w, 754 µs mic 154w; streaming append p50 388 µs per TV chunk (34 chunks) / 65 µs per libri90 chunk (536 chunks); exports ~3 µs markdown, ~45 µs SRT/VTT. JS mirror p50 80-93 µs full, 8-9 µs per 20-40w chunk, 812 µs 3,160w. Zero encoder/TDT/model work. Long-session prototype streaming O(n^2) recompute: 2.26 s CPU for 3,200 words / 107 chunks (≈21 ms avg/chunk, 0.16% of 21 min audio on one core) — acceptable but cache active tail for production."
+ },
+ "llm_addon_contract": {
+  "goal": "Optional async LLM structural pass with zero ASR latency and guaranteed verbatim word preservation.",
+  "when_to_run": [
+   "After STOP/FINAL (export-time enrichment; safest on 2-core laptop)",
+   "or background/debounced after >=1 completed stable sentence / paragraph, only when encoder queue is idle (no audio backlog; encoder duty ~20% on 2 cores) and not while finalizing",
+   "never on encoder/TDT path; no synchronous await in audio feed, commit emission, or SSE critical path"
+  ],
+  "inputs": {
+   "raw_text": "committed raw text (immutable)",
+   "raw_words": "word index list",
+   "rule_blocks": "rule-based blocks (fallback + hints)",
+   "timings": "optional sentence start/end + pause gaps",
+   "max_tokens/cost budget": "cap input to trailing window or full text on STOP"
+  },
+  "output_schema": {
+   "blocks": "[{type:'h1'|'h2'|'para'|'ol'|'ul', items:[{text: 'exact raw span words only', raw_text, word_start, word_end, marker?, raw_marker?, cue_words?}]}]",
+   "markers_only_option": "LLM may instead return [{type, sentence_start, sentence_end, marker?}] annotations over rule sentences; server materializes blocks using raw spans; annotations cannot alter words"
+  },
+  "validation_gate": [
+   "Every block type in allowed set; non-empty items.",
+   "Word spans are contiguous and cover raw words 0..N-1 exactly once in order (no gaps, overlaps, missing/extra/reordered words).",
+   "For para/h1/h2/ul items: item.text.split() == raw_words[word_start:word_end] exactly (case/punctuation/digits preserved; no rewriting/ITN).",
+   "For ol items: raw_marker == raw words at cue span and item.text.split() == raw words after consumed cue (cue_words) exactly; markers sequential 1..n per block.",
+   "Restoring raw cue words at ordered items reproduces raw words exactly; plain content words == raw words minus consumed cues.",
+   "Any failure / timeout / malformed JSON / unsupported block type -> reject and keep rule blocks; log reason."
+  ],
+  "acceptance_behaviour": "Render rule blocks immediately; replace atomically with accepted LLM blocks; never stream partial unvalidated LLM text into stable region; cache by sha256(raw)+config; cancel on new audio/session reset; 1 in-flight call max.",
+  "prototype_gate": "accept_llm_structure(raw, llm_output, fallback_blocks) implemented in frost_structure.py; unit-tested accept valid, reject added word, reject invalid block type -> fallback.",
+  "laptop_budget": "Run only offline/export by default on 2 cores; if background, debounce >=1-2s idle, cap prompt to last ~1-2k words or completed paragraphs, max 1 concurrent, hard timeout, no model load on encoder thread. Rule view alone costs <1ms so UI never waits for LLM."
+ },
+ "integration_contract": {
+  "stateful_module": {
+   "stateful_encoder.py": "Keep encoder/TDT/token stream untouched. Add optional per-session StreamingStructuredView; feed via append_tokens(new_tokens) from StepResult.tokens (piece/t_s/frame already present) or append_text(delta) for VAD engine; StepResult optional fields structured_blocks, structured_markdown, structured_tail_raw, structured_version; reset() resets view; on finish() fallback replacement (replaced_provisional=True / fallback_whole), rebuild view from fallback raw and finalize.",
+   "vad_engine / live_local_server / live_local_worker": "EnglishVadSegmentSession TokenEvent already carries text delta + start_time_s/end_time_s; forward start/end timestamps (and maybe commit seq) and feed append_text(delta) (or word timings if available); protocol lines stay backward compatible; formatted/structured fields optional.",
+   "web_ui/server.py": "Per-session StreamingStructuredView; SSE commit events keep raw text unchanged and add structured blocks/markdown/tail/version (or formatted fields); final adds blocks/markdown/txt; optional export endpoints.",
+   "web_ui/index.html": "Render markdown blocks (h1/h2/p/ol/ul) for stable prefix + raw tail block; toggle Raw | Structured; export buttons txt/md/srt/vtt/json; aria-live only stable; tail dim/replaceable.",
+   "scripts/mic_client.py / run_demo.py": "Add --structure/--markdown to print structured final/commits; raw logs unchanged; optional --export-md/--export-json."
+  },
+  "timing_contract": "TokenEvent in stateful_encoder has piece + frame + t_s=(frame+1)*0.08s -> group pieces into words by leading ▁ (group_token_words); word start_s=first token t_s, end_s=last token t_s; sentence start/end from first/last word; pause gap = next sentence first token t_s - previous sentence last token t_s. VAD TokenEvent has start_time_s/end_time_s per commit chunk; use chunk bounds as sentence/item timings (or skip pause hashing if not token-level). Missing timings => sentence/word budget paragraphs only, no pause split, no auto short-title headings.",
+  "sse_example": {
+   "commit": {
+    "type": "commit",
+    "text": "<raw delta unchanged>",
+    "structured": {
+     "blocks": "[...stable blocks...]",
+     "tail_raw": "<raw uncommitted/held-back text>",
+     "version": 12
+    },
+    "structured_markdown": "... "
+   },
+   "final": {
+    "type": "final",
+    "text": "<raw final>",
+    "structured": {
+     "blocks": "[...]",
+     "markdown": "...",
+     "tail_raw": ""
+    },
+    "exports": {
+     "txt": "...",
+     "srt": "...",
+     "vtt": "..."
+    }
+   }
+  },
+  "exports": {
+   "markdown": "blocks_to_markdown",
+   "txt": "blocks_to_txt",
+   "json": "blocks (list)",
+   "srt_vtt": "blocks_to_srt / blocks_to_vtt using item start_s/end_s; TV trace example: 14 cues, first 00:00:00,080 --> 00:00:04,880"
+  }
+ },
+ "risks": [
+  {
+   "id": "SR1",
+   "area": "cue sparsity in existing transcripts",
+   "evidence": "0 true enumerations / bullets / headings in 157 real transcripts; only 1 strong generic false positive (“Then, she suddenly remarked,”) and 3 bare-number false positives",
+   "mitigation": "Rules are conservative; real data stays paragraphs; synthetic spoken-style fixtures verify lists/headings; LLM optional for semantic structure."
+  },
+  {
+   "id": "SR2",
+   "area": "ordered list confirmation lookahead",
+   "evidence": "“First, …” alone is not formatted as a list until a valid second item arrives; holding first item in raw tail is required to avoid block rewrites",
+   "mitigation": "Dynamic pending frontier holds only unconfirmed candidates; verified stable_changes=0 on 90 libri utts/536 chunks, TV 34 chunks and 300 random stress seeds."
+  },
+  {
+   "id": "SR3",
+   "area": "short standalone sentence as heading",
+   "evidence": "94/268 real sentences are <=8 words (TV 5/14, mic 23/28, probe 26/107, sweep 40/114); naive heading would over-format.",
+   "mitigation": "Auto short-title heading disabled without pause timing; requires pause >= threshold + structural support (next list/bullet/lead-in) + non-clause filter (no finite verb/pronoun/question). TV “The lag.” stays paragraph; 0 auto headings on real data."
+  },
+  {
+   "id": "SR4",
+   "area": "generic transition words",
+   "evidence": "“Then, she suddenly remarked,” matched strong generic cue; “Then he kissed…”, “After that story came out…” weak matches; TV “is finally fixing” and mic “I also have to use this” are mid-sentence false positives",
+   "mitigation": "next/then/after that/finally only continue an already-confirmed ordered list or start after value==1; mid-sentence never parsed; bullet cues anchored at sentence start with delimiter."
+  },
+  {
+   "id": "SR5",
+   "area": "bare one/two/three",
+   "evidence": "“One drop…”, “One afternoon…”, “Five hundred men…” sentence starts in probe; no lead-in",
+   "mitigation": "Bare numbers only convert when previous sentence is counted lead-in and first cursor is one; otherwise paragraph; real data 0 conversions."
+  },
+  {
+   "id": "SR6",
+   "area": "marker replacement vs exact raw word identity",
+   "evidence": "“First,” → “1.” removes cue word from content view; “number one,” removes two words",
+   "mitigation": "Validation accounts for consumed cues: spans cover raw words exactly once in order; raw_marker stored; restored sequence equals raw exactly; plain content words equal raw minus consumed cue words. Text with no lists: stripped markdown words == raw words exactly."
+  },
+  {
+   "id": "SR7",
+   "area": "bullets keep cue words",
+   "evidence": "“- Also, support is included.” retains “Also,” (no word loss); may read slightly redundant",
+   "mitigation": "Deliberate for strict word preservation; optional future toggle could consume bullet cue with same cue-mapping validation."
+  },
+  {
+   "id": "SR8",
+   "area": "heading punctuation/case",
+   "evidence": "Heading item text keeps raw terminal period / “Title:” label (e.g. “# Title: Setting Up Frost ASR.”); list item content keeps raw lower-case after comma (“1. preheat the oven.”)",
+   "mitigation": "No case/punctuation rewriting in structural pass; optional existing safe formatting view can layer on top, or LLM marker-only pass after validation; avoids breaking exact word sequence."
+  },
+  {
+   "id": "SR9",
+   "area": "pause gap timing semantics",
+   "evidence": "token t_s is emission frame end (80ms grid), not exact word boundary; TV boundary gaps mostly 0.08–0.32s with one 1.6s; libri90 boundaries <=0.64s; intra-word gaps up to 0.96s",
+   "mitigation": "Break only at sentence boundaries (never mid-sentence); default pause threshold 0.8s + sentence/word budget; configurable 0.6–1.2s; fallback works without timings."
+  },
+  {
+   "id": "SR10",
+   "area": "streaming recompute cost on long sessions",
+   "evidence": "prototype recomputes all complete sentences per chunk: 3,200-word synthetic in 30-word chunks cost 2.26s CPU total (107 chunks, ~21ms avg) — O(n^2)",
+   "mitigation": "For typical sessions tiny (TV 34 chunks ~0.4ms/chunk; 21min ~2s CPU total = 0.16% one core); production can cache finalized sentences/word grouper or rebuild only active tail to make near-linear; not on encoder path."
+  },
+  {
+   "id": "SR11",
+   "area": "LLM structural pass could rewrite text",
+   "evidence": "LLM outputs may normalize words/numbers/punctuation or hallucinate items",
+   "mitigation": "Output markers/annotations only over raw word spans; deterministic validator restores raw words and rejects any missing/added/reordered/altered word, bad span/marker, or invalid type; fallback rule blocks; run async after Stop/idle only."
+  },
+  {
+   "id": "SR12",
+   "area": "VAD commit timing gaps",
+   "evidence": "EnglishVadSegmentSession TokenEvent has chunk start/end but no per-token t_s; live_local_server currently drops timestamps",
+   "mitigation": "Forward start/end in protocol; feed append_text(delta) with optional sentence timings; without timings structural view uses sentence/word budget and no short-title headings; stateful encoder path has token t_s."
+  }
+ ],
+ "effort_estimate": {
+  "core_structure_layer": {
+   "tasks": [
+    "promote structure_core.py + frost_structure.py to frost/view/structure.py",
+    "port 76 assertions + stress/streaming tests",
+    "validator + markdown/txt/srt/vtt exports"
+   ],
+   "engineer_days": "0.5-1.0"
+  },
+  "protocol_ui_integration": {
+   "tasks": [
+    "SSE fields + UI structured renderer/toggle/export buttons",
+    "live_local_server/worker timing metadata forwarding",
+    "mic_client/run_demo flags"
+   ],
+   "engineer_days": "1.0-1.5"
+  },
+  "stateful_module_optional": {
+   "tasks": [
+    "StreamingStructuredView wiring in StatefulParakeetSession, StepResult fields, fallback rebuild"
+   ],
+   "engineer_days": "0.5-1.0"
+  },
+  "llm_addon_optional": {
+   "tasks": [
+    "async queue after Stop/idle, marker-only prompt/schema, validation gate integration, cache/timeout/cancel, UI swap-on-validate"
+   ],
+   "engineer_days": "1.0-2.0"
+  },
+  "qa": {
+   "tasks": [
+    "no-flicker UI check, raw word-preservation regression, export checks, 2-core soak"
+   ],
+   "engineer_days": "0.5"
+  },
+  "total_rules_only": "2.0-3.5 engineer-days",
+  "total_with_llm_addon": "3.5-6.0 engineer-days"
+ },
+ "artifacts": [
+  "REPORT_STRUCTURE.md",
+  "bench_structure.err.txt",
+  "bench_structure.out.txt",
+  "bench_structure.py",
+  "bench_structure_js.err.txt",
+  "bench_structure_js.json",
+  "bench_structure_js.out.txt",
+  "bench_structure_python.json",
+  "build_structure_report.err.txt",
+  "build_structure_report.out.txt",
+  "build_structure_report.py",
+  "debug_headings.py",
+  "debug_stream_change.py",
+  "evaluate_structure.py",
+  "frost_structure.py",
+  "stress_structure.err.txt",
+  "stress_structure.out.txt",
+  "stress_structure_streaming.py",
+  "structure_core.py",
+  "structure_cue.err.txt",
+  "structure_cue.out.txt",
+  "structure_cue_audit.json",
+  "structure_cue_audit.py",
+  "structure_eval.err.txt",
+  "structure_eval.json",
+  "structure_eval.out.txt",
+  "structure_gap.err.txt",
+  "structure_gap.out.txt",
+  "structure_gap_analysis.json",
+  "structure_gap_analysis.py",
+  "structure_hash_check.json",
+  "structure_hash_check.py",
+  "structure_report.json",
+  "structure_stress_results.json",
+  "structure_test_results.json",
+  "structure_timing.err.txt",
+  "structure_timing.out.txt",
+  "structure_timing_check.py",
+  "structure_view.js",
+  "structure_word_stats.err.txt",
+  "structure_word_stats.json",
+  "structure_word_stats.out.txt",
+  "structure_word_stats.py",
+  "test_structure_quick.err.txt",
+  "test_structure_quick.out.txt",
+  "test_structure_quick.py",
+  "test_structure_streaming.err.txt",
+  "test_structure_streaming.out.txt",
+  "test_structure_streaming.py",
+  "test_structure_suite.err.txt",
+  "test_structure_suite.out.txt",
+  "test_structure_suite.py"
+ ]
+}
