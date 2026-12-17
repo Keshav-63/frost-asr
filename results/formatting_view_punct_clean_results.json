@@ -1,0 +1,160 @@
+{
+  "testing_video": {
+    "input_words": 158,
+    "dt_s": 0.048,
+    "load_s": 0.37,
+    "apostrophes_in_input": 6,
+    "apostrophes_out": 6,
+    "spaced_apostrophe_artifacts_out": 0,
+    "raw_edits_vs_native": 28,
+    "norm_wer_vs_native": 0.0,
+    "letter_wer_vs_native": 0.0,
+    "periods": 11,
+    "commas": 9,
+    "q": 2,
+    "excl": 0,
+    "diff_ops": [
+      [
+        "problem we",
+        "problem. We"
+      ],
+      [
+        "face. The",
+        "face the"
+      ],
+      [
+        "inch",
+        "Inch"
+      ],
+      [
+        "watt loudspeakers.",
+        "Watt Loudspeakers."
+      ],
+      [
+        "agree most",
+        "agree. Most"
+      ],
+      [
+        "TVs",
+        "tvs"
+      ],
+      [
+        "UIs and",
+        "uis, And"
+      ],
+      [
+        "TVs,",
+        "tvs,"
+      ],
+      [
+        "ones. But",
+        "ones, but"
+      ],
+      [
+        "64GB",
+        "64GB,"
+      ],
+      [
+        "Media Tech",
+        "media tech,"
+      ],
+      [
+        "chipset. And",
+        "chipset and"
+      ],
+      [
+        "open crazy fast,",
+        "open, Crazy Fast"
+      ],
+      [
+        "an",
+        "An"
+      ],
+      [
+        "this",
+        "This"
+      ],
+      [
+        "problems and",
+        "problems? And"
+      ],
+      [
+        "that.",
+        "that"
+      ]
+    ],
+    "input": "this one brand is finally fixing the biggest tv problem we all face the lag this is called the lumio vision 9 it's a 65 inch mini led tv with 50 watt loudspeakers but that's not the crazy part i'm sure you'll agree most of the tvs have sluggish uis and it just takes forever to open an app or even search for something and this happens with not just affordable tvs but even the expensive ones but this is supposed to fix just that so this has got 3gb ram a fast 64gb ddr4 storage and a fast media tech pentonic 700 chipset and numbers aside this literally does not lag at all the apps open crazy fast clicks register to the moment you press the buttons so if you've ever used an apple tv this comes very close to that you know what drop your biggest tv problems and i'll tell you if this fixes that",
+    "output": "This one brand is finally fixing the biggest TV problem. We all face the lag. This is called the Lumio Vision 9. It's a 65 Inch mini LED TV with 50 Watt Loudspeakers. But that's not the crazy part. I'm sure you'll agree. Most of the tvs have sluggish uis, And it just takes forever to open an app or even search for something. And this happens with not just affordable tvs, but even the expensive ones, but this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB, DDR4 storage and a fast media tech, Pentonic 700 chipset and numbers aside, this literally does not lag at all. The apps open, Crazy Fast clicks register to the moment you press the buttons. So if you've ever used An Apple TV, This comes very close to that. You know what? Drop your biggest TV problems? And I'll tell you if this fixes that"
+  },
+  "mic_laptop": {
+    "input_words": 154,
+    "dt_s": 0.0334,
+    "load_s": 0.37,
+    "apostrophes_in_input": 8,
+    "apostrophes_out": 8,
+    "spaced_apostrophe_artifacts_out": 0,
+    "raw_edits_vs_native": 31,
+    "norm_wer_vs_native": 0.0,
+    "letter_wer_vs_native": 0.0,
+    "periods": 19,
+    "commas": 14,
+    "q": 3,
+    "excl": 0,
+    "diff_ops": [
+      [
+        "look. Can",
+        "look, can"
+      ],
+      [
+        "stupid note",
+        "stupid. Note"
+      ],
+      [
+        "this, keep",
+        ""
+      ],
+      [
+        "Happy.",
+        "Keep this happy."
+      ],
+      [
+        "that. Still,",
+        "that still,"
+      ],
+      [
+        "bad it is. Fucking bad it",
+        "bad. It is fucking bad. It"
+      ],
+      [
+        "mean",
+        "mean,"
+      ],
+      [
+        "it. And",
+        "it and"
+      ],
+      [
+        "Hello. Hello.",
+        ""
+      ],
+      [
+        "hello. From here, can",
+        "Hello, Hello, Hello from here. Can"
+      ],
+      [
+        "Listen. Listen me. From",
+        "Listen, listen, me from"
+      ],
+      [
+        "You",
+        "you"
+      ],
+      [
+        "trash.",
+        "trash"
+      ]
+    ],
+    "input": "can you listen to me hello look can you listen me i am testing this audio i am testing this audio about stupid note that i have to make some stt models two streams some perfect speech to text let's take this keep this happy i also have to use this i have to give my hma promises regarding that still i am not getting convinced how this is looking i'm fucking bad it is fucking bad it is it's very bad at streaming all this no i mean it's not good at streaming but i want something best out of it and you are continuously updating the whole text instead of updating just words it's not looking nice hello hello hello hello from here can you listen me listen listen me from here you have to listen me it's very fucking wrong just very wrong accuracy it's very very wrong it's fucking trash",
+    "output": "Can you listen to me? Hello, look, can you listen me? I am testing this audio. I am testing this audio about stupid. Note that I have to make some STT models, two streams, some perfect speech to text. Let's take this. Keep this happy. I also have to use this. I have to give my HMA promises regarding that still, I am not getting convinced how this is looking. I'm fucking bad. It is fucking bad. It is. It's very bad at streaming all this. No, I mean, it's not good at streaming, but I want something best out of it and you are continuously updating the whole text instead of updating just words. It's not looking nice. Hello, Hello, Hello, Hello from here. Can you listen me? Listen, listen, me from here. you have to listen me. It's very fucking wrong. Just very wrong accuracy. It's very, very wrong. It's fucking trash"
+  }
+}

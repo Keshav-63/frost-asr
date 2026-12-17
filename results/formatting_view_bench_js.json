@@ -1,0 +1,117 @@
+{
+ "engine": "v23.7.0",
+ "clock": "process.hrtime.bigint wall-clock batch mean (us/call)",
+ "full_transcripts": {
+  "testing_video": {
+   "words_mean": 158,
+   "formatText": {
+    "measurements": 40,
+    "mean_us": 167.19,
+    "p50_us": 118.55,
+    "p95_us": 367.16,
+    "p99_us": 465.19
+   },
+   "formatParagraphs": {
+    "measurements": 40,
+    "mean_us": 151.11,
+    "p50_us": 129.38,
+    "p95_us": 231.54,
+    "p99_us": 280.88
+   }
+  },
+  "mic_laptop": {
+   "words_mean": 154,
+   "formatText": {
+    "measurements": 40,
+    "mean_us": 158.85,
+    "p50_us": 132.18,
+    "p95_us": 264.67,
+    "p99_us": 305.87
+   },
+   "formatParagraphs": {
+    "measurements": 40,
+    "mean_us": 171.55,
+    "p50_us": 146.66,
+    "p95_us": 299.99,
+    "p99_us": 307.97
+   }
+  },
+  "probe_65_utts": {
+   "words_mean": 31.7,
+   "formatText": {
+    "measurements": 390,
+    "mean_us": 31.39,
+    "p50_us": 26.13,
+    "p95_us": 76.33,
+    "p99_us": 142.51
+   },
+   "formatParagraphs": {
+    "measurements": 390,
+    "mean_us": 27.98,
+    "p50_us": 25.19,
+    "p95_us": 61.9,
+    "p99_us": 115.1
+   }
+  },
+  "sweep_U24_90_utts": {
+   "words_mean": 19.1,
+   "formatText": {
+    "measurements": 540,
+    "mean_us": 15.72,
+    "p50_us": 12.08,
+    "p95_us": 36.09,
+    "p99_us": 80.42
+   },
+   "formatParagraphs": {
+    "measurements": 540,
+    "mean_us": 17.66,
+    "p50_us": 13.39,
+    "p95_us": 43.01,
+    "p99_us": 88.33
+   }
+  }
+ },
+ "chunks": {
+  "20w": {
+   "n_chunks": 171,
+   "formatText": {
+    "measurements": 684,
+    "mean_us": 17.21,
+    "p50_us": 15,
+    "p95_us": 30.84,
+    "p99_us": 52.74
+   }
+  },
+  "30w": {
+   "n_chunks": 87,
+   "formatText": {
+    "measurements": 348,
+    "mean_us": 23.33,
+    "p50_us": 20.22,
+    "p95_us": 45.11,
+    "p99_us": 75.46
+   }
+  },
+  "40w": {
+   "n_chunks": 44,
+   "formatText": {
+    "measurements": 176,
+    "mean_us": 33.6,
+    "p50_us": 27.85,
+    "p95_us": 61.78,
+    "p99_us": 118.93
+   }
+  }
+ },
+ "long_3160w": {
+  "words": 3160,
+  "formatText": {
+   "measurements": 12,
+   "mean_us": 2486,
+   "p50_us": 2211.6,
+   "p95_us": 3355.66,
+   "p99_us": 3524.09
+  }
+ },
+ "sentences_tv": 14
+}

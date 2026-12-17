@@ -1,0 +1,2962 @@
+{
+ "meta": {
+  "title": "Proper formatting of Parakeet-TDT-0.6B-v2 STT output — native audit, derived formatting view, zero-latency measurement",
+  "date": "2026-12-17",
+  "repo": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr",
+  "temp_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\formatting_view",
+  "repo_edits": false,
+  "model_loads": "No encoder/TDT load (0.6B model untouched). Only 7.5 MB sherpa OnlinePunctuation was loaded for one clean test; offline CT-Transformer was not re-run (dir removed).",
+  "sources": [
+   "results/parakeet06b_v2_local.json",
+   "results/stateful_harden_probe_long.json",
+   "results/combined_stream_eval_sweep_q16.json (U24 60+30)",
+   "models-native/parakeet06b-v2/tokens.txt",
+   "frost/view/itn.py",
+   "frost/stream/stateful_encoder.py",
+   "frost/vad_engine.py",
+   "frost/types.py",
+   "web_ui/server.py",
+   "web_ui/index.html",
+   "experiments/live_local_server.py",
+   "experiments/live_local_worker.py",
+   "scripts/mic_client.py",
+   "scripts/run_demo.py",
+   "docs/SWARM_RESULTS.md §13",
+   "docs/FROST_V2_SPEC.md §4.7",
+   "temp punct-online outputs (Dec-14)"
+  ]
+ },
+ "executive_summary": {
+  "native_punctuation_verdict": "Parakeet-TDT-0.6B-v2 emits strong native punctuation, casing and spacing for English. On testing_video + mic_laptop (312 words, 42 sentences): 100% terminal punctuation, 0 lowercase sentence starts, 0 spacing defects, 0 missing apostrophes. Across 157 transcripts (4090 words, 268 sentences) native spacing is clean (0 double spaces / space-before-punct / missing-after-punct). Sentence-initial lowercase is 9/268 = 3.36%, of which 4 are conventional lowercase dialogue tags after ? and 5 are utterance-initial continuations/cuts; 1 real casing quirk (lowercase month “march”).",
+  "detok_verdict": "tokens.txt confirms punctuation tokens never carry the ▁ word-boundary marker; apostrophe is one token (id 844) and contractions join without spaces. Existing detok “”.join(pieces).replace(▁,” “).strip()” is correct and produces no spacing errors on 4090 words. Optional defensive helper only strips <unk>/<blk> and collapses repeated spaces; no formatting-specific detok rewrite is required.",
+  "itn_verdict": "Native Parakeet already uses digits for concrete tech quantities (65, 50, 3GB, 64GB, 700, 9) and keeps literary/small numbers spelled (two, three, ten, twenty, etc.); native glued units (3GB/64GB) and spaced units (65 inch, 50 watt) coexist. Extend frost/view/itn.py with bug fixes + conservative grammar (units/percent/currency/date/time/decimal/hyphenated/compound cardinals, ordinal compounds, adjacent-number and archaic-and guards). Existing tested convention is 65-inch, 50-watt, 3-GB, 120-kg; keep it, with native 3GB passed through by default and optional canonicalize_glued=True.",
+  "neural_punct_verdict": "Do NOT run a second punctuation model for English Parakeet. Clean OnlinePunctuation retest with apostrophes preserved fixed the old “It S.” artifact (6/6 and 8/8 apostrophes kept, 0 spaced artifacts) but still edits 28/158 TV words and 31/154 mic words vs native: it capitalizes Inch/Watt/Loudspeakers, lowercases TVs/UIs, inserts/removes commas, flips the final question mark, drops the final period. Earlier stripped-input test had 39/51 raw edits; offline CT-Transformer 75.5 MB had 50 edits + CJK 。 artifact. Native wins.",
+  "architecture_verdict": "Add a pure derived view layer (raw committed text immutable; formatted view = surface + safe caps + ITN + segmentation/export) computed server-side and sent as optional fields alongside raw SSE events; toggle Raw/Formatted; format incrementally only up to confirmed sentence boundaries, keeping the tail raw or provisional. Zero encoder/TDT impact by construction. Backend Python p50 425 µs for 158 words, 55–109 µs per 20–40-word chunk, 8.4 ms for 3160 words; Node JS mirror p50 119–132 µs full / 15–28 µs per chunk.",
+  "wer_verdict": "Raw WER is unchanged by construction (hash-verified, raw round-trip 155/155, stable prefix monotonic). Typography-only view normalizes identically to raw on 65/65 probe and 90/90 sweep utterances → WER identical. Full ITN view changes normalized tokens for 7/65 probe and 6/90 sweep (number words → digits vs spelled-number references), raising shadow corpus WER from 5.2607→5.6834% and 2.7460→3.1465% — view-only, so WER must stay on raw text."
+ },
+ "native_audit": {
+  "method": "Frozen raw outputs only (no re-decoding). Sentences split at [.!?]+ followed by whitespace (abbreviations not special-cased in audit, so counts of fragments ≤2 and no-terminal include some abbreviation artifacts; explanations given in report). Local TV raw output 158 words (164 reference words); mic_laptop 154 words. Probe = 65 non-empty stream_text items (40 long, 16 short, 7 known, 2 speech/synthetic; 6 synthetic silence/noise items excluded). Sweep = U24 60 test-clean + 30 test-other hyps.",
+  "rows": {
+   "testing_video": {
+    "texts": 1,
+    "words": 158,
+    "sentences": 14,
+    "avg_words_per_sentence": 11.29,
+    "periods_per_100w": 8.23,
+    "commas_per_100w": 3.16,
+    "questions_per_100w": 0.63,
+    "exclamations_per_100w": 0.0,
+    "apostrophe_words_per_100w": 3.8,
+    "hyphens_per_100w": 0.0,
+    "double_quotes_total": 0,
+    "semicolons_total": 0,
+    "sentence_initial_lower": 0,
+    "sentence_initial_lower_total": 14,
+    "sentence_initial_lower_pct": 0.0,
+    "utterance_initial_lower": 0,
+    "post_terminal_lower": 0,
+    "sentences_without_terminal": 0,
+    "texts_not_ending_terminal": 0,
+    "spacing_defects": {
+     "double_spaces": 0,
+     "space_before_punct": 0,
+     "missing_space_after_punct": 0,
+     "missing_space_after_comma": 0,
+     "spaced_apostrophe_internal": 0
+    },
+    "number_style": {
+     "digit_tokens": 7,
+     "glued_digit_unit": 2,
+     "digit_spaced_unit": 2,
+     "digit_hyphen_unit": 0,
+     "spelled_number_tokens": 1,
+     "spelled_spaced_unit_phrases": 0,
+     "ordinal_words": 0,
+     "month_names": 0,
+     "month_date_like": 0,
+     "meridiem_tokens": 0,
+     "percent_words": 0,
+     "currency_words": 0
+    }
+   },
+   "mic_laptop": {
+    "texts": 1,
+    "words": 154,
+    "sentences": 28,
+    "avg_words_per_sentence": 5.5,
+    "periods_per_100w": 16.23,
+    "commas_per_100w": 6.49,
+    "questions_per_100w": 1.95,
+    "exclamations_per_100w": 0.0,
+    "apostrophe_words_per_100w": 5.19,
+    "hyphens_per_100w": 0.0,
+    "double_quotes_total": 0,
+    "semicolons_total": 0,
+    "sentence_initial_lower": 0,
+    "sentence_initial_lower_total": 28,
+    "sentence_initial_lower_pct": 0.0,
+    "utterance_initial_lower": 0,
+    "post_terminal_lower": 0,
+    "sentences_without_terminal": 0,
+    "texts_not_ending_terminal": 0,
+    "spacing_defects": {
+     "double_spaces": 0,
+     "space_before_punct": 0,
+     "missing_space_after_punct": 0,
+     "missing_space_after_comma": 0,
+     "spaced_apostrophe_internal": 0
+    },
+    "number_style": {
+     "digit_tokens": 0,
+     "glued_digit_unit": 0,
+     "digit_spaced_unit": 0,
+     "digit_hyphen_unit": 0,
+     "spelled_number_tokens": 1,
+     "spelled_spaced_unit_phrases": 0,
+     "ordinal_words": 0,
+     "month_names": 0,
+     "month_date_like": 0,
+     "meridiem_tokens": 0,
+     "percent_words": 0,
+     "currency_words": 0
+    }
+   },
+   "local_both": {
+    "texts": 2,
+    "words": 312,
+    "sentences": 42,
+    "avg_words_per_sentence": 7.43,
+    "periods_per_100w": 12.18,
+    "commas_per_100w": 4.81,
+    "questions_per_100w": 1.28,
+    "exclamations_per_100w": 0.0,
+    "apostrophe_words_per_100w": 4.49,
+    "hyphens_per_100w": 0.0,
+    "double_quotes_total": 0,
+    "semicolons_total": 0,
+    "sentence_initial_lower": 0,
+    "sentence_initial_lower_total": 42,
+    "sentence_initial_lower_pct": 0.0,
+    "utterance_initial_lower": 0,
+    "post_terminal_lower": 0,
+    "sentences_without_terminal": 0,
+    "texts_not_ending_terminal": 0,
+    "spacing_defects": {
+     "double_spaces": 0,
+     "space_before_punct": 0,
+     "missing_space_after_punct": 0,
+     "missing_space_after_comma": 0,
+     "spaced_apostrophe_internal": 0
+    },
+    "number_style": {
+     "digit_tokens": 7,
+     "glued_digit_unit": 2,
+     "digit_spaced_unit": 2,
+     "digit_hyphen_unit": 0,
+     "spelled_number_tokens": 2,
+     "spelled_spaced_unit_phrases": 0,
+     "ordinal_words": 0,
+     "month_names": 0,
+     "month_date_like": 0,
+     "meridiem_tokens": 0,
+     "percent_words": 0,
+     "currency_words": 0
+    }
+   },
+   "probe_stream_long": {
+    "texts": 65,
+    "words": 2059,
+    "sentences": 108,
+    "avg_words_per_sentence": 19.06,
+    "periods_per_100w": 4.76,
+    "commas_per_100w": 8.16,
+    "questions_per_100w": 0.34,
+    "exclamations_per_100w": 0.0,
+    "apostrophe_words_per_100w": 0.53,
+    "hyphens_per_100w": 0.15,
+    "double_quotes_total": 0,
+    "semicolons_total": 0,
+    "sentence_initial_lower": 5,
+    "sentence_initial_lower_total": 108,
+    "sentence_initial_lower_pct": 4.63,
+    "utterance_initial_lower": 2,
+    "post_terminal_lower": 3,
+    "sentences_without_terminal": 3,
+    "texts_not_ending_terminal": 3,
+    "spacing_defects": {
+     "double_spaces": 0,
+     "space_before_punct": 0,
+     "missing_space_after_punct": 0,
+     "missing_space_after_comma": 0,
+     "spaced_apostrophe_internal": 0
+    },
+    "number_style": {
+     "digit_tokens": 0,
+     "glued_digit_unit": 0,
+     "digit_spaced_unit": 0,
+     "digit_hyphen_unit": 0,
+     "spelled_number_tokens": 17,
+     "spelled_spaced_unit_phrases": 0,
+     "ordinal_words": 1,
+     "month_names": 0,
+     "month_date_like": 0,
+     "meridiem_tokens": 0,
+     "percent_words": 0,
+     "currency_words": 0
+    }
+   },
+   "probe_whole_long": {
+    "texts": 65,
+    "words": 2115,
+    "sentences": 98,
+    "avg_words_per_sentence": 21.58,
+    "periods_per_100w": 4.02,
+    "commas_per_100w": 8.65,
+    "questions_per_100w": 0.33,
+    "exclamations_per_100w": 0.0,
+    "apostrophe_words_per_100w": 0.52,
+    "hyphens_per_100w": 0.0,
+    "double_quotes_total": 0,
+    "semicolons_total": 0,
+    "sentence_initial_lower": 9,
+    "sentence_initial_lower_total": 98,
+    "sentence_initial_lower_pct": 9.18,
+    "utterance_initial_lower": 6,
+    "post_terminal_lower": 3,
+    "sentences_without_terminal": 6,
+    "texts_not_ending_terminal": 6,
+    "spacing_defects": {
+     "double_spaces": 0,
+     "space_before_punct": 0,
+     "missing_space_after_punct": 0,
+     "missing_space_after_comma": 0,
+     "spaced_apostrophe_internal": 0
+    },
+    "number_style": {
+     "digit_tokens": 0,
+     "glued_digit_unit": 0,
+     "digit_spaced_unit": 0,
+     "digit_hyphen_unit": 0,
+     "spelled_number_tokens": 20,
+     "spelled_spaced_unit_phrases": 0,
+     "ordinal_words": 2,
+     "month_names": 0,
+     "month_date_like": 0,
+     "meridiem_tokens": 0,
+     "percent_words": 0,
+     "currency_words": 0
+    }
+   },
+   "sweep_U24": {
+    "texts": 90,
+    "words": 1719,
+    "sentences": 118,
+    "avg_words_per_sentence": 14.57,
+    "periods_per_100w": 5.53,
+    "commas_per_100w": 7.56,
+    "questions_per_100w": 0.58,
+    "exclamations_per_100w": 0.06,
+    "apostrophe_words_per_100w": 1.11,
+    "hyphens_per_100w": 0.23,
+    "double_quotes_total": 0,
+    "semicolons_total": 0,
+    "sentence_initial_lower": 4,
+    "sentence_initial_lower_total": 118,
+    "sentence_initial_lower_pct": 3.39,
+    "utterance_initial_lower": 3,
+    "post_terminal_lower": 1,
+    "sentences_without_terminal": 12,
+    "texts_not_ending_terminal": 12,
+    "spacing_defects": {
+     "double_spaces": 0,
+     "space_before_punct": 0,
+     "missing_space_after_punct": 0,
+     "missing_space_after_comma": 0,
+     "spaced_apostrophe_internal": 0
+    },
+    "number_style": {
+     "digit_tokens": 1,
+     "glued_digit_unit": 0,
+     "digit_spaced_unit": 0,
+     "digit_hyphen_unit": 0,
+     "spelled_number_tokens": 16,
+     "spelled_spaced_unit_phrases": 0,
+     "ordinal_words": 3,
+     "month_names": 5,
+     "month_date_like": 0,
+     "meridiem_tokens": 0,
+     "percent_words": 0,
+     "currency_words": 0
+    }
+   },
+   "all_157": {
+    "texts": 157,
+    "words": 4090,
+    "sentences": 268,
+    "avg_words_per_sentence": 15.26,
+    "periods_per_100w": 5.65,
+    "commas_per_100w": 7.65,
+    "questions_per_100w": 0.51,
+    "exclamations_per_100w": 0.02,
+    "apostrophe_words_per_100w": 1.08,
+    "hyphens_per_100w": 0.17,
+    "double_quotes_total": 0,
+    "semicolons_total": 0,
+    "sentence_initial_lower": 9,
+    "sentence_initial_lower_total": 268,
+    "sentence_initial_lower_pct": 3.36,
+    "utterance_initial_lower": 5,
+    "post_terminal_lower": 4,
+    "sentences_without_terminal": 15,
+    "texts_not_ending_terminal": 15,
+    "spacing_defects": {
+     "double_spaces": 0,
+     "space_before_punct": 0,
+     "missing_space_after_punct": 0,
+     "missing_space_after_comma": 0,
+     "spaced_apostrophe_internal": 0
+    },
+    "number_style": {
+     "digit_tokens": 8,
+     "glued_digit_unit": 2,
+     "digit_spaced_unit": 2,
+     "digit_hyphen_unit": 0,
+     "spelled_number_tokens": 35,
+     "spelled_spaced_unit_phrases": 0,
+     "ordinal_words": 4,
+     "month_names": 5,
+     "month_date_like": 0,
+     "meridiem_tokens": 0,
+     "percent_words": 0,
+     "currency_words": 0
+    }
+   }
+  },
+  "overall": {
+   "local_both": {
+    "texts": 2,
+    "words": 312,
+    "sentences": 42,
+    "avg_words_per_sentence": 7.43,
+    "counts": {
+     "periods": 38,
+     "commas": 15,
+     "questions": 4,
+     "exclamations": 0,
+     "colons": 0,
+     "semicolons": 0,
+     "double_quotes": 0,
+     "curly_double_quotes": 0,
+     "single_quotes_straight": 14,
+     "apostrophe_in_word": 14,
+     "curly_apostrophes": 0,
+     "hyphens": 0,
+     "ellipsis": 0,
+     "open_parens": 0,
+     "slashes": 0,
+     "percent_signs": 0,
+     "dollar_signs": 0
+    },
+    "per_100_words": {
+     "periods": 12.18,
+     "commas": 4.81,
+     "questions": 1.28,
+     "exclamations": 0.0,
+     "colons": 0.0,
+     "semicolons": 0.0,
+     "double_quotes": 0.0,
+     "curly_double_quotes": 0.0,
+     "single_quotes_straight": 4.49,
+     "apostrophe_in_word": 4.49,
+     "curly_apostrophes": 0.0,
+     "hyphens": 0.0,
+     "ellipsis": 0.0,
+     "open_parens": 0.0,
+     "slashes": 0.0,
+     "percent_signs": 0.0,
+     "dollar_signs": 0.0
+    },
+    "spacing": {
+     "double_spaces": 0,
+     "leading_ws": 0,
+     "trailing_ws": 0,
+     "tabs_newlines": 0,
+     "space_before_punct": 0,
+     "missing_space_after_punct": 0,
+     "missing_space_after_comma": 0,
+     "space_before_apos": 0,
+     "spaced_apostrophe_internal": 0,
+     "leading_apostrophe_words": 0,
+     "space_around_hyphen": 0
+    },
+    "number_style": {
+     "digit_tokens": 7,
+     "glued_digit_unit": 2,
+     "digit_spaced_unit": 2,
+     "digit_hyphen_unit": 0,
+     "spelled_number_tokens": 2,
+     "spelled_spaced_unit_phrases": 0,
+     "ordinal_words": 0,
+     "month_names": 0,
+     "month_date_like": 0,
+     "meridiem_tokens": 0,
+     "percent_words": 0,
+     "currency_words": 0
+    },
+    "quirks": {
+     "repeated_terminal": 0,
+     "comma_before_terminal": 0,
+     "period_comma": 0,
+     "lowercase_after_period": 0,
+     "digits_with_apostrophe": 0
+    },
+    "lower": {
+     "starts_total": 42,
+     "sentence_initial_lower_total": 0,
+     "utterance_initial_lower": 0,
+     "post_terminal_lower": 0,
+     "sentences_without_terminal": 0,
+     "texts_not_ending_terminal": 0
+    },
+    "sentence_initial_lower_pct": 0.0,
+    "utterance_initial_lower_pct": 0.0,
+    "post_terminal_lower_pct": 0.0
+   },
+   "probe_stream_long": {
+    "texts": 65,
+    "words": 2059,
+    "sentences": 108,
+    "avg_words_per_sentence": 19.06,
+    "counts": {
+     "periods": 98,
+     "commas": 168,
+     "questions": 7,
+     "exclamations": 0,
+     "colons": 0,
+     "semicolons": 0,
+     "double_quotes": 0,
+     "curly_double_quotes": 0,
+     "single_quotes_straight": 12,
+     "apostrophe_in_word": 11,
+     "curly_apostrophes": 0,
+     "hyphens": 3,
+     "ellipsis": 0,
+     "open_parens": 0,
+     "slashes": 0,
+     "percent_signs": 0,
+     "dollar_signs": 0
+    },
+    "per_100_words": {
+     "periods": 4.76,
+     "commas": 8.16,
+     "questions": 0.34,
+     "exclamations": 0.0,
+     "colons": 0.0,
+     "semicolons": 0.0,
+     "double_quotes": 0.0,
+     "curly_double_quotes": 0.0,
+     "single_quotes_straight": 0.58,
+     "apostrophe_in_word": 0.53,
+     "curly_apostrophes": 0.0,
+     "hyphens": 0.15,
+     "ellipsis": 0.0,
+     "open_parens": 0.0,
+     "slashes": 0.0,
+     "percent_signs": 0.0,
+     "dollar_signs": 0.0
+    },
+    "spacing": {
+     "double_spaces": 0,
+     "leading_ws": 0,
+     "trailing_ws": 0,
+     "tabs_newlines": 0,
+     "space_before_punct": 0,
+     "missing_space_after_punct": 0,
+     "missing_space_after_comma": 0,
+     "space_before_apos": 1,
+     "spaced_apostrophe_internal": 0,
+     "leading_apostrophe_words": 1,
+     "space_around_hyphen": 0
+    },
+    "number_style": {
+     "digit_tokens": 0,
+     "glued_digit_unit": 0,
+     "digit_spaced_unit": 0,
+     "digit_hyphen_unit": 0,
+     "spelled_number_tokens": 17,
+     "spelled_spaced_unit_phrases": 0,
+     "ordinal_words": 1,
+     "month_names": 0,
+     "month_date_like": 0,
+     "meridiem_tokens": 0,
+     "percent_words": 0,
+     "currency_words": 0
+    },
+    "quirks": {
+     "repeated_terminal": 0,
+     "comma_before_terminal": 0,
+     "period_comma": 0,
+     "lowercase_after_period": 3,
+     "digits_with_apostrophe": 0
+    },
+    "lower": {
+     "starts_total": 108,
+     "sentence_initial_lower_total": 5,
+     "utterance_initial_lower": 2,
+     "post_terminal_lower": 3,
+     "sentences_without_terminal": 3,
+     "texts_not_ending_terminal": 3
+    },
+    "sentence_initial_lower_pct": 4.63,
+    "utterance_initial_lower_pct": 3.08,
+    "post_terminal_lower_pct": 6.98
+   },
+   "sweep_U24": {
+    "texts": 90,
+    "words": 1719,
+    "sentences": 118,
+    "avg_words_per_sentence": 14.57,
+    "counts": {
+     "periods": 95,
+     "commas": 130,
+     "questions": 10,
+     "exclamations": 1,
+     "colons": 1,
+     "semicolons": 0,
+     "double_quotes": 0,
+     "curly_double_quotes": 0,
+     "single_quotes_straight": 19,
+     "apostrophe_in_word": 19,
+     "curly_apostrophes": 0,
+     "hyphens": 4,
+     "ellipsis": 0,
+     "open_parens": 0,
+     "slashes": 0,
+     "percent_signs": 0,
+     "dollar_signs": 0
+    },
+    "per_100_words": {
+     "periods": 5.53,
+     "commas": 7.56,
+     "questions": 0.58,
+     "exclamations": 0.06,
+     "colons": 0.06,
+     "semicolons": 0.0,
+     "double_quotes": 0.0,
+     "curly_double_quotes": 0.0,
+     "single_quotes_straight": 1.11,
+     "apostrophe_in_word": 1.11,
+     "curly_apostrophes": 0.0,
+     "hyphens": 0.23,
+     "ellipsis": 0.0,
+     "open_parens": 0.0,
+     "slashes": 0.0,
+     "percent_signs": 0.0,
+     "dollar_signs": 0.0
+    },
+    "spacing": {
+     "double_spaces": 0,
+     "leading_ws": 0,
+     "trailing_ws": 0,
+     "tabs_newlines": 0,
+     "space_before_punct": 0,
+     "missing_space_after_punct": 0,
+     "missing_space_after_comma": 0,
+     "space_before_apos": 0,
+     "spaced_apostrophe_internal": 0,
+     "leading_apostrophe_words": 0,
+     "space_around_hyphen": 0
+    },
+    "number_style": {
+     "digit_tokens": 1,
+     "glued_digit_unit": 0,
+     "digit_spaced_unit": 0,
+     "digit_hyphen_unit": 0,
+     "spelled_number_tokens": 16,
+     "spelled_spaced_unit_phrases": 0,
+     "ordinal_words": 3,
+     "month_names": 5,
+     "month_date_like": 0,
+     "meridiem_tokens": 0,
+     "percent_words": 0,
+     "currency_words": 0
+    },
+    "quirks": {
+     "repeated_terminal": 0,
+     "comma_before_terminal": 0,
+     "period_comma": 0,
+     "lowercase_after_period": 1,
+     "digits_with_apostrophe": 0
+    },
+    "lower": {
+     "starts_total": 118,
+     "sentence_initial_lower_total": 4,
+     "utterance_initial_lower": 3,
+     "post_terminal_lower": 1,
+     "sentences_without_terminal": 12,
+     "texts_not_ending_terminal": 12
+    },
+    "sentence_initial_lower_pct": 3.39,
+    "utterance_initial_lower_pct": 3.33,
+    "post_terminal_lower_pct": 3.57
+   },
+   "all_157": {
+    "texts": 157,
+    "words": 4090,
+    "sentences": 268,
+    "avg_words_per_sentence": 15.26,
+    "counts": {
+     "periods": 231,
+     "commas": 313,
+     "questions": 21,
+     "exclamations": 1,
+     "colons": 1,
+     "semicolons": 0,
+     "double_quotes": 0,
+     "curly_double_quotes": 0,
+     "single_quotes_straight": 45,
+     "apostrophe_in_word": 44,
+     "curly_apostrophes": 0,
+     "hyphens": 7,
+     "ellipsis": 0,
+     "open_parens": 0,
+     "slashes": 0,
+     "percent_signs": 0,
+     "dollar_signs": 0
+    },
+    "per_100_words": {
+     "periods": 5.65,
+     "commas": 7.65,
+     "questions": 0.51,
+     "exclamations": 0.02,
+     "colons": 0.02,
+     "semicolons": 0.0,
+     "double_quotes": 0.0,
+     "curly_double_quotes": 0.0,
+     "single_quotes_straight": 1.1,
+     "apostrophe_in_word": 1.08,
+     "curly_apostrophes": 0.0,
+     "hyphens": 0.17,
+     "ellipsis": 0.0,
+     "open_parens": 0.0,
+     "slashes": 0.0,
+     "percent_signs": 0.0,
+     "dollar_signs": 0.0
+    },
+    "spacing": {
+     "double_spaces": 0,
+     "leading_ws": 0,
+     "trailing_ws": 0,
+     "tabs_newlines": 0,
+     "space_before_punct": 0,
+     "missing_space_after_punct": 0,
+     "missing_space_after_comma": 0,
+     "space_before_apos": 1,
+     "spaced_apostrophe_internal": 0,
+     "leading_apostrophe_words": 1,
+     "space_around_hyphen": 0
+    },
+    "number_style": {
+     "digit_tokens": 8,
+     "glued_digit_unit": 2,
+     "digit_spaced_unit": 2,
+     "digit_hyphen_unit": 0,
+     "spelled_number_tokens": 35,
+     "spelled_spaced_unit_phrases": 0,
+     "ordinal_words": 4,
+     "month_names": 5,
+     "month_date_like": 0,
+     "meridiem_tokens": 0,
+     "percent_words": 0,
+     "currency_words": 0
+    },
+    "quirks": {
+     "repeated_terminal": 0,
+     "comma_before_terminal": 0,
+     "period_comma": 0,
+     "lowercase_after_period": 4,
+     "digits_with_apostrophe": 0
+    },
+    "lower": {
+     "starts_total": 268,
+     "sentence_initial_lower_total": 9,
+     "utterance_initial_lower": 5,
+     "post_terminal_lower": 4,
+     "sentences_without_terminal": 15,
+     "texts_not_ending_terminal": 15
+    },
+    "sentence_initial_lower_pct": 3.36,
+    "utterance_initial_lower_pct": 3.18,
+    "post_terminal_lower_pct": 3.6
+   },
+   "probe_whole_long": {
+    "texts": 65,
+    "words": 2115,
+    "sentences": 98,
+    "avg_words_per_sentence": 21.58,
+    "counts": {
+     "periods": 85,
+     "commas": 183,
+     "questions": 7,
+     "exclamations": 0,
+     "colons": 0,
+     "semicolons": 0,
+     "double_quotes": 0,
+     "curly_double_quotes": 0,
+     "single_quotes_straight": 14,
+     "apostrophe_in_word": 11,
+     "curly_apostrophes": 0,
+     "hyphens": 0,
+     "ellipsis": 0,
+     "open_parens": 0,
+     "slashes": 0,
+     "percent_signs": 0,
+     "dollar_signs": 0
+    },
+    "per_100_words": {
+     "periods": 4.02,
+     "commas": 8.65,
+     "questions": 0.33,
+     "exclamations": 0.0,
+     "colons": 0.0,
+     "semicolons": 0.0,
+     "double_quotes": 0.0,
+     "curly_double_quotes": 0.0,
+     "single_quotes_straight": 0.66,
+     "apostrophe_in_word": 0.52,
+     "curly_apostrophes": 0.0,
+     "hyphens": 0.0,
+     "ellipsis": 0.0,
+     "open_parens": 0.0,
+     "slashes": 0.0,
+     "percent_signs": 0.0,
+     "dollar_signs": 0.0
+    },
+    "spacing": {
+     "double_spaces": 0,
+     "leading_ws": 0,
+     "trailing_ws": 0,
+     "tabs_newlines": 0,
+     "space_before_punct": 0,
+     "missing_space_after_punct": 0,
+     "missing_space_after_comma": 0,
+     "space_before_apos": 2,
+     "spaced_apostrophe_internal": 0,
+     "leading_apostrophe_words": 2,
+     "space_around_hyphen": 0
+    },
+    "number_style": {
+     "digit_tokens": 0,
+     "glued_digit_unit": 0,
+     "digit_spaced_unit": 0,
+     "digit_hyphen_unit": 0,
+     "spelled_number_tokens": 20,
+     "spelled_spaced_unit_phrases": 0,
+     "ordinal_words": 2,
+     "month_names": 0,
+     "month_date_like": 0,
+     "meridiem_tokens": 0,
+     "percent_words": 0,
+     "currency_words": 0
+    },
+    "quirks": {
+     "repeated_terminal": 0,
+     "comma_before_terminal": 0,
+     "period_comma": 0,
+     "lowercase_after_period": 3,
+     "digits_with_apostrophe": 0
+    },
+    "lower": {
+     "starts_total": 98,
+     "sentence_initial_lower_total": 9,
+     "utterance_initial_lower": 6,
+     "post_terminal_lower": 3,
+     "sentences_without_terminal": 6,
+     "texts_not_ending_terminal": 6
+    },
+    "sentence_initial_lower_pct": 9.18,
+    "utterance_initial_lower_pct": 9.23,
+    "post_terminal_lower_pct": 9.09
+   }
+  },
+  "probe_stream_vs_whole": {
+   "n_utts": 65,
+   "matched_norm_words": 2035,
+   "word_exact_same_pct": 96.07,
+   "punct_equal_pct": 97.1,
+   "case_equal_pct": 98.92,
+   "examples_punct_diffs": [
+    [
+     "test-clean_long:1",
+     "flowers",
+     "flowers,"
+    ],
+    [
+     "test-clean_long:130",
+     "south",
+     "south,"
+    ],
+    [
+     "test-clean_long:130",
+     "him.",
+     "him,"
+    ],
+    [
+     "test-clean_long:245",
+     "water",
+     "water,"
+    ],
+    [
+     "test-clean_long:245",
+     "air",
+     "air,"
+    ],
+    [
+     "test-clean_long:245",
+     "mist",
+     "mist,"
+    ],
+    [
+     "test-clean_long:464",
+     "then,",
+     "then"
+    ],
+    [
+     "test-clean_long:464",
+     "three,",
+     "three"
+    ],
+    [
+     "test-clean_long:550",
+     "rage,",
+     "rage"
+    ],
+    [
+     "test-clean_long:864",
+     "violated,",
+     "violated"
+    ],
+    [
+     "test-clean_long:1286",
+     "brain",
+     "brain,"
+    ],
+    [
+     "test-clean_long:1373",
+     "Oh,",
+     "Oh"
+    ],
+    [
+     "test-clean_long:1373",
+     "disappears.",
+     "disappears"
+    ],
+    [
+     "test-clean_long:1571",
+     "room",
+     "room,"
+    ],
+    [
+     "test-clean_long:1571",
+     "stairs",
+     "stairs,"
+    ]
+   ]
+  },
+  "dialogue_quotes_examples": [
+   "“I have been here this quarter of an hour, replied Lavalier.” (unquoted dialogue, comma before tag)",
+   "“Shall we make a positive appointment for a particular day and hour? inquired the count.” (lowercase tag after ?, no quotes)",
+   "“Annie, is that you? she called out.” / “What is the tumult and rioting? cried out the squire authoritatively…”",
+   "0 double quotes / curly quotes / semicolons across 157 transcripts; vocab has no double-quote, semicolon or curly-quote token."
+  ],
+  "number_examples": {
+   "testing_video": "digits: 9, 65, 50, 3GB, 64GB, DDR4, 700; glued units: 3GB, 64GB; spaced units: 65 inch, 50 watt; spelled number: “one” (pronoun: “This one brand…”).",
+   "mic_laptop": "no digits; spelled “two streams” (only number word).",
+   "probe_stream": "17 spelled number tokens across 65 items (literary style): “eight and thirty”, “three”, “one”, “twenty”, “eleven”, “two”, “twelve”, “One”, “Five hundred”. 0 digit tokens, 0 units.",
+   "sweep_U24": "1 digit token (1888 in “In December 1888”); 16 spelled number tokens (“twenty thousand”, “ten”, “six”, “two”, “seven hundred”, “thirty”, …); 3 ordinal words (“sixteenth”, “first”, “eighteenth”); 5 month-name tokens (mostly modal “may”; date-like “march sixteenth” lowercase after “SIR”)."
+  },
+  "spacing_note": "probe stream “space_before_apos” = 1 is the legitimate leading-apostrophe word “'cause” (“…wife beater, 'cause he probably…”); probe whole 2 = “'cendiaries'”. True spaced-apostrophe artifacts = 0 everywhere.",
+  "sentence_initial_lower_examples": {
+   "probe_stream": [
+    "for once in a way I proved a true prophet, (utterance initial, Libri mid-sentence cut)",
+    "cried the young ladies, and they quickly put out the fire. (utterance initial, dialogue tag fragment)",
+    "inquired the count. / remarked the other. / she called out. (post-terminal lowercase dialogue tags after ?)"
+   ],
+   "sweep_U24": [
+    "but I stayed that spring and built me a boat, (utterance initial)",
+    "hopping about like a cat on hot bricks, (utterance initial)",
+    "the man replied, The grave digger. (utterance initial)",
+    "cried out the squire authoritatively… (post-terminal dialogue tag after ?)"
+   ],
+   "real_casing_quirk": [
+    "SIR march sixteenth. (sweep test-clean:387, lowercase month; formatter flags ambiguous_month_lowercase and leaves raw)"
+   ]
+  },
+  "no_terminal_examples": [
+   "for once in a way I proved a true prophet,",
+   "Here they all are, said",
+   "When it was the seven hundred and eighteenth night,",
+   "My heart doth plead… (Libri utterance cut mid-sentence / dialogue clip cut at comma)"
+  ],
+  "detokenization": {
+   "token_vocab": {
+    "vocab_size": 1025,
+    "word_start_tokens_with_leading_underscore": 468,
+    "non_word_start_tokens": 557,
+    "pure_punctuation_tokens": [
+     {
+      "id": 839,
+      "token": ","
+     },
+     {
+      "id": 841,
+      "token": "."
+     },
+     {
+      "id": 844,
+      "token": "'"
+     },
+     {
+      "id": 854,
+      "token": "?"
+     },
+     {
+      "id": 857,
+      "token": "-"
+     },
+     {
+      "id": 875,
+      "token": ":"
+     },
+     {
+      "id": 885,
+      "token": "!"
+     },
+     {
+      "id": 886,
+      "token": "%"
+     },
+     {
+      "id": 888,
+      "token": "$"
+     },
+     {
+      "id": 892,
+      "token": "/"
+     },
+     {
+      "id": 895,
+      "token": "£"
+     },
+     {
+      "id": 904,
+      "token": "¿"
+     },
+     {
+      "id": 918,
+      "token": "^"
+     },
+     {
+      "id": 919,
+      "token": "€"
+     },
+     {
+      "id": 1012,
+      "token": "¡"
+     }
+    ],
+    "punct_tokens_total": 142,
+    "punct_tokens_with_leading_underscore": [],
+    "double_quote_token_present": false,
+    "semicolon_token_present": false,
+    "curly_quote_tokens_present": false,
+    "apostrophe_token": [
+     [
+      844,
+      "'"
+     ]
+    ],
+    "digit_tokens": [
+     "0",
+     "1",
+     "2",
+     "5",
+     "9",
+     "3",
+     "4",
+     "8",
+     "6",
+     "7"
+    ],
+    "uppercase_token_count": 111,
+    "detok_tests": [
+     {
+      "pieces": [
+       "▁It",
+       "'",
+       "s",
+       "▁a",
+       "▁65",
+       "▁inch",
+       ".",
+       "▁Next",
+       "▁line",
+       "?"
+      ],
+      "detok": "It's a 65 inch. Next line?"
+     },
+     {
+      "pieces": [
+       "▁The",
+       "▁TV",
+       "▁is",
+       "▁65",
+       "▁inch",
+       ",",
+       "▁not",
+       "▁50",
+       "▁watt",
+       "."
+      ],
+      "detok": "The TV is 65 inch, not 50 watt."
+     },
+     {
+      "pieces": [
+       "▁It",
+       "'",
+       "s",
+       "▁3GB",
+       "▁RAM",
+       ",",
+       "▁64GB",
+       "▁storage",
+       "."
+      ],
+      "detok": "It's 3GB RAM, 64GB storage."
+     },
+     {
+      "pieces": [
+       "▁Hello",
+       ",",
+       "▁look",
+       ".",
+       "▁Can",
+       "▁you",
+       "▁listen",
+       "▁to",
+       "▁me",
+       "?"
+      ],
+      "detok": "Hello, look. Can you listen to me?"
+     }
+    ]
+   },
+   "verdict": "No detok change required for spacing. Existing pieces_to_text is correct with Parakeet tokens.txt.",
+   "recommended_exact_rules": [
+    "Keep: \"\".join(pieces).replace(\"\\u2581\", \" \").strip() as the canonical raw detok.",
+    "Optional defensive helper (not needed on 4090-word audit): skip special tokens <unk>/<blk>, replace ▁ with space, collapse runs of 2+ spaces, strip; never rewrite ▁ inside stored pieces/traces.",
+    "Do not collapse hyphen/apostrophe: tokens have no leading ▁ on punctuation and single apostrophe token attaches both sides.",
+    "Segment joins: append_segment_text adds one space between committed segments; STT segments remain raw; formatting only at view layer."
+   ],
+   "synthetic_detok_tests": [
+    {
+     "pieces": [
+      "▁It",
+      "'",
+      "s",
+      "▁a",
+      "▁65",
+      "▁inch",
+      ".",
+      "▁Next",
+      "▁line",
+      "?"
+     ],
+     "detok": "It's a 65 inch. Next line?"
+    },
+    {
+     "pieces": [
+      "▁The",
+      "▁TV",
+      "▁is",
+      "▁65",
+      "▁inch",
+      ",",
+      "▁not",
+      "▁50",
+      "▁watt",
+      "."
+     ],
+     "detok": "The TV is 65 inch, not 50 watt."
+    },
+    {
+     "pieces": [
+      "▁It",
+      "'",
+      "s",
+      "▁3GB",
+      "▁RAM",
+      ",",
+      "▁64GB",
+      "▁storage",
+      "."
+     ],
+     "detok": "It's 3GB RAM, 64GB storage."
+    },
+    {
+     "pieces": [
+      "▁Hello",
+      ",",
+      "▁look",
+      ".",
+      "▁Can",
+      "▁you",
+      "▁listen",
+      "▁to",
+      "▁me",
+      "?"
+     ],
+     "detok": "Hello, look. Can you listen to me?"
+    }
+   ]
+  }
+ },
+ "prototype": {
+  "files": [
+   "frost_format.py (formatter + ITN + segmentation + exports + StreamingFormattedView)",
+   "format_view.js (JS regex/lightweight mirror for latency estimate only)",
+   "run_tests.py (94 assertions, 0 failures)",
+   "evaluate_format.py",
+   "audit_native.py",
+   "bench_format.py",
+   "tokens_summary.py",
+   "test_punct_clean.py"
+  ],
+  "functions": [
+   "surface",
+   "sentence_spans / split_sentences",
+   "capitalize_sentences",
+   "parse_cardinal / parse_ordinal",
+   "itn_text / itn_tokens",
+   "format_text / format_with_audit",
+   "split_paragraphs / format_paragraphs / format_document / export_txt",
+   "export_srt / export_vtt / export_timed",
+   "StreamingFormattedView(tail_mode=\"raw\"|\"provisional\").append_commit(delta) / finalize() / snapshot()"
+  ],
+  "tests": {
+   "assertions": 94,
+   "failures": 0,
+   "existing_test_itn": "3/3 pass unchanged (run tests/test_itn.py directly; site .pth warnings exit 1 but unittest OK)"
+  },
+  "conventions": {
+   "existing_tests_locked": [
+    "sixty five inch -> 65-inch",
+    "three gb of storage -> 3-GB of storage",
+    "fifty watt speakers -> 50-watt speakers",
+    "one hundred and twenty kg -> 120-kg",
+    "one brand -> one brand",
+    "65 inch -> 65-inch"
+   ],
+   "native_glued_default": "3GB / 64GB pass through unchanged (already compact, avoids making correct output worse); canonicalize_glued=True gives 3-GB / 64-GB.",
+   "recommendation": "Keep hyphenated convention for generated ITN to preserve existing tests/docs; do not rewrite native glued units unless product explicitly wants one uniform 3-GB style."
+  },
+  "existing_itn_bugs_found_and_fixed_in_prototype": [
+   "sixty five inch. -> old 65-inch (drops period); prototype 65-inch.",
+   "one hundred twenty kg -> old “100 20-kg”; prototype 120-kg.",
+   "one thousand two hundred kg -> old “1000 200-kg”; prototype 1200-kg.",
+   "twenty two, -> old 20 2, (second token punctuation prevents tens+ones); prototype 22,.",
+   "three gb of storage. -> old 3-GB of storage. works, but trailing punct dropped when unit is last token.",
+   "two point five gb -> old “2 point 5-GB”; prototype 3.5-GB for three point five gb.",
+   "five percent / five dollars / January fifth / three thirty pm / twenty-one / twenty thousand: old leaves spelled or partial; prototype handles deterministic contexts."
+  ],
+  "itn_rules": {
+   "cardinals": "0..999,999: ones/teens/tens(+ones), hyphenated twenty-one..ninety-nine, optional “and” after hundred/thousand, multi-scale (one thousand two hundred and thirty four -> 1234), decimals “X point d d…” -> X.dd.",
+   "units": "Existing 14 units (inch, watt, GB, MB, TB, Hz, kHz, MHz, GHz, kg, cm, mm) + full-word aliases (kilogram, kilometer, centimeter, millimeter, millisecond, kilobyte..terabyte, kilowatt, megawatt, hertz..gigahertz, megapixel). Number/word + unit -> N-unit (hyphen convention). Spaced digits + unit -> 65-inch. Native glued 3GB passed by default. Hyphenated 65-inch passes.",
+   "percent": "number + percent | per cent -> N% (no hyphen; decimal OK).",
+   "currency": "dollars/euros (plural; singular only for 1) -> $N / €N; “X dollars and Y cents” -> $X.YY; pounds/bucks/quid/cents + “and N” without cents -> pass-through + flag.",
+   "dates": "Month [the] ordinal/cardinal(1..31) -> Month D; “the <ordinal> of Month” -> “the <Nth> of January”; lowercase may/march/august not treated as month (flag); standalone ordinals and ordinal compounds pass through.",
+   "times": "hour 1..12 + (o'clock | AM/PM | minute>=10 + AM/PM | oh + digit + AM/PM) -> 3 o'clock, 3 PM, 3:30 PM, 3:05 PM; bare “three thirty” passes.",
+   "guards": [
+    "bare one (unless range endpoint / unit / percent / currency / scale)",
+    "X and Y simple numbers -> raw pass (eight and thirty, twenty and five)",
+    "adjacent number phrases -> raw pass (nineteen ninety four, twenty twenty six, nine eleven, three thirty)",
+    "ordinal compounds -> raw pass (seven hundred and eighteenth night)",
+    "ranges to/or/versus/vs/through convert both endpoints consistently (one to two -> 1 to 2)",
+    "ambiguous currency/weight nouns pass whole (five pounds)",
+    "ambiguous currency ellipsis pass (five dollars and fifty)",
+    "range/idiom one brand, one of, no one preserved"
+   ],
+   "safe_caps": "sentence starts after confirmed boundaries; protected forms (iPhone, iOS, eBay, pH, mRNA..., U.S./U.K., tv→TV acronyms); standalone pronoun i/i'm→I; lowercase dialogue tags after ?/! kept lowercase; utterance-initial lowercase capitalized (option capitalize=False).",
+   "segmentation": "sentence_spans handles .!? + closing quotes, abbreviations (Mr., Mrs., Dr., St., vs., etc., e.g., i.e., months, a.m./p.m.), dotted acronyms (U.S.), single initials, decimals/ellipsis; paragraphs deterministic 3 sentences or >=70 words (explicit blank lines respected).",
+   "surface": "collapse whitespace, trim, remove space before ,.;:!?, fix “50 %” / “$ 5” / “10 : 30”, glue “done.Next” only after lowercase (avoids U.S.A), space after ,;:!? before letters; never inserts missing terminal punctuation, quotes, or words."
+  }
+ },
+ "format_eval": {
+  "sets": {
+   "testing_video": {
+    "name": "testing_video",
+    "n_texts": 1,
+    "n_changed_texts": 1,
+    "n_surface_changed": 0,
+    "n_case_changed": 0,
+    "rules": {
+     "unit": 2
+    },
+    "flags": {
+     "one_guard": 1
+    }
+   },
+   "mic_laptop": {
+    "name": "mic_laptop",
+    "n_texts": 1,
+    "n_changed_texts": 1,
+    "n_surface_changed": 0,
+    "n_case_changed": 0,
+    "rules": {
+     "number": 1
+    },
+    "flags": {}
+   },
+   "probe_stream": {
+    "name": "probe_stream",
+    "n_texts": 65,
+    "n_changed_texts": 9,
+    "n_surface_changed": 0,
+    "n_case_changed": 2,
+    "rules": {
+     "number": 8
+    },
+    "flags": {
+     "ambiguous_and_sequence": 1,
+     "one_guard": 6
+    }
+   },
+   "sweep_U24": {
+    "name": "sweep_U24",
+    "n_texts": 90,
+    "n_changed_texts": 9,
+    "n_surface_changed": 0,
+    "n_case_changed": 3,
+    "rules": {
+     "number": 6
+    },
+    "flags": {
+     "ambiguous_month_lowercase": 4,
+     "one_guard": 7,
+     "ordinal_compound_passthrough": 1
+    }
+   }
+  },
+  "wer": {
+   "probe_stream_vs_ref": {
+    "n_utts": 65,
+    "corpus_wer_raw_pct": 5.2607,
+    "corpus_wer_typography_only_pct": 5.2607,
+    "corpus_wer_formatted_pct": 5.6834,
+    "normalized_identical_typography_only": 65,
+    "normalized_identical_full": 58,
+    "n_normalization_changed": 7
+   },
+   "sweep_U24_vs_ref": {
+    "n_utts": 90,
+    "corpus_wer_raw_pct": 2.746,
+    "corpus_wer_typography_only_pct": 2.746,
+    "corpus_wer_formatted_pct": 3.1465,
+    "normalized_identical_typography_only": 90,
+    "normalized_identical_full": 84,
+    "n_normalization_changed": 6
+   }
+  },
+  "wer_changed_examples": {
+   "probe_stream_vs_ref": [
+    {
+     "id": "test-clean_long:464",
+     "raw": "Let us run, then, said all three, and gracefully lifting up the long skirts of their silk dresses, they lightly ran across the open space between the lake and the thickest covert of the park.",
+     "formatted": "Let us run, then, said all 3, and gracefully lifting up the long skirts of their silk dresses, they lightly ran across the open space between the lake and the thickest covert of the park.",
+     "raw_norm": "let us run then said all three and gracefully lifting up the long skirts of their silk dresses they lightly ran across the open space between the lake and the thickest covert of the park",
+     "fmt_norm": "let us run then said all 3 and gracefully lifting up the long skirts of their silk dresses they lightly ran across the open space between the lake and the thickest covert of the park"
+    },
+    {
+     "id": "test-clean_long:1705",
+     "raw": "He had a good appetite, could tell a good story without laughing, was celebrated for his witty repartees and his sociable manners, but he spent his life at home, seldom going out and seeing hardly anyone, because he always had a pipe in his mouth and was surrounded by at least twenty cats with which he would amuse himself all day.",
+     "formatted": "He had a good appetite, could tell a good story without laughing, was celebrated for his witty repartees and his sociable manners, but he spent his life at home, seldom going out and seeing hardly anyone, because he always had a pipe in his mouth and was surrounded by at least 20 cats with which he would amuse himself all day.",
+     "raw_norm": "he had a good appetite could tell a good story without laughing was celebrated for his witty repartees and his sociable manners but he spent his life at home seldom going out and seeing hardly anyone because he always had a pipe in his mouth and was surrounded by at least twenty cats with which he would amuse himself all day",
+     "fmt_norm": "he had a good appetite could tell a good story without laughing was celebrated for his witty repartees and his sociable manners but he spent his life at home seldom going out and seeing hardly anyone because he always had a pipe in his mouth and was surrounded by at least 20 cats with which he would amuse himself all day"
+    },
+    {
+     "id": "test-other_long:173",
+     "raw": "For state processions a throne is set for him upon a huge elephant eleven cubits high, and upon this he sitteth having his great lords and officers and guests standing in two ranks, on his right hand and on his left.",
+     "formatted": "For state processions a throne is set for him upon a huge elephant 11 cubits high, and upon this he sitteth having his great lords and officers and guests standing in 2 ranks, on his right hand and on his left.",
+     "raw_norm": "for state processions a throne is set for him upon a huge elephant eleven cubits high and upon this he sitteth having his great lords and officers and guests standing in two ranks on his right hand and on his left",
+     "fmt_norm": "for state processions a throne is set for him upon a huge elephant 11 cubits high and upon this he sitteth having his great lords and officers and guests standing in 2 ranks on his right hand and on his left"
+    },
+    {
+     "id": "test-other_long:1194",
+     "raw": "We struck the raft at the same time, and in less than two seconds we was gliding down stream, all dark and still, and edging towards the middle of the river, nobody saying a word.",
+     "formatted": "We struck the raft at the same time, and in less than 2 seconds we was gliding down stream, all dark and still, and edging towards the middle of the river, nobody saying a word.",
+     "raw_norm": "we struck the raft at the same time and in less than two seconds we was gliding down stream all dark and still and edging towards the middle of the river nobody saying a word",
+     "fmt_norm": "we struck the raft at the same time and in less than 2 seconds we was gliding down stream all dark and still and edging towards the middle of the river nobody saying a word"
+    },
+    {
+     "id": "test-other_long:1406",
+     "raw": "In reply, Snetkov spoke of the trust the noblemen of the province had placed in him, the affection they had shown him, which he did not deserve, as his only merit had been his attachment to the nobility, to whom he had devoted twelve years of service.",
+     "formatted": "In reply, Snetkov spoke of the trust the noblemen of the province had placed in him, the affection they had shown him, which he did not deserve, as his only merit had been his attachment to the nobility, to whom he had devoted 12 years of service.",
+     "raw_norm": "in reply snetkov spoke of the trust the noblemen of the province had placed in him the affection they had shown him which he did not deserve as his only merit had been his attachment to the nobility to whom he had devoted twelve years of service",
+     "fmt_norm": "in reply snetkov spoke of the trust the noblemen of the province had placed in him the affection they had shown him which he did not deserve as his only merit had been his attachment to the nobility to whom he had devoted 12 years of service"
+    },
+    {
+     "id": "test-other_short:1280",
+     "raw": "When it was over, the two picked up their whimpering captive.",
+     "formatted": "When it was over, the 2 picked up their whimpering captive.",
+     "raw_norm": "when it was over the two picked up their whimpering captive",
+     "fmt_norm": "when it was over the 2 picked up their whimpering captive"
+    },
+    {
+     "id": "known:1455",
+     "raw": "Five hundred men more who had been levied by the Covenanters were persuaded to embrace the royal cause.",
+     "formatted": "500 men more who had been levied by the Covenanters were persuaded to embrace the royal cause.",
+     "raw_norm": "five hundred men more who had been levied by the covenanters were persuaded to embrace the royal cause",
+     "fmt_norm": "500 men more who had been levied by the covenanters were persuaded to embrace the royal cause"
+    }
+   ],
+   "sweep_U24_vs_ref": [
+    {
+     "id": "test-clean:559",
+     "raw": "This reality begins to explain the dark power and otherworldly fascination of twenty thousand leagues under the seas.",
+     "formatted": "This reality begins to explain the dark power and otherworldly fascination of 20000 leagues under the seas.",
+     "raw_norm": "this reality begins to explain the dark power and otherworldly fascination of twenty thousand leagues under the seas",
+     "fmt_norm": "this reality begins to explain the dark power and otherworldly fascination of 20000 leagues under the seas"
+    },
+    {
+     "id": "test-clean:1204",
+     "raw": "I got in about ten minutes ago.",
+     "formatted": "I got in about 10 minutes ago.",
+     "raw_norm": "i got in about ten minutes ago",
+     "fmt_norm": "i got in about 10 minutes ago"
+    },
+    {
+     "id": "test-clean:1849",
+     "raw": "In December 1888, mister W. J. Jenks read an interesting paper before the American Institute of Electrical Engineers on the six years of practical experience had up to that time with the meter, then more generally in use than any other.",
+     "formatted": "In December 1888, mister W. J. Jenks read an interesting paper before the American Institute of Electrical Engineers on the 6 years of practical experience had up to that time with the meter, then more generally in use than any other.",
+     "raw_norm": "in december 1888 mister w j jenks read an interesting paper before the american institute of electrical engineers on the six years of practical experience had up to that time with the meter then more generally in use than any other",
+     "fmt_norm": "in december 1888 mister w j jenks read an interesting paper before the american institute of electrical engineers on the 6 years of practical experience had up to that time with the meter then more generally in use than any other"
+    },
+    {
+     "id": "test-clean:2451",
+     "raw": "The wearers of uniforms and liveries may be roughly divided into two classes: the free and the servile, or the noble and the ignoble.",
+     "formatted": "The wearers of uniforms and liveries may be roughly divided into 2 classes: the free and the servile, or the noble and the ignoble.",
+     "raw_norm": "the wearers of uniforms and liveries may be roughly divided into two classes the free and the servile or the noble and the ignoble",
+     "fmt_norm": "the wearers of uniforms and liveries may be roughly divided into 2 classes the free and the servile or the noble and the ignoble"
+    },
+    {
+     "id": "test-other:1261",
+     "raw": "We sent twenty others the same way, and they failed.",
+     "formatted": "We sent 20 others the same way, and they failed.",
+     "raw_norm": "we sent twenty others the same way and they failed",
+     "fmt_norm": "we sent 20 others the same way and they failed"
+    },
+    {
+     "id": "test-other:1940",
+     "raw": "Marius sent back the thirty louis to his aunt, with a respectful letter, in which he stated that he had sufficient means of subsistence and that he should be able thenceforth to supply all his needs.",
+     "formatted": "Marius sent back the 30 louis to his aunt, with a respectful letter, in which he stated that he had sufficient means of subsistence and that he should be able thenceforth to supply all his needs.",
+     "raw_norm": "marius sent back the thirty louis to his aunt with a respectful letter in which he stated that he had sufficient means of subsistence and that he should be able thenceforth to supply all his needs",
+     "fmt_norm": "marius sent back the 30 louis to his aunt with a respectful letter in which he stated that he had sufficient means of subsistence and that he should be able thenceforth to supply all his needs"
+    }
+   ]
+  },
+  "streaming_check": {
+   "probe": {
+    "raw_roundtrip_fail": 0,
+    "finalize_equals_format_text": 65,
+    "total": 65,
+    "chunks": 104
+   },
+   "sweep": {
+    "raw_roundtrip_fail": 0,
+    "finalize_equals_format_text": 90,
+    "total": 90,
+    "chunks": 107
+   },
+   "raw_roundtrip_ok": true,
+   "finalize_equals_format_text": 155,
+   "finalize_total": 155,
+   "stable_monotonic": true,
+   "n_chunks": 211,
+   "finalize_mismatch_examples": [],
+   "tv_chunks": 6,
+   "mic_chunks": 7,
+   "avg_words_per_chunk_probe": 9.8
+  }
+ },
+ "examples": {
+  "from_corpora": {
+   "testing_video": {
+    "id": "testing_video",
+    "raw": "This one brand is finally fixing the biggest TV problem we all face. The lag. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast Media Tech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast, clicks register to the moment you press the buttons. So if you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that.",
+    "formatted": "This one brand is finally fixing the biggest TV problem we all face. The lag. This is called the Lumio Vision 9. It's a 65-inch mini LED TV with 50-watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast Media Tech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast, clicks register to the moment you press the buttons. So if you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that.",
+    "changes": [
+     {
+      "rule": "unit",
+      "raw": "65 inch",
+      "formatted": "65-inch"
+     },
+     {
+      "rule": "unit",
+      "raw": "50 watt",
+      "formatted": "50-watt"
+     }
+    ],
+    "flags": [
+     {
+      "flag": "one_guard",
+      "raw": "one",
+      "at": 1
+     }
+    ]
+   },
+   "mic_laptop": {
+    "id": "mic_laptop",
+    "raw": "Can you listen to me? Hello, look. Can you listen me? I am testing this audio. I am testing this audio about stupid note that I have to make some STT models, two streams, some perfect speech to text. Let's take this, keep this. Happy. I also have to use this. I have to give my HMA promises regarding that. Still, I am not getting convinced how this is looking. I'm fucking bad it is. Fucking bad it is. It's very bad at streaming all this. No, I mean it's not good at streaming, but I want something best out of it. And you are continuously updating the whole text instead of updating just words. It's not looking nice. Hello. Hello. Hello, hello. From here, can you listen me? Listen. Listen me. From here. You have to listen me. It's very fucking wrong. Just very wrong accuracy. It's very, very wrong. It's fucking trash.",
+    "formatted": "Can you listen to me? Hello, look. Can you listen me? I am testing this audio. I am testing this audio about stupid note that I have to make some STT models, 2 streams, some perfect speech to text. Let's take this, keep this. Happy. I also have to use this. I have to give my HMA promises regarding that. Still, I am not getting convinced how this is looking. I'm fucking bad it is. Fucking bad it is. It's very bad at streaming all this. No, I mean it's not good at streaming, but I want something best out of it. And you are continuously updating the whole text instead of updating just words. It's not looking nice. Hello. Hello. Hello, hello. From here, can you listen me? Listen. Listen me. From here. You have to listen me. It's very fucking wrong. Just very wrong accuracy. It's very, very wrong. It's fucking trash.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "two",
+      "formatted": "2"
+     }
+    ],
+    "flags": []
+   },
+   "probe_test-clean_long:319_guard": {
+    "id": "test-clean_long:319",
+    "raw": "Do not suppose, however, that Mrs. Poyser was elderly or shrewish in her appearance. She was a good-looking woman, not more than eight and thirty, of fair complexion and sandy hair, well shaped, light-footed.",
+    "formatted": "Do not suppose, however, that Mrs. Poyser was elderly or shrewish in her appearance. She was a good-looking woman, not more than eight and thirty, of fair complexion and sandy hair, well shaped, light-footed.",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "ambiguous_and_sequence",
+      "raw": "eight and thirty,",
+      "at": 22
+     }
+    ]
+   },
+   "probe_test-clean_long:464_number": {
+    "id": "test-clean_long:464",
+    "raw": "Let us run, then, said all three, and gracefully lifting up the long skirts of their silk dresses, they lightly ran across the open space between the lake and the thickest covert of the park.",
+    "formatted": "Let us run, then, said all 3, and gracefully lifting up the long skirts of their silk dresses, they lightly ran across the open space between the lake and the thickest covert of the park.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "three,",
+      "formatted": "3,"
+     }
+    ],
+    "flags": []
+   },
+   "probe_test-clean_short:886_cap": {
+    "id": "test-clean_short:886",
+    "raw": "for once in a way I proved a true prophet,",
+    "formatted": "For once in a way I proved a true prophet,",
+    "changes": [],
+    "flags": []
+   },
+   "probe_test-clean_short:1561_cap": {
+    "id": "test-clean_short:1561",
+    "raw": "cried the young ladies, and they quickly put out the fire.",
+    "formatted": "Cried the young ladies, and they quickly put out the fire.",
+    "changes": [],
+    "flags": []
+   },
+   "probe_test-other_short:1280_pronoun_risk": {
+    "id": "test-other_short:1280",
+    "raw": "When it was over, the two picked up their whimpering captive.",
+    "formatted": "When it was over, the 2 picked up their whimpering captive.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "two",
+      "formatted": "2"
+     }
+    ],
+    "flags": []
+   },
+   "probe_test-other_long:173_numbers": {
+    "id": "test-other_long:173",
+    "raw": "For state processions a throne is set for him upon a huge elephant eleven cubits high, and upon this he sitteth having his great lords and officers and guests standing in two ranks, on his right hand and on his left.",
+    "formatted": "For state processions a throne is set for him upon a huge elephant 11 cubits high, and upon this he sitteth having his great lords and officers and guests standing in 2 ranks, on his right hand and on his left.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "eleven",
+      "formatted": "11"
+     },
+     {
+      "rule": "number",
+      "raw": "two",
+      "formatted": "2"
+     }
+    ],
+    "flags": []
+   },
+   "probe_test-other_long:2574_dialogue_tag": {
+    "raw": "Shall we make a positive appointment for a particular day and hour? inquired the count. Only let me warn you that I am proverbial for my punctilious exactitude in keeping my engagements.",
+    "formatted": "Shall we make a positive appointment for a particular day and hour? inquired the count. Only let me warn you that I am proverbial for my punctilious exactitude in keeping my engagements.",
+    "note": "formatter keeps lowercase dialogue tag after ?"
+   },
+   "sweep_test-clean:559": {
+    "id": "test-clean:559",
+    "raw": "This reality begins to explain the dark power and otherworldly fascination of twenty thousand leagues under the seas.",
+    "formatted": "This reality begins to explain the dark power and otherworldly fascination of 20000 leagues under the seas.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "twenty thousand",
+      "formatted": "20000"
+     }
+    ],
+    "flags": []
+   },
+   "sweep_test-clean:1204": {
+    "id": "test-clean:1204",
+    "raw": "I got in about ten minutes ago.",
+    "formatted": "I got in about 10 minutes ago.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "ten",
+      "formatted": "10"
+     }
+    ],
+    "flags": []
+   },
+   "sweep_test-other:1649_guard": {
+    "id": "test-other:1649",
+    "raw": "When it was the seven hundred and eighteenth night,",
+    "formatted": "When it was the seven hundred and eighteenth night,",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "ordinal_compound_passthrough",
+      "raw": "seven hundred and eighteenth",
+      "at": 4
+     }
+    ]
+   },
+   "sweep_test-clean:387_guard": {
+    "id": "test-clean:387",
+    "raw": "SIR march sixteenth.",
+    "formatted": "SIR march sixteenth.",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "ambiguous_month_lowercase",
+      "raw": "march",
+      "at": 1
+     }
+    ]
+   },
+   "sweep_test-clean:2451": {
+    "id": "test-clean:2451",
+    "raw": "The wearers of uniforms and liveries may be roughly divided into two classes: the free and the servile, or the noble and the ignoble.",
+    "formatted": "The wearers of uniforms and liveries may be roughly divided into 2 classes: the free and the servile, or the noble and the ignoble.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "two",
+      "formatted": "2"
+     }
+    ],
+    "flags": [
+     {
+      "flag": "ambiguous_month_lowercase",
+      "raw": "may",
+      "at": 6
+     }
+    ]
+   },
+   "sweep_test-clean:2193_dialogue_tag": {
+    "raw": "What is the tumult and rioting? cried out the squire authoritatively, and he blew twice on the silver whistle which hung at his belt.",
+    "formatted": "What is the tumult and rioting? cried out the squire authoritatively, and he blew twice on the silver whistle which hung at his belt.",
+    "note": "kept lowercase"
+   }
+  },
+  "synthetic_grammar_cases": [
+   {
+    "raw": "sixty five inch TV",
+    "formatted": "65-inch TV",
+    "note": "existing convention"
+   },
+   {
+    "raw": "three gb of storage.",
+    "formatted": "3-GB of storage.",
+    "note": "existing convention + period preserved"
+   },
+   {
+    "raw": "fifty watt speakers",
+    "formatted": "50-watt speakers",
+    "note": "existing convention"
+   },
+   {
+    "raw": "one hundred and twenty kg",
+    "formatted": "120-kg",
+    "note": "existing convention"
+   },
+   {
+    "raw": "one hundred twenty kg",
+    "formatted": "120-kg",
+    "note": "new: no \"and\" under hundred"
+   },
+   {
+    "raw": "one thousand two hundred kg",
+    "formatted": "1200-kg",
+    "note": "new: multi-scale"
+   },
+   {
+    "raw": "two point four gigahertz",
+    "formatted": "2.4-GHz",
+    "note": "new: decimal + full unit"
+   },
+   {
+    "raw": "five percent",
+    "formatted": "5%",
+    "note": "new: percent"
+   },
+   {
+    "raw": "five per cent",
+    "formatted": "5%",
+    "note": "new: British spelling"
+   },
+   {
+    "raw": "five dollars and fifty cents",
+    "formatted": "$5.50",
+    "note": "new: currency + cents"
+   },
+   {
+    "raw": "five dollars and fifty",
+    "formatted": "five dollars and fifty",
+    "note": "guarded: currency ellipsis pass-through"
+   },
+   {
+    "raw": "five pounds",
+    "formatted": "five pounds",
+    "note": "guarded: weight vs currency pass-through"
+   },
+   {
+    "raw": "January fifth",
+    "formatted": "January 5",
+    "note": "new: month + ordinal day"
+   },
+   {
+    "raw": "the fifth of January",
+    "formatted": "the 5th of January",
+    "note": "new: day-of-month ordinal"
+   },
+   {
+    "raw": "three thirty pm",
+    "formatted": "3:30 PM",
+    "note": "new: time with AM/PM"
+   },
+   {
+    "raw": "three o'clock",
+    "formatted": "3 o'clock",
+    "note": "new: time o'clock"
+   },
+   {
+    "raw": "three thirty",
+    "formatted": "three thirty",
+    "note": "guarded: no AM/PM pass-through"
+   },
+   {
+    "raw": "one brand",
+    "formatted": "one brand",
+    "note": "guarded: one pronoun"
+   },
+   {
+    "raw": "one to two",
+    "formatted": "1 to 2",
+    "note": "range endpoints convert together"
+   },
+   {
+    "raw": "eight and thirty",
+    "formatted": "eight and thirty",
+    "note": "guarded: archaic compound / list pass-through"
+   },
+   {
+    "raw": "nineteen ninety four",
+    "formatted": "nineteen ninety four",
+    "note": "guarded: adjacent number phrases"
+   },
+   {
+    "raw": "seven hundred and eighteenth night",
+    "formatted": "seven hundred and eighteenth night",
+    "note": "guarded: ordinal compound"
+   },
+   {
+    "raw": "May first go to the store.",
+    "formatted": "May 1 go to the store.",
+    "note": "residual risk: May date vs modal (sentence-initial cap)"
+   }
+  ],
+  "testing_video_paragraphs": [
+   "This one brand is finally fixing the biggest TV problem we all face. The lag. This is called the Lumio Vision 9.",
+   "It's a 65-inch mini LED TV with 50-watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something.",
+   "And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast Media Tech Pentonic 700 chipset.",
+   "And numbers aside, this literally does not lag at all. The apps open crazy fast, clicks register to the moment you press the buttons. So if you've ever used an Apple TV, this comes very close to that.",
+   "You know what? Drop your biggest TV problems and I'll tell you if this fixes that."
+  ],
+  "mic_laptop_paragraphs": [
+   "Can you listen to me? Hello, look. Can you listen me?",
+   "I am testing this audio. I am testing this audio about stupid note that I have to make some STT models, 2 streams, some perfect speech to text. Let's take this, keep this.",
+   "Happy. I also have to use this. I have to give my HMA promises regarding that.",
+   "Still, I am not getting convinced how this is looking. I'm fucking bad it is. Fucking bad it is.",
+   "It's very bad at streaming all this. No, I mean it's not good at streaming, but I want something best out of it. And you are continuously updating the whole text instead of updating just words.",
+   "It's not looking nice. Hello. Hello.",
+   "Hello, hello. From here, can you listen me? Listen.",
+   "Listen me. From here. You have to listen me.",
+   "It's very fucking wrong. Just very wrong accuracy. It's very, very wrong.",
+   "It's fucking trash."
+  ]
+ },
+ "cost": {
+  "python": {
+   "clock": "perf_counter_ns wall-clock, batch inner repeats, us per call",
+   "python": "3.11.4",
+   "full_transcripts": {
+    "testing_video": {
+     "words_per_call_mean": 158.0,
+     "format_text": {
+      "measurements": 40,
+      "inner": 20,
+      "mean_us": 432.69,
+      "p50_us": 425.11,
+      "p95_us": 500.42,
+      "p99_us": 518.28,
+      "min_us": 398.75,
+      "max_us": 528.87
+     },
+     "format_text_no_itn": {
+      "measurements": 40,
+      "inner": 20,
+      "mean_us": 213.52,
+      "p50_us": 200.52,
+      "p95_us": 265.28,
+      "p99_us": 273.75,
+      "min_us": 197.12,
+      "max_us": 276.82
+     },
+     "format_with_audit": {
+      "measurements": 40,
+      "inner": 10,
+      "mean_us": 526.85,
+      "p50_us": 487.97,
+      "p95_us": 649.96,
+      "p99_us": 722.97,
+      "min_us": 474.36,
+      "max_us": 761.29
+     },
+     "format_document": {
+      "measurements": 40,
+      "inner": 10,
+      "mean_us": 552.9,
+      "p50_us": 536.9,
+      "p95_us": 641.78,
+      "p99_us": 681.91,
+      "min_us": 500.34,
+      "max_us": 687.3
+     },
+     "itn_view_legacy": {
+      "measurements": 40,
+      "inner": 20,
+      "mean_us": 110.02,
+      "p50_us": 102.38,
+      "p95_us": 148.19,
+      "p99_us": 157.74,
+      "min_us": 101.72,
+      "max_us": 163.16
+     }
+    },
+    "mic_laptop": {
+     "words_per_call_mean": 154.0,
+     "format_text": {
+      "measurements": 40,
+      "inner": 20,
+      "mean_us": 465.47,
+      "p50_us": 454.2,
+      "p95_us": 536.23,
+      "p99_us": 541.4,
+      "min_us": 428.41,
+      "max_us": 542.22
+     },
+     "format_text_no_itn": {
+      "measurements": 40,
+      "inner": 20,
+      "mean_us": 271.54,
+      "p50_us": 260.26,
+      "p95_us": 313.24,
+      "p99_us": 329.41,
+      "min_us": 251.3,
+      "max_us": 331.94
+     },
+     "format_with_audit": {
+      "measurements": 40,
+      "inner": 10,
+      "mean_us": 554.71,
+      "p50_us": 513.84,
+      "p95_us": 667.82,
+      "p99_us": 687.45,
+      "min_us": 505.46,
+      "max_us": 689.06
+     },
+     "format_document": {
+      "measurements": 40,
+      "inner": 10,
+      "mean_us": 610.59,
+      "p50_us": 589.35,
+      "p95_us": 728.64,
+      "p99_us": 772.98,
+      "min_us": 550.97,
+      "max_us": 778.92
+     },
+     "itn_view_legacy": {
+      "measurements": 40,
+      "inner": 20,
+      "mean_us": 107.41,
+      "p50_us": 100.29,
+      "p95_us": 129.24,
+      "p99_us": 174.24,
+      "min_us": 99.45,
+      "max_us": 177.47
+     }
+    },
+    "probe_65_utts": {
+     "words_per_call_mean": 31.7,
+     "format_text": {
+      "measurements": 260,
+      "inner": 5,
+      "mean_us": 90.59,
+      "p50_us": 88.24,
+      "p95_us": 197.36,
+      "p99_us": 289.03,
+      "min_us": 10.5,
+      "max_us": 333.7
+     },
+     "format_text_no_itn": {
+      "measurements": 260,
+      "inner": 5,
+      "mean_us": 38.75,
+      "p50_us": 34.97,
+      "p95_us": 82.7,
+      "p99_us": 102.72,
+      "min_us": 4.98,
+      "max_us": 150.96
+     },
+     "format_with_audit": {
+      "measurements": 260,
+      "inner": 2,
+      "mean_us": 106.12,
+      "p50_us": 105.45,
+      "p95_us": 223.93,
+      "p99_us": 276.77,
+      "min_us": 13.1,
+      "max_us": 391.6
+     },
+     "format_document": {
+      "measurements": 260,
+      "inner": 2,
+      "mean_us": 114.86,
+      "p50_us": 110.17,
+      "p95_us": 249.89,
+      "p99_us": 301.01,
+      "min_us": 17.0,
+      "max_us": 360.6
+     },
+     "itn_view_legacy": {
+      "measurements": 260,
+      "inner": 5,
+      "mean_us": 23.97,
+      "p50_us": 22.78,
+      "p95_us": 53.43,
+      "p99_us": 86.29,
+      "min_us": 1.92,
+      "max_us": 118.38
+     }
+    },
+    "sweep_U24_90_utts": {
+     "words_per_call_mean": 19.1,
+     "format_text": {
+      "measurements": 360,
+      "inner": 5,
+      "mean_us": 56.48,
+      "p50_us": 46.9,
+      "p95_us": 123.19,
+      "p99_us": 205.02,
+      "min_us": 11.14,
+      "max_us": 236.38
+     },
+     "format_text_no_itn": {
+      "measurements": 360,
+      "inner": 5,
+      "mean_us": 23.71,
+      "p50_us": 21.33,
+      "p95_us": 52.29,
+      "p99_us": 77.86,
+      "min_us": 5.72,
+      "max_us": 81.08
+     },
+     "format_with_audit": {
+      "measurements": 360,
+      "inner": 2,
+      "mean_us": 69.37,
+      "p50_us": 55.73,
+      "p95_us": 153.43,
+      "p99_us": 247.63,
+      "min_us": 14.75,
+      "max_us": 523.4
+     },
+     "format_document": {
+      "measurements": 360,
+      "inner": 2,
+      "mean_us": 77.59,
+      "p50_us": 61.7,
+      "p95_us": 166.18,
+      "p99_us": 256.33,
+      "min_us": 18.05,
+      "max_us": 922.15
+     },
+     "itn_view_legacy": {
+      "measurements": 360,
+      "inner": 5,
+      "mean_us": 13.84,
+      "p50_us": 11.75,
+      "p95_us": 30.69,
+      "p99_us": 58.45,
+      "min_us": 2.16,
+      "max_us": 76.58
+     }
+    },
+    "all_157_utts": {
+     "words_per_call_mean": 26.1,
+     "format_text": {
+      "measurements": 471,
+      "inner": 3,
+      "mean_us": 76.26,
+      "p50_us": 61.9,
+      "p95_us": 172.48,
+      "p99_us": 425.3,
+      "min_us": 11.23,
+      "max_us": 583.0
+     },
+     "format_text_no_itn": {
+      "measurements": 471,
+      "inner": 3,
+      "mean_us": 33.09,
+      "p50_us": 26.63,
+      "p95_us": 68.73,
+      "p99_us": 203.27,
+      "min_us": 5.17,
+      "max_us": 258.0
+     },
+     "format_with_audit": {
+      "measurements": 471,
+      "inner": 1,
+      "mean_us": 91.82,
+      "p50_us": 75.4,
+      "p95_us": 203.7,
+      "p99_us": 503.27,
+      "min_us": 13.9,
+      "max_us": 766.5
+     },
+     "format_document": {
+      "measurements": 471,
+      "inner": 1,
+      "mean_us": 102.29,
+      "p50_us": 79.1,
+      "p95_us": 249.3,
+      "p99_us": 530.87,
+      "min_us": 18.5,
+      "max_us": 606.2
+     },
+     "itn_view_legacy": {
+      "measurements": 471,
+      "inner": 3,
+      "mean_us": 19.72,
+      "p50_us": 16.1,
+      "p95_us": 49.93,
+      "p99_us": 104.97,
+      "min_us": 2.1,
+      "max_us": 134.2
+     }
+    }
+   },
+   "chunks": {
+    "20w": {
+     "n_chunks": 168,
+     "words_per_chunk_mean": 18.9,
+     "format_text": {
+      "measurements": 504,
+      "inner": 15,
+      "mean_us": 59.6,
+      "p50_us": 55.06,
+      "p95_us": 90.77,
+      "p99_us": 135.05,
+      "min_us": 34.59,
+      "max_us": 162.78
+     },
+     "format_with_audit": {
+      "measurements": 504,
+      "inner": 8,
+      "mean_us": 71.98,
+      "p50_us": 66.91,
+      "p95_us": 110.35,
+      "p99_us": 146.26,
+      "min_us": 42.21,
+      "max_us": 204.47
+     },
+     "format_text_no_itn": {
+      "measurements": 504,
+      "inner": 15,
+      "mean_us": 29.1,
+      "p50_us": 26.4,
+      "p95_us": 49.62,
+      "p99_us": 69.19,
+      "min_us": 17.5,
+      "max_us": 102.79
+     }
+    },
+    "30w": {
+     "n_chunks": 85,
+     "words_per_chunk_mean": 28.0,
+     "format_text": {
+      "measurements": 255,
+      "inner": 15,
+      "mean_us": 85.12,
+      "p50_us": 81.41,
+      "p95_us": 121.85,
+      "p99_us": 179.85,
+      "min_us": 43.52,
+      "max_us": 220.72
+     },
+     "format_with_audit": {
+      "measurements": 255,
+      "inner": 8,
+      "mean_us": 100.35,
+      "p50_us": 95.64,
+      "p95_us": 158.7,
+      "p99_us": 214.71,
+      "min_us": 51.94,
+      "max_us": 246.62
+     },
+     "format_text_no_itn": {
+      "measurements": 255,
+      "inner": 15,
+      "mean_us": 42.66,
+      "p50_us": 39.32,
+      "p95_us": 73.34,
+      "p99_us": 103.46,
+      "min_us": 25.2,
+      "max_us": 122.14
+     }
+    },
+    "40w": {
+     "n_chunks": 44,
+     "words_per_chunk_mean": 38.6,
+     "format_text": {
+      "measurements": 132,
+      "inner": 15,
+      "mean_us": 114.32,
+      "p50_us": 109.04,
+      "p95_us": 172.94,
+      "p99_us": 219.2,
+      "min_us": 61.27,
+      "max_us": 247.73
+     },
+     "format_with_audit": {
+      "measurements": 132,
+      "inner": 8,
+      "mean_us": 134.3,
+      "p50_us": 124.76,
+      "p95_us": 207.5,
+      "p99_us": 265.46,
+      "min_us": 71.9,
+      "max_us": 340.73
+     },
+     "format_text_no_itn": {
+      "measurements": 132,
+      "inner": 15,
+      "mean_us": 51.72,
+      "p50_us": 44.89,
+      "p95_us": 88.73,
+      "p99_us": 115.96,
+      "min_us": 30.01,
+      "max_us": 135.43
+     }
+    }
+   },
+   "incremental": {
+    "20w_raw_tail": {
+     "feeds": 639,
+     "append_mean_us": 62.98,
+     "append_p50_us": 49.9,
+     "append_p95_us": 148.65,
+     "append_p99_us": 203.87,
+     "append_min_us": 22.8,
+     "append_max_us": 377.4,
+     "finalize_mean_us": 133.96,
+     "finalize_p50_us": 120.05,
+     "finalize_p95_us": 233.25,
+     "finalize_max_us": 588.3
+    },
+    "20w_provisional_tail": {
+     "feeds": 639,
+     "append_mean_us": 146.57,
+     "append_p50_us": 126.5,
+     "append_p95_us": 265.31,
+     "append_p99_us": 377.13,
+     "append_min_us": 63.9,
+     "append_max_us": 749.6,
+     "finalize_mean_us": 143.57,
+     "finalize_p50_us": 127.25,
+     "finalize_p95_us": 246.98,
+     "finalize_max_us": 1647.1
+    },
+    "30w_raw_tail": {
+     "feeds": 351,
+     "append_mean_us": 86.73,
+     "append_p50_us": 67.5,
+     "append_p95_us": 190.3,
+     "append_p99_us": 231.95,
+     "append_min_us": 32.2,
+     "append_max_us": 323.3,
+     "finalize_mean_us": 163.84,
+     "finalize_p50_us": 150.2,
+     "finalize_p95_us": 347.75,
+     "finalize_max_us": 453.5
+    },
+    "30w_provisional_tail": {
+     "feeds": 351,
+     "append_mean_us": 228.35,
+     "append_p50_us": 177.4,
+     "append_p95_us": 417.3,
+     "append_p99_us": 988.5,
+     "append_min_us": 68.5,
+     "append_max_us": 2531.4,
+     "finalize_mean_us": 266.61,
+     "finalize_p50_us": 167.5,
+     "finalize_p95_us": 458.65,
+     "finalize_max_us": 8448.4
+    },
+    "40w_raw_tail": {
+     "feeds": 207,
+     "append_mean_us": 116.84,
+     "append_p50_us": 90.5,
+     "append_p95_us": 224.63,
+     "append_p99_us": 278.96,
+     "append_min_us": 43.3,
+     "append_max_us": 592.7,
+     "finalize_mean_us": 174.63,
+     "finalize_p50_us": 156.3,
+     "finalize_p95_us": 322.04,
+     "finalize_max_us": 562.2
+    },
+    "40w_provisional_tail": {
+     "feeds": 207,
+     "append_mean_us": 194.71,
+     "append_p50_us": 184.1,
+     "append_p95_us": 299.65,
+     "append_p99_us": 442.02,
+     "append_min_us": 86.1,
+     "append_max_us": 497.2,
+     "finalize_mean_us": 158.38,
+     "finalize_p50_us": 144.9,
+     "finalize_p95_us": 296.98,
+     "finalize_max_us": 533.8
+    },
+    "long_3160w_30w_chunks": {
+     "n_chunks": 106,
+     "total_ms": 195.801,
+     "raw_unchanged": true
+    }
+   },
+   "long_transcript": {
+    "words": 3160,
+    "format_text": {
+     "measurements": 12,
+     "inner": 2,
+     "mean_us": 8548.85,
+     "p50_us": 8441.03,
+     "p95_us": 9146.6,
+     "p99_us": 9161.08,
+     "min_us": 8024.65,
+     "max_us": 9164.7
+    },
+    "format_text_no_itn": {
+     "measurements": 12,
+     "inner": 2,
+     "mean_us": 4312.93,
+     "p50_us": 4148.02,
+     "p95_us": 5043.81,
+     "p99_us": 5400.96,
+     "min_us": 3969.75,
+     "max_us": 5490.25
+    }
+   }
+  },
+  "js": {
+   "engine": "v23.7.0",
+   "clock": "process.hrtime.bigint wall-clock batch mean (us/call)",
+   "full_transcripts": {
+    "testing_video": {
+     "words_mean": 158,
+     "formatText": {
+      "measurements": 40,
+      "mean_us": 167.19,
+      "p50_us": 118.55,
+      "p95_us": 367.16,
+      "p99_us": 465.19
+     },
+     "formatParagraphs": {
+      "measurements": 40,
+      "mean_us": 151.11,
+      "p50_us": 129.38,
+      "p95_us": 231.54,
+      "p99_us": 280.88
+     }
+    },
+    "mic_laptop": {
+     "words_mean": 154,
+     "formatText": {
+      "measurements": 40,
+      "mean_us": 158.85,
+      "p50_us": 132.18,
+      "p95_us": 264.67,
+      "p99_us": 305.87
+     },
+     "formatParagraphs": {
+      "measurements": 40,
+      "mean_us": 171.55,
+      "p50_us": 146.66,
+      "p95_us": 299.99,
+      "p99_us": 307.97
+     }
+    },
+    "probe_65_utts": {
+     "words_mean": 31.7,
+     "formatText": {
+      "measurements": 390,
+      "mean_us": 31.39,
+      "p50_us": 26.13,
+      "p95_us": 76.33,
+      "p99_us": 142.51
+     },
+     "formatParagraphs": {
+      "measurements": 390,
+      "mean_us": 27.98,
+      "p50_us": 25.19,
+      "p95_us": 61.9,
+      "p99_us": 115.1
+     }
+    },
+    "sweep_U24_90_utts": {
+     "words_mean": 19.1,
+     "formatText": {
+      "measurements": 540,
+      "mean_us": 15.72,
+      "p50_us": 12.08,
+      "p95_us": 36.09,
+      "p99_us": 80.42
+     },
+     "formatParagraphs": {
+      "measurements": 540,
+      "mean_us": 17.66,
+      "p50_us": 13.39,
+      "p95_us": 43.01,
+      "p99_us": 88.33
+     }
+    }
+   },
+   "chunks": {
+    "20w": {
+     "n_chunks": 171,
+     "formatText": {
+      "measurements": 684,
+      "mean_us": 17.21,
+      "p50_us": 15,
+      "p95_us": 30.84,
+      "p99_us": 52.74
+     }
+    },
+    "30w": {
+     "n_chunks": 87,
+     "formatText": {
+      "measurements": 348,
+      "mean_us": 23.33,
+      "p50_us": 20.22,
+      "p95_us": 45.11,
+      "p99_us": 75.46
+     }
+    },
+    "40w": {
+     "n_chunks": 44,
+     "formatText": {
+      "measurements": 176,
+      "mean_us": 33.6,
+      "p50_us": 27.85,
+      "p95_us": 61.78,
+      "p99_us": 118.93
+     }
+    }
+   },
+   "long_3160w": {
+    "words": 3160,
+    "formatText": {
+     "measurements": 12,
+     "mean_us": 2486,
+     "p50_us": 2211.6,
+     "p95_us": 3355.66,
+     "p99_us": 3524.09
+    }
+   },
+   "caveat": "JS mirror covers surface + caps + sentence/paragraph split + unit/percent/currency/cardinal/decimal ITN; Python date/time/ordinal/legacy guards are not ported, so treat as latency estimate, not parity contract. Recommended path computes formatted fields server-side in Python anyway."
+  },
+  "verdict": "Per 20-40-word chunk Python format_text is p50 55-109 µs (mean 60-114 µs, p95 91-173 µs); full TV/mic p50 ~425-454 µs; 3160 words p50 8.4 ms. JS mirror p50 15-28 µs/chunk and 119-132 µs full. Against 1.28 s chunk cadence, even provisional incremental formatting (<0.2 ms/chunk typical) is <0.02% overhead; encoder/TDT cost is zero changes."
+ },
+ "neural_punctuation": {
+  "online_sherpa": {
+   "model": "sherpa-onnx-online-punct-en-2024-08-06 model.int8.onnx",
+   "model_bytes": 7490500,
+   "bpe_vocab_bytes": 149430,
+   "cold_load_s_dec14": 15.2,
+   "warm_load_s_this_run": 0.37,
+   "old_stripped_input_dec14": {
+    "testing_video": {
+     "dt_s": 1.148,
+     "raw_edits": 39,
+     "normWER": 0.0,
+     "letterWER": 0.0,
+     "periods": 12,
+     "commas": 10,
+     "questions": 2
+    },
+    "mic_laptop": {
+     "dt_s": 0.018,
+     "raw_edits": 51,
+     "normWER": 0.0,
+     "letterWER": 0.0,
+     "periods": 23,
+     "commas": 13,
+     "questions": 4
+    },
+    "artifacts": [
+     "It S.",
+     "that S,",
+     "I m",
+     "you ll",
+     "Let s",
+     "lowercased tvs/uis",
+     "media tech, pentonic",
+     "question mark flipped",
+     "per-sentence mode 37/49 raw edits"
+    ]
+   },
+   "clean_retest_apostrophes_preserved": {
+    "testing_video": {
+     "input_words": 158,
+     "dt_s": 0.048,
+     "load_s": 0.37,
+     "apostrophes_in_input": 6,
+     "apostrophes_out": 6,
+     "spaced_apostrophe_artifacts_out": 0,
+     "raw_edits_vs_native": 28,
+     "norm_wer_vs_native": 0.0,
+     "letter_wer_vs_native": 0.0,
+     "periods": 11,
+     "commas": 9,
+     "q": 2,
+     "excl": 0,
+     "diff_ops": [
+      [
+       "problem we",
+       "problem. We"
+      ],
+      [
+       "face. The",
+       "face the"
+      ],
+      [
+       "inch",
+       "Inch"
+      ],
+      [
+       "watt loudspeakers.",
+       "Watt Loudspeakers."
+      ],
+      [
+       "agree most",
+       "agree. Most"
+      ],
+      [
+       "TVs",
+       "tvs"
+      ],
+      [
+       "UIs and",
+       "uis, And"
+      ],
+      [
+       "TVs,",
+       "tvs,"
+      ],
+      [
+       "ones. But",
+       "ones, but"
+      ],
+      [
+       "64GB",
+       "64GB,"
+      ],
+      [
+       "Media Tech",
+       "media tech,"
+      ],
+      [
+       "chipset. And",
+       "chipset and"
+      ],
+      [
+       "open crazy fast,",
+       "open, Crazy Fast"
+      ],
+      [
+       "an",
+       "An"
+      ],
+      [
+       "this",
+       "This"
+      ],
+      [
+       "problems and",
+       "problems? And"
+      ],
+      [
+       "that.",
+       "that"
+      ]
+     ]
+    },
+    "mic_laptop": {
+     "input_words": 154,
+     "dt_s": 0.0334,
+     "load_s": 0.37,
+     "apostrophes_in_input": 8,
+     "apostrophes_out": 8,
+     "spaced_apostrophe_artifacts_out": 0,
+     "raw_edits_vs_native": 31,
+     "norm_wer_vs_native": 0.0,
+     "letter_wer_vs_native": 0.0,
+     "periods": 19,
+     "commas": 14,
+     "q": 3,
+     "excl": 0,
+     "diff_ops": [
+      [
+       "look. Can",
+       "look, can"
+      ],
+      [
+       "stupid note",
+       "stupid. Note"
+      ],
+      [
+       "this, keep",
+       ""
+      ],
+      [
+       "Happy.",
+       "Keep this happy."
+      ],
+      [
+       "that. Still,",
+       "that still,"
+      ],
+      [
+       "bad it is. Fucking bad it",
+       "bad. It is fucking bad. It"
+      ],
+      [
+       "mean",
+       "mean,"
+      ],
+      [
+       "it. And",
+       "it and"
+      ],
+      [
+       "Hello. Hello.",
+       ""
+      ],
+      [
+       "hello. From here, can",
+       "Hello, Hello, Hello from here. Can"
+      ],
+      [
+       "Listen. Listen me. From",
+       "Listen, listen, me from"
+      ],
+      [
+       "You",
+       "you"
+      ],
+      [
+       "trash.",
+       "trash"
+      ]
+     ]
+    }
+   },
+   "clean_retest_examples": {
+    "testing_video": "native: …65 inch mini LED TV with 50 watt loudspeakers… TVs… UIs… 3GB RAM, a fast 64GB DDR4 storage… You know what? Drop… that. | punct: “65 Inch mini LED TV with 50 Watt Loudspeakers… tvs… uis, And… 64GB, DDR4 storage… media tech, Pentonic 700 chipset and… Crazy Fast… An Apple TV, This… problems? And I'll tell you if this fixes that”",
+    "mic_laptop": "punct: “Hello, look, can you listen me? … Note that I have to make some STT models, two streams, some perfect speech to text. Let's take this. Keep this happy. … It's not looking nice. Hello, Hello, Hello, Hello from here. Can you listen me? Listen, listen, me from here. you have to listen me. …”"
+   },
+   "verdict": "Apostrophe artifacts were input stripping, not the model (clean retest keeps 6/6, 8/8 apostrophes, 0 spaced artifacts). Even clean, it rewrites 28 TV / 31 mic tokens, changes documenter style and meaning-bearing punctuation (flips question mark), and lowercases acronyms. Do not use for Parakeet English."
+  },
+  "offline_ct_transformer": {
+   "model_bytes": 75519198,
+   "cold_load_s_dec14": 15.39,
+   "dt_s_dec14": 0.193,
+   "raw_edits_dec14": 50,
+   "artifact": "CJK full stop 。 at position 55 causes cp1252 print failure; zh+en vocab272727 model",
+   "clean_retest": "not re-run (temp model dir removed; would not change verdict)"
+  },
+  "conclusion": "Native Parakeet punctuation/case beats both second-stage punctuation models and is already attached to the raw text; use the pure formatting view for English Parakeet. Only consider neural punctuation for backbones that emit no native punctuation/case (e.g. IndicConformer/Hindi-Hinglish paths), and evaluate there separately."
+ },
+ "recommended_architecture": {
+  "core_invariant": "Raw committed text/tokens/ids and raw WER remain immutable; formatted view is a pure derived string (separate channel) with explicit toggle and version. Never feed formatted digits/paragraphs back into emission, evidence gate, decoder, or WER scoring.",
+  "layers": [
+   "1. Raw channel (unchanged): TokenEvent/pieces -> pieces_to_text -> committed raw string; WER/metrics/evidence gate use this.",
+   "2. Derived formatting view (new frost/view/format.py + extended frost/view/itn.py): surface -> safe caps -> conservative ITN -> sentence/paragraph segmentation; pure functions; StreamingFormattedView for live.",
+   "3. Transport/UI (web_ui/server.py, index.html, live_local_server/worker, mic_client, CLI): SSE carries raw text unchanged + optional formatted fields; UI Raw/Formatted toggle; paragraphs; stable vs tail styling; exports.",
+   "4. Export (optional): txt from formatted view; SRT/VTT from sentence/commit timings (TokenEvent start_time_s/end_time_s for VAD sessions, or per-token t_s/frame from stateful encoder), illustrative SRT/VTT functions in temp prototype."
+  ],
+  "streaming_policy": "StreamingFormattedView formats only up to the last confirmed sentence boundary (terminator + following whitespace/text, abbreviation-guarded). Stable prefix never changes. Tail after last boundary: tail_mode=\"raw\" default (surface-normalized raw; no flicker; finalized when next sentence/text arrives or FINAL) or \"provisional\" (ITN/case preview; only tail may revise as words commit). finalize() on FINAL makes snapshot.formatted == format_text(raw). On stateful fallback replacement (replaced_provisional=True / text_source==\"fallback_whole\"), reset view and rebuild from fallback raw.",
+  "sse_ui_contract": {
+   "start_request_optional": {
+    "formatting": true,
+    "format_profile": "default|raw|typography|full",
+    "itn": true,
+    "canonicalize_glued": false,
+    "tail_mode": "raw|provisional"
+   },
+   "commit_event": {
+    "type": "commit",
+    "text": "<raw delta, unchanged>",
+    "formatted_stable": "<newly finalized formatted sentences (or cumulative stable)>",
+    "formatted_tail": "<tail formatted/raw preview>",
+    "formatted": "<full derived view so far>",
+    "raw": "<full raw committed so far, optional>",
+    "format_version": 1,
+    "start_s": 12.34,
+    "end_s": 15.1,
+    "note": "start/end optional; VAD TokenEvent already has them, live_local_server must stop dropping them"
+   },
+   "prov_event": {
+    "type": "prov",
+    "text": "<raw provisional snapshot unchanged>",
+    "formatted_tail": "<optional preview; capitalize=False for mid-sentence tails>"
+   },
+   "final_event": {
+    "type": "final",
+    "text": "<raw final unchanged>",
+    "formatted": "<final formatted full text>",
+    "paragraphs": [
+     "..."
+    ],
+    "raw": "<raw final>"
+   },
+   "ui_state": "committed_stable_formatted (append-only) + tail_preview (replaceable, dim) + toggle Raw/Formatted; aria-live only on stable region; export buttons txt/srt/vtt; raw toggle always available; WER/logging uses raw."
+  },
+  "integration_points": {
+   "frost/view/format.py_new": "Promote frost_format.py: surface, split_sentences/paragraphs, capitalize_sentences, itn_text, format_text, FormatResult, StreamingFormattedView, export_txt/srt/vtt.",
+   "frost/view/itn.py": "Extend itn_view to call new conservative grammar / fix bugs (trailing punct, no-and hundred, multi-scale, punctuation on tens+ones, decimals) while preserving existing test outputs and one-guard. Keep signature itn_view(text)->str; add options only internally.",
+   "frost/stream/stateful_encoder.py": "No changes to encoder/TDT graphs, TokenEvent(t_s/frame/token/piece), IncrementalTDT or pieces_to_text semantics. Optional convenience: StatefulParakeetSession holds StreamingFormattedView fed from committed token pieces; StepResult gains optional formatted_text/stable/tail fields; fallback finish rebuilds view; reset resets view. Raw text unchanged; encoder/TDT zero impact.",
+   "web_ui/server.py": "Per-session StreamingFormattedView in SSE reader/session; add formatted fields to commit/final events; do not change text field; optional start formatting knobs; export endpoint.",
+   "web_ui/index.html": "Add Raw/Formatted toggle; render paragraphs; render stable formatted + tail (dim/provisional); keep raw committedText for final/export/log; no client-side full ITN needed (or optional JS mirror for toggle only).",
+   "experiments/live_local_server.py + live_local_worker.py": "Forward TokenEvent start_time_s/end_time_s (or seq/timestamps) for exports; optionally compute formatted fields server-side or leave to web server; keep COMMIT/PROV/FINAL raw lines backward compatible (add tab-separated JSON metadata or new FORMAT line).",
+   "scripts/mic_client.py": "--format/--view formatted prints FINAL-FORMATTED; keep --itn as alias using new format_text; --export-txt path. Raw FINAL/COMMIT unchanged.",
+   "scripts/run_demo.py": "Add --format flag printing formatted final/commits alongside raw; metrics/WER remain raw."
+  },
+  "exports": {
+   "txt": "format_document / export_txt: formatted paragraphs separated by blank lines; paragraphs = 3 sentences or >=70 words, explicit blank lines respected.",
+   "srt_vtt": "export_srt/export_vtt from cues [{start_s,end_s,text}]; export_timed formats raw commit chunks without recasing mid-sentence fragments. Timer contract: EnglishVadSegmentSession TokenEvent start_time_s/end_time_s per commit; stateful encoder TokenEvent has frame/t_s = (frame+1)*0.08s per token, so cue start = first token t_s of cue, cue end = last token t_s (or chunk_audio_ready_s); fallback transcript times derive from fallback trace. SRT/VTT layout illustrative in temp; not wired to real timing yet.",
+   "traceability": "Keep raw and formatted exported separately/alongside; optional JSON sidecar with raw + formatted + per-cue raw/formatted/timings."
+  }
+ },
+ "ambiguity_risks": [
+  {
+   "id": "R1",
+   "area": "bare numbers / pronoun use",
+   "severity": "medium",
+   "example": "“the two picked up” → “the 2 picked up”; “all three” → “all 3”",
+   "handling": "Existing ITN semantics kept; optional bare_numbers=False profile converts only measurements/dates/times/currency/decimals/scales. Flagged in audit."
+  },
+  {
+   "id": "R2",
+   "area": "archaic / adjacent numbers",
+   "severity": "low",
+   "example": "“eight and thirty” (38), “nineteen ninety four”, “twenty twenty six”, “nine eleven”, “three thirty”",
+   "handling": "Pass-through + flag ambiguous_and_sequence / adjacent_number_phrases; never “19 94” or “8 and 30”."
+  },
+  {
+   "id": "R3",
+   "area": "ordinals in prose",
+   "severity": "low",
+   "example": "“the hundredth part”, “seven hundred and eighteenth night”, “first sleep”",
+   "handling": "Only deterministic date contexts convert; all other ordinals pass through; ordinal compounds flagged."
+  },
+  {
+   "id": "R4",
+   "area": "date ambiguity",
+   "severity": "low",
+   "example": "lowercase “march sixteenth” / “may first go”; sentence-initial “May first go” can look like a date",
+   "handling": "Lowercase may/march/august are not treated as months (flag ambiguous_month_lowercase); sentence-initial “May first” is an accepted residual risk."
+  },
+  {
+   "id": "R5",
+   "area": "time ambiguity",
+   "severity": "low",
+   "example": "“three thirty” without AM/PM; “three five pm”; dialect “half three”",
+   "handling": "Only H:MM/H AM/PM or o'clock convert; bare “three thirty” passes through."
+  },
+  {
+   "id": "R6",
+   "area": "currency ambiguity",
+   "severity": "low",
+   "example": "“five pounds”, “five cents”, “five dollars and fifty” (no “cents”)",
+   "handling": "Only dollars/euros (with optional and N cents) convert; pounds/bucks/cents and ellipsis pass through + flag."
+  },
+  {
+   "id": "R7",
+   "area": "unit hyphenation convention",
+   "severity": "medium",
+   "example": "“3-GB” is non-standard typography but locked by tests/test_itn.py; “It is 65-inch” predicative use",
+   "handling": "Keep hyphen convention for generated ITN; native glued 3GB/64GB pass through by default; canonicalize_glued=True for uniform 3-GB. Optionally add future attributive-only style."
+  },
+  {
+   "id": "R8",
+   "area": "safe capitalization vs dialogue tags",
+   "severity": "low",
+   "example": "“Is that you? she called out.” is conventional fiction lowercase; “for once in a way…” is Libri mid-sentence cut",
+   "handling": "Dialogue-tag guard preserves lowercase after ?/!; utterance-initial lowercase is capitalized for display; capitalize=False disables."
+  },
+  {
+   "id": "R9",
+   "area": "quotes / punctuation invention",
+   "severity": "medium",
+   "example": "native vocab has no double quote, semicolon, curly quote; dialogue is unquoted",
+   "handling": "Do not invent quotes or semicolons; native punctuation retained; report limitation."
+  },
+  {
+   "id": "R10",
+   "area": "punctuation non-determinism",
+   "severity": "low",
+   "example": "stream vs whole: 97.10% word-punct agreement, differences mostly optional commas",
+   "handling": "No second punctuation model; formatting view preserves whatever native decode committed."
+  },
+  {
+   "id": "R11",
+   "area": "WER scoring",
+   "severity": "medium",
+   "example": "formatted view turns “three”/“ten” into “3”/“10”, changing normalized string vs spelled refs (+0.42pp/+0.51pp shadow WER on Libri)",
+   "handling": "Score WER on raw only; typography-only normalization is identical (65/65, 90/90). Do not score formatted view without numeric-aware normalizer."
+  },
+  {
+   "id": "R12",
+   "area": "streaming tail flicker",
+   "severity": "low",
+   "example": "trailing sentence not yet confirmed at commit boundary; provisional ITN can revise “three” → “3-GB”",
+   "handling": "Stable prefix finalized only at confirmed sentence boundary; tail raw (no flicker, default) or provisional (dim/replaceable); finalize once at FINAL; 155/155 finalize == format_text."
+  },
+  {
+   "id": "R13",
+   "area": "fallback replacement",
+   "severity": "medium",
+   "example": "StatefulParakeetSession finish() may replace provisional text with fallback_whole",
+   "handling": "Reset/rebuild StreamingFormattedView from fallback raw on replaced_provisional=True; never append fallback to old view."
+  },
+  {
+   "id": "R14",
+   "area": "locale / other models",
+   "severity": "medium",
+   "example": "Hindi/Hinglish engines emit Devanagari/Hinglish and lack native caps/punct; units/currency differ",
+   "handling": "This view is English-Latin only; other backbones need separate rules/eval; neural punct only for punctuation-less backbones."
+  },
+  {
+   "id": "R15",
+   "area": "units not hyphenated",
+   "severity": "low",
+   "example": "“two seconds” → “2 seconds” (not “2-seconds”), “five miles” stays “5 miles”",
+   "handling": "Conservative: hyphen only for measurement units in _UNIT_ALIASES; time/other nouns use bare number formatting."
+  }
+ ],
+ "effort_estimate": {
+  "core_format_layer": {
+   "tasks": [
+    "promote frost_format.py to frost/view/format.py",
+    "fix/extend frost/view/itn.py (keep legacy tests)",
+    "port 94 prototype assertions + property/idempotence/streaming tests"
+   ],
+   "engineer_days": "0.5-1.0"
+  },
+  "web_ui_and_sse": {
+   "tasks": [
+    "server-side StreamingFormattedView per session",
+    "SSE fields formatted/stable/tail + raw unchanged",
+    "UI toggle Raw/Formatted, paragraphs, stable/tail styling, export buttons"
+   ],
+   "engineer_days": "0.5-1.0"
+  },
+  "protocol_and_cli": {
+   "tasks": [
+    "live_local_server / live_local_worker protocol metadata (start/end timestamps, formatted fields)",
+    "mic_client --format/--itn alias/--export-txt",
+    "run_demo --format"
+   ],
+   "engineer_days": "0.5-1.0"
+  },
+  "stateful_session_fields_optional": {
+   "tasks": [
+    "StatefulParakeetSession view wiring, StepResult formatted fields, fallback rebuild, tests"
+   ],
+   "engineer_days": "0.5-1.0"
+  },
+  "exports_optional": {
+   "tasks": [
+    "/api/export txt/srt/vtt with TokenEvent timings",
+    "sentence-to-timestamp cue alignment + tests"
+   ],
+   "engineer_days": "0.5-1.5"
+  },
+  "qa_validation": {
+   "tasks": [
+    "UI/toggle no-flicker test, raw WER regression guard, export sample check, soak memory"
+   ],
+   "engineer_days": "0.5"
+  },
+  "total_core_without_optional_export": "2.0-3.5 engineer-days",
+  "total_including_optional_stateful_and_exports": "3.0-5.0 engineer-days"
+ },
+ "artifacts": [
+  "REPORT.md",
+  "anomalies.err.txt",
+  "anomalies.out.txt",
+  "audit_native.err.txt",
+  "audit_native.json",
+  "audit_native.out.txt",
+  "audit_native.py",
+  "bench_format.py",
+  "bench_js.err.txt",
+  "bench_js.json",
+  "bench_js.out.txt",
+  "bench_python.err.txt",
+  "bench_python.json",
+  "bench_python.out.txt",
+  "build_report.err.txt",
+  "build_report.out.txt",
+  "build_report_json.py",
+  "evaluate_format.py",
+  "format_eval.err.txt",
+  "format_eval.json",
+  "format_eval.out.txt",
+  "format_view.js",
+  "frost_format.py",
+  "inspect_anomalies.py",
+  "inspect_data.py",
+  "inspect_tokens.py",
+  "js_out.err",
+  "js_out.txt",
+  "profile.err.txt",
+  "profile.out.txt",
+  "profile_format.py",
+  "punct_clean.err.txt",
+  "punct_clean.out.txt",
+  "punct_clean_results.json",
+  "punct_offline_clean.err.txt",
+  "punct_offline_clean.out.txt",
+  "report.json",
+  "run_tests.py",
+  "show.err.txt",
+  "show.out.txt",
+  "show_transcripts.py",
+  "test_exports.py",
+  "test_punct_clean.py",
+  "test_punct_offline_clean.py",
+  "tests.err.txt",
+  "tests.out.txt",
+  "tokens_inspect.err",
+  "tokens_inspect.txt",
+  "tokens_summary.err.txt",
+  "tokens_summary.json",
+  "tokens_summary.out.txt",
+  "tokens_summary.py"
+ ],
+ "neural_punct_clean_retest_full_outputs": {
+  "testing_video": {
+   "input_words": 158,
+   "dt_s": 0.048,
+   "load_s": 0.37,
+   "apostrophes_in_input": 6,
+   "apostrophes_out": 6,
+   "spaced_apostrophe_artifacts_out": 0,
+   "raw_edits_vs_native": 28,
+   "norm_wer_vs_native": 0.0,
+   "letter_wer_vs_native": 0.0,
+   "periods": 11,
+   "commas": 9,
+   "q": 2,
+   "excl": 0,
+   "diff_ops": [
+    [
+     "problem we",
+     "problem. We"
+    ],
+    [
+     "face. The",
+     "face the"
+    ],
+    [
+     "inch",
+     "Inch"
+    ],
+    [
+     "watt loudspeakers.",
+     "Watt Loudspeakers."
+    ],
+    [
+     "agree most",
+     "agree. Most"
+    ],
+    [
+     "TVs",
+     "tvs"
+    ],
+    [
+     "UIs and",
+     "uis, And"
+    ],
+    [
+     "TVs,",
+     "tvs,"
+    ],
+    [
+     "ones. But",
+     "ones, but"
+    ],
+    [
+     "64GB",
+     "64GB,"
+    ],
+    [
+     "Media Tech",
+     "media tech,"
+    ],
+    [
+     "chipset. And",
+     "chipset and"
+    ],
+    [
+     "open crazy fast,",
+     "open, Crazy Fast"
+    ],
+    [
+     "an",
+     "An"
+    ],
+    [
+     "this",
+     "This"
+    ],
+    [
+     "problems and",
+     "problems? And"
+    ],
+    [
+     "that.",
+     "that"
+    ]
+   ],
+   "input": "this one brand is finally fixing the biggest tv problem we all face the lag this is called the lumio vision 9 it's a 65 inch mini led tv with 50 watt loudspeakers but that's not the crazy part i'm sure you'll agree most of the tvs have sluggish uis and it just takes forever to open an app or even search for something and this happens with not just affordable tvs but even the expensive ones but this is supposed to fix just that so this has got 3gb ram a fast 64gb ddr4 storage and a fast media tech pentonic 700 chipset and numbers aside this literally does not lag at all the apps open crazy fast clicks register to the moment you press the buttons so if you've ever used an apple tv this comes very close to that you know what drop your biggest tv problems and i'll tell you if this fixes that",
+   "output": "This one brand is finally fixing the biggest TV problem. We all face the lag. This is called the Lumio Vision 9. It's a 65 Inch mini LED TV with 50 Watt Loudspeakers. But that's not the crazy part. I'm sure you'll agree. Most of the tvs have sluggish uis, And it just takes forever to open an app or even search for something. And this happens with not just affordable tvs, but even the expensive ones, but this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB, DDR4 storage and a fast media tech, Pentonic 700 chipset and numbers aside, this literally does not lag at all. The apps open, Crazy Fast clicks register to the moment you press the buttons. So if you've ever used An Apple TV, This comes very close to that. You know what? Drop your biggest TV problems? And I'll tell you if this fixes that"
+  },
+  "mic_laptop": {
+   "input_words": 154,
+   "dt_s": 0.0334,
+   "load_s": 0.37,
+   "apostrophes_in_input": 8,
+   "apostrophes_out": 8,
+   "spaced_apostrophe_artifacts_out": 0,
+   "raw_edits_vs_native": 31,
+   "norm_wer_vs_native": 0.0,
+   "letter_wer_vs_native": 0.0,
+   "periods": 19,
+   "commas": 14,
+   "q": 3,
+   "excl": 0,
+   "diff_ops": [
+    [
+     "look. Can",
+     "look, can"
+    ],
+    [
+     "stupid note",
+     "stupid. Note"
+    ],
+    [
+     "this, keep",
+     ""
+    ],
+    [
+     "Happy.",
+     "Keep this happy."
+    ],
+    [
+     "that. Still,",
+     "that still,"
+    ],
+    [
+     "bad it is. Fucking bad it",
+     "bad. It is fucking bad. It"
+    ],
+    [
+     "mean",
+     "mean,"
+    ],
+    [
+     "it. And",
+     "it and"
+    ],
+    [
+     "Hello. Hello.",
+     ""
+    ],
+    [
+     "hello. From here, can",
+     "Hello, Hello, Hello from here. Can"
+    ],
+    [
+     "Listen. Listen me. From",
+     "Listen, listen, me from"
+    ],
+    [
+     "You",
+     "you"
+    ],
+    [
+     "trash.",
+     "trash"
+    ]
+   ],
+   "input": "can you listen to me hello look can you listen me i am testing this audio i am testing this audio about stupid note that i have to make some stt models two streams some perfect speech to text let's take this keep this happy i also have to use this i have to give my hma promises regarding that still i am not getting convinced how this is looking i'm fucking bad it is fucking bad it is it's very bad at streaming all this no i mean it's not good at streaming but i want something best out of it and you are continuously updating the whole text instead of updating just words it's not looking nice hello hello hello hello from here can you listen me listen listen me from here you have to listen me it's very fucking wrong just very wrong accuracy it's very very wrong it's fucking trash",
+   "output": "Can you listen to me? Hello, look, can you listen me? I am testing this audio. I am testing this audio about stupid. Note that I have to make some STT models, two streams, some perfect speech to text. Let's take this. Keep this happy. I also have to use this. I have to give my HMA promises regarding that still, I am not getting convinced how this is looking. I'm fucking bad. It is fucking bad. It is. It's very bad at streaming all this. No, I mean, it's not good at streaming, but I want something best out of it and you are continuously updating the whole text instead of updating just words. It's not looking nice. Hello, Hello, Hello, Hello from here. Can you listen me? Listen, listen, me from here. you have to listen me. It's very fucking wrong. Just very wrong accuracy. It's very, very wrong. It's fucking trash"
+  }
+ }
+}

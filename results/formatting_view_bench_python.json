@@ -1,0 +1,513 @@
+{
+ "python": "3.11.4",
+ "clock": "perf_counter_ns wall-clock, batch inner repeats, us per call",
+ "full_transcripts": {
+  "testing_video": {
+   "words_per_call_mean": 158.0,
+   "format_text": {
+    "measurements": 40,
+    "inner": 20,
+    "mean_us": 432.69,
+    "p50_us": 425.11,
+    "p95_us": 500.42,
+    "p99_us": 518.28,
+    "min_us": 398.75,
+    "max_us": 528.87
+   },
+   "format_text_no_itn": {
+    "measurements": 40,
+    "inner": 20,
+    "mean_us": 213.52,
+    "p50_us": 200.52,
+    "p95_us": 265.28,
+    "p99_us": 273.75,
+    "min_us": 197.12,
+    "max_us": 276.82
+   },
+   "format_with_audit": {
+    "measurements": 40,
+    "inner": 10,
+    "mean_us": 526.85,
+    "p50_us": 487.97,
+    "p95_us": 649.96,
+    "p99_us": 722.97,
+    "min_us": 474.36,
+    "max_us": 761.29
+   },
+   "format_document": {
+    "measurements": 40,
+    "inner": 10,
+    "mean_us": 552.9,
+    "p50_us": 536.9,
+    "p95_us": 641.78,
+    "p99_us": 681.91,
+    "min_us": 500.34,
+    "max_us": 687.3
+   },
+   "itn_view_legacy": {
+    "measurements": 40,
+    "inner": 20,
+    "mean_us": 110.02,
+    "p50_us": 102.38,
+    "p95_us": 148.19,
+    "p99_us": 157.74,
+    "min_us": 101.72,
+    "max_us": 163.16
+   }
+  },
+  "mic_laptop": {
+   "words_per_call_mean": 154.0,
+   "format_text": {
+    "measurements": 40,
+    "inner": 20,
+    "mean_us": 465.47,
+    "p50_us": 454.2,
+    "p95_us": 536.23,
+    "p99_us": 541.4,
+    "min_us": 428.41,
+    "max_us": 542.22
+   },
+   "format_text_no_itn": {
+    "measurements": 40,
+    "inner": 20,
+    "mean_us": 271.54,
+    "p50_us": 260.26,
+    "p95_us": 313.24,
+    "p99_us": 329.41,
+    "min_us": 251.3,
+    "max_us": 331.94
+   },
+   "format_with_audit": {
+    "measurements": 40,
+    "inner": 10,
+    "mean_us": 554.71,
+    "p50_us": 513.84,
+    "p95_us": 667.82,
+    "p99_us": 687.45,
+    "min_us": 505.46,
+    "max_us": 689.06
+   },
+   "format_document": {
+    "measurements": 40,
+    "inner": 10,
+    "mean_us": 610.59,
+    "p50_us": 589.35,
+    "p95_us": 728.64,
+    "p99_us": 772.98,
+    "min_us": 550.97,
+    "max_us": 778.92
+   },
+   "itn_view_legacy": {
+    "measurements": 40,
+    "inner": 20,
+    "mean_us": 107.41,
+    "p50_us": 100.29,
+    "p95_us": 129.24,
+    "p99_us": 174.24,
+    "min_us": 99.45,
+    "max_us": 177.47
+   }
+  },
+  "probe_65_utts": {
+   "words_per_call_mean": 31.7,
+   "format_text": {
+    "measurements": 260,
+    "inner": 5,
+    "mean_us": 90.59,
+    "p50_us": 88.24,
+    "p95_us": 197.36,
+    "p99_us": 289.03,
+    "min_us": 10.5,
+    "max_us": 333.7
+   },
+   "format_text_no_itn": {
+    "measurements": 260,
+    "inner": 5,
+    "mean_us": 38.75,
+    "p50_us": 34.97,
+    "p95_us": 82.7,
+    "p99_us": 102.72,
+    "min_us": 4.98,
+    "max_us": 150.96
+   },
+   "format_with_audit": {
+    "measurements": 260,
+    "inner": 2,
+    "mean_us": 106.12,
+    "p50_us": 105.45,
+    "p95_us": 223.93,
+    "p99_us": 276.77,
+    "min_us": 13.1,
+    "max_us": 391.6
+   },
+   "format_document": {
+    "measurements": 260,
+    "inner": 2,
+    "mean_us": 114.86,
+    "p50_us": 110.17,
+    "p95_us": 249.89,
+    "p99_us": 301.01,
+    "min_us": 17.0,
+    "max_us": 360.6
+   },
+   "itn_view_legacy": {
+    "measurements": 260,
+    "inner": 5,
+    "mean_us": 23.97,
+    "p50_us": 22.78,
+    "p95_us": 53.43,
+    "p99_us": 86.29,
+    "min_us": 1.92,
+    "max_us": 118.38
+   }
+  },
+  "sweep_U24_90_utts": {
+   "words_per_call_mean": 19.1,
+   "format_text": {
+    "measurements": 360,
+    "inner": 5,
+    "mean_us": 56.48,
+    "p50_us": 46.9,
+    "p95_us": 123.19,
+    "p99_us": 205.02,
+    "min_us": 11.14,
+    "max_us": 236.38
+   },
+   "format_text_no_itn": {
+    "measurements": 360,
+    "inner": 5,
+    "mean_us": 23.71,
+    "p50_us": 21.33,
+    "p95_us": 52.29,
+    "p99_us": 77.86,
+    "min_us": 5.72,
+    "max_us": 81.08
+   },
+   "format_with_audit": {
+    "measurements": 360,
+    "inner": 2,
+    "mean_us": 69.37,
+    "p50_us": 55.73,
+    "p95_us": 153.43,
+    "p99_us": 247.63,
+    "min_us": 14.75,
+    "max_us": 523.4
+   },
+   "format_document": {
+    "measurements": 360,
+    "inner": 2,
+    "mean_us": 77.59,
+    "p50_us": 61.7,
+    "p95_us": 166.18,
+    "p99_us": 256.33,
+    "min_us": 18.05,
+    "max_us": 922.15
+   },
+   "itn_view_legacy": {
+    "measurements": 360,
+    "inner": 5,
+    "mean_us": 13.84,
+    "p50_us": 11.75,
+    "p95_us": 30.69,
+    "p99_us": 58.45,
+    "min_us": 2.16,
+    "max_us": 76.58
+   }
+  },
+  "all_157_utts": {
+   "words_per_call_mean": 26.1,
+   "format_text": {
+    "measurements": 471,
+    "inner": 3,
+    "mean_us": 76.26,
+    "p50_us": 61.9,
+    "p95_us": 172.48,
+    "p99_us": 425.3,
+    "min_us": 11.23,
+    "max_us": 583.0
+   },
+   "format_text_no_itn": {
+    "measurements": 471,
+    "inner": 3,
+    "mean_us": 33.09,
+    "p50_us": 26.63,
+    "p95_us": 68.73,
+    "p99_us": 203.27,
+    "min_us": 5.17,
+    "max_us": 258.0
+   },
+   "format_with_audit": {
+    "measurements": 471,
+    "inner": 1,
+    "mean_us": 91.82,
+    "p50_us": 75.4,
+    "p95_us": 203.7,
+    "p99_us": 503.27,
+    "min_us": 13.9,
+    "max_us": 766.5
+   },
+   "format_document": {
+    "measurements": 471,
+    "inner": 1,
+    "mean_us": 102.29,
+    "p50_us": 79.1,
+    "p95_us": 249.3,
+    "p99_us": 530.87,
+    "min_us": 18.5,
+    "max_us": 606.2
+   },
+   "itn_view_legacy": {
+    "measurements": 471,
+    "inner": 3,
+    "mean_us": 19.72,
+    "p50_us": 16.1,
+    "p95_us": 49.93,
+    "p99_us": 104.97,
+    "min_us": 2.1,
+    "max_us": 134.2
+   }
+  }
+ },
+ "chunks": {
+  "20w": {
+   "n_chunks": 168,
+   "words_per_chunk_mean": 18.9,
+   "format_text": {
+    "measurements": 504,
+    "inner": 15,
+    "mean_us": 59.6,
+    "p50_us": 55.06,
+    "p95_us": 90.77,
+    "p99_us": 135.05,
+    "min_us": 34.59,
+    "max_us": 162.78
+   },
+   "format_text_no_itn": {
+    "measurements": 504,
+    "inner": 15,
+    "mean_us": 29.1,
+    "p50_us": 26.4,
+    "p95_us": 49.62,
+    "p99_us": 69.19,
+    "min_us": 17.5,
+    "max_us": 102.79
+   },
+   "format_with_audit": {
+    "measurements": 504,
+    "inner": 8,
+    "mean_us": 71.98,
+    "p50_us": 66.91,
+    "p95_us": 110.35,
+    "p99_us": 146.26,
+    "min_us": 42.21,
+    "max_us": 204.47
+   },
+   "itn_view_legacy": {
+    "measurements": 504,
+    "inner": 20,
+    "mean_us": 14.2,
+    "p50_us": 13.86,
+    "p95_us": 22.76,
+    "p99_us": 27.75,
+    "min_us": 6.88,
+    "max_us": 35.48
+   }
+  },
+  "30w": {
+   "n_chunks": 85,
+   "words_per_chunk_mean": 28.0,
+   "format_text": {
+    "measurements": 255,
+    "inner": 15,
+    "mean_us": 85.12,
+    "p50_us": 81.41,
+    "p95_us": 121.85,
+    "p99_us": 179.85,
+    "min_us": 43.52,
+    "max_us": 220.72
+   },
+   "format_text_no_itn": {
+    "measurements": 255,
+    "inner": 15,
+    "mean_us": 42.66,
+    "p50_us": 39.32,
+    "p95_us": 73.34,
+    "p99_us": 103.46,
+    "min_us": 25.2,
+    "max_us": 122.14
+   },
+   "format_with_audit": {
+    "measurements": 255,
+    "inner": 8,
+    "mean_us": 100.35,
+    "p50_us": 95.64,
+    "p95_us": 158.7,
+    "p99_us": 214.71,
+    "min_us": 51.94,
+    "max_us": 246.62
+   },
+   "itn_view_legacy": {
+    "measurements": 255,
+    "inner": 20,
+    "mean_us": 20.02,
+    "p50_us": 19.57,
+    "p95_us": 29.55,
+    "p99_us": 40.63,
+    "min_us": 9.92,
+    "max_us": 85.76
+   }
+  },
+  "40w": {
+   "n_chunks": 44,
+   "words_per_chunk_mean": 38.6,
+   "format_text": {
+    "measurements": 132,
+    "inner": 15,
+    "mean_us": 114.32,
+    "p50_us": 109.04,
+    "p95_us": 172.94,
+    "p99_us": 219.2,
+    "min_us": 61.27,
+    "max_us": 247.73
+   },
+   "format_text_no_itn": {
+    "measurements": 132,
+    "inner": 15,
+    "mean_us": 51.72,
+    "p50_us": 44.89,
+    "p95_us": 88.73,
+    "p99_us": 115.96,
+    "min_us": 30.01,
+    "max_us": 135.43
+   },
+   "format_with_audit": {
+    "measurements": 132,
+    "inner": 8,
+    "mean_us": 134.3,
+    "p50_us": 124.76,
+    "p95_us": 207.5,
+    "p99_us": 265.46,
+    "min_us": 71.9,
+    "max_us": 340.73
+   },
+   "itn_view_legacy": {
+    "measurements": 132,
+    "inner": 20,
+    "mean_us": 27.01,
+    "p50_us": 26.05,
+    "p95_us": 39.54,
+    "p99_us": 43.94,
+    "min_us": 13.11,
+    "max_us": 54.15
+   }
+  }
+ },
+ "incremental": {
+  "20w_raw_tail": {
+   "feeds": 639,
+   "append_mean_us": 62.98,
+   "append_p50_us": 49.9,
+   "append_p95_us": 148.65,
+   "append_p99_us": 203.87,
+   "append_min_us": 22.8,
+   "append_max_us": 377.4,
+   "finalize_mean_us": 133.96,
+   "finalize_p50_us": 120.05,
+   "finalize_p95_us": 233.25,
+   "finalize_max_us": 588.3
+  },
+  "20w_provisional_tail": {
+   "feeds": 639,
+   "append_mean_us": 146.57,
+   "append_p50_us": 126.5,
+   "append_p95_us": 265.31,
+   "append_p99_us": 377.13,
+   "append_min_us": 63.9,
+   "append_max_us": 749.6,
+   "finalize_mean_us": 143.57,
+   "finalize_p50_us": 127.25,
+   "finalize_p95_us": 246.98,
+   "finalize_max_us": 1647.1
+  },
+  "30w_raw_tail": {
+   "feeds": 351,
+   "append_mean_us": 86.73,
+   "append_p50_us": 67.5,
+   "append_p95_us": 190.3,
+   "append_p99_us": 231.95,
+   "append_min_us": 32.2,
+   "append_max_us": 323.3,
+   "finalize_mean_us": 163.84,
+   "finalize_p50_us": 150.2,
+   "finalize_p95_us": 347.75,
+   "finalize_max_us": 453.5
+  },
+  "30w_provisional_tail": {
+   "feeds": 351,
+   "append_mean_us": 228.35,
+   "append_p50_us": 177.4,
+   "append_p95_us": 417.3,
+   "append_p99_us": 988.5,
+   "append_min_us": 68.5,
+   "append_max_us": 2531.4,
+   "finalize_mean_us": 266.61,
+   "finalize_p50_us": 167.5,
+   "finalize_p95_us": 458.65,
+   "finalize_max_us": 8448.4
+  },
+  "40w_raw_tail": {
+   "feeds": 207,
+   "append_mean_us": 116.84,
+   "append_p50_us": 90.5,
+   "append_p95_us": 224.63,
+   "append_p99_us": 278.96,
+   "append_min_us": 43.3,
+   "append_max_us": 592.7,
+   "finalize_mean_us": 174.63,
+   "finalize_p50_us": 156.3,
+   "finalize_p95_us": 322.04,
+   "finalize_max_us": 562.2
+  },
+  "40w_provisional_tail": {
+   "feeds": 207,
+   "append_mean_us": 194.71,
+   "append_p50_us": 184.1,
+   "append_p95_us": 299.65,
+   "append_p99_us": 442.02,
+   "append_min_us": 86.1,
+   "append_max_us": 497.2,
+   "finalize_mean_us": 158.38,
+   "finalize_p50_us": 144.9,
+   "finalize_p95_us": 296.98,
+   "finalize_max_us": 533.8
+  },
+  "long_3160w_30w_chunks": {
+   "n_chunks": 106,
+   "total_ms": 195.801,
+   "raw_unchanged": true
+  }
+ },
+ "long_transcript": {
+  "words": 3160,
+  "format_text": {
+   "measurements": 12,
+   "inner": 2,
+   "mean_us": 8548.85,
+   "p50_us": 8441.03,
+   "p95_us": 9146.6,
+   "p99_us": 9161.08,
+   "min_us": 8024.65,
+   "max_us": 9164.7
+  },
+  "format_text_no_itn": {
+   "measurements": 12,
+   "inner": 2,
+   "mean_us": 4312.93,
+   "p50_us": 4148.02,
+   "p95_us": 5043.81,
+   "p99_us": 5400.96,
+   "min_us": 3969.75,
+   "max_us": 5490.25
+  }
+ }
+}

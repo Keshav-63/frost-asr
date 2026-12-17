@@ -1,0 +1,152 @@
+{
+ "vocab_size": 1025,
+ "word_start_tokens_with_leading_underscore": 468,
+ "non_word_start_tokens": 557,
+ "pure_punctuation_tokens": [
+  {
+   "id": 839,
+   "token": ","
+  },
+  {
+   "id": 841,
+   "token": "."
+  },
+  {
+   "id": 844,
+   "token": "'"
+  },
+  {
+   "id": 854,
+   "token": "?"
+  },
+  {
+   "id": 857,
+   "token": "-"
+  },
+  {
+   "id": 875,
+   "token": ":"
+  },
+  {
+   "id": 885,
+   "token": "!"
+  },
+  {
+   "id": 886,
+   "token": "%"
+  },
+  {
+   "id": 888,
+   "token": "$"
+  },
+  {
+   "id": 892,
+   "token": "/"
+  },
+  {
+   "id": 895,
+   "token": "£"
+  },
+  {
+   "id": 904,
+   "token": "¿"
+  },
+  {
+   "id": 918,
+   "token": "^"
+  },
+  {
+   "id": 919,
+   "token": "€"
+  },
+  {
+   "id": 1012,
+   "token": "¡"
+  }
+ ],
+ "punct_tokens_total": 142,
+ "punct_tokens_with_leading_underscore": [],
+ "double_quote_token_present": false,
+ "semicolon_token_present": false,
+ "curly_quote_tokens_present": false,
+ "apostrophe_token": [
+  [
+   844,
+   "'"
+  ]
+ ],
+ "digit_tokens": [
+  "0",
+  "1",
+  "2",
+  "5",
+  "9",
+  "3",
+  "4",
+  "8",
+  "6",
+  "7"
+ ],
+ "uppercase_token_count": 111,
+ "detok_tests": [
+  {
+   "pieces": [
+    "▁It",
+    "'",
+    "s",
+    "▁a",
+    "▁65",
+    "▁inch",
+    ".",
+    "▁Next",
+    "▁line",
+    "?"
+   ],
+   "detok": "It's a 65 inch. Next line?"
+  },
+  {
+   "pieces": [
+    "▁The",
+    "▁TV",
+    "▁is",
+    "▁65",
+    "▁inch",
+    ",",
+    "▁not",
+    "▁50",
+    "▁watt",
+    "."
+   ],
+   "detok": "The TV is 65 inch, not 50 watt."
+  },
+  {
+   "pieces": [
+    "▁It",
+    "'",
+    "s",
+    "▁3GB",
+    "▁RAM",
+    ",",
+    "▁64GB",
+    "▁storage",
+    "."
+   ],
+   "detok": "It's 3GB RAM, 64GB storage."
+  },
+  {
+   "pieces": [
+    "▁Hello",
+    ",",
+    "▁look",
+    ".",
+    "▁Can",
+    "▁you",
+    "▁listen",
+    "▁to",
+    "▁me",
+    "?"
+   ],
+   "detok": "Hello, look. Can you listen to me?"
+  }
+ ]
+}

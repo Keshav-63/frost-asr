@@ -1,0 +1,2612 @@
+{
+ "sets": {
+  "testing_video": {
+   "name": "testing_video",
+   "n_texts": 1,
+   "n_changed_texts": 1,
+   "n_surface_changed": 0,
+   "n_case_changed": 0,
+   "rules": {
+    "unit": 2
+   },
+   "flags": {
+    "one_guard": 1
+   }
+  },
+  "mic_laptop": {
+   "name": "mic_laptop",
+   "n_texts": 1,
+   "n_changed_texts": 1,
+   "n_surface_changed": 0,
+   "n_case_changed": 0,
+   "rules": {
+    "number": 1
+   },
+   "flags": {}
+  },
+  "probe_stream": {
+   "name": "probe_stream",
+   "n_texts": 65,
+   "n_changed_texts": 9,
+   "n_surface_changed": 0,
+   "n_case_changed": 2,
+   "rules": {
+    "number": 8
+   },
+   "flags": {
+    "ambiguous_and_sequence": 1,
+    "one_guard": 6
+   }
+  },
+  "sweep_U24": {
+   "name": "sweep_U24",
+   "n_texts": 90,
+   "n_changed_texts": 9,
+   "n_surface_changed": 0,
+   "n_case_changed": 3,
+   "rules": {
+    "number": 6
+   },
+   "flags": {
+    "ambiguous_month_lowercase": 4,
+    "one_guard": 7,
+    "ordinal_compound_passthrough": 1
+   }
+  }
+ },
+ "sets_items": {
+  "testing_video": [
+   {
+    "id": "testing_video",
+    "raw": "This one brand is finally fixing the biggest TV problem we all face. The lag. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast Media Tech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast, clicks register to the moment you press the buttons. So if you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that.",
+    "formatted": "This one brand is finally fixing the biggest TV problem we all face. The lag. This is called the Lumio Vision 9. It's a 65-inch mini LED TV with 50-watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast Media Tech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast, clicks register to the moment you press the buttons. So if you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that.",
+    "changes": [
+     {
+      "rule": "unit",
+      "raw": "65 inch",
+      "formatted": "65-inch"
+     },
+     {
+      "rule": "unit",
+      "raw": "50 watt",
+      "formatted": "50-watt"
+     }
+    ],
+    "flags": [
+     {
+      "flag": "one_guard",
+      "raw": "one",
+      "at": 1
+     }
+    ],
+    "counts": {
+     "glued_units_kept": 2
+    },
+    "surface_changed": false,
+    "case_changed": false
+   }
+  ],
+  "mic_laptop": [
+   {
+    "id": "mic_laptop",
+    "raw": "Can you listen to me? Hello, look. Can you listen me? I am testing this audio. I am testing this audio about stupid note that I have to make some STT models, two streams, some perfect speech to text. Let's take this, keep this. Happy. I also have to use this. I have to give my HMA promises regarding that. Still, I am not getting convinced how this is looking. I'm fucking bad it is. Fucking bad it is. It's very bad at streaming all this. No, I mean it's not good at streaming, but I want something best out of it. And you are continuously updating the whole text instead of updating just words. It's not looking nice. Hello. Hello. Hello, hello. From here, can you listen me? Listen. Listen me. From here. You have to listen me. It's very fucking wrong. Just very wrong accuracy. It's very, very wrong. It's fucking trash.",
+    "formatted": "Can you listen to me? Hello, look. Can you listen me? I am testing this audio. I am testing this audio about stupid note that I have to make some STT models, 2 streams, some perfect speech to text. Let's take this, keep this. Happy. I also have to use this. I have to give my HMA promises regarding that. Still, I am not getting convinced how this is looking. I'm fucking bad it is. Fucking bad it is. It's very bad at streaming all this. No, I mean it's not good at streaming, but I want something best out of it. And you are continuously updating the whole text instead of updating just words. It's not looking nice. Hello. Hello. Hello, hello. From here, can you listen me? Listen. Listen me. From here. You have to listen me. It's very fucking wrong. Just very wrong accuracy. It's very, very wrong. It's fucking trash.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "two",
+      "formatted": "2"
+     }
+    ],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   }
+  ],
+  "probe_stream": [
+   {
+    "id": "test-clean_long:1",
+    "raw": "The English forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French, in return, invited the English to a supper, which was to be given the next day.",
+    "formatted": "The English forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French, in return, invited the English to a supper, which was to be given the next day.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_long:130",
+    "raw": "See, said Uncas, pointing north and south at the evident marks of the broad trail on either side of him. The dark hair has gone toward the forest.",
+    "formatted": "See, said Uncas, pointing north and south at the evident marks of the broad trail on either side of him. The dark hair has gone toward the forest.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_long:245",
+    "raw": "The piled up vapors condensed into water and the air put into violent action to supply the vacuum left by the condensation of the mist rouses itself into a whirlwind.",
+    "formatted": "The piled up vapors condensed into water and the air put into violent action to supply the vacuum left by the condensation of the mist rouses itself into a whirlwind.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_long:319",
+    "raw": "Do not suppose, however, that Mrs. Poyser was elderly or shrewish in her appearance. She was a good-looking woman, not more than eight and thirty, of fair complexion and sandy hair, well shaped, light-footed.",
+    "formatted": "Do not suppose, however, that Mrs. Poyser was elderly or shrewish in her appearance. She was a good-looking woman, not more than eight and thirty, of fair complexion and sandy hair, well shaped, light-footed.",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "ambiguous_and_sequence",
+      "raw": "eight and thirty,",
+      "at": 22
+     }
+    ],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_long:464",
+    "raw": "Let us run, then, said all three, and gracefully lifting up the long skirts of their silk dresses, they lightly ran across the open space between the lake and the thickest covert of the park.",
+    "formatted": "Let us run, then, said all 3, and gracefully lifting up the long skirts of their silk dresses, they lightly ran across the open space between the lake and the thickest covert of the park.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "three,",
+      "formatted": "3,"
+     }
+    ],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_long:550",
+    "raw": "Another case, said John Wesley, was a little girl, half grown, who was washing windows upstairs one day, and unluckily fell asleep in the window, and in this position was found by her mistress. In a rage, the mistress hit her a heavy slap, knocked her out of the window, and she fell to the pavement, and died in a few hours from the effects thereof.",
+    "formatted": "Another case, said John Wesley, was a little girl, half grown, who was washing windows upstairs one day, and unluckily fell asleep in the window, and in this position was found by her mistress. In a rage, the mistress hit her a heavy slap, knocked her out of the window, and she fell to the pavement, and died in a few hours from the effects thereof.",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "one_guard",
+      "raw": "one",
+      "at": 16
+     }
+    ],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_long:686",
+    "raw": "It is to let Hamlet, if that happened to be the name of your character, enter with a small dog, pet falcon, mongoose, tame bear, or whatever animal is most in keeping with the part, and confide in this animal such sorrows, hopes, or secret history as the audience has got to know.",
+    "formatted": "It is to let Hamlet, if that happened to be the name of your character, enter with a small dog, pet falcon, mongoose, tame bear, or whatever animal is most in keeping with the part, and confide in this animal such sorrows, hopes, or secret history as the audience has got to know.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_long:864",
+    "raw": "But this inestimable privilege was soon violated, with the knowledge of truth, the emperor imbibed the maxims of persecution, and the sects which dissented from the Catholic Church were afflicted and oppressed by the triumph of Christianity.",
+    "formatted": "But this inestimable privilege was soon violated, with the knowledge of truth, the emperor imbibed the maxims of persecution, and the sects which dissented from the Catholic Church were afflicted and oppressed by the triumph of Christianity.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_long:1149",
+    "raw": "He was beginning to feel a keen interest in the slender, barefoot donkey girl who slipped in and out of the play, singing like some one winding through a hilly field.",
+    "formatted": "He was beginning to feel a keen interest in the slender, barefoot donkey girl who slipped in and out of the play, singing like some one winding through a hilly field.",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "one_guard",
+      "raw": "one",
+      "at": 25
+     }
+    ],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_long:1286",
+    "raw": "The mother herself, as if the red ignominy were so deeply scorched into her brain that all her conceptions assumed its form, had carefully wrought out the similitude, lavishing many hours of morbid ingenuity to create an analogy between the object of her affection and the emblem of her guilt and torture.",
+    "formatted": "The mother herself, as if the red ignominy were so deeply scorched into her brain that all her conceptions assumed its form, had carefully wrought out the similitude, lavishing many hours of morbid ingenuity to create an analogy between the object of her affection and the emblem of her guilt and torture.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_long:1373",
+    "raw": "Oh, to shoot my soul's full meaning into future years, that they should lend it utterance and salute love that endures from life that disappears.",
+    "formatted": "Oh, to shoot my soul's full meaning into future years, that they should lend it utterance and salute love that endures from life that disappears.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_long:1458",
+    "raw": "By quick marches through these inaccessible mountains, that general freed himself from the superior forces of the Covenanters.",
+    "formatted": "By quick marches through these inaccessible mountains, that general freed himself from the superior forces of the Covenanters.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_long:1571",
+    "raw": "But they dragged him out of the room and up the stairs into the loftiest, here, in a dark corner, where no daylight could enter, they left him.",
+    "formatted": "But they dragged him out of the room and up the stairs into the loftiest, here, in a dark corner, where no daylight could enter, they left him.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_long:1705",
+    "raw": "He had a good appetite, could tell a good story without laughing, was celebrated for his witty repartees and his sociable manners, but he spent his life at home, seldom going out and seeing hardly anyone, because he always had a pipe in his mouth and was surrounded by at least twenty cats with which he would amuse himself all day.",
+    "formatted": "He had a good appetite, could tell a good story without laughing, was celebrated for his witty repartees and his sociable manners, but he spent his life at home, seldom going out and seeing hardly anyone, because he always had a pipe in his mouth and was surrounded by at least 20 cats with which he would amuse himself all day.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "twenty",
+      "formatted": "20"
+     }
+    ],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_long:1790",
+    "raw": "The large letter contains, indeed, entirely feeble and ill-drawn figures.",
+    "formatted": "The large letter contains, indeed, entirely feeble and ill-drawn figures.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_long:1847",
+    "raw": "Associated with this simple form of apparatus were various ingenious details and refinements to secure regularity of operation, freedom from inaccuracy, and immunity from such tampering as would permit theft of current or damage.",
+    "formatted": "Associated with this simple form of apparatus were various ingenious details and refinements to secure regularity of operation, freedom from inaccuracy, and immunity from such tampering as would permit theft of current or damage.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_long:2118",
+    "raw": "Well, as I say, it's an awful queer world. They clap all the burglars in jail and the murderers and the wife beaters. I allers thought a gentle reproof would be enough punishment for a wife beater, 'cause he probably has a lot of provocation that nobody knows. And the firebugs can't think of the right name something like sendiaries. And the breakers of the peace and whatnot, and yet the law has nothing to say to a man like Handlord.",
+    "formatted": "Well, as I say, it's an awful queer world. They clap all the burglars in jail and the murderers and the wife beaters. I allers thought a gentle reproof would be enough punishment for a wife beater, 'cause he probably has a lot of provocation that nobody knows. And the firebugs can't think of the right name something like sendiaries. And the breakers of the peace and whatnot, and yet the law has nothing to say to a man like Handlord.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_long:2335",
+    "raw": "The guards had a terrible struggle with the goat, which was loose in the room and still wanted to fight, but finally they subdued the animal, and then they took the Boolooroo out of the frame he was tied in, and brought both him and the goat before Queen Trot, who awaited them in the throne room of the palace.",
+    "formatted": "The guards had a terrible struggle with the goat, which was loose in the room and still wanted to fight, but finally they subdued the animal, and then they took the Boolooroo out of the frame he was tied in, and brought both him and the goat before Queen Trot, who awaited them in the throne room of the palace.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_long:2477",
+    "raw": "Throughout the entire evolution of conspicuous expenditure, whether of goods or of services or human life, runs the obvious implication that in order to effectually mend the consumer's good fame it must be an expenditure of superfluities.",
+    "formatted": "Throughout the entire evolution of conspicuous expenditure, whether of goods or of services or human life, runs the obvious implication that in order to effectually mend the consumer's good fame it must be an expenditure of superfluities.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_long:2619",
+    "raw": "My heart doth plead that thou in him dost lie a closet never pierced with crystal eyes But the defendant doth that plea deny and says in him thy fair appearance lies",
+    "formatted": "My heart doth plead that thou in him dost lie a closet never pierced with crystal eyes But the defendant doth that plea deny and says in him thy fair appearance lies",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_short:7",
+    "raw": "You will be frank with me? I always am.",
+    "formatted": "You will be frank with me? I always am.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_short:444",
+    "raw": "I have been here this quarter of an hour, replied Lavalier.",
+    "formatted": "I have been here this quarter of an hour, replied Lavalier.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_short:886",
+    "raw": "for once in a way I proved a true prophet,",
+    "formatted": "For once in a way I proved a true prophet,",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": true
+   },
+   {
+    "id": "test-clean_short:1148",
+    "raw": "A little attack of nerves, possibly.",
+    "formatted": "A little attack of nerves, possibly.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_short:1561",
+    "raw": "cried the young ladies, and they quickly put out the fire.",
+    "formatted": "Cried the young ladies, and they quickly put out the fire.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": true
+   },
+   {
+    "id": "test-clean_short:1981",
+    "raw": "Watson, I have always done you an injustice. There are others.",
+    "formatted": "Watson, I have always done you an injustice. There are others.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_short:2261",
+    "raw": "At last all was quiet and black in the courtyard of Gamewell.",
+    "formatted": "At last all was quiet and black in the courtyard of Gamewell.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean_short:2616",
+    "raw": "I me.",
+    "formatted": "I me.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_long:8",
+    "raw": "He laughed, but it was a curious kind of laugh, full of vexation. Injured amour propre, as the French call our love of our own dignity, of which Archibald Raystroke, in the full flush of his young belief in his importance as a British officer, had a pretty good stock.",
+    "formatted": "He laughed, but it was a curious kind of laugh, full of vexation. Injured amour propre, as the French call our love of our own dignity, of which Archibald Raystroke, in the full flush of his young belief in his importance as a British officer, had a pretty good stock.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_long:173",
+    "raw": "For state processions a throne is set for him upon a huge elephant eleven cubits high, and upon this he sitteth having his great lords and officers and guests standing in two ranks, on his right hand and on his left.",
+    "formatted": "For state processions a throne is set for him upon a huge elephant 11 cubits high, and upon this he sitteth having his great lords and officers and guests standing in 2 ranks, on his right hand and on his left.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "eleven",
+      "formatted": "11"
+     },
+     {
+      "rule": "number",
+      "raw": "two",
+      "formatted": "2"
+     }
+    ],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_long:284",
+    "raw": "Do not take it ill, for I would endure it if I could, rather than fail. But in earnest, I do not think it were possible for me.",
+    "formatted": "Do not take it ill, for I would endure it if I could, rather than fail. But in earnest, I do not think it were possible for me.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_long:354",
+    "raw": "One drop of nicotine extracted tobacco placed on the tongue of the dog will kill him in a minute. The hundredth part of a grain pricked under the skin of a man's arm will produce nausea and fainting.",
+    "formatted": "One drop of nicotine extracted tobacco placed on the tongue of the dog will kill him in a minute. The hundredth part of a grain pricked under the skin of a man's arm will produce nausea and fainting.",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "one_guard",
+      "raw": "One",
+      "at": 0
+     }
+    ],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_long:509",
+    "raw": "Those of Basil Ransom were dark, deep, and glowing. His head had a character of elevation which fairly added to his stature. It was a head to be seen above the level of the crowd, on some judicial bench or political platform, or even on a bronze medal.",
+    "formatted": "Those of Basil Ransom were dark, deep, and glowing. His head had a character of elevation which fairly added to his stature. It was a head to be seen above the level of the crowd, on some judicial bench or political platform, or even on a bronze medal.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_long:595",
+    "raw": "He winked at her and made a significant gesture as he spoke, and then informed the blind artist how graciously Arsinoe had remembered him when she heard of the remedy by whose aid many a wonderful cure of blind eye had been made in Rhodes.",
+    "formatted": "He winked at her and made a significant gesture as he spoke, and then informed the blind artist how graciously Arsinoe had remembered him when she heard of the remedy by whose aid many a wonderful cure of blind eye had been made in Rhodes.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_long:678",
+    "raw": "Then he kissed the eunuch's head and spake him fair till he went away but the Castrato fetched around and returning secretly came and stood behind the fireman, fearing to go back to his mistress without tidings.",
+    "formatted": "Then he kissed the eunuch's head and spake him fair till he went away but the Castrato fetched around and returning secretly came and stood behind the fireman, fearing to go back to his mistress without tidings.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_long:746",
+    "raw": "Tom wrote once a week to his mother, but their letters were short and not very satisfactory, for men never do tell the interesting little things that women best like to hear.",
+    "formatted": "Tom wrote once a week to his mother, but their letters were short and not very satisfactory, for men never do tell the interesting little things that women best like to hear.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_long:956",
+    "raw": "The prioress, who was usually subjected to the barrier of silence and whose reservoir was over full, rose and exclaimed with the loquacity of a dam which has broken away.",
+    "formatted": "The prioress, who was usually subjected to the barrier of silence and whose reservoir was over full, rose and exclaimed with the loquacity of a dam which has broken away.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_long:1194",
+    "raw": "We struck the raft at the same time, and in less than two seconds we was gliding down stream, all dark and still, and edging towards the middle of the river, nobody saying a word.",
+    "formatted": "We struck the raft at the same time, and in less than 2 seconds we was gliding down stream, all dark and still, and edging towards the middle of the river, nobody saying a word.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "two",
+      "formatted": "2"
+     }
+    ],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_long:1406",
+    "raw": "In reply, Snetkov spoke of the trust the noblemen of the province had placed in him, the affection they had shown him, which he did not deserve, as his only merit had been his attachment to the nobility, to whom he had devoted twelve years of service.",
+    "formatted": "In reply, Snetkov spoke of the trust the noblemen of the province had placed in him, the affection they had shown him, which he did not deserve, as his only merit had been his attachment to the nobility, to whom he had devoted 12 years of service.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "twelve",
+      "formatted": "12"
+     }
+    ],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_long:1586",
+    "raw": "In speaking of confectionery, it should be remarked that all the various preparations above named come, strictly speaking, under that head. For the various fruits, flowers, herbs, roots, and juices, which, when boiled with sugar, were formerly employed in pharmacy as well as for sweetmeats, were called confections, from the Latin word confircee, to make up. But the term confectionery embraces a very large class indeed of sweet food, many kinds of which should not be attempted in the ordinary cuisine.",
+    "formatted": "In speaking of confectionery, it should be remarked that all the various preparations above named come, strictly speaking, under that head. For the various fruits, flowers, herbs, roots, and juices, which, when boiled with sugar, were formerly employed in pharmacy as well as for sweetmeats, were called confections, from the Latin word confircee, to make up. But the term confectionery embraces a very large class indeed of sweet food, many kinds of which should not be attempted in the ordinary cuisine.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_long:1712",
+    "raw": "You surely must have a gimlet. You will make a few holes here and there around my mouth, and you will nail the top plank on loosely. Good. And what if you should happen to cough or to sneeze?",
+    "formatted": "You surely must have a gimlet. You will make a few holes here and there around my mouth, and you will nail the top plank on loosely. Good. And what if you should happen to cough or to sneeze?",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_long:1883",
+    "raw": "Now I hope to show them that I am an old sculptor, if God shall grant me the boon of finishing my Perseus for that noble piazza of his most illustrious excellency.",
+    "formatted": "Now I hope to show them that I am an old sculptor, if God shall grant me the boon of finishing my Perseus for that noble piazza of his most illustrious excellency.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_long:2073",
+    "raw": "One afternoon when he had returned, after a rest, to mister Wicker's study, he saw that there was something new in the room. A bowl with a goldfish in it stood on the table, but mister Wicker was not to be seen.",
+    "formatted": "One afternoon when he had returned, after a rest, to mister Wicker's study, he saw that there was something new in the room. A bowl with a goldfish in it stood on the table, but mister Wicker was not to be seen.",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "one_guard",
+      "raw": "One",
+      "at": 0
+     }
+    ],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_long:2285",
+    "raw": "Oh, we haven't shown you the silver wedding presents, said misses Pitter suddenly, as though struck by a brilliant idea for entertaining the guest. Here they all are, said",
+    "formatted": "Oh, we haven't shown you the silver wedding presents, said misses Pitter suddenly, as though struck by a brilliant idea for entertaining the guest. Here they all are, said",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_long:2390",
+    "raw": "Later he found his way to the court of one of the local kings in central Palestine, where he married and became, in the time, a prosperous local prince.",
+    "formatted": "Later he found his way to the court of one of the local kings in central Palestine, where he married and became, in the time, a prosperous local prince.",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "one_guard",
+      "raw": "one",
+      "at": 9
+     }
+    ],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_long:2574",
+    "raw": "Shall we make a positive appointment for a particular day and hour? inquired the count. Only let me warn you that I am proverbial for my punctilious exactitude in keeping my engagements. Day for day, hour for hour, said Albert. That will suit me to a dot.",
+    "formatted": "Shall we make a positive appointment for a particular day and hour? inquired the count. Only let me warn you that I am proverbial for my punctilious exactitude in keeping my engagements. Day for day, hour for hour, said Albert. That will suit me to a dot.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_long:2745",
+    "raw": "And the doctor began scientifically explaining to the princess, as an exceptionally intelligent woman, the condition of the young princess, and concluded by insisting on the drinking of the waters, which were certainly harmless.",
+    "formatted": "And the doctor began scientifically explaining to the princess, as an exceptionally intelligent woman, the condition of the young princess, and concluded by insisting on the drinking of the waters, which were certainly harmless.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_long:2911",
+    "raw": "Leslie went to the window and flung it open. She put her head out and tried to peer into the darkness. But the moon had already set, and she could not see more than a couple of yards in front of her.",
+    "formatted": "Leslie went to the window and flung it open. She put her head out and tried to peer into the darkness. But the moon had already set, and she could not see more than a couple of yards in front of her.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_short:1",
+    "raw": "Don't cry, he said. I was obliged to come.",
+    "formatted": "Don't cry, he said. I was obliged to come.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_short:439",
+    "raw": "They are praised, admired, and respected.",
+    "formatted": "They are praised, admired, and respected.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_short:938",
+    "raw": "The formother presenters will assist you.",
+    "formatted": "The formother presenters will assist you.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_short:1280",
+    "raw": "When it was over, the two picked up their whimpering captive.",
+    "formatted": "When it was over, the 2 picked up their whimpering captive.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "two",
+      "formatted": "2"
+     }
+    ],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_short:1742",
+    "raw": "He played with Father Mestian.",
+    "formatted": "He played with Father Mestian.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_short:2146",
+    "raw": "Across the water? Where is the freeway?",
+    "formatted": "Across the water? Where is the freeway?",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_short:2540",
+    "raw": "I said, where have you been? remarked the other. We've missed you.",
+    "formatted": "I said, where have you been? remarked the other. We've missed you.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other_short:2936",
+    "raw": "Annie, is that you? she called out.",
+    "formatted": "Annie, is that you? she called out.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "known:258",
+    "raw": "We shall be blown up but no the dazzling disk of mysterious light nimbly leaps aside. It approaches Hans, who fixes his blue eye upon it steadily. It threatens the head of my uncle, who falls upon his knees, with his head down, to avoid it.",
+    "formatted": "We shall be blown up but no the dazzling disk of mysterious light nimbly leaps aside. It approaches Hans, who fixes his blue eye upon it steadily. It threatens the head of my uncle, who falls upon his knees, with his head down, to avoid it.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "known:567",
+    "raw": "This compulsion leads Nemo into ugly contradictions. He's a fighter for freedom, yet all who board his ship are imprisoned there for good. He works to save lives, both human and animal, yet he himself creates a holocaust. He detests imperialism, yet he lays personal claim to the South Pole.",
+    "formatted": "This compulsion leads Nemo into ugly contradictions. He's a fighter for freedom, yet all who board his ship are imprisoned there for good. He works to save lives, both human and animal, yet he himself creates a holocaust. He detests imperialism, yet he lays personal claim to the South Pole.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "known:1008",
+    "raw": "I can afford to smile because I am absolutely powerless before you. But I do not the less feel that in a matter of which the progress of the world is concerned, I, or rather we, have been put down by brute force.",
+    "formatted": "I can afford to smile because I am absolutely powerless before you. But I do not the less feel that in a matter of which the progress of the world is concerned, I, or rather we, have been put down by brute force.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "known:1029",
+    "raw": "But in their selection of a constitution, the Briton Eulists have unfortunately allowed themselves but one deliberate assembly, and hence has sprung their present difficulties.",
+    "formatted": "But in their selection of a constitution, the Briton Eulists have unfortunately allowed themselves but one deliberate assembly, and hence has sprung their present difficulties.",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "one_guard",
+      "raw": "one",
+      "at": 15
+     }
+    ],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "known:1455",
+    "raw": "Five hundred men more who had been levied by the Covenanters were persuaded to embrace the royal cause.",
+    "formatted": "500 men more who had been levied by the Covenanters were persuaded to embrace the royal cause.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "Five hundred",
+      "formatted": "500"
+     }
+    ],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "known:1533",
+    "raw": "In winter, when the snow lay glittering on the ground, a hare would often come leaping along and jump right over the little tree.",
+    "formatted": "In winter, when the snow lay glittering on the ground, a hare would often come leaping along and jump right over the little tree.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "known:1701",
+    "raw": "I believe it, sir, and that is what I fear. Therefore, the principal object of my visit here is to devote myself entirely to the study of the French language.",
+    "formatted": "I believe it, sir, and that is what I fear. Therefore, the principal object of my visit here is to devote myself entirely to the study of the French language.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "synthetic:speech_presil_4s",
+    "raw": "The English forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French, in return, invited the English to a supper, which was to be given the next day.",
+    "formatted": "The English forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French, in return, invited the English to a supper, which was to be given the next day.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "synthetic:speech_midsil_4s",
+    "raw": "The English forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young young princess. The French, in return, invited the English to a supper, which was to be given the next day.",
+    "formatted": "The English forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young young princess. The French, in return, invited the English to a supper, which was to be given the next day.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   }
+  ],
+  "sweep_U24": [
+   {
+    "id": "test-clean:0",
+    "raw": "Concord returned to its place amidst the tents.",
+    "formatted": "Concord returned to its place amidst the tents.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:43",
+    "raw": "Then, she suddenly remarked,",
+    "formatted": "Then, she suddenly remarked,",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:86",
+    "raw": "The young man is in bondage, and much I fear his death is decreed.",
+    "formatted": "The young man is in bondage, and much I fear his death is decreed.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:129",
+    "raw": "It would have been more wonderful had he spoken without a bidding,",
+    "formatted": "It would have been more wonderful had he spoken without a bidding,",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:172",
+    "raw": "She reflected how near she stood to the crisis which was to determine whether she was to be blessed or unhappy forever, and racked by the intensity of her emotions, she suddenly changed colour. Her head dropped, and she fell forward in a swoon into the arms of the dismayed Estaphania.",
+    "formatted": "She reflected how near she stood to the crisis which was to determine whether she was to be blessed or unhappy forever, and racked by the intensity of her emotions, she suddenly changed colour. Her head dropped, and she fell forward in a swoon into the arms of the dismayed Estaphania.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:215",
+    "raw": "It must be as wide as the Mediterranean or the Atlantic, and why not?",
+    "formatted": "It must be as wide as the Mediterranean or the Atlantic, and why not?",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:258",
+    "raw": "We shall be blown up but no the dazzling disk of mysterious light nimbly leaps aside. It approaches Hans, who fixes his blue eye upon it steadily. It threatens the head of my uncle, who falls upon his knees, with his head down to avoid it.",
+    "formatted": "We shall be blown up but no the dazzling disk of mysterious light nimbly leaps aside. It approaches Hans, who fixes his blue eye upon it steadily. It threatens the head of my uncle, who falls upon his knees, with his head down to avoid it.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:301",
+    "raw": "In this incident, contrasting the creative and the destructive spirit of the factions, the Immigrant Aid Society of Massachusetts finds its most honorable and triumphant vindication.",
+    "formatted": "In this incident, contrasting the creative and the destructive spirit of the factions, the Immigrant Aid Society of Massachusetts finds its most honorable and triumphant vindication.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:344",
+    "raw": "Nay, dear aunt, you never heard me say that all people are called to forsake their work and their families.",
+    "formatted": "Nay, dear aunt, you never heard me say that all people are called to forsake their work and their families.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:387",
+    "raw": "SIR march sixteenth.",
+    "formatted": "SIR march sixteenth.",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "ambiguous_month_lowercase",
+      "raw": "march",
+      "at": 1
+     }
+    ],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:430",
+    "raw": "Explain yourself?",
+    "formatted": "Explain yourself?",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:473",
+    "raw": "He has given them with too much grace not to have others still to give, if they are required, which is the case at the present moment.",
+    "formatted": "He has given them with too much grace not to have others still to give, if they are required, which is the case at the present moment.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:516",
+    "raw": "He could write in one style, but not in another. And the Greek language had not as yet been fashioned by any poet or philosopher to describe physical phenomena.",
+    "formatted": "He could write in one style, but not in another. And the Greek language had not as yet been fashioned by any poet or philosopher to describe physical phenomena.",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "one_guard",
+      "raw": "one",
+      "at": 4
+     }
+    ],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:559",
+    "raw": "This reality begins to explain the dark power and otherworldly fascination of twenty thousand leagues under the seas.",
+    "formatted": "This reality begins to explain the dark power and otherworldly fascination of 20000 leagues under the seas.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "twenty thousand",
+      "formatted": "20000"
+     }
+    ],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:602",
+    "raw": "We don't know where it will take us.",
+    "formatted": "We don't know where it will take us.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:645",
+    "raw": "I can set to work now to remember things I never remembered before, such as what I had to eat for breakfast this morning, and it can hardly be holy habit that enables me to do this.",
+    "formatted": "I can set to work now to remember things I never remembered before, such as what I had to eat for breakfast this morning, and it can hardly be holy habit that enables me to do this.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:688",
+    "raw": "Lady Larksborough started suddenly and turned toward him.",
+    "formatted": "Lady Larksborough started suddenly and turned toward him.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:731",
+    "raw": "The last drop fly, as luck would have it, caught just in the corner of the hawk's angrily open beak, hooking itself firmly.",
+    "formatted": "The last drop fly, as luck would have it, caught just in the corner of the hawk's angrily open beak, hooking itself firmly.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:774",
+    "raw": "The golden fleece. It's the silver fleece. He hearkened.",
+    "formatted": "The golden fleece. It's the silver fleece. He hearkened.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:817",
+    "raw": "Their contents had all boiled away, leaving in the bottom of each kettle a few grains of fine white powder.",
+    "formatted": "Their contents had all boiled away, leaving in the bottom of each kettle a few grains of fine white powder.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:860",
+    "raw": "At the Emerald City where our Princess Ozma lives, green is the popular colour.",
+    "formatted": "At the Emerald City where our Princess Ozma lives, green is the popular colour.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:903",
+    "raw": "but I stayed that spring and built me a boat,",
+    "formatted": "But I stayed that spring and built me a boat,",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": true
+   },
+   {
+    "id": "test-clean:946",
+    "raw": "By the hammer of Thor shouted Grim, there is no stingy coward.",
+    "formatted": "By the hammer of Thor shouted Grim, there is no stingy coward.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:989",
+    "raw": "My wife, on the spur of the moment, managed to give the gentleman a very good dinner.",
+    "formatted": "My wife, on the spur of the moment, managed to give the gentleman a very good dinner.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1032",
+    "raw": "The John Bright is armed with a weapon of great power, against which it is impossible that the people of Britain Eula should prevail.",
+    "formatted": "The John Bright is armed with a weapon of great power, against which it is impossible that the people of Britain Eula should prevail.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1075",
+    "raw": "We look for that reward which eye hath not seen, nor ear heard, neither hath entered into the heart of man.",
+    "formatted": "We look for that reward which eye hath not seen, nor ear heard, neither hath entered into the heart of man.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1118",
+    "raw": "But the real significance and comfort of the words for our sins is lost upon them.",
+    "formatted": "But the real significance and comfort of the words for our sins is lost upon them.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1161",
+    "raw": "When Bartley arrived at Bedford Square on Sunday evening, Marie, the pretty little French girl, met him at the door and conducted him upstairs.",
+    "formatted": "When Bartley arrived at Bedford Square on Sunday evening, Marie, the pretty little French girl, met him at the door and conducted him upstairs.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1204",
+    "raw": "I got in about ten minutes ago.",
+    "formatted": "I got in about 10 minutes ago.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "ten",
+      "formatted": "10"
+     }
+    ],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1247",
+    "raw": "What the Latter-day Saints call celestial marriage is characteristic of the Church, and is in very general practice. But of celestial marriage, plurality of wives was an incident, never an essential.",
+    "formatted": "What the Latter-day Saints call celestial marriage is characteristic of the Church, and is in very general practice. But of celestial marriage, plurality of wives was an incident, never an essential.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1290",
+    "raw": "She screamed and shouted, too, with a terrific volume of sound, which doubtless caused the hearts of the fugitives to quake within them.",
+    "formatted": "She screamed and shouted, too, with a terrific volume of sound, which doubtless caused the hearts of the fugitives to quake within them.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1333",
+    "raw": "But Thel is like a faint cloud Kindled at the rising sun. I vanish from my pearly throne, And who shall find my place?",
+    "formatted": "But Thel is like a faint cloud Kindled at the rising sun. I vanish from my pearly throne, And who shall find my place?",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1376",
+    "raw": "I love thee with the passion put to use In my old griefs, and with my childhood's faith,",
+    "formatted": "I love thee with the passion put to use In my old griefs, and with my childhood's faith,",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1419",
+    "raw": "On huge silver platters were pyramids of tarts and cakes, and red wine sparkled in glittering decanters.",
+    "formatted": "On huge silver platters were pyramids of tarts and cakes, and red wine sparkled in glittering decanters.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1462",
+    "raw": "His conduct and presence of mind in this emergence appeared conspicuous.",
+    "formatted": "His conduct and presence of mind in this emergence appeared conspicuous.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1505",
+    "raw": "Facts form one of these, and ideas the other.",
+    "formatted": "Facts form one of these, and ideas the other.",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "one_guard",
+      "raw": "one",
+      "at": 2
+     }
+    ],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1548",
+    "raw": "Rejoice in thy own fresh youth",
+    "formatted": "Rejoice in thy own fresh youth",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1591",
+    "raw": "No, said the Tree.",
+    "formatted": "No, said the Tree.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1634",
+    "raw": "Captain Servadac hastened toward him.",
+    "formatted": "Captain Servadac hastened toward him.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1677",
+    "raw": "I see a quantity of chairs for hire at the rate of one sous. Men reading the newspaper under the shade of the trees, girls and men breakfasting either alone or in company, waiters who were rapidly going up and down a narrow staircase hidden under the foliage.",
+    "formatted": "I see a quantity of chairs for hire at the rate of one sous. Men reading the newspaper under the shade of the trees, girls and men breakfasting either alone or in company, waiters who were rapidly going up and down a narrow staircase hidden under the foliage.",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "one_guard",
+      "raw": "one",
+      "at": 12
+     }
+    ],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1720",
+    "raw": "Idle and embittering finally to argue against his own dispassionate certitude that the commandment of love bade us not to love our neighbor as ourselves with the same amount and intensity of love, but to love him as ourselves with the same kind of love.",
+    "formatted": "Idle and embittering finally to argue against his own dispassionate certitude that the commandment of love bade us not to love our neighbor as ourselves with the same amount and intensity of love, but to love him as ourselves with the same kind of love.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1763",
+    "raw": "Beware of making that mistake.",
+    "formatted": "Beware of making that mistake.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1806",
+    "raw": "Thus, in Chaucer's dream",
+    "formatted": "Thus, in Chaucer's dream",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1849",
+    "raw": "In December 1888, mister W. J. Jenks read an interesting paper before the American Institute of Electrical Engineers on the six years of practical experience had up to that time with the meter, then more generally in use than any other.",
+    "formatted": "In December 1888, mister W. J. Jenks read an interesting paper before the American Institute of Electrical Engineers on the 6 years of practical experience had up to that time with the meter, then more generally in use than any other.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "six",
+      "formatted": "6"
+     }
+    ],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1892",
+    "raw": "I'm going to see mister Marshall, said Kenneth, and discover what I can do to assist you. Thank you, sir.",
+    "formatted": "I'm going to see mister Marshall, said Kenneth, and discover what I can do to assist you. Thank you, sir.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1935",
+    "raw": "You speak like an educated person, said Beth, wonderingly. Where is your home?",
+    "formatted": "You speak like an educated person, said Beth, wonderingly. Where is your home?",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:1978",
+    "raw": "He was in the midst of that when your return caused him to make a very hurried retreat. Very hurried! Since he had not time to replace the papers which would tell you that he had been there.",
+    "formatted": "He was in the midst of that when your return caused him to make a very hurried retreat. Very hurried! Since he had not time to replace the papers which would tell you that he had been there.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:2021",
+    "raw": "I think so. You have formed a conclusion?",
+    "formatted": "I think so. You have formed a conclusion?",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:2064",
+    "raw": "E study medicine",
+    "formatted": "E study medicine",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:2107",
+    "raw": "Well, I'm going as an engineer. You could go as one.",
+    "formatted": "Well, I'm going as an engineer. You could go as one.",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "one_guard",
+      "raw": "one.",
+      "at": 10
+     }
+    ],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:2150",
+    "raw": "But in such a case Miss Milner's election of a husband shall not direct mine.",
+    "formatted": "But in such a case Miss Milner's election of a husband shall not direct mine.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:2193",
+    "raw": "What is the tumult and rioting? cried out the squire authoritatively, and he blew twice on the silver whistle which hung at his belt.",
+    "formatted": "What is the tumult and rioting? cried out the squire authoritatively, and he blew twice on the silver whistle which hung at his belt.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:2236",
+    "raw": "These escapades are not for old Gamewell lad. His day has come to twilight.",
+    "formatted": "These escapades are not for old Gamewell lad. His day has come to twilight.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:2279",
+    "raw": "His tones rang pleasantly on Warrenton's ears, and forthwith a good fellowship was heralded between them.",
+    "formatted": "His tones rang pleasantly on Warrenton's ears, and forthwith a good fellowship was heralded between them.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:2322",
+    "raw": "I couldn't shiver much, being bound so tight but when I'm loose I mean to have jest one good shiver to relieve my feelings.",
+    "formatted": "I couldn't shiver much, being bound so tight but when I'm loose I mean to have jest one good shiver to relieve my feelings.",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "one_guard",
+      "raw": "one",
+      "at": 17
+     }
+    ],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:2365",
+    "raw": "Yes don't you?",
+    "formatted": "Yes don't you?",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:2408",
+    "raw": "Every chance she could steal after practice hours were over, and after the clamorous demands of the boys upon her time were fully satisfied, was seized to fly on the wings of the wind to the flowers.",
+    "formatted": "Every chance she could steal after practice hours were over, and after the clamorous demands of the boys upon her time were fully satisfied, was seized to fly on the wings of the wind to the flowers.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:2451",
+    "raw": "The wearers of uniforms and liveries may be roughly divided into two classes: the free and the servile, or the noble and the ignoble.",
+    "formatted": "The wearers of uniforms and liveries may be roughly divided into 2 classes: the free and the servile, or the noble and the ignoble.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "two",
+      "formatted": "2"
+     }
+    ],
+    "flags": [
+     {
+      "flag": "ambiguous_month_lowercase",
+      "raw": "may",
+      "at": 6
+     }
+    ],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:2494",
+    "raw": "Whereupon Lake laughed quietly, still looking on the ace of hearts with his sly eyes.",
+    "formatted": "Whereupon Lake laughed quietly, still looking on the ace of hearts with his sly eyes.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-clean:2537",
+    "raw": "Well, you know, Rady, women like wicked fellows. It is contrast, I suppose, but they do. And I'm sure, from what Bracton has said to me-I know him intimately-that Dorcas likes him, and I can't conceive why they are not married.",
+    "formatted": "Well, you know, Rady, women like wicked fellows. It is contrast, I suppose, but they do. And I'm sure, from what Bracton has said to me-I know him intimately-that Dorcas likes him, and I can't conceive why they are not married.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:0",
+    "raw": "I am from the cutter lying off the coast.",
+    "formatted": "I am from the cutter lying off the coast.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:97",
+    "raw": "hopping about like a cat on hot bricks,",
+    "formatted": "Hopping about like a cat on hot bricks,",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": true
+   },
+   {
+    "id": "test-other:194",
+    "raw": "Wherefore is it that our devotions were instituted to be short in the time of harvest and vintage and long in the advent and all the winter.",
+    "formatted": "Wherefore is it that our devotions were instituted to be short in the time of harvest and vintage and long in the advent and all the winter.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:291",
+    "raw": "If I drown, by the way, this will be my last letter, and, like a will, I bequeath all my kindness to you in it, with a charge never to bestow it all upon another mistress, lest my ghost rise again and haunt you.",
+    "formatted": "If I drown, by the way, this will be my last letter, and, like a will, I bequeath all my kindness to you in it, with a charge never to bestow it all upon another mistress, lest my ghost rise again and haunt you.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:388",
+    "raw": "Then Mr. Lilburn, waking from his first sleep in a stateroom nearby, thought he would break it up once more.",
+    "formatted": "Then Mr. Lilburn, waking from his first sleep in a stateroom nearby, thought he would break it up once more.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:485",
+    "raw": "We now know, if we know anything, that the universe is natural and that men and women have been naturally produced.",
+    "formatted": "We now know, if we know anything, that the universe is natural and that men and women have been naturally produced.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:582",
+    "raw": "The place by Hermann's side, which Althea had chosen for herself, would then be given up to Arseno.",
+    "formatted": "The place by Hermann's side, which Althea had chosen for herself, would then be given up to Arseno.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:679",
+    "raw": "I say, what made my ignomy? Whatever the bitter cup I drain, far be from me thy land to flee. Nor will I bow to those who blame, And for such love would deal me shame.",
+    "formatted": "I say, what made my ignomy? Whatever the bitter cup I drain, far be from me thy land to flee. Nor will I bow to those who blame, And for such love would deal me shame.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:776",
+    "raw": "But tell me, should you wish your sons to be like mister Huntingdon, or even like yourself?",
+    "formatted": "But tell me, should you wish your sons to be like mister Huntingdon, or even like yourself?",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:873",
+    "raw": "They lost themselves in conjectures.",
+    "formatted": "They lost themselves in conjectures.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:970",
+    "raw": "The most ferocious beasts are beasts which are blind.",
+    "formatted": "The most ferocious beasts are beasts which are blind.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:1067",
+    "raw": "Major Foster, in a letter to Judge George M. Bennett of Minneapolis, said",
+    "formatted": "Major Foster, in a letter to Judge George M. Bennett of Minneapolis, said",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:1164",
+    "raw": "Why, child, it'll be stole.",
+    "formatted": "Why, child, it'll be stole.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:1261",
+    "raw": "We sent twenty others the same way, and they failed.",
+    "formatted": "We sent 20 others the same way, and they failed.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "twenty",
+      "formatted": "20"
+     }
+    ],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:1358",
+    "raw": "Cost em more, but they'd be respectable.",
+    "formatted": "Cost em more, but they'd be respectable.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:1455",
+    "raw": "Sancho got up with pain enough in his bones and went after the innkeeper in the dark, and meeting the officer, who was looking to see what had become of his enemy, he said to him, Senor, whoever you are, do us the favor and kindness to give us a little rosemary, oil, salt, and white, for it is wanted to cure one of our best knights-errant on earth, who lies on yonder bed, wounded by the hands of the enchanted moor that is in this inn.",
+    "formatted": "Sancho got up with pain enough in his bones and went after the innkeeper in the dark, and meeting the officer, who was looking to see what had become of his enemy, he said to him, Senor, whoever you are, do us the favor and kindness to give us a little rosemary, oil, salt, and white, for it is wanted to cure one of our best knights-errant on earth, who lies on yonder bed, wounded by the hands of the enchanted moor that is in this inn.",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "one_guard",
+      "raw": "one",
+      "at": 62
+     }
+    ],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:1552",
+    "raw": "But Sigurd waited till half of him had crawled over the pit, and then he thrust the sword Graham right into his very heart.",
+    "formatted": "But Sigurd waited till half of him had crawled over the pit, and then he thrust the sword Graham right into his very heart.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:1649",
+    "raw": "When it was the seven hundred and eighteenth night,",
+    "formatted": "When it was the seven hundred and eighteenth night,",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "ordinal_compound_passthrough",
+      "raw": "seven hundred and eighteenth",
+      "at": 4
+     }
+    ],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:1746",
+    "raw": "the man replied, The grave digger.",
+    "formatted": "The man replied, The grave digger.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": true
+   },
+   {
+    "id": "test-other:1843",
+    "raw": "Honestly, do you care for me a little? A great deal.",
+    "formatted": "Honestly, do you care for me a little? A great deal.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:1940",
+    "raw": "Marius sent back the thirty louis to his aunt, with a respectful letter, in which he stated that he had sufficient means of subsistence and that he should be able thenceforth to supply all his needs.",
+    "formatted": "Marius sent back the 30 louis to his aunt, with a respectful letter, in which he stated that he had sufficient means of subsistence and that he should be able thenceforth to supply all his needs.",
+    "changes": [
+     {
+      "rule": "number",
+      "raw": "thirty",
+      "formatted": "30"
+     }
+    ],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:2037",
+    "raw": "Perhaps she may have a relation who might suit us and be glad of our place.",
+    "formatted": "Perhaps she may have a relation who might suit us and be glad of our place.",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "ambiguous_month_lowercase",
+      "raw": "may",
+      "at": 2
+     }
+    ],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:2134",
+    "raw": "Yes, sir, he said,",
+    "formatted": "Yes, sir, he said,",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:2231",
+    "raw": "The residue of the material after digestion was hydrochloric acid and potassium chlorate, may have to be examined for silver, lead and barium.",
+    "formatted": "The residue of the material after digestion was hydrochloric acid and potassium chlorate, may have to be examined for silver, lead and barium.",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "ambiguous_month_lowercase",
+      "raw": "may",
+      "at": 13
+     }
+    ],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:2328",
+    "raw": "He says he never has left prison without a breastband to play him out. And he's not going to go without one now.",
+    "formatted": "He says he never has left prison without a breastband to play him out. And he's not going to go without one now.",
+    "changes": [],
+    "flags": [
+     {
+      "flag": "one_guard",
+      "raw": "one",
+      "at": 21
+     }
+    ],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:2425",
+    "raw": "The captain behaved perfectly well in this critical instant, commanding a dead silence in the closest attention to his orders.",
+    "formatted": "The captain behaved perfectly well in this critical instant, commanding a dead silence in the closest attention to his orders.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:2522",
+    "raw": "It wouldn't do, you know. After that story came out, for me and the Vice Chancellor who sat in the case, as well as other judges and members of the bar, to be seen there, Kenneth explained to the Colonel.",
+    "formatted": "It wouldn't do, you know. After that story came out, for me and the Vice Chancellor who sat in the case, as well as other judges and members of the bar, to be seen there, Kenneth explained to the Colonel.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:2619",
+    "raw": "My shadow calleth me",
+    "formatted": "My shadow calleth me",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:2716",
+    "raw": "He perceived that it was no good talking to the old man, and that the principal person in the house was the mother.",
+    "formatted": "He perceived that it was no good talking to the old man, and that the principal person in the house was the mother.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   },
+   {
+    "id": "test-other:2813",
+    "raw": "The case of Lord Montnorris, of all those which were collected with so much industry, is the most flagrant and the least excusable.",
+    "formatted": "The case of Lord Montnorris, of all those which were collected with so much industry, is the most flagrant and the least excusable.",
+    "changes": [],
+    "flags": [],
+    "counts": {},
+    "surface_changed": false,
+    "case_changed": false
+   }
+  ]
+ },
+ "wer": {
+  "probe_stream_vs_ref": {
+   "n_utts": 65,
+   "corpus_wer_raw_pct": 5.2607,
+   "corpus_wer_typography_only_pct": 5.2607,
+   "corpus_wer_formatted_pct": 5.6834,
+   "normalized_identical_typography_only": 65,
+   "normalized_identical_full": 58,
+   "n_normalization_changed": 7,
+   "normalization_changed_examples": [
+    {
+     "id": "test-clean_long:464",
+     "raw": "Let us run, then, said all three, and gracefully lifting up the long skirts of their silk dresses, they lightly ran across the open space between the lake and the thickest covert of the park.",
+     "formatted": "Let us run, then, said all 3, and gracefully lifting up the long skirts of their silk dresses, they lightly ran across the open space between the lake and the thickest covert of the park.",
+     "raw_norm": "let us run then said all three and gracefully lifting up the long skirts of their silk dresses they lightly ran across the open space between the lake and the thickest covert of the park",
+     "fmt_norm": "let us run then said all 3 and gracefully lifting up the long skirts of their silk dresses they lightly ran across the open space between the lake and the thickest covert of the park"
+    },
+    {
+     "id": "test-clean_long:1705",
+     "raw": "He had a good appetite, could tell a good story without laughing, was celebrated for his witty repartees and his sociable manners, but he spent his life at home, seldom going out and seeing hardly anyone, because he always had a pipe in his mouth and was surrounded by at least twenty cats with which he would amuse himself all day.",
+     "formatted": "He had a good appetite, could tell a good story without laughing, was celebrated for his witty repartees and his sociable manners, but he spent his life at home, seldom going out and seeing hardly anyone, because he always had a pipe in his mouth and was surrounded by at least 20 cats with which he would amuse himself all day.",
+     "raw_norm": "he had a good appetite could tell a good story without laughing was celebrated for his witty repartees and his sociable manners but he spent his life at home seldom going out and seeing hardly anyone because he always had a pipe in his mouth and was surrounded by at least twenty cats with which he would amuse himself all day",
+     "fmt_norm": "he had a good appetite could tell a good story without laughing was celebrated for his witty repartees and his sociable manners but he spent his life at home seldom going out and seeing hardly anyone because he always had a pipe in his mouth and was surrounded by at least 20 cats with which he would amuse himself all day"
+    },
+    {
+     "id": "test-other_long:173",
+     "raw": "For state processions a throne is set for him upon a huge elephant eleven cubits high, and upon this he sitteth having his great lords and officers and guests standing in two ranks, on his right hand and on his left.",
+     "formatted": "For state processions a throne is set for him upon a huge elephant 11 cubits high, and upon this he sitteth having his great lords and officers and guests standing in 2 ranks, on his right hand and on his left.",
+     "raw_norm": "for state processions a throne is set for him upon a huge elephant eleven cubits high and upon this he sitteth having his great lords and officers and guests standing in two ranks on his right hand and on his left",
+     "fmt_norm": "for state processions a throne is set for him upon a huge elephant 11 cubits high and upon this he sitteth having his great lords and officers and guests standing in 2 ranks on his right hand and on his left"
+    },
+    {
+     "id": "test-other_long:1194",
+     "raw": "We struck the raft at the same time, and in less than two seconds we was gliding down stream, all dark and still, and edging towards the middle of the river, nobody saying a word.",
+     "formatted": "We struck the raft at the same time, and in less than 2 seconds we was gliding down stream, all dark and still, and edging towards the middle of the river, nobody saying a word.",
+     "raw_norm": "we struck the raft at the same time and in less than two seconds we was gliding down stream all dark and still and edging towards the middle of the river nobody saying a word",
+     "fmt_norm": "we struck the raft at the same time and in less than 2 seconds we was gliding down stream all dark and still and edging towards the middle of the river nobody saying a word"
+    },
+    {
+     "id": "test-other_long:1406",
+     "raw": "In reply, Snetkov spoke of the trust the noblemen of the province had placed in him, the affection they had shown him, which he did not deserve, as his only merit had been his attachment to the nobility, to whom he had devoted twelve years of service.",
+     "formatted": "In reply, Snetkov spoke of the trust the noblemen of the province had placed in him, the affection they had shown him, which he did not deserve, as his only merit had been his attachment to the nobility, to whom he had devoted 12 years of service.",
+     "raw_norm": "in reply snetkov spoke of the trust the noblemen of the province had placed in him the affection they had shown him which he did not deserve as his only merit had been his attachment to the nobility to whom he had devoted twelve years of service",
+     "fmt_norm": "in reply snetkov spoke of the trust the noblemen of the province had placed in him the affection they had shown him which he did not deserve as his only merit had been his attachment to the nobility to whom he had devoted 12 years of service"
+    },
+    {
+     "id": "test-other_short:1280",
+     "raw": "When it was over, the two picked up their whimpering captive.",
+     "formatted": "When it was over, the 2 picked up their whimpering captive.",
+     "raw_norm": "when it was over the two picked up their whimpering captive",
+     "fmt_norm": "when it was over the 2 picked up their whimpering captive"
+    },
+    {
+     "id": "known:1455",
+     "raw": "Five hundred men more who had been levied by the Covenanters were persuaded to embrace the royal cause.",
+     "formatted": "500 men more who had been levied by the Covenanters were persuaded to embrace the royal cause.",
+     "raw_norm": "five hundred men more who had been levied by the covenanters were persuaded to embrace the royal cause",
+     "fmt_norm": "500 men more who had been levied by the covenanters were persuaded to embrace the royal cause"
+    }
+   ]
+  },
+  "sweep_U24_vs_ref": {
+   "n_utts": 90,
+   "corpus_wer_raw_pct": 2.746,
+   "corpus_wer_typography_only_pct": 2.746,
+   "corpus_wer_formatted_pct": 3.1465,
+   "normalized_identical_typography_only": 90,
+   "normalized_identical_full": 84,
+   "n_normalization_changed": 6,
+   "normalization_changed_examples": [
+    {
+     "id": "test-clean:559",
+     "raw": "This reality begins to explain the dark power and otherworldly fascination of twenty thousand leagues under the seas.",
+     "formatted": "This reality begins to explain the dark power and otherworldly fascination of 20000 leagues under the seas.",
+     "raw_norm": "this reality begins to explain the dark power and otherworldly fascination of twenty thousand leagues under the seas",
+     "fmt_norm": "this reality begins to explain the dark power and otherworldly fascination of 20000 leagues under the seas"
+    },
+    {
+     "id": "test-clean:1204",
+     "raw": "I got in about ten minutes ago.",
+     "formatted": "I got in about 10 minutes ago.",
+     "raw_norm": "i got in about ten minutes ago",
+     "fmt_norm": "i got in about 10 minutes ago"
+    },
+    {
+     "id": "test-clean:1849",
+     "raw": "In December 1888, mister W. J. Jenks read an interesting paper before the American Institute of Electrical Engineers on the six years of practical experience had up to that time with the meter, then more generally in use than any other.",
+     "formatted": "In December 1888, mister W. J. Jenks read an interesting paper before the American Institute of Electrical Engineers on the 6 years of practical experience had up to that time with the meter, then more generally in use than any other.",
+     "raw_norm": "in december 1888 mister w j jenks read an interesting paper before the american institute of electrical engineers on the six years of practical experience had up to that time with the meter then more generally in use than any other",
+     "fmt_norm": "in december 1888 mister w j jenks read an interesting paper before the american institute of electrical engineers on the 6 years of practical experience had up to that time with the meter then more generally in use than any other"
+    },
+    {
+     "id": "test-clean:2451",
+     "raw": "The wearers of uniforms and liveries may be roughly divided into two classes: the free and the servile, or the noble and the ignoble.",
+     "formatted": "The wearers of uniforms and liveries may be roughly divided into 2 classes: the free and the servile, or the noble and the ignoble.",
+     "raw_norm": "the wearers of uniforms and liveries may be roughly divided into two classes the free and the servile or the noble and the ignoble",
+     "fmt_norm": "the wearers of uniforms and liveries may be roughly divided into 2 classes the free and the servile or the noble and the ignoble"
+    },
+    {
+     "id": "test-other:1261",
+     "raw": "We sent twenty others the same way, and they failed.",
+     "formatted": "We sent 20 others the same way, and they failed.",
+     "raw_norm": "we sent twenty others the same way and they failed",
+     "fmt_norm": "we sent 20 others the same way and they failed"
+    },
+    {
+     "id": "test-other:1940",
+     "raw": "Marius sent back the thirty louis to his aunt, with a respectful letter, in which he stated that he had sufficient means of subsistence and that he should be able thenceforth to supply all his needs.",
+     "formatted": "Marius sent back the 30 louis to his aunt, with a respectful letter, in which he stated that he had sufficient means of subsistence and that he should be able thenceforth to supply all his needs.",
+     "raw_norm": "marius sent back the thirty louis to his aunt with a respectful letter in which he stated that he had sufficient means of subsistence and that he should be able thenceforth to supply all his needs",
+     "fmt_norm": "marius sent back the 30 louis to his aunt with a respectful letter in which he stated that he had sufficient means of subsistence and that he should be able thenceforth to supply all his needs"
+    }
+   ]
+  }
+ },
+ "examples": [
+  {
+   "id": "testing_video",
+   "raw": "This one brand is finally fixing the biggest TV problem we all face. The lag. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast Media Tech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast, clicks register to the moment you press the buttons. So if you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that.",
+   "formatted": "This one brand is finally fixing the biggest TV problem we all face. The lag. This is called the Lumio Vision 9. It's a 65-inch mini LED TV with 50-watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast Media Tech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast, clicks register to the moment you press the buttons. So if you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that.",
+   "changes": [
+    {
+     "rule": "unit",
+     "raw": "65 inch",
+     "formatted": "65-inch"
+    },
+    {
+     "rule": "unit",
+     "raw": "50 watt",
+     "formatted": "50-watt"
+    }
+   ],
+   "flags": [
+    {
+     "flag": "one_guard",
+     "raw": "one",
+     "at": 1
+    }
+   ],
+   "formatted_paragraphs": [
+    "This one brand is finally fixing the biggest TV problem we all face. The lag. This is called the Lumio Vision 9.",
+    "It's a 65-inch mini LED TV with 50-watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something.",
+    "And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast Media Tech Pentonic 700 chipset.",
+    "And numbers aside, this literally does not lag at all. The apps open crazy fast, clicks register to the moment you press the buttons. So if you've ever used an Apple TV, this comes very close to that.",
+    "You know what? Drop your biggest TV problems and I'll tell you if this fixes that."
+   ]
+  },
+  {
+   "id": "mic_laptop",
+   "raw": "Can you listen to me? Hello, look. Can you listen me? I am testing this audio. I am testing this audio about stupid note that I have to make some STT models, two streams, some perfect speech to text. Let's take this, keep this. Happy. I also have to use this. I have to give my HMA promises regarding that. Still, I am not getting convinced how this is looking. I'm fucking bad it is. Fucking bad it is. It's very bad at streaming all this. No, I mean it's not good at streaming, but I want something best out of it. And you are continuously updating the whole text instead of updating just words. It's not looking nice. Hello. Hello. Hello, hello. From here, can you listen me? Listen. Listen me. From here. You have to listen me. It's very fucking wrong. Just very wrong accuracy. It's very, very wrong. It's fucking trash.",
+   "formatted": "Can you listen to me? Hello, look. Can you listen me? I am testing this audio. I am testing this audio about stupid note that I have to make some STT models, 2 streams, some perfect speech to text. Let's take this, keep this. Happy. I also have to use this. I have to give my HMA promises regarding that. Still, I am not getting convinced how this is looking. I'm fucking bad it is. Fucking bad it is. It's very bad at streaming all this. No, I mean it's not good at streaming, but I want something best out of it. And you are continuously updating the whole text instead of updating just words. It's not looking nice. Hello. Hello. Hello, hello. From here, can you listen me? Listen. Listen me. From here. You have to listen me. It's very fucking wrong. Just very wrong accuracy. It's very, very wrong. It's fucking trash.",
+   "changes": [
+    {
+     "rule": "number",
+     "raw": "two",
+     "formatted": "2"
+    }
+   ],
+   "flags": [],
+   "formatted_paragraphs": [
+    "Can you listen to me? Hello, look. Can you listen me?",
+    "I am testing this audio. I am testing this audio about stupid note that I have to make some STT models, 2 streams, some perfect speech to text. Let's take this, keep this.",
+    "Happy. I also have to use this. I have to give my HMA promises regarding that.",
+    "Still, I am not getting convinced how this is looking. I'm fucking bad it is. Fucking bad it is.",
+    "It's very bad at streaming all this. No, I mean it's not good at streaming, but I want something best out of it. And you are continuously updating the whole text instead of updating just words.",
+    "It's not looking nice. Hello. Hello.",
+    "Hello, hello. From here, can you listen me? Listen.",
+    "Listen me. From here. You have to listen me.",
+    "It's very fucking wrong. Just very wrong accuracy. It's very, very wrong.",
+    "It's fucking trash."
+   ]
+  },
+  {
+   "id": "test-clean_long:1",
+   "raw": "The English forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French, in return, invited the English to a supper, which was to be given the next day.",
+   "formatted": "The English forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French, in return, invited the English to a supper, which was to be given the next day.",
+   "changes": [],
+   "flags": []
+  },
+  {
+   "id": "test-clean_long:130",
+   "raw": "See, said Uncas, pointing north and south at the evident marks of the broad trail on either side of him. The dark hair has gone toward the forest.",
+   "formatted": "See, said Uncas, pointing north and south at the evident marks of the broad trail on either side of him. The dark hair has gone toward the forest.",
+   "changes": [],
+   "flags": []
+  },
+  {
+   "id": "test-clean_long:319",
+   "raw": "Do not suppose, however, that Mrs. Poyser was elderly or shrewish in her appearance. She was a good-looking woman, not more than eight and thirty, of fair complexion and sandy hair, well shaped, light-footed.",
+   "formatted": "Do not suppose, however, that Mrs. Poyser was elderly or shrewish in her appearance. She was a good-looking woman, not more than eight and thirty, of fair complexion and sandy hair, well shaped, light-footed.",
+   "changes": [],
+   "flags": [
+    {
+     "flag": "ambiguous_and_sequence",
+     "raw": "eight and thirty,",
+     "at": 22
+    }
+   ]
+  },
+  {
+   "id": "test-clean_long:464",
+   "raw": "Let us run, then, said all three, and gracefully lifting up the long skirts of their silk dresses, they lightly ran across the open space between the lake and the thickest covert of the park.",
+   "formatted": "Let us run, then, said all 3, and gracefully lifting up the long skirts of their silk dresses, they lightly ran across the open space between the lake and the thickest covert of the park.",
+   "changes": [
+    {
+     "rule": "number",
+     "raw": "three,",
+     "formatted": "3,"
+    }
+   ],
+   "flags": [],
+   "raw_diffs": [
+    "three,"
+   ],
+   "formatted_diffs": [
+    "3,"
+   ]
+  },
+  {
+   "id": "test-clean_long:550",
+   "raw": "Another case, said John Wesley, was a little girl, half grown, who was washing windows upstairs one day, and unluckily fell asleep in the window, and in this position was found by her mistress. In a rage, the mistress hit her a heavy slap, knocked her out of the window, and she fell to the pavement, and died in a few hours from the effects thereof.",
+   "formatted": "Another case, said John Wesley, was a little girl, half grown, who was washing windows upstairs one day, and unluckily fell asleep in the window, and in this position was found by her mistress. In a rage, the mistress hit her a heavy slap, knocked her out of the window, and she fell to the pavement, and died in a few hours from the effects thereof.",
+   "changes": [],
+   "flags": [
+    {
+     "flag": "one_guard",
+     "raw": "one",
+     "at": 16
+    }
+   ]
+  },
+  {
+   "id": "test-clean_long:1149",
+   "raw": "He was beginning to feel a keen interest in the slender, barefoot donkey girl who slipped in and out of the play, singing like some one winding through a hilly field.",
+   "formatted": "He was beginning to feel a keen interest in the slender, barefoot donkey girl who slipped in and out of the play, singing like some one winding through a hilly field.",
+   "changes": [],
+   "flags": [
+    {
+     "flag": "one_guard",
+     "raw": "one",
+     "at": 25
+    }
+   ]
+  },
+  {
+   "id": "test-clean_long:1705",
+   "raw": "He had a good appetite, could tell a good story without laughing, was celebrated for his witty repartees and his sociable manners, but he spent his life at home, seldom going out and seeing hardly anyone, because he always had a pipe in his mouth and was surrounded by at least twenty cats with which he would amuse himself all day.",
+   "formatted": "He had a good appetite, could tell a good story without laughing, was celebrated for his witty repartees and his sociable manners, but he spent his life at home, seldom going out and seeing hardly anyone, because he always had a pipe in his mouth and was surrounded by at least 20 cats with which he would amuse himself all day.",
+   "changes": [
+    {
+     "rule": "number",
+     "raw": "twenty",
+     "formatted": "20"
+    }
+   ],
+   "flags": [],
+   "raw_diffs": [
+    "twenty"
+   ],
+   "formatted_diffs": [
+    "20"
+   ]
+  },
+  {
+   "id": "test-clean_short:444",
+   "raw": "I have been here this quarter of an hour, replied Lavalier.",
+   "formatted": "I have been here this quarter of an hour, replied Lavalier.",
+   "changes": [],
+   "flags": []
+  },
+  {
+   "id": "test-clean_short:886",
+   "raw": "for once in a way I proved a true prophet,",
+   "formatted": "For once in a way I proved a true prophet,",
+   "changes": [],
+   "flags": []
+  },
+  {
+   "id": "test-clean_short:1561",
+   "raw": "cried the young ladies, and they quickly put out the fire.",
+   "formatted": "Cried the young ladies, and they quickly put out the fire.",
+   "changes": [],
+   "flags": []
+  },
+  {
+   "id": "test-other_long:173",
+   "raw": "For state processions a throne is set for him upon a huge elephant eleven cubits high, and upon this he sitteth having his great lords and officers and guests standing in two ranks, on his right hand and on his left.",
+   "formatted": "For state processions a throne is set for him upon a huge elephant 11 cubits high, and upon this he sitteth having his great lords and officers and guests standing in 2 ranks, on his right hand and on his left.",
+   "changes": [
+    {
+     "rule": "number",
+     "raw": "eleven",
+     "formatted": "11"
+    },
+    {
+     "rule": "number",
+     "raw": "two",
+     "formatted": "2"
+    }
+   ],
+   "flags": [],
+   "raw_diffs": [
+    "eleven",
+    "two"
+   ],
+   "formatted_diffs": [
+    "11",
+    "2"
+   ]
+  },
+  {
+   "id": "test-other_long:354",
+   "raw": "One drop of nicotine extracted tobacco placed on the tongue of the dog will kill him in a minute. The hundredth part of a grain pricked under the skin of a man's arm will produce nausea and fainting.",
+   "formatted": "One drop of nicotine extracted tobacco placed on the tongue of the dog will kill him in a minute. The hundredth part of a grain pricked under the skin of a man's arm will produce nausea and fainting.",
+   "changes": [],
+   "flags": [
+    {
+     "flag": "one_guard",
+     "raw": "One",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "test-other_long:1194",
+   "raw": "We struck the raft at the same time, and in less than two seconds we was gliding down stream, all dark and still, and edging towards the middle of the river, nobody saying a word.",
+   "formatted": "We struck the raft at the same time, and in less than 2 seconds we was gliding down stream, all dark and still, and edging towards the middle of the river, nobody saying a word.",
+   "changes": [
+    {
+     "rule": "number",
+     "raw": "two",
+     "formatted": "2"
+    }
+   ],
+   "flags": [],
+   "raw_diffs": [
+    "two"
+   ],
+   "formatted_diffs": [
+    "2"
+   ]
+  },
+  {
+   "id": "test-other_long:1406",
+   "raw": "In reply, Snetkov spoke of the trust the noblemen of the province had placed in him, the affection they had shown him, which he did not deserve, as his only merit had been his attachment to the nobility, to whom he had devoted twelve years of service.",
+   "formatted": "In reply, Snetkov spoke of the trust the noblemen of the province had placed in him, the affection they had shown him, which he did not deserve, as his only merit had been his attachment to the nobility, to whom he had devoted 12 years of service.",
+   "changes": [
+    {
+     "rule": "number",
+     "raw": "twelve",
+     "formatted": "12"
+    }
+   ],
+   "flags": [],
+   "raw_diffs": [
+    "twelve"
+   ],
+   "formatted_diffs": [
+    "12"
+   ]
+  },
+  {
+   "id": "test-other_long:2073",
+   "raw": "One afternoon when he had returned, after a rest, to mister Wicker's study, he saw that there was something new in the room. A bowl with a goldfish in it stood on the table, but mister Wicker was not to be seen.",
+   "formatted": "One afternoon when he had returned, after a rest, to mister Wicker's study, he saw that there was something new in the room. A bowl with a goldfish in it stood on the table, but mister Wicker was not to be seen.",
+   "changes": [],
+   "flags": [
+    {
+     "flag": "one_guard",
+     "raw": "One",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "test-other_long:2390",
+   "raw": "Later he found his way to the court of one of the local kings in central Palestine, where he married and became, in the time, a prosperous local prince.",
+   "formatted": "Later he found his way to the court of one of the local kings in central Palestine, where he married and became, in the time, a prosperous local prince.",
+   "changes": [],
+   "flags": [
+    {
+     "flag": "one_guard",
+     "raw": "one",
+     "at": 9
+    }
+   ]
+  },
+  {
+   "id": "test-other_short:1280",
+   "raw": "When it was over, the two picked up their whimpering captive.",
+   "formatted": "When it was over, the 2 picked up their whimpering captive.",
+   "changes": [
+    {
+     "rule": "number",
+     "raw": "two",
+     "formatted": "2"
+    }
+   ],
+   "flags": [],
+   "raw_diffs": [
+    "two"
+   ],
+   "formatted_diffs": [
+    "2"
+   ]
+  },
+  {
+   "id": "known:1029",
+   "raw": "But in their selection of a constitution, the Briton Eulists have unfortunately allowed themselves but one deliberate assembly, and hence has sprung their present difficulties.",
+   "formatted": "But in their selection of a constitution, the Briton Eulists have unfortunately allowed themselves but one deliberate assembly, and hence has sprung their present difficulties.",
+   "changes": [],
+   "flags": [
+    {
+     "flag": "one_guard",
+     "raw": "one",
+     "at": 15
+    }
+   ]
+  },
+  {
+   "id": "known:1455",
+   "raw": "Five hundred men more who had been levied by the Covenanters were persuaded to embrace the royal cause.",
+   "formatted": "500 men more who had been levied by the Covenanters were persuaded to embrace the royal cause.",
+   "changes": [
+    {
+     "rule": "number",
+     "raw": "Five hundred",
+     "formatted": "500"
+    }
+   ],
+   "flags": [],
+   "raw_diffs": [
+    "Five hundred"
+   ],
+   "formatted_diffs": [
+    "500"
+   ]
+  },
+  {
+   "id": "synthetic:speech_midsil_4s",
+   "raw": "The English forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young young princess. The French, in return, invited the English to a supper, which was to be given the next day.",
+   "formatted": "The English forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young young princess. The French, in return, invited the English to a supper, which was to be given the next day.",
+   "changes": [],
+   "flags": []
+  },
+  {
+   "id": "test-clean:0",
+   "raw": "Concord returned to its place amidst the tents.",
+   "formatted": "Concord returned to its place amidst the tents.",
+   "changes": [],
+   "flags": []
+  },
+  {
+   "id": "test-clean:387",
+   "raw": "SIR march sixteenth.",
+   "formatted": "SIR march sixteenth.",
+   "changes": [],
+   "flags": [
+    {
+     "flag": "ambiguous_month_lowercase",
+     "raw": "march",
+     "at": 1
+    }
+   ]
+  },
+  {
+   "id": "test-clean:516",
+   "raw": "He could write in one style, but not in another. And the Greek language had not as yet been fashioned by any poet or philosopher to describe physical phenomena.",
+   "formatted": "He could write in one style, but not in another. And the Greek language had not as yet been fashioned by any poet or philosopher to describe physical phenomena.",
+   "changes": [],
+   "flags": [
+    {
+     "flag": "one_guard",
+     "raw": "one",
+     "at": 4
+    }
+   ]
+  },
+  {
+   "id": "test-clean:559",
+   "raw": "This reality begins to explain the dark power and otherworldly fascination of twenty thousand leagues under the seas.",
+   "formatted": "This reality begins to explain the dark power and otherworldly fascination of 20000 leagues under the seas.",
+   "changes": [
+    {
+     "rule": "number",
+     "raw": "twenty thousand",
+     "formatted": "20000"
+    }
+   ],
+   "flags": [],
+   "raw_diffs": [
+    "twenty thousand"
+   ],
+   "formatted_diffs": [
+    "20000"
+   ]
+  },
+  {
+   "id": "test-clean:1204",
+   "raw": "I got in about ten minutes ago.",
+   "formatted": "I got in about 10 minutes ago.",
+   "changes": [
+    {
+     "rule": "number",
+     "raw": "ten",
+     "formatted": "10"
+    }
+   ],
+   "flags": [],
+   "raw_diffs": [
+    "ten"
+   ],
+   "formatted_diffs": [
+    "10"
+   ]
+  },
+  {
+   "id": "test-clean:1505",
+   "raw": "Facts form one of these, and ideas the other.",
+   "formatted": "Facts form one of these, and ideas the other.",
+   "changes": [],
+   "flags": [
+    {
+     "flag": "one_guard",
+     "raw": "one",
+     "at": 2
+    }
+   ]
+  },
+  {
+   "id": "test-clean:1677",
+   "raw": "I see a quantity of chairs for hire at the rate of one sous. Men reading the newspaper under the shade of the trees, girls and men breakfasting either alone or in company, waiters who were rapidly going up and down a narrow staircase hidden under the foliage.",
+   "formatted": "I see a quantity of chairs for hire at the rate of one sous. Men reading the newspaper under the shade of the trees, girls and men breakfasting either alone or in company, waiters who were rapidly going up and down a narrow staircase hidden under the foliage.",
+   "changes": [],
+   "flags": [
+    {
+     "flag": "one_guard",
+     "raw": "one",
+     "at": 12
+    }
+   ]
+  },
+  {
+   "id": "test-clean:1849",
+   "raw": "In December 1888, mister W. J. Jenks read an interesting paper before the American Institute of Electrical Engineers on the six years of practical experience had up to that time with the meter, then more generally in use than any other.",
+   "formatted": "In December 1888, mister W. J. Jenks read an interesting paper before the American Institute of Electrical Engineers on the 6 years of practical experience had up to that time with the meter, then more generally in use than any other.",
+   "changes": [
+    {
+     "rule": "number",
+     "raw": "six",
+     "formatted": "6"
+    }
+   ],
+   "flags": [],
+   "raw_diffs": [
+    "six"
+   ],
+   "formatted_diffs": [
+    "6"
+   ]
+  },
+  {
+   "id": "test-clean:2107",
+   "raw": "Well, I'm going as an engineer. You could go as one.",
+   "formatted": "Well, I'm going as an engineer. You could go as one.",
+   "changes": [],
+   "flags": [
+    {
+     "flag": "one_guard",
+     "raw": "one.",
+     "at": 10
+    }
+   ]
+  },
+  {
+   "id": "test-clean:2193",
+   "raw": "What is the tumult and rioting? cried out the squire authoritatively, and he blew twice on the silver whistle which hung at his belt.",
+   "formatted": "What is the tumult and rioting? cried out the squire authoritatively, and he blew twice on the silver whistle which hung at his belt.",
+   "changes": [],
+   "flags": []
+  },
+  {
+   "id": "test-clean:2322",
+   "raw": "I couldn't shiver much, being bound so tight but when I'm loose I mean to have jest one good shiver to relieve my feelings.",
+   "formatted": "I couldn't shiver much, being bound so tight but when I'm loose I mean to have jest one good shiver to relieve my feelings.",
+   "changes": [],
+   "flags": [
+    {
+     "flag": "one_guard",
+     "raw": "one",
+     "at": 17
+    }
+   ]
+  },
+  {
+   "id": "test-clean:2451",
+   "raw": "The wearers of uniforms and liveries may be roughly divided into two classes: the free and the servile, or the noble and the ignoble.",
+   "formatted": "The wearers of uniforms and liveries may be roughly divided into 2 classes: the free and the servile, or the noble and the ignoble.",
+   "changes": [
+    {
+     "rule": "number",
+     "raw": "two",
+     "formatted": "2"
+    }
+   ],
+   "flags": [
+    {
+     "flag": "ambiguous_month_lowercase",
+     "raw": "may",
+     "at": 6
+    }
+   ],
+   "raw_diffs": [
+    "two"
+   ],
+   "formatted_diffs": [
+    "2"
+   ]
+  },
+  {
+   "id": "test-other:1261",
+   "raw": "We sent twenty others the same way, and they failed.",
+   "formatted": "We sent 20 others the same way, and they failed.",
+   "changes": [
+    {
+     "rule": "number",
+     "raw": "twenty",
+     "formatted": "20"
+    }
+   ],
+   "flags": [],
+   "raw_diffs": [
+    "twenty"
+   ],
+   "formatted_diffs": [
+    "20"
+   ]
+  },
+  {
+   "id": "test-other:1455",
+   "raw": "Sancho got up with pain enough in his bones and went after the innkeeper in the dark, and meeting the officer, who was looking to see what had become of his enemy, he said to him, Senor, whoever you are, do us the favor and kindness to give us a little rosemary, oil, salt, and white, for it is wanted to cure one of our best knights-errant on earth, who lies on yonder bed, wounded by the hands of the enchanted moor that is in this inn.",
+   "formatted": "Sancho got up with pain enough in his bones and went after the innkeeper in the dark, and meeting the officer, who was looking to see what had become of his enemy, he said to him, Senor, whoever you are, do us the favor and kindness to give us a little rosemary, oil, salt, and white, for it is wanted to cure one of our best knights-errant on earth, who lies on yonder bed, wounded by the hands of the enchanted moor that is in this inn.",
+   "changes": [],
+   "flags": [
+    {
+     "flag": "one_guard",
+     "raw": "one",
+     "at": 62
+    }
+   ]
+  },
+  {
+   "id": "test-other:1649",
+   "raw": "When it was the seven hundred and eighteenth night,",
+   "formatted": "When it was the seven hundred and eighteenth night,",
+   "changes": [],
+   "flags": [
+    {
+     "flag": "ordinal_compound_passthrough",
+     "raw": "seven hundred and eighteenth",
+     "at": 4
+    }
+   ]
+  },
+  {
+   "id": "test-other:1746",
+   "raw": "the man replied, The grave digger.",
+   "formatted": "The man replied, The grave digger.",
+   "changes": [],
+   "flags": []
+  },
+  {
+   "id": "test-other:1940",
+   "raw": "Marius sent back the thirty louis to his aunt, with a respectful letter, in which he stated that he had sufficient means of subsistence and that he should be able thenceforth to supply all his needs.",
+   "formatted": "Marius sent back the 30 louis to his aunt, with a respectful letter, in which he stated that he had sufficient means of subsistence and that he should be able thenceforth to supply all his needs.",
+   "changes": [
+    {
+     "rule": "number",
+     "raw": "thirty",
+     "formatted": "30"
+    }
+   ],
+   "flags": [],
+   "raw_diffs": [
+    "thirty"
+   ],
+   "formatted_diffs": [
+    "30"
+   ]
+  },
+  {
+   "id": "test-other:2037",
+   "raw": "Perhaps she may have a relation who might suit us and be glad of our place.",
+   "formatted": "Perhaps she may have a relation who might suit us and be glad of our place.",
+   "changes": [],
+   "flags": [
+    {
+     "flag": "ambiguous_month_lowercase",
+     "raw": "may",
+     "at": 2
+    }
+   ]
+  },
+  {
+   "id": "test-other:2231",
+   "raw": "The residue of the material after digestion was hydrochloric acid and potassium chlorate, may have to be examined for silver, lead and barium.",
+   "formatted": "The residue of the material after digestion was hydrochloric acid and potassium chlorate, may have to be examined for silver, lead and barium.",
+   "changes": [],
+   "flags": [
+    {
+     "flag": "ambiguous_month_lowercase",
+     "raw": "may",
+     "at": 13
+    }
+   ]
+  },
+  {
+   "id": "test-other:2328",
+   "raw": "He says he never has left prison without a breastband to play him out. And he's not going to go without one now.",
+   "formatted": "He says he never has left prison without a breastband to play him out. And he's not going to go without one now.",
+   "changes": [],
+   "flags": [
+    {
+     "flag": "one_guard",
+     "raw": "one",
+     "at": 21
+    }
+   ]
+  }
+ ],
+ "streaming_check": {
+  "probe": {
+   "raw_roundtrip_fail": 0,
+   "finalize_equals_format_text": 65,
+   "total": 65,
+   "chunks": 104
+  },
+  "sweep": {
+   "raw_roundtrip_fail": 0,
+   "finalize_equals_format_text": 90,
+   "total": 90,
+   "chunks": 107
+  },
+  "raw_roundtrip_ok": true,
+  "finalize_equals_format_text": 155,
+  "finalize_total": 155,
+  "stable_monotonic": true,
+  "n_chunks": 211,
+  "finalize_mismatch_examples": [],
+  "tv_chunks": 6,
+  "mic_chunks": 7,
+  "avg_words_per_chunk_probe": 9.8
+ }
+}
