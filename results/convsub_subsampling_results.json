@@ -1,0 +1,248 @@
+{
+ "T_mel": 4338,
+ "T3": 543,
+ "float64_emul": {
+  "Q=1": {
+   "n_frames": 543,
+   "exact_frames": 543,
+   "mismatch_frames": 0,
+   "max_abs_diff": 0.0006103515625,
+   "mean_frame_max_abs": 0.00023757203946895143,
+   "cos_overall": 0.9999999999999793,
+   "cos_min_frame": 0.9999999999999629,
+   "rel_l2": 2.0381538412751808e-07,
+   "bad_frames": [],
+   "n_chunks": 543,
+   "ms_mean": 36.21718379346016
+  },
+  "Q=2": {
+   "n_frames": 543,
+   "exact_frames": 543,
+   "mismatch_frames": 0,
+   "max_abs_diff": 0.0006103515625,
+   "mean_frame_max_abs": 0.00023757203946895143,
+   "cos_overall": 0.9999999999999793,
+   "cos_min_frame": 0.9999999999999629,
+   "rel_l2": 2.0381538412751808e-07,
+   "bad_frames": [],
+   "n_chunks": 272,
+   "ms_mean": 61.35805220647479
+  },
+  "Q=4": {
+   "n_frames": 543,
+   "exact_frames": 543,
+   "mismatch_frames": 0,
+   "max_abs_diff": 0.0006103515625,
+   "mean_frame_max_abs": 0.00023757203946895143,
+   "cos_overall": 0.9999999999999793,
+   "cos_min_frame": 0.9999999999999629,
+   "rel_l2": 2.0381538412751808e-07,
+   "bad_frames": [],
+   "n_chunks": 136,
+   "ms_mean": 75.85359705733615
+  },
+  "Q=8": {
+   "n_frames": 543,
+   "exact_frames": 543,
+   "mismatch_frames": 0,
+   "max_abs_diff": 0.0006103515625,
+   "mean_frame_max_abs": 0.00023757203946895143,
+   "cos_overall": 0.9999999999999793,
+   "cos_min_frame": 0.9999999999999629,
+   "rel_l2": 2.0381538412751808e-07,
+   "bad_frames": [],
+   "n_chunks": 68,
+   "ms_mean": 118.90224705883371
+  },
+  "Q=16": {
+   "n_frames": 543,
+   "exact_frames": 543,
+   "mismatch_frames": 0,
+   "max_abs_diff": 0.0006103515625,
+   "mean_frame_max_abs": 0.00023757203946895143,
+   "cos_overall": 0.9999999999999793,
+   "cos_min_frame": 0.9999999999999629,
+   "rel_l2": 2.0381538412751808e-07,
+   "bad_frames": [],
+   "n_chunks": 34,
+   "ms_mean": 219.8096588245415
+  }
+ },
+ "ort_int8": {
+  "Q=1": {
+   "vs_ref_ort_int8": {
+    "n_frames": 543,
+    "exact_frames": 0,
+    "mismatch_frames": 543,
+    "max_abs_diff": 93.7745361328125,
+    "mean_frame_max_abs": 34.09682763130515,
+    "cos_overall": 0.9992109504355899,
+    "cos_min_frame": 0.9986674902618816,
+    "rel_l2": 0.04183973088980396
+   },
+   "vs_ref_float64": {
+    "max_abs_diff": 71.04150390625,
+    "cos_overall": 0.9998412178809937,
+    "cos_min_frame": 0.9992728666667907,
+    "rel_l2": 0.01782695353126903
+   },
+   "ms_mean": 8.33299926336997,
+   "ms_p50": 7.948999991640449,
+   "ms_p95": 12.933039994095449,
+   "n_chunks": 543
+  },
+  "Q=2": {
+   "vs_ref_ort_int8": {
+    "n_frames": 543,
+    "exact_frames": 0,
+    "mismatch_frames": 543,
+    "max_abs_diff": 75.6456298828125,
+    "mean_frame_max_abs": 34.30032507424855,
+    "cos_overall": 0.9991843273964597,
+    "cos_min_frame": 0.9985507303208155,
+    "rel_l2": 0.04248519855809742
+   },
+   "vs_ref_float64": {
+    "max_abs_diff": 57.781890869140625,
+    "cos_overall": 0.999808878472317,
+    "cos_min_frame": 0.9991309857413558,
+    "rel_l2": 0.019555494333905576
+   },
+   "ms_mean": 11.936806984094266,
+   "ms_p50": 10.617300009471364,
+   "ms_p95": 21.982065003248856,
+   "n_chunks": 272
+  },
+  "Q=4": {
+   "vs_ref_ort_int8": {
+    "n_frames": 543,
+    "exact_frames": 0,
+    "mismatch_frames": 543,
+    "max_abs_diff": 79.09033203125,
+    "mean_frame_max_abs": 33.239100029016285,
+    "cos_overall": 0.9991671643658038,
+    "cos_min_frame": 0.9982290825783203,
+    "rel_l2": 0.04262438251401147
+   },
+   "vs_ref_float64": {
+    "max_abs_diff": 60.341827392578125,
+    "cos_overall": 0.9997626525307103,
+    "cos_min_frame": 0.9992138013896729,
+    "rel_l2": 0.021824842097555003
+   },
+   "ms_mean": 22.647157352741274,
+   "ms_p50": 20.036099987919442,
+   "ms_p95": 40.80090000934433,
+   "n_chunks": 136
+  },
+  "Q=8": {
+   "vs_ref_ort_int8": {
+    "n_frames": 543,
+    "exact_frames": 0,
+    "mismatch_frames": 543,
+    "max_abs_diff": 74.9527587890625,
+    "mean_frame_max_abs": 32.29201703484326,
+    "cos_overall": 0.9991421755794684,
+    "cos_min_frame": 0.9982290825783203,
+    "rel_l2": 0.043075545703095526
+   },
+   "vs_ref_float64": {
+    "max_abs_diff": 56.2958984375,
+    "cos_overall": 0.9997090532351468,
+    "cos_min_frame": 0.9991811058518132,
+    "rel_l2": 0.024182625221708852
+   },
+   "ms_mean": 34.58008235311889,
+   "ms_p50": 29.18814998702146,
+   "ms_p95": 71.30827000219142,
+   "n_chunks": 68
+  },
+  "Q=16": {
+   "vs_ref_ort_int8": {
+    "n_frames": 543,
+    "exact_frames": 0,
+    "mismatch_frames": 543,
+    "max_abs_diff": 74.1273193359375,
+    "mean_frame_max_abs": 31.938289508854705,
+    "cos_overall": 0.999107226425282,
+    "cos_min_frame": 0.9983194149253704,
+    "rel_l2": 0.04365683623095271
+   },
+   "vs_ref_float64": {
+    "max_abs_diff": 58.6368408203125,
+    "cos_overall": 0.9996548100165994,
+    "cos_min_frame": 0.9991811058518132,
+    "rel_l2": 0.026396079496090165
+   },
+   "ms_mean": 42.75019705699592,
+   "ms_p50": 32.39854998537339,
+   "ms_p95": 89.07534498866873,
+   "n_chunks": 34
+  },
+  "Q=32": {
+   "vs_ref_ort_int8": {
+    "n_frames": 543,
+    "exact_frames": 0,
+    "mismatch_frames": 543,
+    "max_abs_diff": 81.814697265625,
+    "mean_frame_max_abs": 30.498112194226373,
+    "cos_overall": 0.9990875640641498,
+    "cos_min_frame": 0.9983194149253704,
+    "rel_l2": 0.04381040830521696
+   },
+   "vs_ref_float64": {
+    "max_abs_diff": 66.1356201171875,
+    "cos_overall": 0.9995893838209147,
+    "cos_min_frame": 0.9991811058518132,
+    "rel_l2": 0.02889606682343084
+   },
+   "ms_mean": 54.527147058466014,
+   "ms_p50": 50.95979999168776,
+   "ms_p95": 68.1091599864885,
+   "n_chunks": 17
+  }
+ },
+ "baseline_validation": {
+  "n_frames": 543,
+  "exact_frames": 0,
+  "mismatch_frames": 543,
+  "max_abs_diff": 68.315673828125,
+  "mean_frame_max_abs": 35.51563322829497,
+  "cos_overall": 0.9993406573437466,
+  "cos_min_frame": 0.9987899674302542,
+  "rel_l2": 0.03880827682855529,
+  "bad_frames": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15
+  ]
+ },
+ "protocol_check": {
+  "chunk0_shape": [
+   8,
+   1024
+  ],
+  "chunk0_maxdiff_vs_ref_ort_0_8": 72.63043212890625,
+  "chunk0_cache_equals_mel_56_64": true,
+  "chunk1_shape": [
+   8,
+   1024
+  ],
+  "chunk1_maxdiff_vs_ref_ort_8_16": 34.673583984375,
+  "chunk1_cache_equals_mel_120_128": true,
+  "note": "first chunk runs sub_start=0 on 8*Q frames (zero left context biases frame 0, ~294 float); steady-state chunks run window 8*(Q+1) + graph Slice drop-first; cache holds last 8 raw mel frames"
+ }
+}
