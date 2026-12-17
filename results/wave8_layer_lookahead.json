@@ -1,0 +1,206 @@
+{
+ "a_first12_32_last12_8": {
+  "R_per_layer": [
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8
+  ],
+  "libri": {
+   "test-clean": {
+    "wer": 0.0298,
+    "cer": 0.0144,
+    "rtf": 0.259
+   },
+   "test-other": {
+    "wer": 0.0395,
+    "cer": 0.0154,
+    "rtf": 0.351
+   }
+  },
+  "tv": {
+   "model_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\la_a_first12_32_last12_8",
+   "threads": 2,
+   "load_s": 6.7,
+   "tv_wer_vs_06b_offline": 0.0671,
+   "tv_cer_vs_06b_offline": 0.0263,
+   "tv_dt_s": 10.7,
+   "tv_hyp": "This one brand is finally fixing the biggest T V problem we all face. The lag. This is called the Lumio Vision 9. It's a sixty five inch mini LED TV with fifty watt loudspeakers but that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something and this happens with not just affordable TVs but even the expensive ones but this is supposed to fix just that. So this has got 3 GB RAM, a fast 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast, clicks registered the moment you press the buttons. So if you've ever used an Apple TV this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that."
+  },
+  "ok": true,
+  "elapsed_s": 490.3
+ },
+ "b_first12_8_last12_32": {
+  "R_per_layer": [
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   32,
+   32
+  ],
+  "libri": {
+   "test-clean": {
+    "wer": 0.0289,
+    "cer": 0.0148,
+    "rtf": 0.146
+   },
+   "test-other": {
+    "wer": 0.0329,
+    "cer": 0.0151,
+    "rtf": 0.171
+   }
+  },
+  "tv": {
+   "model_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\la_b_first12_8_last12_32",
+   "threads": 2,
+   "load_s": 2.9,
+   "tv_wer_vs_06b_offline": 0.0305,
+   "tv_cer_vs_06b_offline": 0.015,
+   "tv_dt_s": 6.85,
+   "tv_hyp": "This one brand is finally fixing the biggest TV problem we all face. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers but that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something and this happens with not just affordable TVs but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast, clicks register the moment you press the buttons. So if you've ever used an Apple TV this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that."
+  },
+  "ok": true,
+  "elapsed_s": 243.4
+ },
+ "c_linear_32_to_8": {
+  "R_per_layer": [
+   32,
+   31,
+   30,
+   29,
+   28,
+   27,
+   26,
+   25,
+   24,
+   23,
+   22,
+   21,
+   19,
+   18,
+   17,
+   16,
+   15,
+   14,
+   13,
+   12,
+   11,
+   10,
+   9,
+   8
+  ],
+  "libri": {
+   "test-clean": {
+    "wer": 0.0272,
+    "cer": 0.0133,
+    "rtf": 0.155
+   },
+   "test-other": {
+    "wer": 0.0346,
+    "cer": 0.0154,
+    "rtf": 0.135
+   }
+  },
+  "tv": {
+   "model_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\la_c_linear_32_to_8",
+   "threads": 2,
+   "load_s": 2.9,
+   "tv_wer_vs_06b_offline": 0.0488,
+   "tv_cer_vs_06b_offline": 0.0075,
+   "tv_dt_s": 6.34,
+   "tv_hyp": "This one brand is finally fixing the biggest T V problem we all face. The lag. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers but that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something and this happens with not just affordable TVs but even the expensive ones but this is supposed to fix just that so this has got 3 GB RAM of past 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset and numbers aside this literally does not lag at all the apps open crazy fast clicks register to the moment you press the buttons so if you've ever used an Apple TV this comes very close to that you know what drop your biggest TV problems and I'll tell you if this fixes that"
+  },
+  "ok": true,
+  "elapsed_s": 119.3
+ },
+ "d_alt_even32_odd8": {
+  "R_per_layer": [
+   32,
+   8,
+   32,
+   8,
+   32,
+   8,
+   32,
+   8,
+   32,
+   8,
+   32,
+   8,
+   32,
+   8,
+   32,
+   8,
+   32,
+   8,
+   32,
+   8,
+   32,
+   8,
+   32,
+   8
+  ],
+  "libri": {
+   "test-clean": {
+    "wer": 0.0263,
+    "cer": 0.0115,
+    "rtf": 0.129
+   },
+   "test-other": {
+    "wer": 0.0379,
+    "cer": 0.0161,
+    "rtf": 0.139
+   }
+  },
+  "tv": {
+   "model_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\la_d_alt_even32_odd8",
+   "threads": 2,
+   "load_s": 3.4,
+   "tv_wer_vs_06b_offline": 0.0244,
+   "tv_cer_vs_06b_offline": 0.0025,
+   "tv_dt_s": 5.29,
+   "tv_hyp": "This one brand is finally fixing the biggest T V problem we all face. The lag. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers but that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something and this happens with not just affordable TVs but even the expensive ones but this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset. And numbers aside this literally does not lag at all. The apps open crazy fast, clicks register to the moment you press the buttons. So if you've ever used an Apple TV this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that."
+  },
+  "ok": true,
+  "elapsed_s": 105.2
+ }
+}

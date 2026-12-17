@@ -225,7 +225,385 @@
    "conv_cache": "8 GLU frames per layer exact float; int8 DQL drift ~5% rel RMSE per-chunk vs batch",
    "subsampling": "exact structurally with 8-mel overlap alignment; int8 DQL noise cos 0.999",
    "incremental_tdt": "bit-identical to batch, 0 revisions; token age mean 356ms (block 8 frames)",
-   "layer_extract": "24 layers separable bit-exact; 26 ORT sessions 1.4-2.3x slower than whole graph"
+   "layer_extract": "24 layers separable bit-exact; 26 ORT sessions 1.4-2.3x slower than whole graph",
+   "L_sweep": {
+    "unlimited": [
+     0.0307,
+     0.0346
+    ],
+    "L8": [
+     0.0351,
+     0.0626
+    ],
+    "L16": [
+     0.0298,
+     0.0494
+    ],
+    "L32": [
+     0.0324,
+     0.0346
+    ],
+    "L64": [
+     0.0316,
+     0.0346
+    ],
+    "L128": [
+     0.0289,
+     0.0362
+    ],
+    "L256": [
+     0.0307,
+     0.0346
+    ]
+   },
+   "layer_schedule": {
+    "a_first12_32_last12_8": [
+     0.0298,
+     0.0395
+    ],
+    "b_first12_8_last12_32": [
+     0.0289,
+     0.0329
+    ],
+    "c_linear_32_8": [
+     0.0272,
+     0.0346
+    ],
+    "d_alternating": [
+     0.0263,
+     0.0379
+    ],
+    "uniform_R16": [
+     0.0307,
+     0.0346
+    ],
+    "uniform_R32": [
+     0.0245,
+     0.0346
+    ],
+    "baseline": [
+     0.0245,
+     0.028
+    ]
+   }
+  },
+  "l_sweep_json": {
+   "L-1": {
+    "L": -1,
+    "R": 16,
+    "test-clean": {
+     "wer": 0.0307,
+     "cer": 0.0153,
+     "rtf": 0.128
+    },
+    "test-other": {
+     "wer": 0.0346,
+     "cer": 0.0134,
+     "rtf": 0.128
+    }
+   },
+   "L8": {
+    "L": 8,
+    "R": 16,
+    "patch_s": 19.6,
+    "eval_s": 291.4,
+    "test-clean": {
+     "wer": 0.0351,
+     "cer": 0.0169,
+     "rtf": 0.363
+    },
+    "test-other": {
+     "wer": 0.0626,
+     "cer": 0.0298,
+     "rtf": 0.427
+    }
+   },
+   "L16": {
+    "L": 16,
+    "R": 16,
+    "patch_s": 8.6,
+    "eval_s": 91.4,
+    "test-clean": {
+     "wer": 0.0298,
+     "cer": 0.0141,
+     "rtf": 0.125
+    },
+    "test-other": {
+     "wer": 0.0494,
+     "cer": 0.0256,
+     "rtf": 0.132
+    }
+   },
+   "L32": {
+    "L": 32,
+    "R": 16,
+    "patch_s": 5.1,
+    "eval_s": 94.6,
+    "test-clean": {
+     "wer": 0.0324,
+     "cer": 0.0143,
+     "rtf": 0.13
+    },
+    "test-other": {
+     "wer": 0.0346,
+     "cer": 0.0125,
+     "rtf": 0.144
+    }
+   },
+   "L64": {
+    "L": 64,
+    "R": 16,
+    "patch_s": 4.4,
+    "eval_s": 168.5,
+    "test-clean": {
+     "wer": 0.0316,
+     "cer": 0.0138,
+     "rtf": 0.2
+    },
+    "test-other": {
+     "wer": 0.0346,
+     "cer": 0.0138,
+     "rtf": 0.269
+    }
+   },
+   "L128": {
+    "L": 128,
+    "R": 16,
+    "patch_s": 18.0,
+    "eval_s": 177.4,
+    "test-clean": {
+     "wer": 0.0289,
+     "cer": 0.0134,
+     "rtf": 0.24
+    },
+    "test-other": {
+     "wer": 0.0362,
+     "cer": 0.0141,
+     "rtf": 0.237
+    }
+   },
+   "L256": {
+    "L": 256,
+    "R": 16,
+    "patch_s": 9.0,
+    "eval_s": 103.0,
+    "test-clean": {
+     "wer": 0.0307,
+     "cer": 0.0153,
+     "rtf": 0.131
+    },
+    "test-other": {
+     "wer": 0.0346,
+     "cer": 0.0134,
+     "rtf": 0.181
+    }
+   }
+  },
+  "layer_lookahead_results_json": {
+   "a_first12_32_last12_8": {
+    "R_per_layer": [
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "libri": {
+     "test-clean": {
+      "wer": 0.0298,
+      "cer": 0.0144,
+      "rtf": 0.259
+     },
+     "test-other": {
+      "wer": 0.0395,
+      "cer": 0.0154,
+      "rtf": 0.351
+     }
+    },
+    "tv": {
+     "model_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\la_a_first12_32_last12_8",
+     "threads": 2,
+     "load_s": 6.7,
+     "tv_wer_vs_06b_offline": 0.0671,
+     "tv_cer_vs_06b_offline": 0.0263,
+     "tv_dt_s": 10.7,
+     "tv_hyp": "This one brand is finally fixing the biggest T V problem we all face. The lag. This is called the Lumio Vision 9. It's a sixty five inch mini LED TV with fifty watt loudspeakers but that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something and this happens with not just affordable TVs but even the expensive ones but this is supposed to fix just that. So this has got 3 GB RAM, a fast 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast, clicks registered the moment you press the buttons. So if you've ever used an Apple TV this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that."
+    },
+    "ok": true,
+    "elapsed_s": 490.3
+   },
+   "b_first12_8_last12_32": {
+    "R_per_layer": [
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32
+    ],
+    "libri": {
+     "test-clean": {
+      "wer": 0.0289,
+      "cer": 0.0148,
+      "rtf": 0.146
+     },
+     "test-other": {
+      "wer": 0.0329,
+      "cer": 0.0151,
+      "rtf": 0.171
+     }
+    },
+    "tv": {
+     "model_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\la_b_first12_8_last12_32",
+     "threads": 2,
+     "load_s": 2.9,
+     "tv_wer_vs_06b_offline": 0.0305,
+     "tv_cer_vs_06b_offline": 0.015,
+     "tv_dt_s": 6.85,
+     "tv_hyp": "This one brand is finally fixing the biggest TV problem we all face. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers but that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something and this happens with not just affordable TVs but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast, clicks register the moment you press the buttons. So if you've ever used an Apple TV this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that."
+    },
+    "ok": true,
+    "elapsed_s": 243.4
+   },
+   "c_linear_32_to_8": {
+    "R_per_layer": [
+     32,
+     31,
+     30,
+     29,
+     28,
+     27,
+     26,
+     25,
+     24,
+     23,
+     22,
+     21,
+     19,
+     18,
+     17,
+     16,
+     15,
+     14,
+     13,
+     12,
+     11,
+     10,
+     9,
+     8
+    ],
+    "libri": {
+     "test-clean": {
+      "wer": 0.0272,
+      "cer": 0.0133,
+      "rtf": 0.155
+     },
+     "test-other": {
+      "wer": 0.0346,
+      "cer": 0.0154,
+      "rtf": 0.135
+     }
+    },
+    "tv": {
+     "model_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\la_c_linear_32_to_8",
+     "threads": 2,
+     "load_s": 2.9,
+     "tv_wer_vs_06b_offline": 0.0488,
+     "tv_cer_vs_06b_offline": 0.0075,
+     "tv_dt_s": 6.34,
+     "tv_hyp": "This one brand is finally fixing the biggest T V problem we all face. The lag. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers but that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something and this happens with not just affordable TVs but even the expensive ones but this is supposed to fix just that so this has got 3 GB RAM of past 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset and numbers aside this literally does not lag at all the apps open crazy fast clicks register to the moment you press the buttons so if you've ever used an Apple TV this comes very close to that you know what drop your biggest TV problems and I'll tell you if this fixes that"
+    },
+    "ok": true,
+    "elapsed_s": 119.3
+   },
+   "d_alt_even32_odd8": {
+    "R_per_layer": [
+     32,
+     8,
+     32,
+     8,
+     32,
+     8,
+     32,
+     8,
+     32,
+     8,
+     32,
+     8,
+     32,
+     8,
+     32,
+     8,
+     32,
+     8,
+     32,
+     8,
+     32,
+     8,
+     32,
+     8
+    ],
+    "libri": {
+     "test-clean": {
+      "wer": 0.0263,
+      "cer": 0.0115,
+      "rtf": 0.129
+     },
+     "test-other": {
+      "wer": 0.0379,
+      "cer": 0.0161,
+      "rtf": 0.139
+     }
+    },
+    "tv": {
+     "model_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\la_d_alt_even32_odd8",
+     "threads": 2,
+     "load_s": 3.4,
+     "tv_wer_vs_06b_offline": 0.0244,
+     "tv_cer_vs_06b_offline": 0.0025,
+     "tv_dt_s": 5.29,
+     "tv_hyp": "This one brand is finally fixing the biggest T V problem we all face. The lag. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers but that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something and this happens with not just affordable TVs but even the expensive ones but this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset. And numbers aside this literally does not lag at all. The apps open crazy fast, clicks register to the moment you press the buttons. So if you've ever used an Apple TV this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that."
+    },
+    "ok": true,
+    "elapsed_s": 105.2
+   }
   }
  }
 }
