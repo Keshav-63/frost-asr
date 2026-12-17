@@ -501,6 +501,11 @@ def create_ort_session(model: Union[bytes, str, Path], *, threads: int = 2, aren
     so.enable_cpu_mem_arena = bool(arena)
     so.enable_mem_pattern = bool(arena)
     so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+    # ERROR only: the patched graph emits benign tail-chunk warnings (conv_state_next
+    # shape {1,1024,0} on the final partial chunk, and ORT buffer-reuse shape notices
+    # for the raw-vs-sliced subsampling output). Outputs are verified bit-exact; keep
+    # errors visible but stop the console from flooding with non-fatal warnings.
+    so.log_severity_level = 3
     return ort.InferenceSession(model, sess_options=so, providers=["CPUExecutionProvider"])
 
 
@@ -612,6 +617,7 @@ class TDTDecoder:
         so = ort.SessionOptions()
         so.intra_op_num_threads = int(threads)
         so.inter_op_num_threads = 1
+        so.log_severity_level = 3  # ERROR only (same rationale as create_ort_session)
         self.dec = ort.InferenceSession(str(p.decoder), sess_options=so, providers=["CPUExecutionProvider"])
         self.joi = ort.InferenceSession(str(p.joiner), sess_options=so, providers=["CPUExecutionProvider"])
         self.dec_names = [i.name for i in self.dec.get_inputs()]
