@@ -141,9 +141,24 @@ Caveats
   ``tokens_cumulative``, ``raw_mel_max``, ``speech_active``, ``joiner``),
   ``session.chunks``, ``StepResult`` fields and ``on_chunk`` callback.
   ``feed_mel`` mode has no raw mel/audio, so the detector is inactive there.
-* TDT greedy decoding is append-only; there is no provisional/partial text
-  inside the stateful engine - "partial" in the live server means tokens
-  committed so far for the current utterance.
+* TDT greedy decoding is append-only: committed tokens are never rewritten.
+  ``StatefulParakeetSession(..., provisional_enabled=True)`` optionally runs a
+  second, cheaper display-only stream (``M8`` default / ``U8`` opt-in, A=8
+  lookahead, same Q=16 frame grid, SAME ORT encoder session, shared normalized
+  mel, separate encoder state + :class:`IncrementalTDT` + :class:`CollapseDetector`)
+  after the committed stream on each step; its tokens are exposed as
+  ``StepResult.provisional_chunks/provisional_tokens/provisional_alert`` for a
+  dim UI tail and never touch committed text/detector/fallback; ``finish()``
+  never flushes the provisional stream.  M8 hides lookahead keys from attention
+  (non-trivial masks) and therefore requires an encoder session built WITHOUT
+  the ``nomask`` graph option, e.g. ``graph_opts=("linpos_cache", "dw_exact")``;
+  U8's mask stays all-False so it also works on the default ``nomask`` graph
+  (see ``docs/PROVISIONAL_DISPLAY_REPORT.md``).
+* ``StatefulParakeetSession(..., structure_enabled=True)`` optionally derives a
+  word-preserving structural view (:mod:`frost.view.structure`: paragraphs,
+  spoken enumerator lists, bullets, rare headings) from raw committed tokens;
+  see ``StepResult.structured_*`` and :meth:`StatefulParakeetSession.structure_blocks`
+  / ``structure_markdown``.  Raw text/tokens are unchanged.
 * ``running`` normalization is causal and differs from the utterance-normalized
   WER numbers; use ``normalizer="utterance"`` (or ``feed_mel`` with
   :func:`mel_frontend`) to reproduce the reported numbers exactly.
@@ -154,6 +169,7 @@ Caveats
 from __future__ import annotations
 
 import abc
+import copy
 import gc
 import hashlib
 import math
@@ -167,6 +183,12 @@ from pathlib import Path
 from typing import Callable, Optional, Sequence, Union
 
 import numpy as np
+
+from ..view.structure import (
+    StreamingStructuredView, StructureConfig, blocks_to_json, blocks_to_markdown, blocks_to_srt,
+    blocks_to_txt, blocks_to_vtt, build_structure, exports_from_blocks, is_stable_prefix,
+    structure_from_tokens, validate_structure,
+)
 
 # ---------------------------------------------------------------------------
 # constants / configuration
@@ -338,6 +360,36 @@ def get_stream_config(config: Union[str, StreamConfig] = DEFAULT_CONFIG) -> Stre
     if key not in STREAM_CONFIGS:
         raise ValueError(f"unknown stream config {config!r}; choose from {sorted(STREAM_CONFIGS)}")
     return STREAM_CONFIGS[key]
+
+
+# Display-only provisional stream presets (docs/PROVISIONAL_DISPLAY_REPORT.md).  These
+# reserve the SAME Q=16 core frame grid as committed U24 (so provisional chunks/tokens
+# line up frame-for-frame with committed chunks) but use A=8 lookahead so dim tail
+# text can appear ~1.28 s earlier.  They are DISPLAY-ONLY: provisional tokens never
+# commit and never influence the committed stream / detector / fallback.
+PROVISIONAL_CONFIGS = {
+    # Default: Q16 A8 L128 W128, lookahead keys hidden from attention (needs mask-capable graph).
+    "M8": StreamConfig("M8", core_q=16, lookahead=8, left_cache=128, cache_window=128,
+                       mask_mode="chunk_full", hide_lookahead_keys=True, experimental=True,
+                       notes="display-only provisional stream (masked lookahead keys); never commits"),
+    # Alternate: lookahead keys visible (attention mask stays all-False -> works on the nomask graph too).
+    "U8": StreamConfig("U8", core_q=16, lookahead=8, left_cache=128, cache_window=128,
+                       mask_mode="chunk_full", hide_lookahead_keys=False, experimental=True,
+                       notes="display-only provisional stream (visible lookahead keys); never commits"),
+}
+DEFAULT_PROVISIONAL_CONFIG = "M8"
+
+
+def get_provisional_config(config: Union[str, StreamConfig, None] = None) -> StreamConfig:
+    """Resolve a display-only provisional stream preset (``None`` -> ``M8``)."""
+    if config is None:
+        return PROVISIONAL_CONFIGS[DEFAULT_PROVISIONAL_CONFIG]
+    if isinstance(config, StreamConfig):
+        return config
+    key = str(config).strip().upper()
+    if key not in PROVISIONAL_CONFIGS:
+        raise ValueError(f"unknown provisional config {config!r}; choose from {sorted(PROVISIONAL_CONFIGS)}")
+    return PROVISIONAL_CONFIGS[key]
 
 
 # ---------------------------------------------------------------------------
@@ -2224,6 +2276,15 @@ class StepResult:
     replaced_provisional: bool = False           # True when finish() replaced streaming text with the fallback
     provisional_text: Optional[str] = None       # old streaming text when replaced_provisional
     fallback_elapsed_s: Optional[float] = None   # whole-file fallback time (mel + single-shot encode + batch TDT)
+    # -- display-only provisional stream (provisional_enabled=True; never commit) --
+    provisional_chunks: list = field(default_factory=list)   # list[ChunkResult] provisional chunks emitted this step
+    provisional_tokens: list = field(default_factory=list)   # list[TokenEvent] provisional tokens emitted this step
+    provisional_alert: Optional[dict] = None                 # provisional detector alert fired this step (clear dim)
+    # -- derived structural view (structure_enabled=True; raw text/tokens untouched) --
+    structured_blocks: list = field(default_factory=list)    # stable blocks snapshot after this step
+    structured_markdown: str = ""
+    structured_tail_raw: str = ""
+    structured_version: int = 0
 
     @property
     def n_tokens(self) -> int:
@@ -2284,7 +2345,12 @@ class StatefulParakeetSession:
 
     def __init__(self, encoder: StatefulParakeetEncoder, tdt: Union[TDTDecoder, IncrementalTDT], *,
                  normalizer: Union[str, Normalizer] = DEFAULT_NORMALIZER,
-                 on_chunk: Optional[Callable[[ChunkResult], None]] = None):
+                 on_chunk: Optional[Callable[[ChunkResult], None]] = None,
+                 provisional_enabled: bool = False,
+                 provisional_config: Union[str, StreamConfig, None] = None,
+                 on_provisional_chunk: Optional[Callable[[ChunkResult], None]] = None,
+                 structure_enabled: bool = False,
+                 structure_config: Optional[StructureConfig] = None):
         if not isinstance(encoder, StatefulParakeetEncoder):
             raise TypeError("encoder must be a StatefulParakeetEncoder")
         self.encoder = encoder
@@ -2299,6 +2365,56 @@ class StatefulParakeetSession:
         self.normalizer = make_normalizer(normalizer)
         self.on_chunk: Optional[Callable[[ChunkResult], None]] = on_chunk
         self.detector = CollapseDetector()
+        # -- optional display-only provisional stream (default off: exact legacy path) ----
+        if not isinstance(provisional_enabled, bool):
+            raise TypeError(f"provisional_enabled must be a bool, got {type(provisional_enabled).__name__}")
+        self._provisional_enabled = provisional_enabled
+        self._provisional_cfg: Optional[StreamConfig] = None
+        self._provisional_encoder: Optional[StatefulParakeetEncoder] = None
+        self._provisional_tdt: Optional[IncrementalTDT] = None
+        self.provisional_detector: Optional[CollapseDetector] = None
+        self.on_provisional_chunk: Optional[Callable[[ChunkResult], None]] = on_provisional_chunk
+        if provisional_enabled:
+            cfg = get_provisional_config(provisional_config if provisional_config is not None
+                                         else DEFAULT_PROVISIONAL_CONFIG)
+            if cfg.core_q != encoder.core_q:
+                raise ValueError(
+                    f"provisional config {cfg.name!r} has core_q={cfg.core_q} but the encoder session was built for "
+                    f"core_q={encoder.core_q}; provisional and committed streams must share the Q={encoder.core_q} grid")
+            if cfg.mask_mode != "chunk_full":
+                raise ValueError(f"provisional config {cfg.name!r} must use mask_mode='chunk_full', "
+                                 f"got {cfg.mask_mode!r}")
+            if self._tdt_decoder is None:
+                raise ValueError("provisional streaming requires a TDTDecoder (the session needs a second "
+                                 "IncrementalTDT sharing the stateless decoder/joiner); pass tdt=TDTDecoder(...)")
+            # second encoder on the SAME ORT session (no extra session/graph); the A=8
+            # experimental-lookahead warning is expected here and suppressed.
+            try:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore", UserWarning)
+                    self._provisional_encoder = StatefulParakeetEncoder(
+                        encoder.session, core_q=cfg.core_q, lookahead=cfg.lookahead, left_cache=cfg.left_cache,
+                        cache_window=cfg.cache_window, mask_mode=cfg.mask_mode,
+                        hide_lookahead_keys=cfg.hide_lookahead_keys)
+            except ValueError as e:
+                hint = ""
+                graph_opts = getattr(encoder.session, "_frost_graph_opts", None)
+                if graph_opts is not None and "nomask" in tuple(graph_opts):
+                    hint = (" (the session was built with the 'nomask' graph option; M8 hides lookahead keys so its "
+                            "attention mask is non-trivial - build the session with "
+                            "graph_opts=('linpos_cache', 'dw_exact') instead, or use provisional_config='U8')")
+                raise ValueError(f"provisional config {cfg.name!r} cannot use this encoder session: {e}{hint}") from e
+            self._provisional_cfg = cfg
+            self._provisional_tdt = IncrementalTDT(self._tdt_decoder)
+            self.provisional_detector = CollapseDetector()
+        elif provisional_config is not None:
+            get_provisional_config(provisional_config)   # validate explicit config even when disabled
+        # -- optional derived structural view over committed tokens (default off) ---------
+        self._structure_enabled = bool(structure_enabled)
+        self._structure_config: StructureConfig = structure_config or StructureConfig()
+        self._structure_view: Optional[StreamingStructuredView] = (
+            StreamingStructuredView(self._structure_config) if self._structure_enabled else None)
+        self._structure_cache: Optional[dict] = None
         self._mel = StreamingLogMel()
         self.reset()
 
@@ -2308,7 +2424,12 @@ class StatefulParakeetSession:
                         model_dir: Union[str, Path, None] = None, cache_dir: Union[str, Path, None] = None,
                         verbose: bool = False, check: bool = True, arena: bool = True,
                         on_chunk: Optional[Callable[[ChunkResult], None]] = None,
-                        graph_opts=DEFAULT_GRAPH_OPTS) -> "StatefulParakeetSession":
+                        graph_opts=DEFAULT_GRAPH_OPTS,
+                        provisional_enabled: bool = False,
+                        provisional_config: Union[str, StreamConfig, None] = None,
+                        on_provisional_chunk: Optional[Callable[[ChunkResult], None]] = None,
+                        structure_enabled: bool = False,
+                        structure_config: Optional[StructureConfig] = None) -> "StatefulParakeetSession":
         """Build patched encoder + TDT sessions (heavy; one per process recommended).
 
         Default config is the fixed ``U24`` (Q=16, A=24, L=128, W=128).  Choosing
@@ -2316,7 +2437,11 @@ class StatefulParakeetSession:
         ``graph_opts`` defaults to :data:`DEFAULT_GRAPH_OPTS` (bit-exact optimized
         graph); pass ``None`` / ``False`` / ``()`` for the unoptimized reference
         graph, or e.g. ``("linpos_cache", "dw_exact")`` for configurations whose
-        attention mask can be non-trivial.
+        attention mask can be non-trivial.  NOTE: ``provisional_enabled=True``
+        with the default ``M8`` provisional config needs a mask-capable graph
+        (its hidden lookahead keys make the attention mask non-trivial), so pass
+        ``graph_opts=("linpos_cache", "dw_exact")``; ``provisional_config="U8"``
+        also works on the default ``nomask`` graph.
         """
         cfg = get_stream_config(config)
         if cfg.experimental and cfg.lookahead >= MIN_SAFE_LOOKAHEAD:
@@ -2330,12 +2455,23 @@ class StatefulParakeetSession:
             sess, core_q=cfg.core_q, lookahead=cfg.lookahead, left_cache=cfg.left_cache,
             cache_window=cfg.cache_window, mask_mode=cfg.mask_mode,
             hide_lookahead_keys=cfg.hide_lookahead_keys)
-        return cls(encoder, tdt, normalizer=normalizer, on_chunk=on_chunk)
+        return cls(encoder, tdt, normalizer=normalizer, on_chunk=on_chunk,
+                   provisional_enabled=provisional_enabled, provisional_config=provisional_config,
+                   on_provisional_chunk=on_provisional_chunk,
+                   structure_enabled=structure_enabled, structure_config=structure_config)
 
     # -- state ---------------------------------------------------------------
     def reset(self) -> None:
-        """Reset encoder caches, mel/normalizer statistics, TDT predictor state, detector and fallback."""
+        """Reset encoder caches, mel/normalizer statistics, TDT predictor state, detector and fallback.
+
+        Also resets the optional provisional encoder / incremental TDT / provisional
+        detector / alert/abort flags and the derived structure view.
+        """
         self.encoder.reset()
+        if self._provisional_encoder is not None:
+            self._provisional_encoder.reset()
+            self._provisional_tdt.reset()
+            self.provisional_detector.reset()
         self._mel.reset()
         self.normalizer.reset()
         self.tdt.reset()
@@ -2353,6 +2489,18 @@ class StatefulParakeetSession:
         self._fallback_stats: Optional[dict] = None
         self._finished = False
         self._mode: Optional[str] = None   # "audio" | "mel"
+        self._finishing = False
+        # display-only provisional stream state
+        self._provisional_chunks: list[ChunkResult] = []
+        self._provisional_tokens: list[TokenEvent] = []
+        self._provisional_alert: Optional[dict] = None
+        self._provisional_step_alert: Optional[dict] = None
+        self._provisional_aborted = False
+        self._provisional_abort_reason: Optional[str] = None
+        # derived structural view state
+        if self._structure_view is not None:
+            self._structure_view = StreamingStructuredView(self._structure_config)
+        self._structure_cache = None
 
     @property
     def chunks(self) -> list[ChunkResult]:
@@ -2419,6 +2567,138 @@ class StatefulParakeetSession:
     def finished(self) -> bool:
         return self._finished
 
+    # -- display-only provisional stream properties ---------------------------
+    @property
+    def provisional_active(self) -> bool:
+        """True when the provisional display stream can run: enabled, causal normalizer, audio mode,
+        not aborted (provisional or committed collapse alert), not finished."""
+        return bool(self._provisional_enabled and self._provisional_cfg is not None
+                    and self.normalizer.causal and self._mode == "audio"
+                    and not self._provisional_aborted and not self._finished)
+
+    @property
+    def provisional_config(self) -> Optional[StreamConfig]:
+        """Resolved provisional :class:`StreamConfig` when enabled, else ``None``."""
+        return self._provisional_cfg if self._provisional_enabled else None
+
+    @property
+    def provisional_chunks(self) -> list[ChunkResult]:
+        """All display-only provisional chunks emitted during feed steps of this utterance (never tail)."""
+        return list(self._provisional_chunks)
+
+    @property
+    def provisional_tokens(self) -> list[TokenEvent]:
+        """All display-only provisional tokens emitted during feed steps (same Q=16 frame grid as committed)."""
+        return list(self._provisional_tokens)
+
+    @property
+    def provisional_stream_text(self) -> str:
+        """TDT text of the emitted feed-phase provisional tokens (debug/stats; never part of ``text``)."""
+        return self._provisional_tdt.text if self._provisional_tdt is not None else ""
+
+    @property
+    def provisional_collapse_flagged(self) -> bool:
+        """True once the provisional-only collapse detector has alerted on this utterance."""
+        return self._provisional_alert is not None
+
+    @property
+    def provisional_collapse_alert(self) -> Optional[dict]:
+        """Copy of the provisional detector alert dict, or ``None``."""
+        return dict(self._provisional_alert) if self._provisional_alert is not None else None
+
+    @property
+    def provisional_aborted(self) -> bool:
+        """True when provisional compute stopped for this utterance (provisional alert or committed collapse)."""
+        return bool(self._provisional_aborted)
+
+    @property
+    def provisional_abort_reason(self) -> Optional[str]:
+        return self._provisional_abort_reason
+
+    def _provisional_stats(self) -> Optional[dict]:
+        if not self._provisional_enabled:
+            return None
+        chunks = self._provisional_chunks
+        enc_s = float(sum(c.enc_s for c in chunks))
+        dec_s = float(sum(c.dec_s for c in chunks))
+        ms = [((c.enc_s + c.dec_s) * 1000.0) for c in chunks]
+        audio_s = float(self.audio_s)
+        return {
+            "config": self._provisional_cfg.name if self._provisional_cfg is not None else None,
+            "enabled": True,
+            "active": self.provisional_active,
+            "aborted": bool(self._provisional_aborted),
+            "abort_reason": self._provisional_abort_reason,
+            "flagged": bool(self._provisional_alert is not None),
+            "alert": dict(self._provisional_alert) if self._provisional_alert is not None else None,
+            "feed_chunks": len(chunks),
+            "feed_tokens": len(self._provisional_tokens),
+            "chunk_n_tokens": [len(c.tokens) for c in chunks],
+            "zero_token_chunks": sum(1 for c in chunks if len(c.tokens) == 0),
+            "enc_s": round(enc_s, 4),
+            "dec_s": round(dec_s, 4),
+            "enc_rtf": round(enc_s / audio_s, 4) if audio_s > 0 else None,
+            "chunk_ms_mean": round(float(np.mean(ms)), 1) if ms else 0.0,
+            "chunk_ms_p95": round(float(np.percentile(ms, 95)), 1) if ms else 0.0,
+        }
+
+    @property
+    def provisional_stats(self) -> Optional[dict]:
+        """Compact provisional-stream stats for CLI/live summaries (``None`` when disabled)."""
+        return self._provisional_stats()
+
+    # -- derived structural view properties (structure_enabled=True) ---------
+    @property
+    def structure_enabled(self) -> bool:
+        return self._structure_enabled
+
+    def _structure_snapshot(self) -> Optional[dict]:
+        v = self._structure_view
+        if v is None:
+            return None
+        if self._structure_cache is None or self._structure_cache.get("version") != v.version:
+            self._structure_cache = v.snapshot()
+        return self._structure_cache
+
+    def _structure_fields(self) -> tuple:
+        snap = self._structure_snapshot()
+        if snap is None:
+            return [], "", "", 0
+        return snap["blocks"], snap["markdown"], snap["tail_raw"], snap["version"]
+
+    @property
+    def structured(self) -> Optional[dict]:
+        """Copy of the current structure snapshot (``None`` when structure is disabled)."""
+        snap = self._structure_snapshot()
+        return None if snap is None else copy.deepcopy(snap)
+
+    @property
+    def structure_blocks(self) -> list:
+        snap = self._structure_snapshot()
+        return [] if snap is None else snap["blocks"]
+
+    @property
+    def structure_markdown(self) -> str:
+        snap = self._structure_snapshot()
+        return "" if snap is None else snap["markdown"]
+
+    @property
+    def structure_tail_raw(self) -> str:
+        snap = self._structure_snapshot()
+        return "" if snap is None else snap["tail_raw"]
+
+    @property
+    def structure_version(self) -> int:
+        snap = self._structure_snapshot()
+        return 0 if snap is None else int(snap["version"])
+
+    def structure_exports(self) -> Optional[dict]:
+        """Export bundle ``{'txt','md','srt','vtt','json'}`` of the current blocks (``None`` if disabled)."""
+        snap = self._structure_snapshot()
+        if snap is None:
+            return None
+        return exports_from_blocks(snap["blocks"])
+
     # -- feeding -------------------------------------------------------------
     def feed_audio(self, samples: np.ndarray, sample_rate: int = SAMPLE_RATE) -> StepResult:
         """Feed raw 16 kHz float audio samples; returns newly committed tokens/chunks (+ alert)."""
@@ -2430,6 +2710,7 @@ class StatefulParakeetSession:
             raise RuntimeError("cannot mix feed_mel() and feed_audio() within one utterance")
         self._mode = "audio"
         self._step_alert = None
+        self._provisional_step_alert = None
         x = np.asarray(samples, dtype=np.float32).ravel()
         if x.size == 0:
             return StepResult(audio_s=self.audio_s, text=self.text)
@@ -2449,6 +2730,7 @@ class StatefulParakeetSession:
             raise RuntimeError("cannot mix feed_audio() and feed_mel() within one utterance")
         self._mode = "mel"
         self._step_alert = None
+        self._provisional_step_alert = None
         mel = np.asarray(mel_norm, dtype=np.float32)
         if mel.ndim != 2 or mel.shape[0] != N_MELS:
             raise ValueError(f"mel_norm must be [128, n], got {mel.shape}")
@@ -2468,10 +2750,29 @@ class StatefulParakeetSession:
         return self._feed_normalized(mel_norm)
 
     def _feed_normalized(self, mel_norm: np.ndarray) -> StepResult:
+        # 1) committed stream ALWAYS runs first (priority: committed timing/cadence/text unchanged)
         chunks = self.encoder.feed_mel(mel_norm)
         tokens = self._decode_chunks(chunks)
+        # 2) display-only provisional stream (same normalized mel, same ORT session, separate state)
+        p_chunks: list[ChunkResult] = []
+        p_tokens: list[TokenEvent] = []
+        p_alert: Optional[dict] = None
+        if (self._provisional_enabled and not self._provisional_aborted and not self._finishing
+                and self._mode == "audio" and self.normalizer.causal):
+            if self._step_alert is not None:
+                # committed online collapse: whole-file fallback replaces the utterance at finish();
+                # dim display is moot -> stop provisional compute for the rest of this utterance.
+                self._provisional_aborted = True
+                self._provisional_abort_reason = "committed_collapse"
+            else:
+                p_raw = self._provisional_encoder.feed_mel(mel_norm)
+                p_chunks, p_tokens, p_alert = self._decode_provisional_chunks(p_raw)
+        blocks, md, tail_raw, ver = self._structure_fields()
         return StepResult(tokens=tokens, chunks=chunks, audio_s=self.audio_s, text=self.text,
-                          collapse_alert=self._step_alert)
+                          collapse_alert=self._step_alert,
+                          provisional_chunks=p_chunks, provisional_tokens=p_tokens, provisional_alert=p_alert,
+                          structured_blocks=blocks, structured_markdown=md, structured_tail_raw=tail_raw,
+                          structured_version=ver)
 
     def _chunk_raw_mel_max(self, ch: ChunkResult) -> Optional[float]:
         """Max raw log-mel value over this chunk's core mel frames (None when no raw mel is known)."""
@@ -2507,9 +2808,56 @@ class StatefulParakeetSession:
             if alert is not None and self._step_alert is None:
                 self._step_alert = alert
                 self._collapse_alert = alert
+            if self._structure_view is not None and toks:
+                # derived structural view: fed ONLY committed tokens (raw text/tokens untouched)
+                self._structure_view.append_tokens(toks)
             if self.on_chunk is not None:
                 self.on_chunk(ch)   # per-chunk hook (custom detector / logging / fallback layer)
         return events
+
+    def _decode_provisional_chunks(self, chunks: Sequence[ChunkResult]):
+        """Decode display-only provisional chunks: separate IncrementalTDT + provisional CollapseDetector.
+
+        Committed state (``self.tdt`` / ``self.tokens`` / ``self.detector`` / fallback) is never touched.
+        On a provisional detector alert the alerting chunk is still returned (with its tokens) and the
+        provisional stream is aborted for the rest of the utterance.
+        Returns ``(chunks, tokens, alert_or_None)``.
+        """
+        p_chunks: list[ChunkResult] = []
+        p_tokens: list[TokenEvent] = []
+        alert_out: Optional[dict] = None
+        for ch in chunks:
+            t0 = time.perf_counter()
+            recs = self._provisional_tdt.feed(ch.frames)
+            ch.dec_s = time.perf_counter() - t0
+            toks: list[TokenEvent] = []
+            for r in recs:
+                ev = TokenEvent(
+                    index=int(r["index"]), frame=int(r["frame"]), token=int(r["token"]), piece=str(r["piece"]),
+                    t_s=float(r["t_s"]), lag_s=float(ch.audio_ready_s - r["t_s"]), chunk=int(ch.chunk),
+                    chunk_audio_ready_s=float(ch.audio_ready_s))
+                toks.append(ev)
+                p_tokens.append(ev)
+            ch.tokens = toks
+            self._provisional_tokens.extend(toks)
+            ch.tokens_cumulative = len(self._provisional_tokens)
+            ch.raw_mel_max = self._chunk_raw_mel_max(ch)
+            ch.joiner = (dict(self._provisional_tdt.last_feed_stats)
+                         if self._provisional_tdt.last_feed_stats is not None else None)
+            self._provisional_chunks.append(ch)
+            p_chunks.append(ch)
+            alert = self.provisional_detector.update(ch)
+            if alert is not None:
+                self._provisional_alert = alert
+                self._provisional_step_alert = alert
+                self._provisional_aborted = True
+                self._provisional_abort_reason = str(alert.get("reason", "provisional_collapse"))
+                alert_out = dict(alert)
+            if self.on_provisional_chunk is not None:
+                self.on_provisional_chunk(ch)
+            if alert is not None:
+                break   # abort provisional stream; remaining chunks (if any) are discarded
+        return p_chunks, p_tokens, alert_out
 
     def _run_whole_file_fallback(self) -> None:
         """Whole-file single-shot encode + batch greedy TDT over the buffered utterance audio."""
@@ -2530,18 +2878,29 @@ class StatefulParakeetSession:
 
     def _finish_result(self, tokens: list, chunks: list) -> StepResult:
         replaced = self.replaced_provisional
+        blocks, md, tail_raw, ver = self._structure_fields()
         return StepResult(
             tokens=tokens, chunks=chunks, audio_s=self.audio_s, text=self.text,
             collapse_alert=self.collapse_alert, text_source=self.text_source,
             replaced_provisional=replaced,
             provisional_text=(self.tdt.text if replaced else None),
-            fallback_elapsed_s=self._fallback_elapsed_s)
+            fallback_elapsed_s=self._fallback_elapsed_s,
+            structured_blocks=blocks, structured_markdown=md, structured_tail_raw=tail_raw,
+            structured_version=ver)
 
     def finish(self) -> StepResult:
-        """End of utterance: flush mel, tail chunks, decoder, detector belt and (if flagged) fallback."""
+        """End of utterance: flush mel, tail chunks, decoder, detector belt and (if flagged) fallback.
+
+        The display-only provisional stream is NEVER flushed here: the committed tail chunks and the
+        whole-file fallback run exactly as without provisional streaming, and no provisional chunks are
+        returned.  With ``structure_enabled=True`` the structural view is finalized here (or rebuilt
+        from the whole-file fallback transcript when ``replaced_provisional`` is True).
+        """
         if self._finished:
             return self._finish_result([], [])
         self._step_alert = None
+        self._provisional_step_alert = None
+        self._finishing = True
         if self._mode is None:
             self._mode = "audio"
         chunks_all: list[ChunkResult] = []
@@ -2550,7 +2909,7 @@ class StatefulParakeetSession:
             if self.normalizer.causal:
                 raw_tail = self._mel.flush()
                 if raw_tail.shape[1]:
-                    r = self._process_raw(raw_tail)
+                    r = self._process_raw(raw_tail)   # _finishing=True -> committed only, no provisional work
                     chunks_all += r.chunks
                     tokens_all += r.tokens
             else:
@@ -2575,12 +2934,26 @@ class StatefulParakeetSession:
         if self._collapse_alert is not None and self._mode == "audio" and not self.replaced_provisional:
             self._run_whole_file_fallback()
         self._finished = True
+        if self._structure_view is not None:
+            if self._fallback_text is not None:
+                # committed collapse fallback replaced the streaming text: rebuild the structural view
+                # from the fallback transcript (replacement, not append) and finalize it.
+                v = StreamingStructuredView(self._structure_config)
+                fb_raw = (self._fallback_raw or "").replace("\u2581", " ").strip()
+                if fb_raw:
+                    v.append_text(fb_raw)
+                v.finalize()
+                self._structure_view = v
+            else:
+                self._structure_view.finalize()
+            self._structure_cache = None
         return self._finish_result(tokens_all, chunks_all)
 
 
 __all__ = [
     "NL", "ENC_DIM", "N_MELS", "SAMPLE_RATE", "FRAME_S", "VOCAB", "BLANK_ID",
     "DEFAULT_CONFIG", "STREAM_CONFIGS", "StreamConfig", "get_stream_config",
+    "PROVISIONAL_CONFIGS", "DEFAULT_PROVISIONAL_CONFIG", "get_provisional_config",
     "DEFAULT_LEFT_WINDOW", "DEFAULT_CACHE_WINDOW", "MIN_SAFE_LOOKAHEAD",
     "DEFAULT_GRAPH_OPTS", "LINPOS_MAX_T_TOTAL", "LinPosCache",
     "GATE_RAW_MEL_MAX", "MIN_PRIOR_TOKENS", "ZERO_RUN_K", "FIN_W", "FIN_MIN_SPEECH_S", "FIN_RATE",

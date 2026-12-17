@@ -66,6 +66,31 @@ def _concat_frames(chunks) -> np.ndarray:
     return np.concatenate([c.frames for c in chunks], axis=0) if chunks else np.zeros((0, 1024), np.float32)
 
 
+def _run_ticks(session: se.StatefulParakeetSession, audio: np.ndarray, tick: int = 1600):
+    """Feed audio in fixed 100 ms quanta (like the live server), then finish.
+
+    Returns ``(feed_results, fin)`` where ``feed_results`` holds one ``StepResult`` per tick.
+    """
+    out = []
+    for pos in range(0, len(audio), tick):
+        out.append(session.feed_audio(audio[pos:pos + tick]))
+    fin = session.finish()
+    return out, fin
+
+
+def _committed_signature(chunks, tokens, fin, sess):
+    """Comparable committed-stream signature (grid, tokens, final text/raw/source)."""
+    return {
+        "grid": [(c.chunk, c.emitted_before, c.emitted_after, c.core, c.pos_core, c.T_new,
+                  round(float(c.audio_ready_s), 9)) for c in chunks],
+        "tokens": [(t.index, t.frame, t.token, t.piece, round(float(t.t_s), 9), t.chunk) for t in tokens],
+        "text": fin.text, "raw": sess.raw, "text_source": fin.text_source,
+        "replaced": bool(fin.replaced_provisional), "collapse_flagged": bool(sess.collapse_flagged),
+        "provisional_text": fin.provisional_text,
+        "chunk_tokens": [[(t.frame, t.piece) for t in c.tokens] for c in chunks],
+    }
+
+
 # ===========================================================================
 # Fast tests (no model)
 # ===========================================================================
@@ -192,6 +217,93 @@ class TestFrontendNormalizersMask(unittest.TestCase):
             se.make_normalizer("nope")
         with self.assertRaises(TypeError):
             se.make_normalizer(object())
+
+    def test_provisional_configs(self):
+        self.assertEqual(se.DEFAULT_PROVISIONAL_CONFIG, "M8")
+        self.assertEqual(set(se.PROVISIONAL_CONFIGS), {"M8", "U8"})
+        m8 = se.get_provisional_config(None)
+        self.assertIs(m8, se.PROVISIONAL_CONFIGS["M8"])
+        self.assertEqual((m8.name, m8.core_q, m8.lookahead, m8.left_cache, m8.cache_window, m8.mask_mode),
+                         ("M8", 16, 8, 128, 128, "chunk_full"))
+        self.assertTrue(m8.hide_lookahead_keys)
+        self.assertTrue(m8.experimental)
+        self.assertIn("display-only", m8.notes)
+        u8 = se.get_provisional_config("u8")
+        self.assertIs(u8, se.PROVISIONAL_CONFIGS["U8"])
+        self.assertFalse(u8.hide_lookahead_keys)
+        self.assertEqual((u8.name, u8.core_q, u8.lookahead), ("U8", 16, 8))
+        self.assertTrue(u8.experimental)
+        # provisional presets are separate from committed STREAM_CONFIGS / get_stream_config
+        self.assertEqual(set(se.STREAM_CONFIGS), {"U24", "U16"})
+        with self.assertRaises(ValueError):
+            se.get_stream_config("M8")
+        with self.assertRaises(ValueError):
+            se.get_provisional_config("M4")
+        with self.assertRaises(ValueError):
+            se.get_provisional_config("A0")
+        with self.assertRaises(ValueError):
+            se.get_provisional_config("off")
+        # committed U24 config untouched
+        u24 = se.get_stream_config("U24")
+        self.assertEqual((u24.core_q, u24.lookahead, u24.hide_lookahead_keys, u24.experimental),
+                         (16, 24, False, False))
+
+    def test_structure_module_exports(self):
+        # lightweight integration surface used by StatefulParakeetSession(structure_enabled=True)
+        from frost.view import structure as st
+        self.assertTrue(callable(se.blocks_to_markdown))
+        self.assertIs(se.validate_structure, st.validate_structure)
+        self.assertIs(se.StreamingStructuredView, st.StreamingStructuredView)
+        b = se.blocks_to_markdown(st.build_structure("Hello there. How are you?"))
+        self.assertEqual(b, "Hello there. How are you?")
+
+    def test_live_server_start_request_validation(self):
+        import importlib.util
+        srv_path = ROOT / "experiments" / "stateful_live_server.py"
+        if not srv_path.exists():
+            self.skipTest("live server not available")
+        spec = importlib.util.spec_from_file_location("stateful_live_server_testmod", srv_path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        # defaults: U24, running normalizer, provisional ON with M8
+        err, r = mod.resolve_start_request({})
+        self.assertIsNone(err)
+        self.assertEqual((r["cfg"].name, r["normalizer"]), ("U24", "running"))
+        self.assertEqual(r["provisional"], {"requested": True, "enabled": True, "config": "M8",
+                                            "active": True, "reason": None})
+        # explicit off / U8 / lowercase config names
+        err, r = mod.resolve_start_request({"provisional": False})
+        self.assertIsNone(err)
+        self.assertEqual(r["provisional"], {"requested": False, "enabled": False, "config": "M8",
+                                            "active": False, "reason": "disabled"})
+        err, r = mod.resolve_start_request({"provisional": True, "provisional_config": "u8"})
+        self.assertIsNone(err)
+        self.assertEqual(r["provisional"]["config"], "U8")
+        self.assertTrue(r["provisional"]["enabled"])
+        # unknown provisional config -> error
+        for bad in ("M4", "A0", "off", "", 8, None):
+            err, _ = mod.resolve_start_request({"provisional_config": bad})
+            self.assertIsNotNone(err, f"provisional_config={bad!r}")
+            self.assertIn("provisional_config", err)
+        # non-bool provisional -> error
+        for bad in ("true", 1, 0, None, [], {}):
+            err, _ = mod.resolve_start_request({"provisional": bad})
+            self.assertIsNotNone(err, f"provisional={bad!r}")
+            self.assertIn("provisional", err)
+        # committed config validation unchanged: U16 and unknown rejected
+        err, _ = mod.resolve_start_request({"config": "U16"})
+        self.assertIsNotNone(err)
+        self.assertIn("experimental", err.lower())
+        err, _ = mod.resolve_start_request({"config": "U8"})
+        self.assertIsNotNone(err)
+        err, _ = mod.resolve_start_request({"normalizer": "bogus"})
+        self.assertIsNotNone(err)
+        # non-causal normalizer auto-disables provisional with the contract reason
+        err, r = mod.resolve_start_request({"normalizer": "utterance", "provisional": True,
+                                            "provisional_config": "M8"})
+        self.assertIsNone(err)
+        self.assertEqual(r["provisional"], {"requested": True, "enabled": False, "config": "M8",
+                                            "active": False, "reason": "non_causal_normalizer"})
 
 
 # ===========================================================================
@@ -410,12 +522,17 @@ class _ModelTestBase(unittest.TestCase):
         del cls.enc_sess, cls.tdt
         gc.collect()
 
-    def _session(self, config="U24", normalizer="running", on_chunk=None) -> se.StatefulParakeetSession:
+    def _session(self, config="U24", normalizer="running", on_chunk=None, *,
+                 provisional_enabled=False, provisional_config=None, on_provisional_chunk=None,
+                 structure_enabled=False) -> se.StatefulParakeetSession:
         cfg = se.get_stream_config(config)
         enc = se.StatefulParakeetEncoder(
             self.enc_sess, core_q=cfg.core_q, lookahead=cfg.lookahead, left_cache=cfg.left_cache,
             cache_window=cfg.cache_window, mask_mode=cfg.mask_mode, hide_lookahead_keys=cfg.hide_lookahead_keys)
-        return se.StatefulParakeetSession(enc, self.tdt, normalizer=normalizer, on_chunk=on_chunk)
+        return se.StatefulParakeetSession(
+            enc, self.tdt, normalizer=normalizer, on_chunk=on_chunk,
+            provisional_enabled=provisional_enabled, provisional_config=provisional_config,
+            on_provisional_chunk=on_provisional_chunk, structure_enabled=structure_enabled)
 
     @staticmethod
     def _kv_window(cfg):
@@ -858,6 +975,63 @@ class TestStatefulEncoderModel(_ModelTestBase):
         self.assertEqual(fin3.text_source, "streaming")
         self.assertEqual(len(fin3.chunks) + len(res3.chunks), len(sess_ref.chunks))
 
+    def test_provisional_u8_on_nomask_graph_and_m8_rejected(self):
+        cfg = se.get_stream_config("U24")
+
+        def _enc():
+            return se.StatefulParakeetEncoder(self.enc_sess, core_q=cfg.core_q, lookahead=cfg.lookahead,
+                                              left_cache=cfg.left_cache, cache_window=cfg.cache_window)
+
+        # M8 hides lookahead keys -> non-trivial masks -> rejected on the nomask graph with guidance
+        with self.assertRaises(ValueError) as cm:
+            se.StatefulParakeetSession(_enc(), self.tdt, provisional_enabled=True, provisional_config="M8")
+        msg = str(cm.exception).lower()
+        self.assertIn("nomask", msg)
+        self.assertIn("graph_opts", msg)
+        self.assertIn("m8", msg)
+        # constructor validation (unknown config, non-bool flag, IncrementalTDT, bad preset geometry/mask)
+        with self.assertRaises(ValueError):
+            se.StatefulParakeetSession(_enc(), self.tdt, provisional_config="M4")
+        with self.assertRaises(TypeError):
+            se.StatefulParakeetSession(_enc(), self.tdt, provisional_enabled="yes")
+        with self.assertRaises(ValueError):
+            se.StatefulParakeetSession(_enc(), se.IncrementalTDT(self.tdt), provisional_enabled=True)
+        bad_q = se.StreamConfig("X", core_q=8, lookahead=8, left_cache=128, cache_window=128)
+        with self.assertRaises(ValueError):
+            se.StatefulParakeetSession(_enc(), self.tdt, provisional_enabled=True, provisional_config=bad_q)
+        bad_mask = se.StreamConfig("Y", core_q=16, lookahead=8, left_cache=128, cache_window=128,
+                                   mask_mode="sliding")
+        with self.assertRaises(ValueError):
+            se.StatefulParakeetSession(_enc(), self.tdt, provisional_enabled=True, provisional_config=bad_mask)
+        # U8 keeps the attention mask all-False (visible lookahead keys, chunk_full, L>=W) -> works on nomask graph
+        audio = self.audio5
+        s_base = self._session("U24", "running")
+        res_b, fin_b = _run_ticks(s_base, audio)
+        ch_b = [c for r in res_b for c in r.chunks] + list(fin_b.chunks)
+        tk_b = [t for r in res_b for t in r.tokens] + list(fin_b.tokens)
+        sig_base = _committed_signature(ch_b, tk_b, fin_b, s_base)
+        sess = self._session("U24", "running", provisional_enabled=True, provisional_config="U8")
+        self.assertEqual(sess._provisional_encoder.graph_opts, se.DEFAULT_GRAPH_OPTS)
+        self.assertFalse(sess._provisional_encoder.hide_lookahead_keys)
+        self.assertIs(sess._provisional_encoder.session, self.enc_sess)
+        results, fin = _run_ticks(sess, audio)
+        chunks = [c for r in results for c in r.chunks] + list(fin.chunks)
+        tokens = [t for r in results for t in r.tokens] + list(fin.tokens)
+        pchunks = [c for r in results for c in r.provisional_chunks]
+        ptokens = [t for r in results for t in r.provisional_tokens]
+        self.assertGreaterEqual(len(pchunks), 2)
+        self.assertTrue(all(c.masked_frac == 0.0 for c in pchunks))   # nomask graph is exact for U8
+        self.assertTrue(ptokens)
+        self.assertEqual(_committed_signature(chunks, tokens, fin, sess), sig_base)
+        self.assertFalse(sess.provisional_collapse_flagged)
+        self.assertFalse(sess.provisional_aborted)
+        self.assertEqual(fin.provisional_chunks, [])
+        self.assertEqual(fin.provisional_tokens, [])
+        for pc, cc in zip(pchunks, chunks):
+            self.assertEqual((pc.chunk, pc.emitted_before, pc.emitted_after, pc.core, pc.pos_core),
+                             (cc.chunk, cc.emitted_before, cc.emitted_after, cc.core, cc.pos_core))
+        ps = sess.provisional_stats
+        self.assertEqual((ps["config"], ps["feed_chunks"], ps["feed_tokens"]), ("U8", len(pchunks), len(ptokens)))
 
 
 @unittest.skipUnless(MODEL_OK and DATA.exists() and WAV.exists(),
@@ -980,6 +1154,360 @@ class TestStatefulEncoderMaskedGraph(_ModelTestBase):
         self.assertFalse(sess_c.collapse_flagged)   # 18 s good speech clip: no alert, no fallback
         self.assertEqual(fc2.text_source, "streaming")
         self.assertTrue(all(c.speech_active for c in (rc.chunks + fc2.chunks)))
+
+    # -- display-only provisional stream + structural view (mask-capable graph) ------------
+    def _baseline_ticks(self, audio, **kw):
+        sess = self._session("U24", "running", **kw)
+        results, fin = _run_ticks(sess, audio)
+        chunks = [c for r in results for c in r.chunks] + list(fin.chunks)
+        tokens = [t for r in results for t in r.tokens] + list(fin.tokens)
+        pchunks = [c for r in results for c in r.provisional_chunks]
+        ptokens = [t for r in results for t in r.provisional_tokens]
+        return sess, results, fin, chunks, tokens, pchunks, ptokens
+
+    def test_provisional_m8_u8_preserve_committed_and_reconcile(self):
+        audio = self.audio5   # 5 s: provisional feed chunks at ~2.0/3.3/4.6 s, committed at ~3.3/4.6 s
+        s_base, res_b, fin_b, ch_b, tk_b, _, _ = self._baseline_ticks(audio)
+        sig_base = _committed_signature(ch_b, tk_b, fin_b, s_base)
+        self.assertEqual(len(ch_b), 4)   # 63 frames -> 16+16+16+15
+        self.assertGreaterEqual(sum(1 for r in res_b if r.chunks), 1)   # committed feed chunk 0 fired before finish
+        # structure disabled by default: zero overhead, empty structured fields, no view
+        self.assertEqual(s_base.structure_blocks, [])
+        self.assertIsNone(s_base.structured)
+        self.assertIsNone(s_base.structure_exports())
+        self.assertTrue(all(r.structured_blocks == [] and r.structured_markdown == "" and
+                            r.structured_tail_raw == "" and r.structured_version == 0 for r in res_b))
+        # provisional disabled by default: legacy fields/properties unchanged
+        self.assertIsNone(s_base.provisional_config)
+        self.assertFalse(s_base.provisional_active)
+        self.assertEqual(s_base.provisional_chunks, [])
+        self.assertEqual(s_base.provisional_tokens, [])
+        self.assertEqual(s_base.provisional_stream_text, "")
+        self.assertFalse(s_base.provisional_collapse_flagged)
+        self.assertFalse(s_base.provisional_aborted)
+        self.assertIsNone(s_base.provisional_stats)
+        self.assertTrue(all(r.provisional_chunks == [] and r.provisional_tokens == [] and
+                            r.provisional_alert is None for r in res_b))
+
+        for cfg_name in ("M8", "U8"):
+            hook: list = []
+            sess = self._session("U24", "running", provisional_enabled=True, provisional_config=cfg_name,
+                                 on_provisional_chunk=hook.append, structure_enabled=True)
+            self.assertEqual(sess.provisional_config.name, cfg_name)
+            self.assertTrue(sess.provisional_config.experimental)
+            self.assertEqual((sess.provisional_config.core_q, sess.provisional_config.lookahead), (16, 8))
+            self.assertIs(sess._provisional_encoder.session, self.enc_sess)   # shared ORT encoder session
+            self.assertFalse(sess.provisional_active)                         # not in audio mode yet
+            results, fin = _run_ticks(sess, audio)
+            chunks = [c for r in results for c in r.chunks] + list(fin.chunks)
+            tokens = [t for r in results for t in r.tokens] + list(fin.tokens)
+            pchunks = [c for r in results for c in r.provisional_chunks]
+            ptokens = [t for r in results for t in r.provisional_tokens]
+            # 1) committed stream identical to baseline (chunk grid, tokens, final text/raw)
+            self.assertEqual(_committed_signature(chunks, tokens, fin, sess), sig_base, cfg_name)
+            # 2) first dim text lands >= 0.9 s (tick grid) earlier than the first committed chunk
+            first_commit_tick = next(i for i, r in enumerate(results) if r.chunks)
+            first_prov_tick = next(i for i, r in enumerate(results) if r.provisional_chunks)
+            self.assertGreaterEqual(first_commit_tick - first_prov_tick, 9, cfg_name)
+            self.assertLess(results[first_prov_tick].provisional_chunks[0].audio_ready_s,
+                            results[first_commit_tick].chunks[0].audio_ready_s - 1.0, cfg_name)
+            # 3) provisional chunks share the committed Q=16 chunk grid (frame-for-frame)
+            self.assertGreaterEqual(len(pchunks), 2, cfg_name)
+            feed_committed = [c for r in results for c in r.chunks]
+            self.assertLessEqual(len(pchunks), len(chunks), cfg_name)
+            cum = 0
+            for idx, pc in enumerate(pchunks):
+                cc = chunks[idx]   # same Q=16 chunk grid as committed, including the committed tail chunk
+                self.assertEqual((pc.chunk, pc.emitted_before, pc.emitted_after, pc.core, pc.pos_core),
+                                 (cc.chunk, cc.emitted_before, cc.emitted_after, cc.core, cc.pos_core), cfg_name)
+                self.assertEqual(pc.emitted_before, 16 * idx, cfg_name)
+                self.assertEqual(pc.T_new, pc.core + 8, cfg_name)   # A=8 lookahead
+                self.assertEqual(pc.frames.shape, (pc.core, 1024))
+                self.assertIsNotNone(pc.raw_mel_max)
+                self.assertEqual(pc.speech_active, pc.raw_mel_max > se.GATE_RAW_MEL_MAX)
+                self.assertEqual(set(pc.joiner), {"n_joins", "n_blank_joins", "frames_advanced"})
+                cum += len(pc.tokens)
+                self.assertEqual(pc.tokens_cumulative, cum)
+                for t in pc.tokens:
+                    self.assertTrue(pc.emitted_before <= t.frame < pc.emitted_after, (cfg_name, t.frame))
+                    self.assertEqual(t.chunk, pc.chunk)
+                    self.assertAlmostEqual(t.t_s, (t.frame + 1) * 0.08, places=12)
+                    self.assertAlmostEqual(t.lag_s, pc.audio_ready_s - t.t_s, places=12)
+            # M8 hides lookahead keys of full-window chunks (non-trivial masks); U8 keeps mask all-False
+            if cfg_name == "M8":
+                self.assertGreater(pchunks[0].masked_frac, 0.0)
+            else:
+                self.assertEqual(pchunks[0].masked_frac, 0.0)
+            # 4) provisional tokens: append-only, sequential indices, nondecreasing frames
+            self.assertEqual([t.index for t in ptokens], list(range(len(ptokens))))
+            self.assertEqual([t.frame for t in ptokens], sorted(t.frame for t in ptokens))
+            self.assertEqual([(t.frame, t.piece) for c in pchunks for t in c.tokens],
+                             [(t.frame, t.piece) for t in ptokens])
+            self.assertTrue(ptokens, cfg_name)
+            self.assertEqual(len(sess.provisional_chunks), len(pchunks))
+            self.assertTrue(all(a is b for a, b in zip(sess.provisional_chunks, pchunks)))
+            self.assertEqual(sess.provisional_tokens, ptokens)
+            self.assertEqual(len(hook), len(pchunks))
+            self.assertTrue(all(a is b for a, b in zip(hook, pchunks)))
+            self.assertEqual(sess.provisional_stream_text,
+                             "".join(t.piece for t in ptokens).replace("\u2581", " ").strip())
+            self.assertTrue(sess.provisional_stream_text)
+            self.assertFalse(sess.provisional_collapse_flagged)
+            self.assertIsNone(sess.provisional_collapse_alert)
+            self.assertFalse(sess.provisional_aborted)
+            self.assertIsNone(sess.provisional_abort_reason)
+            # 5) finish() never flushes the provisional stream; no provisional chunks returned by finish
+            self.assertEqual(fin.provisional_chunks, [])
+            self.assertEqual(fin.provisional_tokens, [])
+            self.assertIsNone(fin.provisional_alert)
+            self.assertFalse(sess.provisional_active)
+            self.assertEqual(sess._provisional_encoder.cache_len, pchunks[-1].emitted_after)
+            self.assertEqual(sess.encoder.cache_len, chunks[-1].emitted_after)
+            ps = sess.provisional_stats
+            self.assertEqual((ps["config"], ps["feed_chunks"], ps["feed_tokens"], ps["flagged"], ps["aborted"],
+                              ps["abort_reason"]), (cfg_name, len(pchunks), len(ptokens), False, False, None))
+            self.assertEqual(ps["chunk_n_tokens"], [len(c.tokens) for c in pchunks])
+            self.assertGreater(ps["enc_s"], 0.0)
+            self.assertIsNotNone(ps["enc_rtf"])
+            self.assertFalse(sess.collapse_flagged)
+            self.assertEqual(sess.text_source, "streaming")
+            # 6) structural view over committed tokens: finalize == static structure of raw text
+            raw_text = sess.raw.replace("\u2581", " ").strip()
+            self.assertEqual(raw_text, sess.text)
+            sblocks = sess.structure_blocks
+            self.assertTrue(sblocks)
+            self.assertEqual(fin.structured_blocks, sblocks)
+            self.assertEqual(fin.structured_markdown, sess.structure_markdown)
+            self.assertEqual(fin.structured_tail_raw, "")
+            self.assertEqual(fin.structured_version, sess.structure_version)
+            self.assertEqual(sess.structure_tail_raw, "")
+            self.assertEqual(sess.structure_markdown, se.blocks_to_markdown(sblocks))
+            self.assertEqual(sblocks, se.structure_from_tokens(tokens))
+            v = se.validate_structure(raw_text, sblocks)
+            self.assertTrue(v["ok"], v["errors"])
+            ex = sess.structure_exports()
+            self.assertEqual(set(ex), {"txt", "md", "srt", "vtt", "json"})
+            self.assertEqual(ex["md"], sess.structure_markdown)
+            self.assertEqual(" ".join(ex["txt"].split()), sess.text)
+            structured_steps = [r for r in results if r.chunks]
+            self.assertTrue(structured_steps)
+            self.assertTrue(all(r.structured_version >= 1 for r in structured_steps))
+            self.assertTrue(se.is_stable_prefix(structured_steps[-1].structured_blocks, sblocks))
+            # 7) reset clears provisional + structure state; rerun deterministic
+            sess.reset()
+            self.assertEqual(sess.provisional_chunks, [])
+            self.assertEqual(sess.provisional_tokens, [])
+            self.assertEqual(sess.provisional_stream_text, "")
+            self.assertFalse(sess.provisional_collapse_flagged)
+            self.assertFalse(sess.provisional_aborted)
+            self.assertEqual(sess._provisional_encoder.cache_len, 0)
+            self.assertEqual(sess.structure_blocks, [])
+            self.assertEqual(sess.structure_version, 0)
+            self.assertEqual(sess.structure_tail_raw, "")
+            hook.clear()
+            results2, fin2 = _run_ticks(sess, audio)
+            pchunks2 = [c for r in results2 for c in r.provisional_chunks]
+            ptokens2 = [t for r in results2 for t in r.provisional_tokens]
+            chunks2 = [c for r in results2 for c in r.chunks] + list(fin2.chunks)
+            tokens2 = [t for r in results2 for t in r.tokens] + list(fin2.tokens)
+            self.assertEqual([(t.frame, t.piece, t.t_s) for t in ptokens2],
+                             [(t.frame, t.piece, t.t_s) for t in ptokens])
+            self.assertEqual([(c.chunk, c.emitted_before, c.emitted_after) for c in pchunks2],
+                             [(c.chunk, c.emitted_before, c.emitted_after) for c in pchunks])
+            self.assertEqual(len(hook), len(pchunks2))
+            self.assertEqual(_committed_signature(chunks2, tokens2, fin2, sess), sig_base)
+            self.assertEqual(sess.structure_blocks, sblocks)
+
+    def test_provisional_collapse_alert_clears_and_aborts(self):
+        audio = self.audio5
+        s_base, res_b, fin_b, ch_b, tk_b, _, _ = self._baseline_ticks(audio)
+        sig_base = _committed_signature(ch_b, tk_b, fin_b, s_base)
+
+        class _FlagOnChunk(se.CollapseDetector):
+            def __init__(self, target):
+                super().__init__()
+                self.target = int(target)
+
+            def update(self, chunk):
+                alert = super().update(chunk)
+                if alert is None and self.alert is None and int(chunk.chunk) == self.target:
+                    self.alert = self._make_alert(chunk, "zero_run_2")
+                    return self.alert
+                return alert
+
+        hook: list = []
+        sess = self._session("U24", "running", provisional_enabled=True, provisional_config="M8",
+                             on_provisional_chunk=hook.append)
+        sess.provisional_detector = _FlagOnChunk(1)   # alert on provisional chunk 1 (audio ~3.3 s)
+        results, fin = _run_ticks(sess, audio)
+        chunks = [c for r in results for c in r.chunks] + list(fin.chunks)
+        tokens = [t for r in results for t in r.tokens] + list(fin.tokens)
+        pchunks = [c for r in results for c in r.provisional_chunks]
+        ptokens = [t for r in results for t in r.provisional_tokens]
+        alerts = [(i, r.provisional_alert) for i, r in enumerate(results) if r.provisional_alert is not None]
+        self.assertEqual(len(alerts), 1)
+        alert_step, alert = alerts[0]
+        self.assertEqual((alert["chunk"], alert["reason"]), (1, "zero_run_2"))
+        self.assertEqual(alert["tokens_cumulative"], len(ptokens))
+        self.assertEqual(set(alert), {"chunk", "audio_end_s", "reason", "tokens_cumulative", "speech_sec"})
+        # alert fires on provisional chunk 1; its chunk/tokens are returned, nothing decoded afterwards
+        self.assertEqual([c.chunk for c in pchunks], [0, 1])
+        self.assertEqual(len(hook), 2)
+        self.assertTrue(sess.provisional_collapse_flagged)
+        self.assertEqual(sess.provisional_collapse_alert, alert)
+        self.assertTrue(sess.provisional_aborted)
+        self.assertEqual(sess.provisional_abort_reason, "zero_run_2")
+        self.assertFalse(sess.provisional_active)
+        self.assertTrue(all(not r.provisional_chunks and not r.provisional_tokens and r.provisional_alert is None
+                            for r in results[alert_step + 1:]))
+        self.assertEqual(sess._provisional_encoder.cache_len, 32)   # = pchunks[-1].emitted_after; chunk 2 never ran
+        self.assertEqual(sess._provisional_encoder.cache_len, pchunks[-1].emitted_after)
+        self.assertEqual(len(ptokens), sum(len(c.tokens) for c in pchunks))
+        self.assertEqual(fin.provisional_chunks, [])
+        self.assertEqual(fin.provisional_tokens, [])
+        self.assertIsNone(fin.provisional_alert)
+        ps = sess.provisional_stats
+        self.assertEqual((ps["config"], ps["feed_chunks"], ps["feed_tokens"], ps["flagged"], ps["aborted"],
+                          ps["abort_reason"]), ("M8", 2, len(ptokens), True, True, "zero_run_2"))
+        self.assertEqual(ps["alert"], alert)
+        # committed stream completely unaffected by the provisional alert
+        self.assertEqual(_committed_signature(chunks, tokens, fin, sess), sig_base)
+        self.assertFalse(sess.collapse_flagged)
+        self.assertEqual(sess.text_source, "streaming")
+
+    def test_provisional_inert_for_utterance_norm_and_feed_mel(self):
+        audio = self.audio5
+        # (a) utterance normalizer (non-causal): provisional is inert, committed parity preserved
+        s_utt = self._session("U24", "utterance", provisional_enabled=True, provisional_config="M8")
+        res_u, fin_u = _run_ticks(s_utt, audio)
+        self.assertFalse(s_utt.provisional_active)
+        self.assertTrue(all(not r.provisional_chunks and not r.provisional_tokens and r.provisional_alert is None
+                            for r in res_u))
+        self.assertEqual(s_utt.provisional_chunks, [])
+        self.assertEqual(s_utt.provisional_tokens, [])
+        self.assertEqual(s_utt.provisional_stream_text, "")
+        self.assertEqual(s_utt._provisional_encoder.cache_len, 0)
+        ps = s_utt.provisional_stats
+        self.assertEqual((ps["feed_chunks"], ps["feed_tokens"], ps["flagged"], ps["aborted"]), (0, 0, False, False))
+        ref = self._session("U24", "utterance")
+        ref_u, ref_fin = _run_ticks(ref, audio)
+        chunks_ref = [c for r in ref_u for c in r.chunks] + list(ref_fin.chunks)
+        chunks_u = [c for r in res_u for c in r.chunks] + list(fin_u.chunks)
+        self.assertEqual(fin_u.text, ref_fin.text)
+        self.assertEqual([(c.emitted_before, c.emitted_after, c.core, c.T_new) for c in chunks_u],
+                         [(c.emitted_before, c.emitted_after, c.core, c.T_new) for c in chunks_ref])
+        # (b) feed_mel mode: provisional is inert too (audio mode only)
+        s_mel = self._session("U24", "running", provisional_enabled=True, provisional_config="M8")
+        r = s_mel.feed_mel(se.mel_frontend(audio))
+        self.assertFalse(s_mel.provisional_active)
+        self.assertEqual(r.provisional_chunks, [])
+        self.assertEqual(r.provisional_tokens, [])
+        fin_m = s_mel.finish()
+        self.assertEqual(s_mel.provisional_chunks, [])
+        self.assertEqual(s_mel._provisional_encoder.cache_len, 0)
+        self.assertEqual(fin_m.provisional_chunks, [])
+
+    def test_committed_collapse_aborts_provisional_and_fallback_rebuilds_structure(self):
+        audio = self.audio5
+
+        class _ForceFlag(se.CollapseDetector):
+            def update(self, chunk):
+                if self.alert is None:
+                    self.alert = {"chunk": int(chunk.chunk), "audio_end_s": round(chunk.core_end_s, 4),
+                                  "reason": "forced_test", "tokens_cumulative": 0, "speech_sec": 0.0}
+                    return self.alert
+                return None
+
+        # reference: committed stream with the same forced detector, no provisional
+        s_ref = self._session("U24", "running")
+        s_ref.detector = _ForceFlag()
+        res_ref, fin_ref = _run_ticks(s_ref, audio)
+        ch_ref = [c for r in res_ref for c in r.chunks] + list(fin_ref.chunks)
+        tk_ref = [t for r in res_ref for t in r.tokens] + list(fin_ref.tokens)
+        sig_ref = _committed_signature(ch_ref, tk_ref, fin_ref, s_ref)
+        self.assertTrue(fin_ref.replaced_provisional)
+
+        hook: list = []
+        sess = self._session("U24", "running", provisional_enabled=True, provisional_config="M8",
+                             on_provisional_chunk=hook.append, structure_enabled=True)
+        sess.detector = _ForceFlag()
+        results, fin = _run_ticks(sess, audio)
+        chunks = [c for r in results for c in r.chunks] + list(fin.chunks)
+        tokens = [t for r in results for t in r.tokens] + list(fin.tokens)
+        pchunks = [c for r in results for c in r.provisional_chunks]
+        # provisional chunk 0 fired at ~2.0 s, before committed chunk 0 (~3.3 s) triggered the alert
+        self.assertEqual([c.chunk for c in pchunks], [0])
+        alert_step = next(i for i, r in enumerate(results) if r.collapse_alert is not None)
+        self.assertGreater(alert_step, next(i for i, r in enumerate(results) if r.provisional_chunks))
+        self.assertTrue(sess.provisional_aborted)
+        self.assertEqual(sess.provisional_abort_reason, "committed_collapse")
+        self.assertFalse(sess.provisional_collapse_flagged)   # provisional detector itself never fired
+        self.assertTrue(all(not r.provisional_chunks and not r.provisional_tokens for r in results[alert_step:]))
+        self.assertEqual(sess._provisional_encoder.cache_len, 16)   # never advanced past provisional chunk 0
+        self.assertFalse(sess.provisional_active)
+        # committed + fallback identical to the no-provisional reference
+        self.assertEqual(_committed_signature(chunks, tokens, fin, sess), sig_ref)
+        self.assertEqual(fin.text_source, "fallback_whole")
+        self.assertTrue(fin.replaced_provisional)
+        ps = sess.provisional_stats
+        self.assertEqual((ps["feed_chunks"], ps["aborted"], ps["abort_reason"], ps["flagged"]),
+                         (1, True, "committed_collapse", False))
+        # structural view rebuilt from the fallback transcript (replacement, not append) and finalized
+        fb_text = fin.text
+        sblocks = sess.structure_blocks
+        self.assertEqual(fin.structured_blocks, sblocks)
+        self.assertEqual(sess.structure_tail_raw, "")
+        self.assertEqual(fin.structured_tail_raw, "")
+        self.assertEqual(sess.structure_markdown, se.blocks_to_markdown(sblocks))
+        self.assertEqual(sblocks, se.build_structure(fb_text))
+        v = se.validate_structure(fb_text, sblocks)
+        self.assertTrue(v["ok"], v["errors"])
+        self.assertEqual(" ".join(sess.structure_exports()["txt"].split()), fb_text)
+        self.assertEqual(fin.text, fb_text)
+        self.assertEqual(sess.text, fb_text)
+        # provisional pre-collapse text is kept separately and never leaks into final text
+        self.assertTrue(sess.provisional_stream_text)
+        self.assertNotIn(sess.provisional_stream_text, fb_text)
+        self.assertEqual(fin.provisional_text, fin_ref.provisional_text)   # old streaming text kept, identical to ref
+        self.assertTrue(fin.provisional_text)
+
+    def test_structure_enabled_monotonic_and_feed_mel(self):
+        audio = self.audio5
+        s_on = self._session("U24", "running", structure_enabled=True)
+        results, fin = _run_ticks(s_on, audio)
+        raw_text = s_on.raw.replace("\u2581", " ").strip()
+        sblocks = s_on.structure_blocks
+        self.assertEqual(sblocks, se.structure_from_tokens(
+            [{"piece": t.piece, "t_s": t.t_s, "frame": t.frame, "chunk": t.chunk}
+             for c in ([c for r in results for c in r.chunks] + list(fin.chunks)) for t in c.tokens]))
+        self.assertEqual(fin.structured_blocks, sblocks)
+        self.assertEqual(fin.structured_markdown, se.blocks_to_markdown(sblocks))
+        self.assertEqual(fin.structured_tail_raw, "")
+        self.assertEqual(s_on.structure_tail_raw, "")
+        self.assertTrue(se.validate_structure(raw_text, sblocks)["ok"])
+        self.assertEqual(s_on.structure_version, fin.structured_version)
+        vers = [r.structured_version for r in results if r.chunks]
+        self.assertTrue(vers)
+        self.assertTrue(all(v >= 1 for v in vers))
+        self.assertEqual(vers, sorted(vers))
+        ex = s_on.structure_exports()
+        self.assertEqual(set(ex), {"txt", "md", "srt", "vtt", "json"})
+        self.assertEqual(" ".join(ex["txt"].split()), s_on.text)
+        # feed_mel + structure: finalizes the trailing fragment as a final sentence
+        s_mel = self._session("U24", "running", structure_enabled=True)
+        rm = s_mel.feed_mel(se.mel_frontend(audio))
+        ffin = s_mel.finish()
+        raw_mel_text = s_mel.text
+        mel_toks = [{"piece": t.piece, "t_s": t.t_s, "frame": t.frame, "chunk": t.chunk}
+                    for c in (list(rm.chunks) + list(ffin.chunks)) for t in c.tokens]
+        self.assertEqual(s_mel.structure_blocks, se.structure_from_tokens(mel_toks))
+        self.assertEqual(s_mel.structure_tail_raw, "")
+        self.assertTrue(se.validate_structure(raw_mel_text, s_mel.structure_blocks)["ok"])
+        self.assertEqual(ffin.structured_tail_raw, "")
+        # finish idempotency keeps the finalized structure fields
+        ffin2 = s_mel.finish()
+        self.assertEqual(ffin2.structured_blocks, s_mel.structure_blocks)
+
 
 if __name__ == "__main__":
     unittest.main()

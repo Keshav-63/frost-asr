@@ -20,13 +20,33 @@ Run:
 Open http://127.0.0.1:8765/ in Chrome/Edge, click "Start microphone".
 
 Notes:
-* The live server runs only the fixed, validated **U24** config (L=128, W=128;
-  see ``docs/STATEFUL_FIX_REPORT.md``).  The legacy U16 preset (A=16) is
-  experimental/unreliable (collapses on long clips) and is rejected by
-  ``/api/start``.
-* Greedy TDT in this engine is append-only: "live text" = tokens committed so
-  far for the current utterance (no provisional rewrites).  U24 commits tokens
-  ~1.9-3.1 s behind the audio clock (inherent lookahead), in 1.28 s chunks.
+* The live server runs only the fixed, validated committed **U24** config
+  (L=128, W=128; see ``docs/STATEFUL_FIX_REPORT.md``).  The legacy U16 preset
+  (A=16) is experimental/unreliable (collapses on long clips) and is rejected by
+  ``/api/start`` (as are unknown provisional configs).
+* Display-only provisional stream (``docs/PROVISIONAL_DISPLAY_REPORT.md``):
+  ``/api/start`` accepts ``provisional`` (default ``true``) and
+  ``provisional_config`` (``"M8"`` default, ``"U8"`` opt-in; non-causal
+  ``normalizer="utterance"`` auto-disables it with
+  ``reason="non_causal_normalizer"``).  The worker runs ONE
+  ``StatefulParakeetSession`` (single shared ORT encoder session built with the
+  mask-capable ``linpos_cache+dw_exact`` graph, since M8 hides lookahead keys
+  and cannot use the ``nomask`` graph).  Per 100 ms quantum, committed chunks
+  are emitted first as unchanged ``commit`` events, then dim updates as
+  ``provisional_update`` events (delta tokens with ``frame >= committed_after``,
+  ready-to-render dim ``text``, ``lag_s``/``intrinsic_lag_s``); provisional
+  chunks sharing the same Q=16 frame grid as committed chunks.  Provisional
+  tokens never commit, never touch committed text/detector/fallback; a
+  provisional detector alert emits one degraded update clearing dim and stops
+  provisional compute; ``finish()`` never flushes the provisional stream and no
+  ``provisional_update`` is emitted after ``final``/``final_replace``/``done``.
+* Derived structural view (``frost/view/structure.py`` /
+  ``docs/STRUCTURAL_LAYOUT_REPORT.md``): committed events carry optional
+  ``structured`` (``blocks``, ``tail_raw``, ``version``, ``finalized``) and
+  ``structured_markdown`` fields; ``final`` / ``final_replace`` add
+  ``structured`` (+ ``markdown``), ``structured_markdown`` and
+  ``exports {txt, md, srt, vtt}``; ``provisional_stats`` summarizes the
+  display stream.  All existing event fields are unchanged.
 * Rare long-clip blank-run collapses are detected online (2 consecutive
   speech-active zero-token chunks after >= 3 tokens) or by the finish
   trailing-rate belt (``docs/STATEFUL_HARDEN_REPORT.md``).  Commit events carry
@@ -68,11 +88,65 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from frost.stream.stateful_encoder import (  # noqa: E402
-    DEFAULT_CONFIG, SAMPLE_RATE, STREAM_CONFIGS, StatefulParakeetEncoder, StatefulParakeetSession, TDTDecoder,
-    build_encoder_session, get_stream_config, resolve_model_paths,
+    DEFAULT_CONFIG, DEFAULT_PROVISIONAL_CONFIG, PROVISIONAL_CONFIGS, SAMPLE_RATE, STREAM_CONFIGS,
+    StatefulParakeetEncoder, StatefulParakeetSession, TDTDecoder, build_encoder_session,
+    get_provisional_config, get_stream_config, resolve_model_paths,
+)
+from frost.view.structure import (  # noqa: E402
+    blocks_to_markdown, blocks_to_srt, blocks_to_txt, blocks_to_vtt,
 )
 
 WORKLET_PATH = ROOT / "web_ui" / "frost-capture.worklet.js"
+
+# Live server builds ONE shared ORT encoder session with the mask-capable optimized graph
+# ("linpos_cache" + "dw_exact", WITHOUT "nomask"): the default display-only provisional
+# stream M8 hides lookahead keys from attention (non-trivial masks), and the nomask graph
+# removes the mask nodes.  Cost vs the nomask graph is ~0-6 ms/chunk; both committed U24
+# and provisional M8/U8 run on this single session.
+DEFAULT_LIVE_GRAPH_OPTS = ("linpos_cache", "dw_exact")
+
+
+def resolve_start_request(req: dict):
+    """Validate a ``/api/start`` JSON body (pure function; unit-testable without models).
+
+    Returns ``(error_message_or_None, resolved_dict)``.  Committed ``config``
+    validation is unchanged (only the fixed default ``U24``; legacy U16 and any
+    experimental config are rejected).  New optional fields:
+      * ``provisional`` (bool, default ``True``): enable the display-only dim tail;
+      * ``provisional_config`` ("M8" default, "U8" allowed; unknown -> error).
+    A non-causal normalizer (``"utterance"``) auto-disables provisional with
+    ``reason="non_causal_normalizer"``.
+    """
+    config = req.get("config", DEFAULT_CONFIG)
+    normalizer = req.get("normalizer", "running")
+    if not isinstance(config, str) or config.upper() not in STREAM_CONFIGS:
+        return (f"bad config {config!r}; the live server runs the fixed default "
+                f"{DEFAULT_CONFIG!r} (legacy U16 is experimental/unreliable)"), None
+    cfg = get_stream_config(config)
+    if cfg.experimental or cfg.name != DEFAULT_CONFIG:
+        return (f"config {cfg.name} is experimental/unreliable ({cfg.notes}); "
+                f"the live server only runs the fixed default {DEFAULT_CONFIG}"), None
+    if normalizer not in ("running", "utterance"):
+        return f"bad normalizer {normalizer!r}", None
+    prov_req = req.get("provisional", True)
+    if not isinstance(prov_req, bool):
+        return f"bad provisional {prov_req!r}; expected boolean", None
+    prov_cfg_raw = req.get("provisional_config", DEFAULT_PROVISIONAL_CONFIG)
+    if not isinstance(prov_cfg_raw, str) or prov_cfg_raw.strip().upper() not in PROVISIONAL_CONFIGS:
+        return (f"bad provisional_config {prov_cfg_raw!r}; choose from {sorted(PROVISIONAL_CONFIGS)}"), None
+    prov_name = get_provisional_config(prov_cfg_raw).name
+    enabled = bool(prov_req and normalizer == "running")
+    if enabled:
+        reason = None
+    elif not prov_req:
+        reason = "disabled"
+    else:
+        reason = "non_causal_normalizer"
+    provisional = {
+        "requested": bool(prov_req), "enabled": enabled, "config": prov_name,
+        "active": enabled, "reason": reason,
+    }
+    return None, {"cfg": cfg, "normalizer": normalizer, "provisional": provisional}
 
 
 def resample_to_16k(x: np.ndarray, sr: int) -> np.ndarray:
@@ -144,10 +218,17 @@ class _Event:
 class LiveSession:
     """One utterance: audio POST queue -> worker thread -> event stream."""
 
-    def __init__(self, sid: str, cfg, normalizer: str):
+    def __init__(self, sid: str, cfg, normalizer: str, provisional_info: dict | None = None):
         self.sid = sid
         self.cfg = cfg
         self.normalizer = normalizer
+        if provisional_info is None:
+            enabled = (normalizer == "running")
+            provisional_info = {"requested": enabled, "enabled": enabled, "config": DEFAULT_PROVISIONAL_CONFIG,
+                                "active": enabled, "reason": None if enabled else "non_causal_normalizer"}
+        self.provisional_info = dict(provisional_info)
+        self.provisional_enabled = bool(self.provisional_info.get("enabled", False))
+        self.provisional_config = self.provisional_info.get("config", DEFAULT_PROVISIONAL_CONFIG)
         self.audio_q: "queue.Queue" = queue.Queue()
         self.events = _Event()
         self.stop_lock = threading.Lock()
@@ -182,15 +263,32 @@ class LiveSession:
     def _worker(self) -> None:
         chunks: list = []
         t_wall0 = time.monotonic()
+        # provisional display state (server-side mirror of the dim tail; UI also reconciles by frames)
+        self._dim_tokens: list[dict] = []
+        self._committed_after = 0
+        self._prov_updates = 0
+        self._prov_degraded = 0
+        self._prov_displayed_tokens = 0
+        self._prov_zero_chunks = 0
+        self._prov_suppressed = False
+        self._prov_first_update_wall = None
+        self._prov_first_text_wall = None
+        self._first_commit_text_wall = None
+        self._boundary_ms: list[float] = []
         try:
             cfg = self.cfg
             encoder = StatefulParakeetEncoder(
                 ENGINE["enc_sess"], core_q=cfg.core_q, lookahead=cfg.lookahead, left_cache=cfg.left_cache,
                 cache_window=cfg.cache_window, mask_mode=cfg.mask_mode,
                 hide_lookahead_keys=cfg.hide_lookahead_keys)
-            sess = StatefulParakeetSession(encoder, ENGINE["tdt"], normalizer=self.normalizer)
+            sess = StatefulParakeetSession(
+                encoder, ENGINE["tdt"], normalizer=self.normalizer,
+                provisional_enabled=self.provisional_enabled,
+                provisional_config=(self.provisional_config if self.provisional_enabled else None),
+                structure_enabled=True)
             self.events.put({"type": "started", "sid": self.sid, "config": cfg.name,
-                             "normalizer": self.normalizer})
+                             "normalizer": self.normalizer, "provisional": dict(self.provisional_info),
+                             "graph_opts": list(encoder.graph_opts)})
             while True:
                 item = self.audio_q.get()
                 if item is None:
@@ -205,10 +303,41 @@ class LiveSession:
                     x = np.asarray(resample_to_16k(x, int(sr)), dtype=np.float32)
                 # feed in 100 ms quanta so chunks fire close to their audio-clock boundary
                 for a in range(0, len(x), 1600):
+                    tb = time.monotonic()
                     res = sess.feed_audio(x[a:a + 1600], SAMPLE_RATE)
-                    self._emit_chunks(res.chunks, res.audio_s, chunks, t_wall0, step_alert=res.collapse_alert)
+                    dt_ms = (time.monotonic() - tb) * 1000.0
+                    if res.chunks or res.provisional_chunks:
+                        self._boundary_ms.append(dt_ms)
+                    # 1) committed chunks first — exact existing _emit_chunks/commit events (+ structured fields)
+                    self._emit_chunks(res.chunks, res.audio_s, chunks, t_wall0, step_alert=res.collapse_alert,
+                                      sess=sess)
+                    for ch in res.chunks:
+                        self._committed_after = max(self._committed_after, int(ch.emitted_after))
+                        if ch.tokens and self._first_commit_text_wall is None:
+                            self._first_commit_text_wall = round(time.monotonic() - t_wall0, 3)
+                    if self._dim_tokens and res.chunks:
+                        self._dim_tokens = [t for t in self._dim_tokens if t.frame >= self._committed_after]
+                    # 2) provisional updates from the same feed step (after commits, never before)
+                    if self.provisional_enabled and not self._prov_suppressed:
+                        if res.collapse_alert is not None and res.chunks:
+                            # committed online collapse: whole-file final_replace is guaranteed at stop;
+                            # clear dim immediately and stop provisional display updates for this utterance.
+                            self._dim_tokens = []
+                            self._prov_suppressed = True
+                            alert_chunk = next((c for c in res.chunks
+                                                if c.chunk == int(res.collapse_alert.get("chunk", -1))), res.chunks[-1])
+                            self._emit_committed_collapse_degraded(alert_chunk, res, sess, t_wall0, res.audio_s)
+                        elif res.provisional_chunks:
+                            self._emit_provisional_step(res, sess, t_wall0, res.audio_s)
             fin = sess.finish()
-            self._emit_chunks(fin.chunks, fin.audio_s, chunks, t_wall0)
+            # tail commits (committed tail chunks; provisional finish is never run by the session)
+            self._emit_chunks(fin.chunks, fin.audio_s, chunks, t_wall0, sess=sess)
+            for ch in fin.chunks:
+                self._committed_after = max(self._committed_after, int(ch.emitted_after))
+            if self._dim_tokens and fin.chunks:
+                self._dim_tokens = [t for t in self._dim_tokens if t.frame >= self._committed_after]
+            dim_left_at_final = len(self._dim_tokens)
+            self._dim_tokens = []
             enc_s = float(sum(c.enc_s for c in chunks))
             dec_s = float(sum(c.dec_s for c in chunks))
             audio_s = float(sess.audio_s)
@@ -232,6 +361,9 @@ class LiveSession:
                 "fallback_elapsed_s": (round(sess.fallback_elapsed_s, 3) if sess.fallback_elapsed_s is not None else None),
                 "fallback_stats": sess.fallback_stats,
             }
+            provisional_stats = self._provisional_stats(sess, dim_left_at_final, audio_s)
+            struct_snap = sess._structure_snapshot()
+            structured, exports = self._structured_payload(struct_snap)
             if fin.replaced_provisional:
                 # single replacement event: discard provisional commits, replace the utterance text/bubble
                 ev = {
@@ -241,7 +373,11 @@ class LiveSession:
                     "replaced_tokens": len(sess.tokens),       # number of provisional tokens discarded
                     "provisional_text": fin.provisional_text, "alert": fin.collapse_alert,
                     "fallback_elapsed_s": round(fin.fallback_elapsed_s, 3), "stats": stats,
+                    "structured": structured, "structured_markdown": structured.get("markdown", ""),
+                    "exports": exports,
                 }
+                if provisional_stats is not None:
+                    ev["provisional_stats"] = provisional_stats
                 print(f"[live] final_replace sid={self.sid} replaced_commits={len(chunks)} "
                       f"fallback_s={fin.fallback_elapsed_s:.2f}", flush=True)
             else:
@@ -252,7 +388,11 @@ class LiveSession:
                                 "chunk": t.chunk, "chunk_audio_ready_s": round(t.chunk_audio_ready_s, 3)}
                                for t in sess.tokens],
                     "stats": stats,
+                    "structured": structured, "structured_markdown": structured.get("markdown", ""),
+                    "exports": exports,
                 }
+                if provisional_stats is not None:
+                    ev["provisional_stats"] = provisional_stats
             self.events.put(ev)
         except Exception as e:  # noqa: BLE001 - surface failure to the page
             traceback.print_exc()
@@ -262,17 +402,35 @@ class LiveSession:
             self.events.put({"type": "done"})
             self.events.close()
 
+    # -- event helpers -------------------------------------------------------
+    @staticmethod
+    def _structured_payload(snap) -> tuple[dict, dict]:
+        """Build the final ``structured`` and ``exports`` payloads from a structure snapshot."""
+        if snap is None:
+            return {"blocks": [], "markdown": "", "tail_raw": "", "version": 0, "finalized": True}, \
+                   {"txt": "", "md": "", "srt": "", "vtt": ""}
+        blocks = snap["blocks"]
+        md = snap.get("markdown")
+        if md is None:
+            md = blocks_to_markdown(blocks)
+        structured = {"blocks": blocks, "markdown": md, "tail_raw": snap.get("tail_raw", ""),
+                      "version": int(snap.get("version", 0)), "finalized": bool(snap.get("finalized", False))}
+        exports = {"txt": blocks_to_txt(blocks), "md": md, "srt": blocks_to_srt(blocks),
+                   "vtt": blocks_to_vtt(blocks)}
+        return structured, exports
+
     def _emit_chunks(self, step_chunks, audio_s: float, chunks: list, t_wall0: float,
-                     step_alert: dict | None = None) -> None:
+                     step_alert: dict | None = None, sess=None) -> None:
         for ch in step_chunks:
             chunks.append(ch)
+            now_wall = time.monotonic() - t_wall0
             ev = {
                 "type": "commit", "chunk": ch.chunk, "core": ch.core, "T_new": ch.T_new,
                 "emitted_before": ch.emitted_before, "emitted_after": ch.emitted_after,
                 "kv_past_before": ch.cache_len_before, "kv_past_after": ch.cache_len_after,
                 "core_start_s": round(ch.core_start_s, 3), "core_end_s": round(ch.core_end_s, 3),
                 "audio_ready_s": round(ch.audio_ready_s, 3), "audio_s": round(float(audio_s), 3),
-                "wall_s": round(time.monotonic() - t_wall0, 3),
+                "wall_s": round(now_wall, 3),
                 "enc_ms": round(ch.enc_s * 1000.0, 1), "dec_ms": round(ch.dec_s * 1000.0, 1),
                 "n_tokens": len(ch.tokens), "tokens_cumulative": ch.tokens_cumulative,
                 "zero_token": len(ch.tokens) == 0,
@@ -283,7 +441,127 @@ class LiveSession:
             }
             if step_alert is not None:
                 ev["collapse_alert"] = step_alert
+            snap = sess._structure_snapshot() if sess is not None else None
+            if snap is not None:
+                ev["structured"] = {"blocks": snap["blocks"], "tail_raw": snap["tail_raw"],
+                                    "version": int(snap["version"]), "finalized": bool(snap["finalized"])}
+                ev["structured_markdown"] = snap["markdown"]
             self.events.put(ev)
+
+    def _dim_text(self) -> str:
+        return "".join(t.piece for t in self._dim_tokens).replace("\u2581", " ").strip()
+
+    def _emit_provisional_step(self, res, sess, t_wall0: float, audio_s: float) -> None:
+        pcs = res.provisional_chunks
+        alert = res.provisional_alert
+        for idx, ch in enumerate(pcs):
+            is_alert = alert is not None and (ch.chunk == int(alert.get("chunk", -1)) or idx == len(pcs) - 1)
+            if is_alert:
+                self._dim_tokens = []
+                self._emit_provisional_update(ch, sess, t_wall0, audio_s, new_tokens=[], degraded=True,
+                                              alert=alert, override_text="")
+                break
+            new = [t for t in ch.tokens if int(t.frame) >= self._committed_after]
+            self._dim_tokens.extend(new)
+            self._emit_provisional_update(ch, sess, t_wall0, audio_s, new_tokens=new, degraded=False, alert=None)
+
+    def _emit_provisional_update(self, ch, sess, t_wall0: float, audio_s: float, *, new_tokens: list,
+                                 degraded: bool, alert, override_text: str | None = None) -> None:
+        now_wall = time.monotonic() - t_wall0
+        self._prov_updates += 1
+        if self._prov_first_update_wall is None:
+            self._prov_first_update_wall = round(now_wall, 3)
+        tok_objs = [{"index": int(t.index), "frame": int(t.frame), "piece": str(t.piece),
+                     "t_s": round(float(t.t_s), 3), "lag_s": round(max(0.0, float(t.lag_s)), 3),
+                     "chunk": int(t.chunk)} for t in new_tokens]
+        zero_token = bool(degraded or len(ch.tokens) == 0)
+        if degraded:
+            self._prov_degraded += 1
+            delta_text, full_text = "", (override_text or "")
+        else:
+            delta_text = "".join(t["piece"] for t in tok_objs).replace("\u2581", " ").strip()
+            full_text = self._dim_text()
+            self._prov_displayed_tokens += len(tok_objs)
+            if tok_objs and self._prov_first_text_wall is None:
+                self._prov_first_text_wall = round(now_wall, 3)
+        if zero_token:
+            self._prov_zero_chunks += 1
+        pcfg = sess.provisional_config.name if sess.provisional_config is not None else self.provisional_config
+        ev = {
+            "type": "provisional_update", "utterance_id": self.sid, "provisional_config": pcfg,
+            "chunk": int(ch.chunk), "frames": [int(ch.emitted_before), int(ch.emitted_after)],
+            "core": int(ch.core), "T_new": int(ch.T_new),
+            "committed_after_frames": int(self._committed_after),
+            "tokens": tok_objs, "n_tokens": len(tok_objs),
+            "zero_token": zero_token, "delta_text": delta_text, "text": full_text,
+            "degraded": bool(degraded), "alert": (dict(alert) if alert is not None else None),
+            "audio_ready_s": round(float(ch.audio_ready_s), 3), "audio_s": round(float(audio_s), 3),
+            "wall_s": round(now_wall, 3),
+            "enc_ms": round(float(ch.enc_s) * 1000.0, 1), "dec_ms": round(float(ch.dec_s) * 1000.0, 1),
+            "lag_s": round(max(0.0, now_wall - float(ch.emitted_after) * 0.08), 3),
+            "intrinsic_lag_s": round(max(0.0, float(ch.audio_ready_s) - float(ch.emitted_after) * 0.08), 3),
+            "speech_active": bool(ch.speech_active),
+            "raw_mel_max": (round(ch.raw_mel_max, 3) if ch.raw_mel_max is not None else None),
+            "tokens_cumulative": int(ch.tokens_cumulative),
+        }
+        self.events.put(ev)
+
+    def _emit_committed_collapse_degraded(self, ch, res, sess, t_wall0: float, audio_s: float) -> None:
+        """One degraded provisional_update clearing the dim tail when the COMMITTED detector alerts."""
+        now_wall = time.monotonic() - t_wall0
+        self._prov_updates += 1
+        self._prov_degraded += 1
+        self._prov_zero_chunks += 1
+        if self._prov_first_update_wall is None:
+            self._prov_first_update_wall = round(now_wall, 3)
+        pcfg = sess.provisional_config.name if sess.provisional_config is not None else self.provisional_config
+        alert = {"reason": "committed_collapse", "committed_alert": dict(res.collapse_alert)}
+        ev = {
+            "type": "provisional_update", "utterance_id": self.sid, "provisional_config": pcfg,
+            "chunk": int(ch.chunk), "frames": [int(ch.emitted_before), int(ch.emitted_after)],
+            "core": int(ch.core), "T_new": int(ch.T_new),
+            "committed_after_frames": int(self._committed_after),
+            "tokens": [], "n_tokens": 0, "zero_token": True, "delta_text": "", "text": "",
+            "degraded": True, "alert": alert,
+            "audio_ready_s": round(float(ch.audio_ready_s), 3), "audio_s": round(float(audio_s), 3),
+            "wall_s": round(now_wall, 3), "enc_ms": 0.0, "dec_ms": 0.0,
+            "lag_s": round(max(0.0, now_wall - float(ch.emitted_after) * 0.08), 3),
+            "intrinsic_lag_s": round(max(0.0, float(ch.audio_ready_s) - float(ch.emitted_after) * 0.08), 3),
+            "speech_active": bool(ch.speech_active),
+            "raw_mel_max": (round(ch.raw_mel_max, 3) if ch.raw_mel_max is not None else None),
+            "tokens_cumulative": int(ch.tokens_cumulative),
+        }
+        self.events.put(ev)
+
+    def _provisional_stats(self, sess, dim_left_at_final: int, audio_s: float):
+        if not self.provisional_enabled:
+            return None
+        sp = sess.provisional_stats or {}
+        bm = self._boundary_ms
+        bstats = None
+        if bm:
+            a = np.asarray(bm, dtype=np.float64)
+            bstats = {"n": int(a.size), "mean": round(float(a.mean()), 1), "p50": round(float(np.median(a)), 1),
+                      "p95": round(float(np.percentile(a, 95)), 1), "max": round(float(a.max()), 1)}
+        return {
+            "config": self.provisional_config,
+            "enabled": True,
+            "aborted": bool(sess.provisional_aborted), "abort_reason": sess.provisional_abort_reason,
+            "flagged": bool(sess.provisional_collapse_flagged), "alert": sess.provisional_collapse_alert,
+            "feed_chunks": int(sp.get("feed_chunks", 0)), "feed_tokens": int(sp.get("feed_tokens", 0)),
+            "chunk_n_tokens": sp.get("chunk_n_tokens", []),
+            "zero_token_chunks": int(sp.get("zero_token_chunks", 0)),
+            "updates": int(self._prov_updates), "degraded_updates": int(self._prov_degraded),
+            "displayed_tokens": int(self._prov_displayed_tokens),
+            "dim_tokens_cleared_at_final": int(dim_left_at_final),
+            "enc_s": sp.get("enc_s", 0.0), "dec_s": sp.get("dec_s", 0.0),
+            "enc_rtf": sp.get("enc_rtf"),
+            "chunk_ms_mean": sp.get("chunk_ms_mean", 0.0), "chunk_ms_p95": sp.get("chunk_ms_p95", 0.0),
+            "first_update_wall_s": self._prov_first_update_wall,
+            "first_text_wall_s": self._prov_first_text_wall,
+            "first_commit_text_wall_s": self._first_commit_text_wall,
+            "boundary_ms": bstats,
+        }
 
 
 def sweeper(stop_evt: threading.Event) -> None:
@@ -429,26 +707,19 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(req, dict):
                 self._json(400, {"error": "json object required"})
                 return
-            config = req.get("config", DEFAULT_CONFIG)
-            normalizer = req.get("normalizer", "running")
-            if not isinstance(config, str) or config.upper() not in STREAM_CONFIGS:
-                self._json(400, {"error": f"bad config {config!r}; the live server runs the fixed default "
-                                           f"{DEFAULT_CONFIG!r} (legacy U16 is experimental/unreliable)"})
+            err, resolved = resolve_start_request(req)
+            if err is not None:
+                self._json(400, {"error": err})
                 return
-            cfg = get_stream_config(config)
-            if cfg.experimental or cfg.name != DEFAULT_CONFIG:
-                self._json(400, {"error": f"config {cfg.name} is experimental/unreliable ({cfg.notes}); "
-                                           f"the live server only runs the fixed default {DEFAULT_CONFIG}"})
-                return
-            if normalizer not in ("running", "utterance"):
-                self._json(400, {"error": f"bad normalizer {normalizer!r}"})
-                return
+            cfg = resolved["cfg"]
+            normalizer = resolved["normalizer"]
+            provisional_info = resolved["provisional"]
             with ACTIVE_LOCK:
                 if ACTIVE["sess"] is not None:
                     self._json(409, {"error": "a session is already active — stop it first"})
                     return
                 sid = uuid.uuid4().hex[:12]
-                sess = LiveSession(sid, cfg, normalizer)
+                sess = LiveSession(sid, cfg, normalizer, provisional_info=provisional_info)
                 ACTIVE["sess"] = sess
             try:
                 sess.start()
@@ -456,8 +727,10 @@ class Handler(BaseHTTPRequestHandler):
                 _drop_active(sid)
                 self._json(500, {"error": f"worker start failed: {e}"})
                 return
-            print(f"[live] start sid={sid} config={cfg.name} normalizer={normalizer}", flush=True)
-            self._json(200, {"sid": sid, "config": cfg.name, "normalizer": normalizer})
+            print(f"[live] start sid={sid} config={cfg.name} normalizer={normalizer} "
+                  f"provisional={provisional_info}", flush=True)
+            self._json(200, {"sid": sid, "config": cfg.name, "normalizer": normalizer,
+                             "provisional": provisional_info})
         elif u.path == "/api/audio":
             sid = qs.get("sid", [""])[0]
             sess = _get_active()
@@ -502,33 +775,57 @@ PAGE_HTML = r"""<!DOCTYPE html>
   h1 { font-size:24px; margin:0 0 4px; font-weight:650; letter-spacing:.2px; }
   h1 span { color:#6e7d8c; font-weight:400; }
   .sub { color:#8b9aa8; font-size:13px; margin-bottom:22px; }
-  .row { display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:18px; }
+  .row { display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
   select { background:#1b232d; color:#e6edf3; border:1px solid #34414e; border-radius:8px; padding:7px 10px; font:inherit; font-size:13px; }
   button { background:#2ea043; color:#0b140d; border:0; border-radius:999px; padding:9px 20px; font:inherit; font-weight:700; cursor:pointer; }
   button.stop { background:#e6edf3; color:#11161c; }
   button:disabled { opacity:.45; cursor:default; }
+  button.ghost { background:#1b232d; color:#c9d5e1; border:1px solid #34414e; font-weight:600; padding:6px 12px; }
+  button.ghost.active { background:#2ea043; color:#0b140d; border-color:#2ea043; }
+  button.ghost:disabled { opacity:.4; }
+  .seg { display:inline-flex; gap:6px; align-items:center; }
+  .segLabel { color:#8b9aa8; font-size:12.5px; }
+  label.chk { color:#a9b7c4; font-size:12.5px; display:inline-flex; gap:6px; align-items:center; }
   #meterWrap { display:inline-block; width:120px; height:7px; background:#1f2933; border-radius:4px; overflow:hidden; }
   #meter { display:block; height:100%; width:0%; background:#2ea043; transition:width .08s linear; }
   #status { color:#8b9aa8; font-size:13px; }
-  #caps { font-size:26px; line-height:1.45; min-height:110px; max-width:1100px; margin-bottom:22px; padding:16px 18px; background:#161d25; border:1px solid #232e3a; border-radius:12px; }
+  #caps, #structured { font-size:26px; line-height:1.45; min-height:110px; max-width:1100px; margin-bottom:22px; padding:16px 18px; background:#161d25; border:1px solid #232e3a; border-radius:12px; }
+  #caps { white-space: pre-wrap; }
   #caps.replaced { border-color:#b58900; }
-  #caps:empty::before { content:'committed tokens will appear here…'; color:#4d5b69; font-size:18px; }
+  #caps.empty::before { content:'committed tokens will appear here…'; color:#4d5b69; font-size:18px; }
+  .dim { color:#7d8b99; }
+  #structured { display:none; }
+  #structured h1 { font-size:27px; margin:8px 0 10px; }
+  #structured h2 { font-size:23px; margin:10px 0 8px; color:#cfe0ee; }
+  #structured p { margin:0 0 14px; }
+  #structured ol, #structured ul { margin:0 0 14px; padding-left:1.5em; }
+  #structured li { margin:2px 0; }
+  #structTail { white-space: pre-wrap; }
+  .placeholder { color:#4d5b69; font-size:18px; }
   #tokens { max-height:240px; overflow:auto; font-size:12.5px; color:#a9b7c4; line-height:1.55; border-top:1px solid #232e3a; padding-top:10px; }
   .tok { white-space:pre; }
-  .hint { color:#6e7d8c; font-size:12.5px; margin-top:16px; max-width:900px; line-height:1.5; }
+  .hint { color:#6e7d8c; font-size:12.5px; margin-top:16px; max-width:960px; line-height:1.5; }
   input[type=file] { color:#a9b7c4; font:inherit; font-size:12.5px; }
   input[type=file]:disabled { opacity:.45; }
   .mute { color:#8b9aa8; font-size:12.5px; }
+  .hidden { display:none !important; }
   canvas { width:100%; height:150px; display:block; margin:4px 0 16px; background:#0d1217; border:1px solid #232e3a; border-radius:10px; }
 </style>
 </head>
 <body>
 <h1>Stateful Parakeet <span>live prototype</span></h1>
-<div class="sub">state-cached KV + conv/subsampling encoder · conv/attention lookahead · incremental greedy TDT · 16 kHz mic / audio file</div>
+<div class="sub">state-cached KV + conv/subsampling encoder · conv/attention lookahead · incremental greedy TDT · display-only provisional dim tail · structural view · 16 kHz mic / audio file</div>
 <div class="row">
   <label>config
     <select id="cfg">
       <option value="U24" selected>U24 fixed — Q16 A24, left window L=128, KV cache W=128 (~2–3 s lag)</option>
+    </select>
+  </label>
+  <label class="chk"><input type="checkbox" id="prov" checked> provisional dim tail</label>
+  <label>provisional
+    <select id="provCfg">
+      <option value="M8" selected>M8 — Q16 A8, masked lookahead (default, stable)</option>
+      <option value="U8">U8 — Q16 A8, visible lookahead (opt-in, cleaner text, rare collapse)</option>
     </select>
   </label>
   <button id="btn">Start microphone</button>
@@ -541,19 +838,48 @@ PAGE_HTML = r"""<!DOCTYPE html>
   <button id="fileBtn" disabled>Play file live</button>
   <label class="mute"><input type="checkbox" id="mute"> mute file sound</label>
 </div>
+<div class="row">
+  <span class="segLabel">view</span>
+  <span class="seg">
+    <button id="viewRaw" class="ghost active" type="button">Raw</button>
+    <button id="viewStruct" class="ghost" type="button">Structured</button>
+  </span>
+  <span class="segLabel">export</span>
+  <span class="seg">
+    <button id="exportTxt" class="ghost" type="button" disabled>TXT</button>
+    <button id="exportMd" class="ghost" type="button" disabled>Markdown</button>
+    <button id="exportSrt" class="ghost" type="button" disabled>SRT</button>
+    <button id="exportVtt" class="ghost" type="button" disabled>VTT</button>
+  </span>
+</div>
 <canvas id="wave" width="1200" height="150" role="img" aria-label="Live audio waveform">Live audio waveform</canvas>
-<div id="caps"></div>
+<div id="caps" class="empty" aria-live="polite"><span id="bright"></span><span id="dim" class="dim"></span></div>
+<div id="structured" aria-live="polite">
+  <div id="structPlaceholder" class="placeholder">structured blocks will appear here…</div>
+  <div id="structStable"></div>
+  <div id="structTail" class="dim"></div>
+</div>
 <div id="tokens"></div>
-<p class="hint">Committed text is append-only (greedy TDT; no provisional rewrites). Fixed U24 config: tokens commit in 1.28 s chunks once lookahead audio has arrived, so text trails speech by ~1.9–3.1 s — speak in sentences and click Stop to flush the tail. One utterance per Start/Stop cycle. Audio files are decoded in the browser and streamed in real time through the same engine (sound on by default, mute if you like); the waveform shows incoming audio — green = older than ~2.5 s, grey = recent.</p>
+<p class="hint">Bright text = committed U24 tokens (append-only, exact). Dim grey text = display-only provisional stream (M8 default / U8 opt-in; same Q=16 frame grid, never commits, replaced chunk-by-chunk by bright commits, cleared on final/fallback/alert). Raw view shows bright + dim; Structured view shows the derived word-preserving layout of committed text only (paragraphs / spoken enumerator lists / bullets / rare headings; blocks only grow, never flicker) plus the raw pending tail. Export buttons download TXT / Markdown / SRT / VTT of the final transcript. One utterance per Start/Stop cycle; audio files are decoded in the browser and streamed in real time through the same engine (waveform: green = older than ~2.5 s, grey = recent).</p>
 <script>
 const $ = id => document.getElementById(id);
 let live = false, starting = false, sid = null, evSrc = null, ctx = null, micStream = null;
 let procNode = null, workletNode = null, workletSink = null, workletLoaded = false, carry = [];
-let sendChain = Promise.resolve(), text = '', tokenCount = 0;
+let sendChain = Promise.resolve();
+let tokenCount = 0;
+let brightRaw = '', dimTokens = [], committedAfterFrames = 0, provisionalInfo = null, provDegraded = false;
+let structSnap = null, structRenderedVersion = -1, lastExports = null;
 let fileTimer = null, fileSrc = null, fileEnded = false;
 let samples = [], lastDrawAt = 0;
 const reducedMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+
 function setStatus(s) { $('status').textContent = s; }
+function provLabel() {
+  if (!provisionalInfo) return '';
+  if (provisionalInfo.enabled) return 'provisional ' + provisionalInfo.config + (provDegraded ? ' (degraded)' : ' (dim)');
+  if (provisionalInfo.reason === 'non_causal_normalizer') return 'provisional off (non-causal normalizer)';
+  return 'provisional off';
+}
 function resetButtons() {
   $('btn').disabled = false; $('btn').textContent = 'Start microphone'; $('btn').classList.remove('stop');
   $('fileBtn').textContent = 'Play file live';
@@ -603,9 +929,23 @@ function onBatch(f, peak) {
   setMeter(peak);
   postAudio(floatToInt16(f), ctx.sampleRate);
 }
-function appendTokens(toks, commitT) {
+
+// ---- raw view: bright committed span + dim provisional span (textContent only) ----
+function renderRaw() {
+  const dimRaw = dimTokens.map(t => t.piece).join('');
+  $('bright').textContent = brightRaw.replace(/\u2581/g, ' ');
+  $('dim').textContent = dimRaw.replace(/\u2581/g, ' ');
+  $('caps').classList.toggle('empty', brightRaw.length === 0 && dimRaw.length === 0);
+}
+function logNote(text) {
+  const d = document.createElement('div'); d.className = 'tok';
+  d.textContent = text;
+  $('tokens').appendChild(d);
+  $('tokens').scrollTop = $('tokens').scrollHeight;
+}
+function appendCommittedTokens(toks, commitT) {
   for (const t of toks) {
-    text += t.piece; tokenCount++;
+    brightRaw += t.piece; tokenCount++;
     const d = document.createElement('div'); d.className = 'tok';
     const tCommit = (commitT === undefined) ? t.t_s : commitT;
     d.textContent = '[t=' + Number(tCommit).toFixed(2) + 's] ' + JSON.stringify(t.piece) +
@@ -613,8 +953,88 @@ function appendTokens(toks, commitT) {
     $('tokens').appendChild(d);
     $('tokens').scrollTop = $('tokens').scrollHeight;
   }
-  $('caps').textContent = text.replace(/\u2581/g, ' ').trim();
+  renderRaw();
 }
+
+// ---- structured view: semantic HTML built exclusively via createElement/textContent ----
+function appendStructuredBlock(root, b) {
+  const type = b && b.type;
+  const items = (b && b.items) || [];
+  if (type === 'h1' || type === 'h2') {
+    const el = document.createElement(type);
+    el.textContent = items.length ? String(items[0].text || '') : '';
+    root.appendChild(el);
+  } else if (type === 'para') {
+    const p = document.createElement('p');
+    p.textContent = items.map(it => String(it.text || '')).join(' ');
+    root.appendChild(p);
+  } else if (type === 'ol' || type === 'ul') {
+    const list = document.createElement(type);
+    for (const it of items) {
+      const li = document.createElement('li');
+      li.textContent = String(it.text || '');
+      if (it.raw_marker) li.dataset.rawMarker = String(it.raw_marker);
+      if (it.marker) li.dataset.marker = String(it.marker);
+      list.appendChild(li);
+    }
+    root.appendChild(list);
+  }
+}
+function renderStructured() {
+  const blocks = (structSnap && structSnap.blocks) || [];
+  const tail = (structSnap && !structSnap.finalized) ? String(structSnap.tail_raw || '') : '';
+  const ver = structSnap ? (String(structSnap.version) + '|' + (structSnap.finalized ? '1' : '0')) : '';
+  if (structRenderedVersion !== ver) {
+    structRenderedVersion = ver;
+    const root = $('structStable');
+    root.textContent = '';
+    for (const b of blocks) appendStructuredBlock(root, b);
+  }
+  $('structTail').textContent = tail;
+  $('structPlaceholder').style.display = (blocks.length === 0 && tail.length === 0) ? '' : 'none';
+}
+function applyStructured(m) {
+  if (m.structured && typeof m.structured === 'object') {
+    structSnap = {
+      version: m.structured.version || 0,
+      finalized: !!m.structured.finalized,
+      blocks: m.structured.blocks || [],
+      tail_raw: m.structured.tail_raw || '',
+      markdown: m.structured.markdown || m.structured_markdown || ''
+    };
+    renderStructured();
+  }
+  if (m.exports && typeof m.exports === 'object') {
+    lastExports = m.exports;
+    for (const id of ['exportTxt', 'exportMd', 'exportSrt', 'exportVtt']) $(id).disabled = false;
+  }
+}
+function setView(mode) {
+  const raw = mode === 'raw';
+  $('viewRaw').classList.toggle('active', raw);
+  $('viewStruct').classList.toggle('active', !raw);
+  $('caps').style.display = raw ? '' : 'none';
+  $('structured').style.display = raw ? 'none' : '';
+}
+
+// ---- export downloads (Blob) ----
+function downloadText(filename, text, mime) {
+  const blob = new Blob([text == null ? '' : text], {type: (mime || 'text/plain') + ';charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { try { document.body.removeChild(a); } catch (e) {} URL.revokeObjectURL(url); }, 200);
+}
+function doExport(fmt) {
+  if (!lastExports) return;
+  const base = 'frost-transcript-' + (new Date().toISOString().replace(/[:.]/g, '-'));
+  if (fmt === 'txt') downloadText(base + '.txt', lastExports.txt || '', 'text/plain');
+  else if (fmt === 'md') downloadText(base + '.md', lastExports.md || '', 'text/markdown');
+  else if (fmt === 'srt') downloadText(base + '.srt', lastExports.srt || '', 'application/x-subrip');
+  else if (fmt === 'vtt') downloadText(base + '.vtt', lastExports.vtt || '', 'text/vtt');
+}
+
 function ensureCtx() {
   if (ctx) return ctx;
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -629,44 +1049,91 @@ function cleanupCapture() {
 }
 async function openSession() {
   const cfg = $('cfg').value;
+  const reqBody = {config: cfg, provisional: $('prov').checked, provisional_config: $('provCfg').value};
   const r = await fetch('/api/start', {method: 'POST', headers: {'Content-Type': 'application/json'},
-                                       body: JSON.stringify({config: cfg})});
+                                       body: JSON.stringify(reqBody)});
   const j = await r.json();
   if (!r.ok || !j.sid) throw new Error(j.error || ('start failed (' + r.status + ')'));
-  sid = j.sid; text = ''; tokenCount = 0; carry = []; sendChain = Promise.resolve();
-  $('caps').textContent = ''; $('caps').classList.remove('replaced'); $('tokens').innerHTML = '';
+  sid = j.sid; provisionalInfo = j.provisional || null; provDegraded = false;
+  tokenCount = 0; brightRaw = ''; dimTokens = []; committedAfterFrames = 0;
+  structSnap = null; structRenderedVersion = -1; lastExports = null;
+  carry = []; sendChain = Promise.resolve();
+  $('bright').textContent = ''; $('dim').textContent = '';
+  $('caps').classList.remove('replaced'); $('caps').classList.add('empty');
+  $('structStable').textContent = ''; $('structTail').textContent = '';
+  $('structPlaceholder').style.display = '';
+  $('tokens').textContent = '';
+  for (const id of ['exportTxt', 'exportMd', 'exportSrt', 'exportVtt']) $(id).disabled = true;
+  setView('raw'); renderRaw(); renderStructured();
   clearWave();
   const es = new EventSource('/api/events?sid=' + sid);
   evSrc = es;
   es.onmessage = ev => {
     const m = JSON.parse(ev.data);
-    if (m.type === 'commit') {
-      if (m.tokens && m.tokens.length) appendTokens(m.tokens, m.audio_ready_s);
+    if (m.type === 'started') {
+      if (m.provisional) provisionalInfo = m.provisional;
+      setStatus('started — ' + (provLabel() || 'no provisional'));
+    } else if (m.type === 'commit') {
+      // committed text first: append bright pieces, drop dim tokens covered by this commit
+      if (m.tokens && m.tokens.length) appendCommittedTokens(m.tokens, m.audio_ready_s);
+      committedAfterFrames = Math.max(committedAfterFrames, Number(m.emitted_after) || 0);
+      if (dimTokens.length) dimTokens = dimTokens.filter(t => t.frame >= committedAfterFrames);
+      applyStructured(m);
+      renderRaw();
       const ca = m.collapse_alert ? ' · collapse alert (' + m.collapse_alert.reason + '), fallback at stop' : '';
-      setStatus('streaming — chunk ' + m.chunk + ' (' + m.enc_ms.toFixed(0) + ' ms), audio ' + m.audio_s.toFixed(2) + ' s, tokens ' + tokenCount + ca);
+      setStatus('streaming — chunk ' + m.chunk + ' (' + m.enc_ms.toFixed(0) + ' ms), audio ' + m.audio_s.toFixed(2) +
+                ' s, committed ' + tokenCount + ' tok' + (dimTokens.length ? ', dim ' + dimTokens.length + ' tok' : '') +
+                (provLabel() ? ' · ' + provLabel() : '') + ca);
+    } else if (m.type === 'provisional_update') {
+      // dim tail update: reconcile by frame boundary, append delta, clear on degraded/alert
+      const ca = (m.committed_after_frames != null) ? Number(m.committed_after_frames) : committedAfterFrames;
+      committedAfterFrames = Math.max(committedAfterFrames, ca);
+      if (dimTokens.length) dimTokens = dimTokens.filter(t => t.frame >= committedAfterFrames);
+      if (m.degraded || m.alert) {
+        dimTokens = []; provDegraded = true;
+        const al = m.alert || {};
+        logNote('[provisional] degraded (' + (al.reason || 'alert') + ') at chunk ' + m.chunk + ' — dim cleared; committed text continues');
+        setStatus('streaming — provisional ' + m.provisional_config + ' degraded (' + (al.reason || 'alert') +
+                  '); dim cleared, committed ' + tokenCount + ' tok');
+      } else {
+        const seen = new Set(dimTokens.map(t => t.index));
+        for (const t of (m.tokens || [])) {
+          if (t.frame >= committedAfterFrames && !seen.has(t.index)) { dimTokens.push(t); seen.add(t.index); }
+        }
+        setStatus('streaming — provisional ' + m.provisional_config + ' chunk ' + m.chunk + ' (' +
+                  m.enc_ms.toFixed(0) + ' ms), dim ' + dimTokens.length + ' tok, committed ' + tokenCount + ' tok, audio ' +
+                  m.audio_s.toFixed(2) + ' s');
+      }
+      renderRaw();
     } else if (m.type === 'final_replace') {
-      // whole-file fallback replaces the provisional utterance text (never appended)
-      text = m.text || ''; tokenCount = 0;
-      $('caps').textContent = m.text || '';
+      // whole-file fallback replaces the whole utterance (bright only, dim cleared)
+      brightRaw = (m.raw != null) ? String(m.raw) : String(m.text || '');
+      dimTokens = []; committedAfterFrames = 0; tokenCount = 0;
       $('caps').classList.add('replaced');
-      $('tokens').innerHTML = '';
+      $('tokens').textContent = '';
       const al = m.alert || {};
-      const note = document.createElement('div'); note.className = 'tok';
-      note.textContent = '[fallback_whole] replaced ' + m.replaced_commits + ' provisional commit(s) (' +
+      logNote('[fallback_whole] replaced ' + m.replaced_commits + ' provisional commit(s) (' +
         (m.replaced_tokens || 0) + ' tokens) — alert ' + (al.reason || '?') + ' at chunk ' + al.chunk + ' / ' +
-        Number(al.audio_end_s || 0).toFixed(2) + ' s; fallback ' + Number(m.fallback_elapsed_s || 0).toFixed(2) + ' s';
-      $('tokens').appendChild(note);
+        Number(al.audio_end_s || 0).toFixed(2) + ' s; fallback ' + Number(m.fallback_elapsed_s || 0).toFixed(2) + ' s');
+      applyStructured(m);
+      renderRaw();
       const st = m.stats || {};
       const fbt = (st.fallback_stats && st.fallback_stats.n_tokens) || 0;
       setStatus('final (fallback whole-file) — replaced ' + m.replaced_commits + ' provisional commit(s) with ' +
                 fbt + ' fallback tokens, enc RTF ' + st.enc_rtf);
     } else if (m.type === 'final') {
-      $('caps').textContent = m.text || '';
+      brightRaw = (m.raw != null) ? String(m.raw) : ((m.tokens && m.tokens.length) ? m.tokens.map(t => t.piece).join('') : String(m.text || ''));
+      dimTokens = [];
+      if (m.tokens) tokenCount = m.tokens.length;
+      applyStructured(m);
+      renderRaw();
       const st = m.stats || {};
       setStatus('final — ' + st.n_tokens + ' tokens, ' + st.chunks + ' chunks, ' + st.audio_s + ' s audio, enc RTF ' + st.enc_rtf);
     } else if (m.type === 'error') {
+      dimTokens = []; renderRaw();
       setStatus('engine error: ' + m.error);
     } else if (m.type === 'done') {
+      dimTokens = []; renderRaw();
       es.close(); if (evSrc === es) evSrc = null; sid = null;
       live = false; starting = false;
       if (fileTimer) { clearInterval(fileTimer); fileTimer = null; }
@@ -722,7 +1189,8 @@ async function start() {
     live = true; starting = false; $('btn').disabled = false;
     $('btn').textContent = 'Stop'; $('btn').classList.add('stop');
     $('fileBtn').disabled = true; $('fileIn').disabled = true;
-    setStatus('listening — config ' + cfg + ', sr ' + ctx.sampleRate + ' Hz, capture ' + (useWorklet ? 'worklet' : 'scriptprocessor'));
+    setStatus('listening — config ' + cfg + ', ' + (provLabel() || 'no provisional') + ', sr ' + ctx.sampleRate +
+              ' Hz, capture ' + (useWorklet ? 'worklet' : 'scriptprocessor'));
   } catch (e) {
     starting = false; live = false;
     cleanupCapture();
@@ -748,7 +1216,8 @@ async function playFile() {
     live = true; starting = false; fileEnded = false;
     $('btn').disabled = false; $('btn').textContent = 'Stop'; $('btn').classList.add('stop');
     $('fileBtn').textContent = 'Playing…'; $('fileBtn').disabled = true; $('fileIn').disabled = true;
-    setStatus('playing file live (sound ' + ($('mute').checked ? 'muted' : 'on') + ') — ' + audio.duration.toFixed(1) + ' s, ' + sr + ' Hz, config ' + cfg);
+    setStatus('playing file live (sound ' + ($('mute').checked ? 'muted' : 'on') + ') — ' + audio.duration.toFixed(1) +
+              ' s, ' + sr + ' Hz, config ' + cfg + ', ' + (provLabel() || 'no provisional'));
     fileSrc = ctx.createBufferSource(); fileSrc.buffer = audio;
     if (!$('mute').checked) fileSrc.connect(ctx.destination);
     const t0 = ctx.currentTime + 0.03;
@@ -791,13 +1260,19 @@ async function stop(manual = true) {
   }
   cleanupCapture();
   await sendChain.catch(() => {});
-  if (sid) { try { await fetch('/api/stop?sid=' + sid, {method: 'POST'}); } catch (_) {} }
+  if (sid) { try { await fetch('/api/stop?sid=' + sid, {method: 'POST'}); } catch (e) {} }
   setStatus('finalizing…');
   $('btn').disabled = true; $('fileBtn').disabled = true;
 }
 $('btn').onclick = () => { if (live) stop(); else if (sid && !starting) { setStatus('waiting for previous session to finish…'); } else if (!starting) start(); };
 $('fileBtn').onclick = () => { if (!live && !starting) playFile(); };
 $('fileIn').onchange = () => { if (!live && !starting) $('fileBtn').disabled = !($('fileIn').files && $('fileIn').files.length); };
+$('viewRaw').onclick = () => setView('raw');
+$('viewStruct').onclick = () => setView('structured');
+$('exportTxt').onclick = () => doExport('txt');
+$('exportMd').onclick = () => doExport('md');
+$('exportSrt').onclick = () => doExport('srt');
+$('exportVtt').onclick = () => doExport('vtt');
 document.addEventListener('visibilitychange', () => {
   if (!ctx || !fileSrc) return;
   if (document.hidden) ctx.suspend(); else ctx.resume();
@@ -806,8 +1281,7 @@ window.addEventListener('pagehide', () => { if (sid) navigator.sendBeacon('/api/
 drawWave();
 </script>
 </body>
-</html>
-"""
+</html>"""
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -820,6 +1294,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--model-dir", default=None)
     ap.add_argument("--cache-dir", default=None, help="optional patched-encoder ONNX cache dir (~650 MB; default memory only)")
     ap.add_argument("--verbose-build", action="store_true")
+    ap.add_argument("--graph-opts", default="linpos_cache+dw_exact",
+                    help="graph_opts for the shared encoder session (default: linpos_cache+dw_exact, mask-capable so "
+                         "provisional M8 works; nomask is not compatible with M8)")
     args = ap.parse_args(argv)
     IDLE_TTL_S = float(args.idle_ttl)
 
@@ -827,11 +1304,13 @@ def main(argv: list[str] | None = None) -> int:
     resample_to_16k(np.zeros(8192, dtype=np.float32), 48000)
 
     paths = resolve_model_paths(args.model_dir)
-    print(f"[stateful-live] building patched encoder + TDT sessions (threads={args.threads}) ...", flush=True)
+    print(f"[stateful-live] building patched encoder + TDT sessions (threads={args.threads}, "
+          f"graph_opts={args.graph_opts}) ...", flush=True)
     t0 = time.perf_counter()
     try:
         enc_sess = build_encoder_session(paths.encoder, lookahead_q=16, threads=args.threads,
-                                         cache_dir=args.cache_dir, verbose=args.verbose_build)
+                                         cache_dir=args.cache_dir, verbose=args.verbose_build,
+                                         graph_opts=args.graph_opts)
         tdt = TDTDecoder(paths.model_dir, threads=args.threads, decoder=paths.decoder, joiner=paths.joiner,
                          tokens=paths.tokens)
     except Exception as e:  # noqa: BLE001
@@ -839,7 +1318,9 @@ def main(argv: list[str] | None = None) -> int:
         return 3
     ENGINE["enc_sess"] = enc_sess
     ENGINE["tdt"] = tdt
-    print(f"[stateful-live] engine ready in {time.perf_counter() - t0:.1f}s", flush=True)
+    ENGINE["graph_opts"] = getattr(enc_sess, "_frost_graph_opts", None)
+    print(f"[stateful-live] engine ready in {time.perf_counter() - t0:.1f}s "
+          f"(graph_opts={ENGINE.get('graph_opts')})", flush=True)
 
     if not WORKLET_PATH.exists():
         print(f"[stateful-live] warning: {WORKLET_PATH} missing; page falls back to ScriptProcessor", flush=True)

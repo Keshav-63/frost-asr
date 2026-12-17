@@ -38,6 +38,18 @@ Notes
 * The summary/JSON include per-chunk token counts (``chunk_n_tokens``),
   detector signals (``raw_mel_max``, ``speech_active``, ``tokens_cumulative``)
   and chunk/KV geometry, handy for spotting rare blank-run collapses.
+* Optional display-only provisional stream (``--provisional``, default off;
+  ``--provisional-config M8|U8``): a second A=8 stream on the same ORT encoder
+  session prints dim tail lines ``[prov t=...]`` with its own token grid (never
+  commits; committed tokens/final text unchanged).  ``--provisional`` switches
+  the default session graph_opts to ``linpos_cache+dw_exact`` (mask-capable;
+  M8 hides lookahead keys and cannot use the ``nomask`` graph).  Provisional
+  finish is never run and a provisional collapse alert clears/aborts dim only.
+* Optional structural view (``--structure`` / ``--markdown``, default off):
+  derives blocks/markdown from committed tokens (``frost/view/structure.py``)
+  and prints the markdown + validation summary; ``--export-format``
+  ``txt|md|srt|vtt|json|all`` prints or writes (``--export-out``) the exports.
+  Raw text/tokens are unchanged.
 * Collapse detector + fallback: in audio mode the session flags rare long-clip
   blank runs (2 consecutive speech-active zero-token chunks after >= 3 tokens,
   or the finish trailing-rate belt) and, once in ``finish()``, replaces the
@@ -63,9 +75,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from frost.stream.stateful_encoder import (  # noqa: E402
-    DEFAULT_CONFIG, DEFAULT_NORMALIZER, N_MELS, SAMPLE_RATE, STREAM_CONFIGS, StatefulParakeetSession,
-    get_stream_config,
+    DEFAULT_CONFIG, DEFAULT_GRAPH_OPTS, DEFAULT_NORMALIZER, DEFAULT_PROVISIONAL_CONFIG, N_MELS,
+    PROVISIONAL_CONFIGS, SAMPLE_RATE, STREAM_CONFIGS, StatefulParakeetSession, get_stream_config,
 )
+from frost.view.structure import validate_structure  # noqa: E402
 
 
 def read_wav_16k(path: str | Path) -> np.ndarray:
@@ -139,7 +152,24 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", default=None, help="optional path to write summary JSON")
     ap.add_argument("--verbose", action="store_true", help="also print a line per chunk (even when it emits no token)")
     ap.add_argument("--verbose-build", action="store_true", help="print graph build progress")
+    ap.add_argument("--provisional", dest="provisional", action="store_true", default=False,
+                    help="enable the display-only provisional stream (dim tail; default off)")
+    ap.add_argument("--no-provisional", dest="provisional", action="store_false",
+                    help="disable the provisional stream (default)")
+    ap.add_argument("--provisional-config", default=DEFAULT_PROVISIONAL_CONFIG, choices=sorted(PROVISIONAL_CONFIGS),
+                    help="display-only provisional preset (M8 default/stable; U8 opt-in)")
+    ap.add_argument("--structure", "--markdown", dest="structure", action="store_true", default=False,
+                    help="derive the structural view (blocks/markdown) from committed tokens")
+    ap.add_argument("--export-format", default=None, choices=["txt", "md", "markdown", "srt", "vtt", "json", "all"],
+                    help="print or write an export of the final structural view (implies --structure)")
+    ap.add_argument("--export-out", default=None,
+                    help="optional output file for --export-format (or directory for 'all'); default prints to stdout")
+    ap.add_argument("--graph-opts", default=None,
+                    help="graph_opts for the encoder session (default: linpos_cache+dw_exact+nomask, or "
+                         "linpos_cache+dw_exact when --provisional is enabled because M8 needs attention masks)")
     args = ap.parse_args(argv)
+    if args.export_format is not None:
+        args.structure = True
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if hasattr(sys.stderr, "reconfigure"):
@@ -155,11 +185,21 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     audio_s = len(x) / float(SAMPLE_RATE)
 
+    if args.graph_opts is not None:
+        graph_opts = args.graph_opts
+    elif args.provisional:
+        graph_opts = "linpos_cache+dw_exact"   # mask-capable: M8 hides lookahead keys; U8 also works here
+    else:
+        graph_opts = DEFAULT_GRAPH_OPTS
+
     t_load = time.perf_counter()
     try:
         session = StatefulParakeetSession.from_pretrained(
             config=cfg, normalizer=args.norm, threads=args.threads, model_dir=args.model_dir,
-            cache_dir=args.cache_dir, verbose=args.verbose_build)
+            cache_dir=args.cache_dir, verbose=args.verbose_build, graph_opts=graph_opts,
+            provisional_enabled=bool(args.provisional),
+            provisional_config=(args.provisional_config if args.provisional else None),
+            structure_enabled=bool(args.structure))
     except Exception as e:  # noqa: BLE001
         print(f"error: failed to build/load stateful encoder: {e}", file=sys.stderr)
         return 3
@@ -171,14 +211,25 @@ def main(argv: list[str] | None = None) -> int:
     print(f"config={cfg.name} Q={cfg.core_q} A={cfg.lookahead} L={L_eff} W={W_eff} norm={args.norm} "
           f"mode={mode} audio={audio_s:.2f}s samples={len(x)} threads={args.threads} wav={Path(args.wav).name}",
           flush=True)
+    if args.provisional:
+        pcfg = session.provisional_config
+        pactive = "active" if session.provisional_active or session.normalizer.causal else "inactive (non-causal normalizer)"
+        print(f"provisional=on config={pcfg.name if pcfg is not None else '?'} Q={pcfg.core_q if pcfg else '?'} "
+              f"A={pcfg.lookahead if pcfg else '?'} hide_lookahead_keys="
+              f"{getattr(session._provisional_encoder, 'hide_lookahead_keys', '?')} ({pactive})", flush=True)
+    if args.structure:
+        print("structure=on (derived view over committed tokens; raw text/tokens unchanged)", flush=True)
 
     chunks: list = []
     tokens: list = []
+    prov_chunks: list = []
+    prov_tokens: list = []
     alert_shown = False
+    prov_alert_shown = False
     session.reset()
 
     def handle(res) -> None:
-        nonlocal alert_shown
+        nonlocal alert_shown, prov_alert_shown
         if res.collapse_alert is not None and not alert_shown:
             alert_shown = True
             a = res.collapse_alert
@@ -199,6 +250,27 @@ def main(argv: list[str] | None = None) -> int:
                       f"{ch.cache_len_after} T_total={ch.T_total} window_mel={ch.window_mel} raw_mel_max={rm} "
                       f"speech={ch.speech_active} enc={ch.enc_s * 1000:.0f}ms dec={ch.dec_s * 1000:.0f}ms "
                       f"tokens={len(ch.tokens)})", flush=True)
+        if res.provisional_chunks:
+            for ch in res.provisional_chunks:
+                prov_chunks.append(ch)
+                prov_tokens.extend(ch.tokens)
+                is_alert = (res.provisional_alert is not None
+                            and ch.chunk == int(res.provisional_alert.get("chunk", -1)))
+                status = " [PROVISIONAL ALERT: dim cleared]" if is_alert else ""
+                ptext = "".join(t.piece for t in ch.tokens).replace("\u2581", " ").strip()
+                print(f"[prov t={ch.audio_ready_s:7.2f}s] chunk={ch.chunk} frames=[{ch.emitted_before},{ch.emitted_after}) "
+                      f"n={len(ch.tokens)} enc={ch.enc_s * 1000:4.0f}ms dec={ch.dec_s * 1000:3.0f}ms "
+                      f"dim={ptext!r}{status}", flush=True)
+                if args.verbose:
+                    for ev in ch.tokens:
+                        print(f"[prov-tok t={ch.audio_ready_s:7.2f}s] {ev.piece!r}  frame={ev.frame} "
+                              f"lag={max(0.0, ev.lag_s):5.2f}s chunk={ch.chunk}", flush=True)
+        if res.provisional_alert is not None and not prov_alert_shown:
+            prov_alert_shown = True
+            a = res.provisional_alert
+            print(f"[prov-collapse] alert: chunk={a['chunk']} audio_end={a['audio_end_s']:.2f}s reason={a['reason']} "
+                  f"tokens_cumulative={a['tokens_cumulative']} speech_sec={a['speech_sec']:.2f} "
+                  f"-> provisional stream aborted for this utterance (committed unaffected)", flush=True)
 
     t_feed = time.perf_counter()
     if args.no_realtime:
@@ -280,6 +352,46 @@ def main(argv: list[str] | None = None) -> int:
              "raw_mel_max": (round(ch.raw_mel_max, 3) if ch.raw_mel_max is not None else None),
              "speech_active": bool(ch.speech_active), "joiner": ch.joiner} for ch in chunks],
     }
+    if args.provisional:
+        pstats = session.provisional_stats or {}
+        summary["provisional"] = {
+            "config": (session.provisional_config.name if session.provisional_config is not None else args.provisional_config),
+            "stats": pstats,
+            "stream_text": session.provisional_stream_text,
+            "raw": (session._provisional_tdt.raw if session._provisional_tdt is not None else ""),
+            "flagged": bool(session.provisional_collapse_flagged),
+            "alert": session.provisional_collapse_alert,
+            "aborted": bool(session.provisional_aborted),
+            "abort_reason": session.provisional_abort_reason,
+            "tokens": [
+                {"index": ev.index, "frame": ev.frame, "token": ev.token, "piece": ev.piece,
+                 "t_s": round(ev.t_s, 3), "lag_s": round(max(0.0, ev.lag_s), 3), "chunk": ev.chunk}
+                for ev in prov_tokens],
+            "chunks": [
+                {"chunk": ch.chunk, "frames": [ch.emitted_before, ch.emitted_after], "core": ch.core,
+                 "T_new": ch.T_new, "pos_core": ch.pos_core, "masked_frac": round(ch.masked_frac, 5),
+                 "audio_ready_s": round(ch.audio_ready_s, 3), "enc_ms": round(ch.enc_s * 1000.0, 1),
+                 "dec_ms": round(ch.dec_s * 1000.0, 1), "n_tokens": len(ch.tokens),
+                 "zero_token": len(ch.tokens) == 0, "tokens_cumulative": ch.tokens_cumulative,
+                 "raw_mel_max": (round(ch.raw_mel_max, 3) if ch.raw_mel_max is not None else None),
+                 "speech_active": bool(ch.speech_active), "joiner": ch.joiner} for ch in prov_chunks],
+        }
+    structure_info = None
+    if args.structure:
+        exports = session.structure_exports() or {"txt": "", "md": "", "srt": "", "vtt": "", "json": []}
+        blocks = session.structure_blocks
+        raw_text = session.raw.replace("\u2581", " ").strip()
+        structure_info = {
+            "blocks": blocks,
+            "markdown": session.structure_markdown,
+            "tail_raw": session.structure_tail_raw,
+            "version": session.structure_version,
+            "raw_word_count": len(raw_text.split()),
+            "validation": validate_structure(raw_text, blocks),
+            "exports": {k: exports[k] for k in ("txt", "md", "srt", "vtt")},
+        }
+        summary["structure"] = structure_info
+
     print("-" * 72)
     print(f"text: {text}")
     print(f"text_source={summary['text_source']} replaced_provisional={summary['replaced_provisional']} "
@@ -297,6 +409,50 @@ def main(argv: list[str] | None = None) -> int:
     print(f"chunk_ms[total] mean={tot_ms['mean']} p50={tot_ms['p50']} p95={tot_ms['p95']} max={tot_ms['max']}")
     print(f"token_lag_s     mean={lag_stats['mean']} p50={lag_stats['p50']} p95={lag_stats['p95']} "
           f"max={lag_stats['max']} (n={lag_stats['n']})")
+    if args.provisional:
+        pi = summary["provisional"]
+        ps = pi["stats"]
+        print(f"provisional config={pi['config']} feed_chunks={ps.get('feed_chunks', 0)} "
+              f"feed_tokens={ps.get('feed_tokens', 0)} flagged={pi['flagged']} aborted={pi['aborted']} "
+              f"enc_s={ps.get('enc_s', 0.0)} enc_rtf={ps.get('enc_rtf')} "
+              f"chunk_ms mean={ps.get('chunk_ms_mean')} p95={ps.get('chunk_ms_p95')}")
+        print(f"provisional_text: {pi['stream_text']}")
+        if pi["flagged"]:
+            print(f"provisional_alert: {pi['alert']}")
+    if args.structure and structure_info is not None:
+        print("-" * 72)
+        print("structured_markdown:")
+        print(structure_info["markdown"])
+        print("-" * 72)
+        print(f"structure_blocks={[(b['type'], len(b['items'])) for b in structure_info['blocks']]} "
+              f"tail_raw={structure_info['tail_raw']!r} version={structure_info['version']} "
+              f"validation_ok={structure_info['validation']['ok']} "
+              f"raw_words={structure_info['validation']['raw_word_count']} "
+              f"content_words={structure_info['validation']['view_content_word_count']} "
+              f"consumed_cues={structure_info['validation']['consumed_cue_word_count']}")
+        if args.export_format:
+            fmt = args.export_format
+            fmt_map = {"txt": "txt", "md": "md", "markdown": "md", "srt": "srt", "vtt": "vtt", "json": "json"}
+            fmts = ["txt", "md", "srt", "vtt", "json"] if fmt == "all" else [fmt_map[fmt]]
+            exports = session.structure_exports() or {}
+            for f in fmts:
+                if f == "json":
+                    body = json.dumps(structure_info["blocks"], indent=1, ensure_ascii=False)
+                else:
+                    body = exports.get(f, "")
+                if args.export_out:
+                    outp = Path(args.export_out)
+                    if len(fmts) == 1:
+                        outp.parent.mkdir(parents=True, exist_ok=True)
+                        out_file = outp
+                    else:
+                        outp.mkdir(parents=True, exist_ok=True)
+                        out_file = outp / f"transcript.{f}"
+                    out_file.write_text(body, encoding="utf-8")
+                    print(f"export[{f}]: {out_file}", flush=True)
+                else:
+                    print(f"----- export:{f} -----")
+                    print(body)
     if args.json:
         outp = Path(args.json)
         outp.parent.mkdir(parents=True, exist_ok=True)
