@@ -1,0 +1,3407 @@
+{
+ "generated": "2026-12-17 21:54:49",
+ "environment": {
+  "threads": 2,
+  "intra_op": 2,
+  "inter_op": 1,
+  "shared_encoder_sessions": 1,
+  "pacing": "realtime 100 ms audio ticks (1600 samples), committed stream called first, provisional second",
+  "data": "5 Libri (3 clean + 2 other, sv_lib.load_libri_raw(3,2)) + TV 43.37 s; total 75.81 s"
+ },
+ "configs": {
+  "baseline": {
+   "name": "U24",
+   "Q": 16,
+   "A": 24,
+   "L": 128,
+   "W": 128,
+   "hide": false
+  },
+  "prov_M8": {
+   "name": "M8",
+   "Q": 16,
+   "A": 8,
+   "L": 128,
+   "W": 128,
+   "hide": true
+  },
+  "prov_U8": {
+   "name": "U8",
+   "Q": 16,
+   "A": 8,
+   "L": 128,
+   "W": 128,
+   "hide": false
+  }
+ },
+ "main": {
+  "scenarios": {
+   "baseline": {
+    "table_row": {
+     "first_visual_text_s_mean": 3.367,
+     "first_visual_text_s_range": [
+      2.405,
+      3.6
+     ],
+     "first_prov_text_s_mean": null,
+     "first_committed_text_s_mean": 3.367,
+     "prov_visual_lag_wall_s": null,
+     "prov_lag_intrinsic_s": null,
+     "committed_lag_wall_s": {
+      "n": 514,
+      "mean": 2.719,
+      "p50": 2.77,
+      "p95": 3.517,
+      "max": 4.933,
+      "min": 0.485,
+      "sum": 1397.798
+     },
+     "committed_lag_intrinsic_s": {
+      "n": 514,
+      "mean": 2.283,
+      "p50": 2.406,
+      "p95": 3.126,
+      "max": 3.126,
+      "min": 0.026,
+      "sum": 1173.304
+     },
+     "provisional_wer_corpus": null,
+     "committed_wer_corpus": 0.0328,
+     "provisional_wer_by_set": {
+      "test-clean": null,
+      "test-other": null,
+      "tv": null
+     },
+     "committed_wer_by_set": {
+      "test-clean": 0.0196,
+      "test-other": 0.0339,
+      "tv": 0.0366
+     },
+     "enc_rtf_total_raw": 0.2353,
+     "enc_rtf_by_label": {
+      "committed": 0.2353
+     },
+     "worker_busy_rtf": 0.2637,
+     "committed_equals_baseline_all": null,
+     "frame_grid_match_all": null,
+     "reconciliation_counts": null,
+     "reconciliation_token_edits_at_commit": null,
+     "reconciliation_committed_tokens": null,
+     "visible_line_word_edits": null,
+     "visible_line_changed_commits": null,
+     "visible_line_commits_total": null,
+     "dim_lifespan_s": null
+    },
+    "timing": {
+     "committed": {
+      "raw_enc_rtf": 0.2353,
+      "raw_e2e_rtf": 0.2399,
+      "normal_est_enc_rtf": 0.2169,
+      "chunk_ms_raw": {
+       "n": 62,
+       "mean": 287.7,
+       "p50": 280.7,
+       "p95": 364.1,
+       "max": 1673.8
+      },
+      "chunk_ms_excl_gt600": {
+       "n": 61,
+       "mean": 265.0,
+       "p50": 280.4,
+       "p95": 342.3,
+       "max": 401.4
+      },
+      "spikes_ms": [
+       1673.8
+      ]
+     },
+     "combined_boundary_tick_ms": {
+      "n": 48,
+      "mean": 341.4,
+      "p50": 314.7,
+      "p95": 390.7,
+      "max": 1712.8,
+      "n_over_1280": 1,
+      "excl_over_1280": {
+       "n": 47,
+       "mean": 312.2,
+       "p50": 314.6,
+       "p95": 382.7,
+       "max": 427.7
+      }
+     },
+     "max_backlog_s": 1.713,
+     "worker_busy_rtf_raw": 0.2637,
+     "audio_s": 75.8
+    }
+   },
+   "dual_M8": {
+    "table_row": {
+     "first_visual_text_s_mean": 2.225,
+     "first_visual_text_s_range": [
+      2.16,
+      2.486
+     ],
+     "first_prov_text_s_mean": 2.173,
+     "first_committed_text_s_mean": 3.377,
+     "prov_visual_lag_wall_s": {
+      "n": 472,
+      "mean": 1.746,
+      "p50": 1.726,
+      "p95": 2.349,
+      "max": 2.507,
+      "min": 0.886,
+      "sum": 824.064
+     },
+     "prov_lag_intrinsic_s": {
+      "n": 472,
+      "mean": 1.198,
+      "p50": 1.206,
+      "p95": 1.766,
+      "max": 1.846,
+      "min": 0.646,
+      "sum": 565.632
+     },
+     "committed_lag_wall_s": {
+      "n": 514,
+      "mean": 2.678,
+      "p50": 2.759,
+      "p95": 3.444,
+      "max": 3.555,
+      "min": 0.52,
+      "sum": 1376.423
+     },
+     "committed_lag_intrinsic_s": {
+      "n": 514,
+      "mean": 2.283,
+      "p50": 2.406,
+      "p95": 3.126,
+      "max": 3.126,
+      "min": 0.026,
+      "sum": 1173.304
+     },
+     "provisional_wer_corpus": 0.1058,
+     "committed_wer_corpus": 0.0328,
+     "provisional_wer_by_set": {
+      "test-clean": 0.0196,
+      "test-other": 0.1864,
+      "tv": 0.1037
+     },
+     "committed_wer_by_set": {
+      "test-clean": 0.0196,
+      "test-other": 0.0339,
+      "tv": 0.0366
+     },
+     "enc_rtf_total_raw": 0.3483,
+     "enc_rtf_by_label": {
+      "committed": 0.2096,
+      "prov": 0.1387
+     },
+     "worker_busy_rtf": 0.3945,
+     "committed_equals_baseline_all": true,
+     "frame_grid_match_all": true,
+     "reconciliation_counts": {
+      "corrected": 36,
+      "comp_nonempty": 59,
+      "comp_nonempty_wrong": 36,
+      "any_mismatch": 44,
+      "not_ready": 6,
+      "comp_nonempty_missing": 7,
+      "clean_blank": 2,
+      "clean_confirmed": 16,
+      "comp_nonempty_confirmed": 16,
+      "missing": 1,
+      "extra_removed": 1
+     },
+     "reconciliation_token_edits_at_commit": 118,
+     "reconciliation_committed_tokens": 514,
+     "visible_line_word_edits": 81,
+     "visible_line_changed_commits": 43,
+     "visible_line_commits_total": 62,
+     "dim_lifespan_s": {
+      "n": 472,
+      "mean": 1.037,
+      "p50": 1.066,
+      "p95": 1.36,
+      "max": 1.418,
+      "min": 0.329,
+      "sum": 489.394
+     }
+    },
+    "timing": {
+     "committed": {
+      "raw_enc_rtf": 0.2096,
+      "raw_e2e_rtf": 0.2139,
+      "normal_est_enc_rtf": 0.2096,
+      "chunk_ms_raw": {
+       "n": 62,
+       "mean": 256.3,
+       "p50": 268.9,
+       "p95": 320.2,
+       "max": 338.8
+      },
+      "chunk_ms_excl_gt600": {
+       "n": 62,
+       "mean": 256.3,
+       "p50": 268.9,
+       "p95": 320.2,
+       "max": 338.8
+      },
+      "spikes_ms": []
+     },
+     "prov": {
+      "raw_enc_rtf": 0.1387,
+      "raw_e2e_rtf": 0.1429,
+      "normal_est_enc_rtf": 0.1387,
+      "chunk_ms_raw": {
+       "n": 54,
+       "mean": 194.7,
+       "p50": 195.6,
+       "p95": 224.3,
+       "max": 235.5
+      },
+      "chunk_ms_excl_gt600": {
+       "n": 54,
+       "mean": 194.7,
+       "p50": 195.6,
+       "p95": 224.3,
+       "max": 235.5
+      },
+      "spikes_ms": []
+     },
+     "combined_boundary_tick_ms": {
+      "n": 54,
+      "mean": 471.6,
+      "p50": 505.7,
+      "p95": 570.5,
+      "max": 604.1,
+      "n_over_1280": 0,
+      "excl_over_1280": {
+       "n": 54,
+       "mean": 471.6,
+       "p50": 505.7,
+       "p95": 570.5,
+       "max": 604.1
+      }
+     },
+     "max_backlog_s": 0.605,
+     "worker_busy_rtf_raw": 0.3945,
+     "audio_s": 75.8
+    }
+   },
+   "dual_U8": {
+    "table_row": {
+     "first_visual_text_s_mean": 2.174,
+     "first_visual_text_s_range": [
+      2.151,
+      2.194
+     ],
+     "first_prov_text_s_mean": 2.174,
+     "first_committed_text_s_mean": 3.388,
+     "prov_visual_lag_wall_s": {
+      "n": 473,
+      "mean": 1.816,
+      "p50": 1.749,
+      "p95": 2.479,
+      "max": 4.294,
+      "min": 0.871,
+      "sum": 859.021
+     },
+     "prov_lag_intrinsic_s": {
+      "n": 473,
+      "mean": 1.185,
+      "p50": 1.206,
+      "p95": 1.766,
+      "max": 1.846,
+      "min": 0.646,
+      "sum": 560.518
+     },
+     "committed_lag_wall_s": {
+      "n": 514,
+      "mean": 2.744,
+      "p50": 2.79,
+      "p95": 3.536,
+      "max": 4.625,
+      "min": 0.541,
+      "sum": 1410.551
+     },
+     "committed_lag_intrinsic_s": {
+      "n": 514,
+      "mean": 2.283,
+      "p50": 2.406,
+      "p95": 3.126,
+      "max": 3.126,
+      "min": 0.026,
+      "sum": 1173.304
+     },
+     "provisional_wer_corpus": 0.0365,
+     "committed_wer_corpus": 0.0328,
+     "provisional_wer_by_set": {
+      "test-clean": 0.0196,
+      "test-other": 0.0339,
+      "tv": 0.0427
+     },
+     "committed_wer_by_set": {
+      "test-clean": 0.0196,
+      "test-other": 0.0339,
+      "tv": 0.0366
+     },
+     "enc_rtf_total_raw": 0.3841,
+     "enc_rtf_by_label": {
+      "committed": 0.2316,
+      "prov": 0.1525
+     },
+     "worker_busy_rtf": 0.4286,
+     "committed_equals_baseline_all": true,
+     "frame_grid_match_all": true,
+     "reconciliation_counts": {
+      "corrected": 45,
+      "comp_nonempty": 59,
+      "comp_nonempty_wrong": 45,
+      "any_mismatch": 52,
+      "not_ready": 6,
+      "comp_nonempty_missing": 6,
+      "clean_blank": 2,
+      "clean_confirmed": 8,
+      "comp_nonempty_confirmed": 8,
+      "extra_removed": 1
+     },
+     "reconciliation_token_edits_at_commit": 113,
+     "reconciliation_committed_tokens": 514,
+     "visible_line_word_edits": 83,
+     "visible_line_changed_commits": 48,
+     "visible_line_commits_total": 62,
+     "dim_lifespan_s": {
+      "n": 473,
+      "mean": 1.005,
+      "p50": 1.054,
+      "p95": 1.406,
+      "max": 2.156,
+      "min": 0.274,
+      "sum": 475.156
+     }
+    },
+    "timing": {
+     "committed": {
+      "raw_enc_rtf": 0.2316,
+      "raw_e2e_rtf": 0.2371,
+      "normal_est_enc_rtf": 0.2182,
+      "chunk_ms_raw": {
+       "n": 62,
+       "mean": 283.2,
+       "p50": 288.6,
+       "p95": 344.8,
+       "max": 1303.2
+      },
+      "chunk_ms_excl_gt600": {
+       "n": 61,
+       "mean": 266.5,
+       "p50": 285.4,
+       "p95": 334.7,
+       "max": 374.8
+      },
+      "spikes_ms": [
+       1303.2
+      ]
+     },
+     "prov": {
+      "raw_enc_rtf": 0.1525,
+      "raw_e2e_rtf": 0.1572,
+      "normal_est_enc_rtf": 0.1426,
+      "chunk_ms_raw": {
+       "n": 54,
+       "mean": 214.1,
+       "p50": 200.8,
+       "p95": 251.3,
+       "max": 954.2
+      },
+      "chunk_ms_excl_gt600": {
+       "n": 53,
+       "mean": 200.1,
+       "p50": 199.7,
+       "p95": 235.3,
+       "max": 333.7
+      },
+      "spikes_ms": [
+       954.2
+      ]
+     },
+     "combined_boundary_tick_ms": {
+      "n": 54,
+      "mean": 521.1,
+      "p50": 524.7,
+      "p95": 605.6,
+      "max": 2353.1,
+      "n_over_1280": 1,
+      "excl_over_1280": {
+       "n": 53,
+       "mean": 486.5,
+       "p50": 520.9,
+       "p95": 596.2,
+       "max": 660.4
+      }
+     },
+     "max_backlog_s": 2.354,
+     "worker_busy_rtf_raw": 0.4286,
+     "audio_s": 75.8
+    }
+   }
+  },
+  "per_utt": {
+   "baseline": {
+    "test-clean:0": {
+     "ref": "CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS",
+     "audio_s": 3.505,
+     "first_committed_text_s": 3.60002,
+     "first_prov_text_s": null,
+     "first_visual_text_s": 3.60002,
+     "committed_lag_wall_s": {
+      "n": 19,
+      "mean": 1.941,
+      "p50": 2.149,
+      "p95": 2.984,
+      "max": 3.2,
+      "min": 0.629,
+      "sum": 36.888
+     },
+     "prov_lag_wall_s": null,
+     "committed_wer": 0.125,
+     "committed_cer": 0.0217,
+     "provisional_wer_full": null,
+     "provisional_cer_full": null,
+     "committed_text": "Concorde returned to its place amidst the tents.",
+     "provisional_text_full": null,
+     "reconciliation": null,
+     "timing": {
+      "audio_s": 3.505,
+      "wall_end_s": 3.91025,
+      "max_backlog_s": 0.30008,
+      "total_live_enc_s": 0.5579,
+      "total_live_dec_s": 0.0153,
+      "total_enc_rtf": 0.1592,
+      "total_e2e_rtf": 0.1635,
+      "worker_busy_ms": 648.89,
+      "worker_busy_rtf": 0.1851,
+      "combined_tick_feed_ms": {
+       "n": 1,
+       "mean": 299.7,
+       "p50": 299.7,
+       "p95": 299.7,
+       "max": 299.7,
+       "min": 299.7,
+       "sum": 299.7
+      },
+      "combined_tick_chunk_enc_ms": {
+       "n": 1,
+       "mean": 264.35,
+       "p50": 264.35,
+       "p95": 264.35,
+       "max": 264.35,
+       "min": 264.35,
+       "sum": 264.35
+      },
+      "combined_tick_chunk_proc_ms": {
+       "n": 1,
+       "mean": 271.7,
+       "p50": 271.7,
+       "p95": 271.7,
+       "max": 271.7,
+       "min": 271.7,
+       "sum": 271.7
+      },
+      "combined_tick_feed_ms_excl_gt1280": {
+       "n": 1,
+       "mean": 299.7,
+       "p50": 299.7,
+       "p95": 299.7,
+       "max": 299.7,
+       "min": 299.7,
+       "sum": 299.7
+      },
+      "ticks_with_chunks": 1,
+      "ticks_over_1280ms": 0,
+      "overflow_ticks": []
+     }
+    },
+    "test-clean:873": {
+     "ref": "AMBROSE MET ME AT THE BOTTOM OF THE STAIRS AND SHOWED ME THE WAY TO THE SUPPER ROOM",
+     "audio_s": 3.91,
+     "first_committed_text_s": 3.56786,
+     "first_prov_text_s": null,
+     "first_visual_text_s": 3.56786,
+     "committed_lag_wall_s": {
+      "n": 31,
+      "mean": 2.252,
+      "p50": 2.448,
+      "p95": 3.128,
+      "max": 3.168,
+      "min": 0.768,
+      "sum": 69.812
+     },
+     "prov_lag_wall_s": null,
+     "committed_wer": 0.0,
+     "committed_cer": 0.0,
+     "provisional_wer_full": null,
+     "provisional_cer_full": null,
+     "committed_text": "Ambrose met me at the bottom of the stairs and showed me the way to the supper room.",
+     "provisional_text_full": null,
+     "reconciliation": null,
+     "timing": {
+      "audio_s": 3.91,
+      "wall_end_s": 4.52839,
+      "max_backlog_s": 0.26791,
+      "total_live_enc_s": 0.7479,
+      "total_live_dec_s": 0.0145,
+      "total_enc_rtf": 0.1913,
+      "total_e2e_rtf": 0.195,
+      "worker_busy_ms": 845.36,
+      "worker_busy_rtf": 0.2162,
+      "combined_tick_feed_ms": {
+       "n": 1,
+       "mean": 267.27,
+       "p50": 267.27,
+       "p95": 267.27,
+       "max": 267.27,
+       "min": 267.27,
+       "sum": 267.27
+      },
+      "combined_tick_chunk_enc_ms": {
+       "n": 1,
+       "mean": 260.6,
+       "p50": 260.6,
+       "p95": 260.6,
+       "max": 260.6,
+       "min": 260.6,
+       "sum": 260.6
+      },
+      "combined_tick_chunk_proc_ms": {
+       "n": 1,
+       "mean": 264.42,
+       "p50": 264.42,
+       "p95": 264.42,
+       "max": 264.42,
+       "min": 264.42,
+       "sum": 264.42
+      },
+      "combined_tick_feed_ms_excl_gt1280": {
+       "n": 1,
+       "mean": 267.27,
+       "p50": 267.27,
+       "p95": 267.27,
+       "max": 267.27,
+       "min": 267.27,
+       "sum": 267.27
+      },
+      "ticks_with_chunks": 1,
+      "ticks_over_1280ms": 0,
+      "overflow_ticks": []
+     }
+    },
+    "test-clean:1746": {
+     "ref": "IF EVER HE WAS IMPELLED TO CAST SIN FROM HIM AND TO REPENT THE IMPULSE THAT MOVED HIM WAS THE WISH TO BE HER KNIGHT",
+     "audio_s": 7.915,
+     "first_committed_text_s": 3.52557,
+     "first_prov_text_s": null,
+     "first_visual_text_s": 3.52557,
+     "committed_lag_wall_s": {
+      "n": 39,
+      "mean": 2.548,
+      "p50": 2.605,
+      "p95": 3.405,
+      "max": 3.485,
+      "min": 0.903,
+      "sum": 99.385
+     },
+     "prov_lag_wall_s": null,
+     "committed_wer": 0.0,
+     "committed_cer": 0.0,
+     "provisional_wer_full": null,
+     "provisional_cer_full": null,
+     "committed_text": "If ever he was impelled to cast sin from him and to repent, the impulse that moved him was the wish to be her knight.",
+     "provisional_text_full": null,
+     "reconciliation": null,
+     "timing": {
+      "audio_s": 7.915,
+      "wall_end_s": 8.5034,
+      "max_backlog_s": 0.33857,
+      "total_live_enc_s": 1.5891,
+      "total_live_dec_s": 0.0346,
+      "total_enc_rtf": 0.2008,
+      "total_e2e_rtf": 0.2051,
+      "worker_busy_ms": 1765.75,
+      "worker_busy_rtf": 0.2231,
+      "combined_tick_feed_ms": {
+       "n": 4,
+       "mean": 292.41,
+       "p50": 303.35,
+       "p95": 333.14,
+       "max": 338.05,
+       "min": 224.88,
+       "sum": 1169.62
+      },
+      "combined_tick_chunk_enc_ms": {
+       "n": 4,
+       "mean": 279.03,
+       "p50": 290.79,
+       "p95": 312.14,
+       "max": 315.75,
+       "min": 218.78,
+       "sum": 1116.12
+      },
+      "combined_tick_chunk_proc_ms": {
+       "n": 4,
+       "mean": 285.56,
+       "p50": 294.79,
+       "p95": 325.52,
+       "max": 330.78,
+       "min": 221.9,
+       "sum": 1142.25
+      },
+      "combined_tick_feed_ms_excl_gt1280": {
+       "n": 4,
+       "mean": 292.41,
+       "p50": 303.35,
+       "p95": 333.14,
+       "max": 338.05,
+       "min": 224.88,
+       "sum": 1169.62
+      },
+      "ticks_with_chunks": 4,
+      "ticks_over_1280ms": 0,
+      "overflow_ticks": []
+     }
+    },
+    "test-other:0": {
+     "ref": "I AM FROM THE CUTTER LYING OFF THE COAST",
+     "audio_s": 2.095,
+     "first_committed_text_s": 2.40458,
+     "first_prov_text_s": null,
+     "first_visual_text_s": 2.40458,
+     "committed_lag_wall_s": {
+      "n": 14,
+      "mean": 1.216,
+      "p50": 1.165,
+      "p95": 1.929,
+      "max": 2.085,
+      "min": 0.485,
+      "sum": 17.024
+     },
+     "prov_lag_wall_s": null,
+     "committed_wer": 0.2222,
+     "committed_cer": 0.1,
+     "provisional_wer_full": null,
+     "provisional_cer_full": null,
+     "committed_text": "or from the cutter lying off the coast.",
+     "provisional_text_full": null,
+     "reconciliation": null,
+     "timing": {
+      "audio_s": 2.095,
+      "wall_end_s": 2.40468,
+      "max_backlog_s": 0.0034,
+      "total_live_enc_s": 0.2871,
+      "total_live_dec_s": 0.0115,
+      "total_enc_rtf": 0.137,
+      "total_e2e_rtf": 0.1425,
+      "worker_busy_ms": 331.29,
+      "worker_busy_rtf": 0.1581,
+      "combined_tick_feed_ms": {
+       "n": 0
+      },
+      "combined_tick_chunk_enc_ms": {
+       "n": 0
+      },
+      "combined_tick_chunk_proc_ms": {
+       "n": 0
+      },
+      "combined_tick_feed_ms_excl_gt1280": {
+       "n": 0
+      },
+      "ticks_with_chunks": 0,
+      "ticks_over_1280ms": 0,
+      "overflow_ticks": []
+     }
+    },
+    "test-other:1469": {
+     "ref": "THE PACIFIC CRAYFISH HOWEVER SERVES EVERY PURPOSE AND WHILE MANY CONTEND THAT ITS MEAT IS NOT SO DELICATE IN FLAVOR AS THAT OF ITS EASTERN COUSIN THE CALIFORNIAN WILL AS STRENUOUSLY INSIST THAT IT IS BETTER BUT OF COURSE SOMETHING MUST ALWAYS BE ALLOWED FOR THE PATRIOTISM OF THE CALIFORNIAN",
+     "audio_s": 15.005,
+     "first_committed_text_s": 3.55,
+     "first_prov_text_s": null,
+     "first_visual_text_s": 3.55,
+     "committed_lag_wall_s": {
+      "n": 101,
+      "mean": 2.68,
+      "p50": 2.719,
+      "p95": 3.439,
+      "max": 3.541,
+      "min": 0.822,
+      "sum": 270.707
+     },
+     "prov_lag_wall_s": null,
+     "committed_wer": 0.0,
+     "committed_cer": 0.0,
+     "provisional_wer_full": null,
+     "provisional_cer_full": null,
+     "committed_text": "The Pacific crayfish, however, serves every purpose, and while many contend that its meat is not so delicate in flavor as that of its eastern cousin, the Californian will as strenuously insist that it is better, but of course something must always be allowed for the patriotism of the Californian.",
+     "provisional_text_full": null,
+     "reconciliation": null,
+     "timing": {
+      "audio_s": 15.005,
+      "wall_end_s": 15.5427,
+      "max_backlog_s": 0.3587,
+      "total_live_enc_s": 3.2022,
+      "total_live_dec_s": 0.0601,
+      "total_enc_rtf": 0.2134,
+      "total_e2e_rtf": 0.2174,
+      "worker_busy_ms": 3563.2,
+      "worker_busy_rtf": 0.2375,
+      "combined_tick_feed_ms": {
+       "n": 10,
+       "mean": 297.64,
+       "p50": 299.51,
+       "p95": 350.18,
+       "max": 358.0,
+       "min": 249.22,
+       "sum": 2976.36
+      },
+      "combined_tick_chunk_enc_ms": {
+       "n": 10,
+       "mean": 283.2,
+       "p50": 281.08,
+       "p95": 333.38,
+       "max": 342.33,
+       "min": 237.47,
+       "sum": 2831.97
+      },
+      "combined_tick_chunk_proc_ms": {
+       "n": 10,
+       "mean": 288.5,
+       "p50": 288.27,
+       "p95": 336.69,
+       "max": 345.33,
+       "min": 243.47,
+       "sum": 2884.98
+      },
+      "combined_tick_feed_ms_excl_gt1280": {
+       "n": 10,
+       "mean": 297.64,
+       "p50": 299.51,
+       "p95": 350.18,
+       "max": 358.0,
+       "min": 249.22,
+       "sum": 2976.36
+      },
+      "ticks_with_chunks": 10,
+      "ticks_over_1280ms": 0,
+      "overflow_ticks": []
+     }
+    },
+    "tv:0": {
+     "ref": "This one brand is finally fixing the biggest TV problem we all face. The lag. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast Media Tech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast, clicks register to the moment you press the buttons. So if you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that.",
+     "audio_s": 43.37488,
+     "first_committed_text_s": 3.55688,
+     "first_prov_text_s": null,
+     "first_visual_text_s": 3.55688,
+     "committed_lag_wall_s": {
+      "n": 310,
+      "mean": 2.916,
+      "p50": 2.925,
+      "p95": 3.763,
+      "max": 4.933,
+      "min": 0.488,
+      "sum": 903.983
+     },
+     "prov_lag_wall_s": null,
+     "committed_wer": 0.0366,
+     "committed_cer": 0.0188,
+     "provisional_wer_full": null,
+     "provisional_cer_full": null,
+     "committed_text": "This one brand is finally fixing the biggest TV problem we all face. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast. Clicks register the moment you press the buttons. If you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that.",
+     "provisional_text_full": null,
+     "reconciliation": null,
+     "timing": {
+      "audio_s": 43.37488,
+      "wall_end_s": 43.84871,
+      "max_backlog_s": 1.71327,
+      "total_live_enc_s": 11.4519,
+      "total_live_dec_s": 0.215,
+      "total_enc_rtf": 0.264,
+      "total_e2e_rtf": 0.269,
+      "worker_busy_ms": 12838.42,
+      "worker_busy_rtf": 0.296,
+      "combined_tick_feed_ms": {
+       "n": 32,
+       "mean": 364.78,
+       "p50": 319.68,
+       "p95": 408.51,
+       "max": 1712.79,
+       "min": 250.54,
+       "sum": 11672.91
+      },
+      "combined_tick_chunk_enc_ms": {
+       "n": 32,
+       "mean": 345.38,
+       "p50": 304.87,
+       "p95": 383.0,
+       "max": 1673.83,
+       "min": 242.04,
+       "sum": 11052.2
+      },
+      "combined_tick_chunk_proc_ms": {
+       "n": 32,
+       "mean": 351.8,
+       "p50": 308.44,
+       "p95": 390.93,
+       "max": 1693.26,
+       "min": 244.06,
+       "sum": 11257.56
+      },
+      "combined_tick_feed_ms_excl_gt1280": {
+       "n": 31,
+       "mean": 321.29,
+       "p50": 317.51,
+       "p95": 389.86,
+       "max": 427.72,
+       "min": 250.54,
+       "sum": 9960.12
+      },
+      "ticks_with_chunks": 32,
+      "ticks_over_1280ms": 1,
+      "overflow_ticks": [
+       {
+        "tick": 160,
+        "target_s": 16.1,
+        "feed_ms": 1712.79,
+        "chunk_enc_ms": 1673.83,
+        "chunk_proc_ms": 1693.26,
+        "backlog_s": 1.71327,
+        "streams": {
+         "committed": {
+          "feed_ms": 1712.791,
+          "n_chunks": 1,
+          "chunk_ids": [
+           10
+          ],
+          "wall_after_s": 17.81321
+         }
+        }
+       }
+      ]
+     }
+    }
+   },
+   "dual_M8": {
+    "test-clean:0": {
+     "ref": "CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS",
+     "audio_s": 3.505,
+     "first_committed_text_s": 3.53847,
+     "first_prov_text_s": 2.16642,
+     "first_visual_text_s": 2.16642,
+     "committed_lag_wall_s": {
+      "n": 19,
+      "mean": 2.041,
+      "p50": 2.307,
+      "p95": 2.922,
+      "max": 3.138,
+      "min": 0.787,
+      "sum": 38.785
+     },
+     "prov_lag_wall_s": {
+      "n": 13,
+      "mean": 1.576,
+      "p50": 1.418,
+      "p95": 2.202,
+      "max": 2.298,
+      "min": 0.886,
+      "sum": 20.493
+     },
+     "committed_wer": 0.125,
+     "committed_cer": 0.0217,
+     "provisional_wer_full": 0.125,
+     "provisional_cer_full": 0.0652,
+     "committed_text": "Concorde returned to its place amidst the tents.",
+     "provisional_text_full": "Record returned to its place amidst the tents.",
+     "reconciliation": {
+      "counts": {
+       "corrected": 2,
+       "comp_nonempty": 3,
+       "comp_nonempty_wrong": 2,
+       "any_mismatch": 3,
+       "not_ready": 1,
+       "comp_nonempty_missing": 1
+      },
+      "commits_total": 3,
+      "committed_chunks_total": 3,
+      "committed_after_end": 44,
+      "final_expected_frames": 44,
+      "dim_tokens_cleared_at_final": 0,
+      "dim_frames_cleared_at_final": null,
+      "prov_tokens_displayed_feed": 13,
+      "prov_tokens_replaced_at_commits": 13,
+      "prov_tokens_ignored_stale": 0,
+      "token_edits_at_commit": 9,
+      "committed_streaming_tokens": 19,
+      "edit_rate_per_committed_token": 0.4737,
+      "dim_lifespan_s": {
+       "n": 13,
+       "mean": 0.73,
+       "p50": 0.329,
+       "p95": 1.372,
+       "max": 1.372,
+       "min": 0.329,
+       "sum": 9.492
+      },
+      "invariant_violations": 0,
+      "visible_line_word_edits": 7,
+      "visible_line_changed_commits": 3,
+      "visible_line_unchanged_commits": 0,
+      "visible_line_word_edits_max": 3,
+      "visible_line_word_edits_by_commit": [
+       2,
+       2,
+       3
+      ]
+     },
+     "timing": {
+      "audio_s": 3.505,
+      "wall_end_s": 4.18871,
+      "max_backlog_s": 0.43768,
+      "total_live_enc_s": 0.8919,
+      "total_live_dec_s": 0.0216,
+      "total_enc_rtf": 0.2545,
+      "total_e2e_rtf": 0.2606,
+      "worker_busy_ms": 999.89,
+      "worker_busy_rtf": 0.2853,
+      "combined_tick_feed_ms": {
+       "n": 2,
+       "mean": 301.56,
+       "p50": 301.56,
+       "p95": 423.71,
+       "max": 437.28,
+       "min": 165.85,
+       "sum": 603.13
+      },
+      "combined_tick_chunk_enc_ms": {
+       "n": 2,
+       "mean": 289.5,
+       "p50": 289.5,
+       "p95": 407.44,
+       "max": 420.55,
+       "min": 158.45,
+       "sum": 578.99
+      },
+      "combined_tick_chunk_proc_ms": {
+       "n": 2,
+       "mean": 295.66,
+       "p50": 295.66,
+       "p95": 416.13,
+       "max": 429.52,
+       "min": 161.8,
+       "sum": 591.32
+      },
+      "combined_tick_feed_ms_excl_gt1280": {
+       "n": 2,
+       "mean": 301.56,
+       "p50": 301.56,
+       "p95": 423.71,
+       "max": 437.28,
+       "min": 165.85,
+       "sum": 603.13
+      },
+      "ticks_with_chunks": 2,
+      "ticks_over_1280ms": 0,
+      "overflow_ticks": []
+     }
+    },
+    "test-clean:873": {
+     "ref": "AMBROSE MET ME AT THE BOTTOM OF THE STAIRS AND SHOWED ME THE WAY TO THE SUPPER ROOM",
+     "audio_s": 3.91,
+     "first_committed_text_s": 3.52742,
+     "first_prov_text_s": 2.17133,
+     "first_visual_text_s": 2.17133,
+     "committed_lag_wall_s": {
+      "n": 31,
+      "mean": 2.209,
+      "p50": 2.404,
+      "p95": 3.084,
+      "max": 3.127,
+      "min": 0.724,
+      "sum": 68.467
+     },
+     "prov_lag_wall_s": {
+      "n": 22,
+      "mean": 1.589,
+      "p50": 1.58,
+      "p95": 2.188,
+      "max": 2.268,
+      "min": 0.891,
+      "sum": 34.961
+     },
+     "committed_wer": 0.0,
+     "committed_cer": 0.0,
+     "provisional_wer_full": 0.0,
+     "provisional_cer_full": 0.0,
+     "committed_text": "Ambrose met me at the bottom of the stairs and showed me the way to the supper room.",
+     "provisional_text_full": "Ambrose met me at the bottom of the stairs and showed me the way to the supper room.",
+     "reconciliation": {
+      "counts": {
+       "corrected": 2,
+       "comp_nonempty": 3,
+       "comp_nonempty_wrong": 2,
+       "any_mismatch": 3,
+       "not_ready": 1,
+       "comp_nonempty_missing": 1,
+       "clean_blank": 1
+      },
+      "commits_total": 4,
+      "committed_chunks_total": 4,
+      "committed_after_end": 49,
+      "final_expected_frames": 49,
+      "dim_tokens_cleared_at_final": 0,
+      "dim_frames_cleared_at_final": null,
+      "prov_tokens_displayed_feed": 22,
+      "prov_tokens_replaced_at_commits": 22,
+      "prov_tokens_ignored_stale": 0,
+      "token_edits_at_commit": 11,
+      "committed_streaming_tokens": 31,
+      "edit_rate_per_committed_token": 0.3548,
+      "dim_lifespan_s": {
+       "n": 22,
+       "mean": 0.987,
+       "p50": 0.776,
+       "p95": 1.356,
+       "max": 1.356,
+       "min": 0.776,
+       "sum": 21.714
+      },
+      "invariant_violations": 0,
+      "visible_line_word_edits": 8,
+      "visible_line_changed_commits": 3,
+      "visible_line_unchanged_commits": 1,
+      "visible_line_word_edits_max": 6,
+      "visible_line_word_edits_by_commit": [
+       1,
+       1,
+       6,
+       0
+      ]
+     },
+     "timing": {
+      "audio_s": 3.91,
+      "wall_end_s": 4.72168,
+      "max_backlog_s": 0.40795,
+      "total_live_enc_s": 1.0013,
+      "total_live_dec_s": 0.0377,
+      "total_enc_rtf": 0.2561,
+      "total_e2e_rtf": 0.2657,
+      "worker_busy_ms": 1146.91,
+      "worker_busy_rtf": 0.2933,
+      "combined_tick_feed_ms": {
+       "n": 2,
+       "mean": 289.01,
+       "p50": 289.01,
+       "p95": 395.44,
+       "max": 407.27,
+       "min": 170.76,
+       "sum": 578.03
+      },
+      "combined_tick_chunk_enc_ms": {
+       "n": 2,
+       "mean": 272.35,
+       "p50": 272.35,
+       "p95": 376.39,
+       "max": 387.95,
+       "min": 156.76,
+       "sum": 544.71
+      },
+      "combined_tick_chunk_proc_ms": {
+       "n": 2,
+       "mean": 283.27,
+       "p50": 283.27,
+       "p95": 388.87,
+       "max": 400.6,
+       "min": 165.94,
+       "sum": 566.54
+      },
+      "combined_tick_feed_ms_excl_gt1280": {
+       "n": 2,
+       "mean": 289.01,
+       "p50": 289.01,
+       "p95": 395.44,
+       "max": 407.27,
+       "min": 170.76,
+       "sum": 578.03
+      },
+      "ticks_with_chunks": 2,
+      "ticks_over_1280ms": 0,
+      "overflow_ticks": []
+     }
+    },
+    "test-clean:1746": {
+     "ref": "IF EVER HE WAS IMPELLED TO CAST SIN FROM HIM AND TO REPENT THE IMPULSE THAT MOVED HIM WAS THE WISH TO BE HER KNIGHT",
+     "audio_s": 7.915,
+     "first_committed_text_s": 3.57755,
+     "first_prov_text_s": 2.15963,
+     "first_visual_text_s": 2.15963,
+     "committed_lag_wall_s": {
+      "n": 39,
+      "mean": 2.541,
+      "p50": 2.613,
+      "p95": 3.339,
+      "max": 3.443,
+      "min": 0.95,
+      "sum": 99.117
+     },
+     "prov_lag_wall_s": {
+      "n": 33,
+      "mean": 1.65,
+      "p50": 1.627,
+      "p95": 2.281,
+      "max": 2.345,
+      "min": 0.96,
+      "sum": 54.456
+     },
+     "committed_wer": 0.0,
+     "committed_cer": 0.0,
+     "provisional_wer_full": 0.0,
+     "provisional_cer_full": 0.0,
+     "committed_text": "If ever he was impelled to cast sin from him and to repent, the impulse that moved him was the wish to be her knight.",
+     "provisional_text_full": "If ever he was impelled to cast sin from him and to repent, the impulse that moved him was the wish to be her knight.",
+     "reconciliation": {
+      "counts": {
+       "clean_confirmed": 2,
+       "comp_nonempty": 6,
+       "comp_nonempty_confirmed": 2,
+       "corrected": 3,
+       "comp_nonempty_wrong": 3,
+       "any_mismatch": 4,
+       "not_ready": 1,
+       "comp_nonempty_missing": 1,
+       "clean_blank": 1
+      },
+      "commits_total": 7,
+      "committed_chunks_total": 7,
+      "committed_after_end": 99,
+      "final_expected_frames": 99,
+      "dim_tokens_cleared_at_final": 0,
+      "dim_frames_cleared_at_final": null,
+      "prov_tokens_displayed_feed": 33,
+      "prov_tokens_replaced_at_commits": 33,
+      "prov_tokens_ignored_stale": 0,
+      "token_edits_at_commit": 10,
+      "committed_streaming_tokens": 39,
+      "edit_rate_per_committed_token": 0.2564,
+      "dim_lifespan_s": {
+       "n": 33,
+       "mean": 1.094,
+       "p50": 0.998,
+       "p95": 1.418,
+       "max": 1.418,
+       "min": 0.988,
+       "sum": 36.098
+      },
+      "invariant_violations": 0,
+      "visible_line_word_edits": 8,
+      "visible_line_changed_commits": 4,
+      "visible_line_unchanged_commits": 3,
+      "visible_line_word_edits_max": 5,
+      "visible_line_word_edits_by_commit": [
+       0,
+       1,
+       1,
+       0,
+       1,
+       5,
+       0
+      ]
+     },
+     "timing": {
+      "audio_s": 7.915,
+      "wall_end_s": 8.88191,
+      "max_backlog_s": 0.48733,
+      "total_live_enc_s": 2.4168,
+      "total_live_dec_s": 0.0551,
+      "total_enc_rtf": 0.3053,
+      "total_e2e_rtf": 0.3123,
+      "worker_busy_ms": 2687.57,
+      "worker_busy_rtf": 0.3396,
+      "combined_tick_feed_ms": {
+       "n": 5,
+       "mean": 399.0,
+       "p50": 451.83,
+       "p95": 486.39,
+       "max": 486.91,
+       "min": 159.23,
+       "sum": 1994.97
+      },
+      "combined_tick_chunk_enc_ms": {
+       "n": 5,
+       "mean": 379.63,
+       "p50": 425.77,
+       "p95": 468.55,
+       "max": 472.63,
+       "min": 151.49,
+       "sum": 1898.16
+      },
+      "combined_tick_chunk_proc_ms": {
+       "n": 5,
+       "mean": 388.46,
+       "p50": 432.98,
+       "p95": 477.89,
+       "max": 479.66,
+       "min": 155.9,
+       "sum": 1942.32
+      },
+      "combined_tick_feed_ms_excl_gt1280": {
+       "n": 5,
+       "mean": 399.0,
+       "p50": 451.83,
+       "p95": 486.39,
+       "max": 486.91,
+       "min": 159.23,
+       "sum": 1994.97
+      },
+      "ticks_with_chunks": 5,
+      "ticks_over_1280ms": 0,
+      "overflow_ticks": []
+     }
+    },
+    "test-other:0": {
+     "ref": "I AM FROM THE CUTTER LYING OFF THE COAST",
+     "audio_s": 2.095,
+     "first_committed_text_s": 2.48639,
+     "first_prov_text_s": null,
+     "first_visual_text_s": 2.48639,
+     "committed_lag_wall_s": {
+      "n": 14,
+      "mean": 1.298,
+      "p50": 1.246,
+      "p95": 2.01,
+      "max": 2.166,
+      "min": 0.566,
+      "sum": 18.169
+     },
+     "prov_lag_wall_s": {
+      "n": 0
+     },
+     "committed_wer": 0.2222,
+     "committed_cer": 0.1,
+     "provisional_wer_full": 1.0,
+     "provisional_cer_full": 1.0,
+     "committed_text": "or from the cutter lying off the coast.",
+     "provisional_text_full": "",
+     "reconciliation": {
+      "counts": {
+       "missing": 1,
+       "comp_nonempty": 2,
+       "comp_nonempty_missing": 2,
+       "any_mismatch": 2,
+       "not_ready": 1
+      },
+      "commits_total": 2,
+      "committed_chunks_total": 2,
+      "committed_after_end": 27,
+      "final_expected_frames": 27,
+      "dim_tokens_cleared_at_final": 0,
+      "dim_frames_cleared_at_final": null,
+      "prov_tokens_displayed_feed": 0,
+      "prov_tokens_replaced_at_commits": 0,
+      "prov_tokens_ignored_stale": 0,
+      "token_edits_at_commit": 14,
+      "committed_streaming_tokens": 14,
+      "edit_rate_per_committed_token": 1.0,
+      "dim_lifespan_s": {
+       "n": 0
+      },
+      "invariant_violations": 0,
+      "visible_line_word_edits": 9,
+      "visible_line_changed_commits": 2,
+      "visible_line_unchanged_commits": 0,
+      "visible_line_word_edits_max": 5,
+      "visible_line_word_edits_by_commit": [
+       5,
+       4
+      ]
+     },
+     "timing": {
+      "audio_s": 2.095,
+      "wall_end_s": 2.58712,
+      "max_backlog_s": 0.20413,
+      "total_live_enc_s": 0.4718,
+      "total_live_dec_s": 0.0086,
+      "total_enc_rtf": 0.2252,
+      "total_e2e_rtf": 0.2293,
+      "worker_busy_ms": 517.05,
+      "worker_busy_rtf": 0.2468,
+      "combined_tick_feed_ms": {
+       "n": 1,
+       "mean": 203.29,
+       "p50": 203.29,
+       "p95": 203.29,
+       "max": 203.29,
+       "min": 203.29,
+       "sum": 203.29
+      },
+      "combined_tick_chunk_enc_ms": {
+       "n": 1,
+       "mean": 199.95,
+       "p50": 199.95,
+       "p95": 199.95,
+       "max": 199.95,
+       "min": 199.95,
+       "sum": 199.95
+      },
+      "combined_tick_chunk_proc_ms": {
+       "n": 1,
+       "mean": 201.11,
+       "p50": 201.11,
+       "p95": 201.11,
+       "max": 201.11,
+       "min": 201.11,
+       "sum": 201.11
+      },
+      "combined_tick_feed_ms_excl_gt1280": {
+       "n": 1,
+       "mean": 203.29,
+       "p50": 203.29,
+       "p95": 203.29,
+       "max": 203.29,
+       "min": 203.29,
+       "sum": 203.29
+      },
+      "ticks_with_chunks": 1,
+      "ticks_over_1280ms": 0,
+      "overflow_ticks": []
+     }
+    },
+    "test-other:1469": {
+     "ref": "THE PACIFIC CRAYFISH HOWEVER SERVES EVERY PURPOSE AND WHILE MANY CONTEND THAT ITS MEAT IS NOT SO DELICATE IN FLAVOR AS THAT OF ITS EASTERN COUSIN THE CALIFORNIAN WILL AS STRENUOUSLY INSIST THAT IT IS BETTER BUT OF COURSE SOMETHING MUST ALWAYS BE ALLOWED FOR THE PATRIOTISM OF THE CALIFORNIAN",
+     "audio_s": 15.005,
+     "first_committed_text_s": 3.56057,
+     "first_prov_text_s": 2.20085,
+     "first_visual_text_s": 2.20085,
+     "committed_lag_wall_s": {
+      "n": 101,
+      "mean": 2.725,
+      "p50": 2.756,
+      "p95": 3.46,
+      "max": 3.555,
+      "min": 1.091,
+      "sum": 275.184
+     },
+     "prov_lag_wall_s": {
+      "n": 99,
+      "mean": 1.694,
+      "p50": 1.632,
+      "p95": 2.292,
+      "max": 2.454,
+      "min": 0.921,
+      "sum": 167.701
+     },
+     "committed_wer": 0.0,
+     "committed_cer": 0.0,
+     "provisional_wer_full": 0.04,
+     "provisional_cer_full": 0.0206,
+     "committed_text": "The Pacific crayfish, however, serves every purpose, and while many contend that its meat is not so delicate in flavor as that of its eastern cousin, the Californian will as strenuously insist that it is better, but of course something must always be allowed for the patriotism of the Californian.",
+     "provisional_text_full": "The Pacific Crayfish, however, serves every purpose. And while many contend that its meat is not so delicate in flavor as that of its eastern cousin, the California will as strenuously insist that it is better. But, of course, some must always be allowed for the patriotism of the Californian.",
+     "reconciliation": {
+      "counts": {
+       "corrected": 10,
+       "comp_nonempty": 12,
+       "comp_nonempty_wrong": 10,
+       "any_mismatch": 11,
+       "clean_confirmed": 1,
+       "comp_nonempty_confirmed": 1,
+       "not_ready": 1,
+       "comp_nonempty_missing": 1
+      },
+      "commits_total": 12,
+      "committed_chunks_total": 12,
+      "committed_after_end": 188,
+      "final_expected_frames": 188,
+      "dim_tokens_cleared_at_final": 0,
+      "dim_frames_cleared_at_final": null,
+      "prov_tokens_displayed_feed": 99,
+      "prov_tokens_replaced_at_commits": 99,
+      "prov_tokens_ignored_stale": 0,
+      "token_edits_at_commit": 28,
+      "committed_streaming_tokens": 101,
+      "edit_rate_per_committed_token": 0.2772,
+      "dim_lifespan_s": {
+       "n": 99,
+       "mean": 1.043,
+       "p50": 1.106,
+       "p95": 1.36,
+       "max": 1.36,
+       "min": 0.406,
+       "sum": 103.287
+      },
+      "invariant_violations": 0,
+      "visible_line_word_edits": 15,
+      "visible_line_changed_commits": 10,
+      "visible_line_unchanged_commits": 2,
+      "visible_line_word_edits_max": 2,
+      "visible_line_word_edits_by_commit": [
+       0,
+       1,
+       2,
+       2,
+       1,
+       0,
+       2,
+       1,
+       1,
+       2,
+       2,
+       1
+      ]
+     },
+     "timing": {
+      "audio_s": 15.005,
+      "wall_end_s": 15.96753,
+      "max_backlog_s": 0.6049,
+      "total_live_enc_s": 5.2842,
+      "total_live_dec_s": 0.1315,
+      "total_enc_rtf": 0.3522,
+      "total_e2e_rtf": 0.3609,
+      "worker_busy_ms": 5891.48,
+      "worker_busy_rtf": 0.3926,
+      "combined_tick_feed_ms": {
+       "n": 11,
+       "mean": 473.86,
+       "p50": 473.35,
+       "p95": 578.62,
+       "max": 604.09,
+       "min": 200.44,
+       "sum": 5212.51
+      },
+      "combined_tick_chunk_enc_ms": {
+       "n": 11,
+       "mean": 446.63,
+       "p50": 441.92,
+       "p95": 545.58,
+       "max": 570.58,
+       "min": 187.73,
+       "sum": 4912.92
+      },
+      "combined_tick_chunk_proc_ms": {
+       "n": 11,
+       "mean": 457.53,
+       "p50": 457.8,
+       "p95": 554.32,
+       "max": 579.16,
+       "min": 195.05,
+       "sum": 5032.84
+      },
+      "combined_tick_feed_ms_excl_gt1280": {
+       "n": 11,
+       "mean": 473.86,
+       "p50": 473.35,
+       "p95": 578.62,
+       "max": 604.09,
+       "min": 200.44,
+       "sum": 5212.51
+      },
+      "ticks_with_chunks": 11,
+      "ticks_over_1280ms": 0,
+      "overflow_ticks": []
+     }
+    },
+    "tv:0": {
+     "ref": "This one brand is finally fixing the biggest TV problem we all face. The lag. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast Media Tech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast, clicks register to the moment you press the buttons. So if you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that.",
+     "audio_s": 43.37488,
+     "first_committed_text_s": 3.56996,
+     "first_prov_text_s": 2.16819,
+     "first_visual_text_s": 2.16819,
+     "committed_lag_wall_s": {
+      "n": 310,
+      "mean": 2.828,
+      "p50": 2.85,
+      "p95": 3.459,
+      "max": 3.553,
+      "min": 0.52,
+      "sum": 876.7
+     },
+     "prov_lag_wall_s": {
+      "n": 305,
+      "mean": 1.792,
+      "p50": 1.77,
+      "p95": 2.398,
+      "max": 2.507,
+      "min": 0.888,
+      "sum": 546.453
+     },
+     "committed_wer": 0.0366,
+     "committed_cer": 0.0188,
+     "provisional_wer_full": 0.1037,
+     "provisional_cer_full": 0.0514,
+     "committed_text": "This one brand is finally fixing the biggest TV problem we all face. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast. Clicks register the moment you press the buttons. If you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that.",
+     "provisional_text_full": "This one brand is finely fixing the biggest T V problem we all face. This is called the Lumio Vision Nine. It's a sixty five inch mini LED T V with fifty watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM of past 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset and numbers aside. This literally does not lag at all. The apps open crazy fast. Clicks register the moment you press the buttons. If you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that.",
+     "reconciliation": {
+      "counts": {
+       "corrected": 19,
+       "comp_nonempty": 33,
+       "comp_nonempty_wrong": 19,
+       "any_mismatch": 21,
+       "extra_removed": 1,
+       "clean_confirmed": 13,
+       "comp_nonempty_confirmed": 13,
+       "not_ready": 1,
+       "comp_nonempty_missing": 1
+      },
+      "commits_total": 34,
+      "committed_chunks_total": 34,
+      "committed_after_end": 543,
+      "final_expected_frames": 543,
+      "dim_tokens_cleared_at_final": 0,
+      "dim_frames_cleared_at_final": null,
+      "prov_tokens_displayed_feed": 305,
+      "prov_tokens_replaced_at_commits": 305,
+      "prov_tokens_ignored_stale": 0,
+      "token_edits_at_commit": 46,
+      "committed_streaming_tokens": 310,
+      "edit_rate_per_committed_token": 0.1484,
+      "dim_lifespan_s": {
+       "n": 305,
+       "mean": 1.045,
+       "p50": 1.066,
+       "p95": 1.144,
+       "max": 1.402,
+       "min": 0.441,
+       "sum": 318.802
+      },
+      "invariant_violations": 0,
+      "visible_line_word_edits": 34,
+      "visible_line_changed_commits": 21,
+      "visible_line_unchanged_commits": 13,
+      "visible_line_word_edits_max": 4,
+      "visible_line_word_edits_by_commit": [
+       1,
+       1,
+       3,
+       2,
+       1,
+       1,
+       3,
+       2,
+       2,
+       1,
+       1,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       2,
+       0,
+       0,
+       1,
+       1,
+       1,
+       2,
+       1,
+       2,
+       1,
+       0,
+       0,
+       0,
+       4
+      ]
+     },
+     "timing": {
+      "audio_s": 43.37488,
+      "wall_end_s": 44.04825,
+      "max_backlog_s": 0.58119,
+      "total_live_enc_s": 16.3337,
+      "total_live_dec_s": 0.3922,
+      "total_enc_rtf": 0.3766,
+      "total_e2e_rtf": 0.3856,
+      "worker_busy_ms": 18665.87,
+      "worker_busy_rtf": 0.4303,
+      "combined_tick_feed_ms": {
+       "n": 33,
+       "mean": 511.29,
+       "p50": 527.41,
+       "p95": 571.12,
+       "max": 580.41,
+       "min": 167.38,
+       "sum": 16872.6
+      },
+      "combined_tick_chunk_enc_ms": {
+       "n": 33,
+       "mean": 482.68,
+       "p50": 495.39,
+       "p95": 539.05,
+       "max": 555.36,
+       "min": 158.98,
+       "sum": 15928.53
+      },
+      "combined_tick_chunk_proc_ms": {
+       "n": 33,
+       "mean": 494.35,
+       "p50": 510.44,
+       "p95": 552.55,
+       "max": 565.08,
+       "min": 163.36,
+       "sum": 16313.43
+      },
+      "combined_tick_feed_ms_excl_gt1280": {
+       "n": 33,
+       "mean": 511.29,
+       "p50": 527.41,
+       "p95": 571.12,
+       "max": 580.41,
+       "min": 167.38,
+       "sum": 16872.6
+      },
+      "ticks_with_chunks": 33,
+      "ticks_over_1280ms": 0,
+      "overflow_ticks": []
+     }
+    }
+   },
+   "dual_U8": {
+    "test-clean:0": {
+     "ref": "CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS",
+     "audio_s": 3.505,
+     "first_committed_text_s": 3.56751,
+     "first_prov_text_s": 2.1512,
+     "first_visual_text_s": 2.1512,
+     "committed_lag_wall_s": {
+      "n": 19,
+      "mean": 1.999,
+      "p50": 2.238,
+      "p95": 2.952,
+      "max": 3.168,
+      "min": 0.718,
+      "sum": 37.972
+     },
+     "prov_lag_wall_s": {
+      "n": 14,
+      "mean": 1.57,
+      "p50": 1.511,
+      "p95": 2.261,
+      "max": 2.365,
+      "min": 0.871,
+      "sum": 21.984
+     },
+     "committed_wer": 0.125,
+     "committed_cer": 0.0217,
+     "provisional_wer_full": 0.125,
+     "provisional_cer_full": 0.0217,
+     "committed_text": "Concorde returned to its place amidst the tents.",
+     "provisional_text_full": "Concorde returned to its place amidst the tents.",
+     "reconciliation": {
+      "counts": {
+       "corrected": 2,
+       "comp_nonempty": 3,
+       "comp_nonempty_wrong": 2,
+       "any_mismatch": 3,
+       "not_ready": 1,
+       "comp_nonempty_missing": 1
+      },
+      "commits_total": 3,
+      "committed_chunks_total": 3,
+      "committed_after_end": 44,
+      "final_expected_frames": 44,
+      "dim_tokens_cleared_at_final": 0,
+      "dim_frames_cleared_at_final": null,
+      "prov_tokens_displayed_feed": 14,
+      "prov_tokens_replaced_at_commits": 14,
+      "prov_tokens_ignored_stale": 0,
+      "token_edits_at_commit": 7,
+      "committed_streaming_tokens": 19,
+      "edit_rate_per_committed_token": 0.3684,
+      "dim_lifespan_s": {
+       "n": 14,
+       "mean": 0.763,
+       "p50": 0.274,
+       "p95": 1.416,
+       "max": 1.416,
+       "min": 0.274,
+       "sum": 10.687
+      },
+      "invariant_violations": 0,
+      "visible_line_word_edits": 6,
+      "visible_line_changed_commits": 3,
+      "visible_line_unchanged_commits": 0,
+      "visible_line_word_edits_max": 3,
+      "visible_line_word_edits_by_commit": [
+       1,
+       2,
+       3
+      ]
+     },
+     "timing": {
+      "audio_s": 3.505,
+      "wall_end_s": 4.10481,
+      "max_backlog_s": 0.42462,
+      "total_live_enc_s": 0.8083,
+      "total_live_dec_s": 0.0247,
+      "total_enc_rtf": 0.2306,
+      "total_e2e_rtf": 0.2377,
+      "worker_busy_ms": 912.67,
+      "worker_busy_rtf": 0.2604,
+      "combined_tick_feed_ms": {
+       "n": 2,
+       "mean": 287.15,
+       "p50": 287.15,
+       "p95": 410.28,
+       "max": 423.96,
+       "min": 150.34,
+       "sum": 574.3
+      },
+      "combined_tick_chunk_enc_ms": {
+       "n": 2,
+       "mean": 274.9,
+       "p50": 274.9,
+       "p95": 393.61,
+       "max": 406.8,
+       "min": 143.0,
+       "sum": 549.8
+      },
+      "combined_tick_chunk_proc_ms": {
+       "n": 2,
+       "mean": 282.05,
+       "p50": 282.05,
+       "p95": 403.88,
+       "max": 417.42,
+       "min": 146.68,
+       "sum": 564.1
+      },
+      "combined_tick_feed_ms_excl_gt1280": {
+       "n": 2,
+       "mean": 287.15,
+       "p50": 287.15,
+       "p95": 410.28,
+       "max": 423.96,
+       "min": 150.34,
+       "sum": 574.3
+      },
+      "ticks_with_chunks": 2,
+      "ticks_over_1280ms": 0,
+      "overflow_ticks": []
+     }
+    },
+    "test-clean:873": {
+     "ref": "AMBROSE MET ME AT THE BOTTOM OF THE STAIRS AND SHOWED ME THE WAY TO THE SUPPER ROOM",
+     "audio_s": 3.91,
+     "first_committed_text_s": 3.56799,
+     "first_prov_text_s": 2.16165,
+     "first_visual_text_s": 2.16165,
+     "committed_lag_wall_s": {
+      "n": 31,
+      "mean": 2.19,
+      "p50": 2.368,
+      "p95": 3.048,
+      "max": 3.168,
+      "min": 0.688,
+      "sum": 67.888
+     },
+     "prov_lag_wall_s": {
+      "n": 22,
+      "mean": 1.621,
+      "p50": 1.637,
+      "p95": 2.232,
+      "max": 2.312,
+      "min": 0.882,
+      "sum": 35.657
+     },
+     "committed_wer": 0.0,
+     "committed_cer": 0.0,
+     "provisional_wer_full": 0.0,
+     "provisional_cer_full": 0.0,
+     "committed_text": "Ambrose met me at the bottom of the stairs and showed me the way to the supper room.",
+     "provisional_text_full": "Ambrose met me at the bottom of the stairs and showed me the way to the supper room.",
+     "reconciliation": {
+      "counts": {
+       "corrected": 2,
+       "comp_nonempty": 3,
+       "comp_nonempty_wrong": 2,
+       "any_mismatch": 3,
+       "not_ready": 1,
+       "comp_nonempty_missing": 1,
+       "clean_blank": 1
+      },
+      "commits_total": 4,
+      "committed_chunks_total": 4,
+      "committed_after_end": 49,
+      "final_expected_frames": 49,
+      "dim_tokens_cleared_at_final": 0,
+      "dim_frames_cleared_at_final": null,
+      "prov_tokens_displayed_feed": 22,
+      "prov_tokens_replaced_at_commits": 22,
+      "prov_tokens_ignored_stale": 0,
+      "token_edits_at_commit": 11,
+      "committed_streaming_tokens": 31,
+      "edit_rate_per_committed_token": 0.3548,
+      "dim_lifespan_s": {
+       "n": 22,
+       "mean": 0.954,
+       "p50": 0.696,
+       "p95": 1.406,
+       "max": 1.406,
+       "min": 0.696,
+       "sum": 20.999
+      },
+      "invariant_violations": 0,
+      "visible_line_word_edits": 8,
+      "visible_line_changed_commits": 3,
+      "visible_line_unchanged_commits": 1,
+      "visible_line_word_edits_max": 6,
+      "visible_line_word_edits_by_commit": [
+       1,
+       1,
+       6,
+       0
+      ]
+     },
+     "timing": {
+      "audio_s": 3.91,
+      "wall_end_s": 4.68445,
+      "max_backlog_s": 0.45176,
+      "total_live_enc_s": 1.0106,
+      "total_live_dec_s": 0.0316,
+      "total_enc_rtf": 0.2585,
+      "total_e2e_rtf": 0.2665,
+      "worker_busy_ms": 1137.43,
+      "worker_busy_rtf": 0.2909,
+      "combined_tick_feed_ms": {
+       "n": 2,
+       "mean": 305.82,
+       "p50": 305.82,
+       "p95": 435.89,
+       "max": 450.34,
+       "min": 161.3,
+       "sum": 611.64
+      },
+      "combined_tick_chunk_enc_ms": {
+       "n": 2,
+       "mean": 293.78,
+       "p50": 293.78,
+       "p95": 420.82,
+       "max": 434.94,
+       "min": 152.61,
+       "sum": 587.55
+      },
+      "combined_tick_chunk_proc_ms": {
+       "n": 2,
+       "mean": 300.97,
+       "p50": 300.97,
+       "p95": 430.89,
+       "max": 445.33,
+       "min": 156.61,
+       "sum": 601.94
+      },
+      "combined_tick_feed_ms_excl_gt1280": {
+       "n": 2,
+       "mean": 305.82,
+       "p50": 305.82,
+       "p95": 435.89,
+       "max": 450.34,
+       "min": 161.3,
+       "sum": 611.64
+      },
+      "ticks_with_chunks": 2,
+      "ticks_over_1280ms": 0,
+      "overflow_ticks": []
+     }
+    },
+    "test-clean:1746": {
+     "ref": "IF EVER HE WAS IMPELLED TO CAST SIN FROM HIM AND TO REPENT THE IMPULSE THAT MOVED HIM WAS THE WISH TO BE HER KNIGHT",
+     "audio_s": 7.915,
+     "first_committed_text_s": 3.57141,
+     "first_prov_text_s": 2.19003,
+     "first_visual_text_s": 2.19003,
+     "committed_lag_wall_s": {
+      "n": 39,
+      "mean": 2.598,
+      "p50": 2.611,
+      "p95": 3.391,
+      "max": 3.485,
+      "min": 1.064,
+      "sum": 101.306
+     },
+     "prov_lag_wall_s": {
+      "n": 33,
+      "mean": 1.628,
+      "p50": 1.59,
+      "p95": 2.22,
+      "max": 2.32,
+      "min": 0.99,
+      "sum": 53.713
+     },
+     "committed_wer": 0.0,
+     "committed_cer": 0.0,
+     "provisional_wer_full": 0.0,
+     "provisional_cer_full": 0.0,
+     "committed_text": "If ever he was impelled to cast sin from him and to repent, the impulse that moved him was the wish to be her knight.",
+     "provisional_text_full": "If ever he was impelled to cast sin from him and to repent, the impulse that moved him was the wish to be her knight.",
+     "reconciliation": {
+      "counts": {
+       "clean_confirmed": 1,
+       "comp_nonempty": 6,
+       "comp_nonempty_confirmed": 1,
+       "corrected": 4,
+       "comp_nonempty_wrong": 4,
+       "any_mismatch": 5,
+       "not_ready": 1,
+       "comp_nonempty_missing": 1,
+       "clean_blank": 1
+      },
+      "commits_total": 7,
+      "committed_chunks_total": 7,
+      "committed_after_end": 99,
+      "final_expected_frames": 99,
+      "dim_tokens_cleared_at_final": 0,
+      "dim_frames_cleared_at_final": null,
+      "prov_tokens_displayed_feed": 33,
+      "prov_tokens_replaced_at_commits": 33,
+      "prov_tokens_ignored_stale": 0,
+      "token_edits_at_commit": 12,
+      "committed_streaming_tokens": 39,
+      "edit_rate_per_committed_token": 0.3077,
+      "dim_lifespan_s": {
+       "n": 33,
+       "mean": 1.123,
+       "p50": 1.074,
+       "p95": 1.381,
+       "max": 1.381,
+       "min": 1.011,
+       "sum": 37.056
+      },
+      "invariant_violations": 0,
+      "visible_line_word_edits": 10,
+      "visible_line_changed_commits": 5,
+      "visible_line_unchanged_commits": 2,
+      "visible_line_word_edits_max": 5,
+      "visible_line_word_edits_by_commit": [
+       0,
+       1,
+       2,
+       1,
+       1,
+       5,
+       0
+      ]
+     },
+     "timing": {
+      "audio_s": 7.915,
+      "wall_end_s": 8.93402,
+      "max_backlog_s": 0.48962,
+      "total_live_enc_s": 2.6338,
+      "total_live_dec_s": 0.0493,
+      "total_enc_rtf": 0.3328,
+      "total_e2e_rtf": 0.339,
+      "worker_busy_ms": 2927.62,
+      "worker_busy_rtf": 0.3699,
+      "combined_tick_feed_ms": {
+       "n": 5,
+       "mean": 415.48,
+       "p50": 459.34,
+       "p95": 487.49,
+       "max": 488.83,
+       "min": 189.24,
+       "sum": 2077.4
+      },
+      "combined_tick_chunk_enc_ms": {
+       "n": 5,
+       "mean": 399.47,
+       "p50": 443.72,
+       "p95": 466.3,
+       "max": 466.33,
+       "min": 180.14,
+       "sum": 1997.34
+      },
+      "combined_tick_chunk_proc_ms": {
+       "n": 5,
+       "mean": 407.42,
+       "p50": 452.28,
+       "p95": 477.79,
+       "max": 479.02,
+       "min": 183.58,
+       "sum": 2037.11
+      },
+      "combined_tick_feed_ms_excl_gt1280": {
+       "n": 5,
+       "mean": 415.48,
+       "p50": 459.34,
+       "p95": 487.49,
+       "max": 488.83,
+       "min": 189.24,
+       "sum": 2077.4
+      },
+      "ticks_with_chunks": 5,
+      "ticks_over_1280ms": 0,
+      "overflow_ticks": []
+     }
+    },
+    "test-other:0": {
+     "ref": "I AM FROM THE CUTTER LYING OFF THE COAST",
+     "audio_s": 2.095,
+     "first_committed_text_s": 2.50549,
+     "first_prov_text_s": 2.19362,
+     "first_visual_text_s": 2.19362,
+     "committed_lag_wall_s": {
+      "n": 14,
+      "mean": 1.317,
+      "p50": 1.265,
+      "p95": 2.029,
+      "max": 2.185,
+      "min": 0.585,
+      "sum": 18.437
+     },
+     "prov_lag_wall_s": {
+      "n": 9,
+      "mean": 1.323,
+      "p50": 1.394,
+      "p95": 1.602,
+      "max": 1.634,
+      "min": 0.914,
+      "sum": 11.903
+     },
+     "committed_wer": 0.2222,
+     "committed_cer": 0.1,
+     "provisional_wer_full": 0.2222,
+     "provisional_cer_full": 0.125,
+     "committed_text": "or from the cutter lying off the coast.",
+     "provisional_text_full": "From the cutter lying off the coast.",
+     "reconciliation": {
+      "counts": {
+       "corrected": 1,
+       "comp_nonempty": 2,
+       "comp_nonempty_wrong": 1,
+       "any_mismatch": 2,
+       "not_ready": 1,
+       "comp_nonempty_missing": 1
+      },
+      "commits_total": 2,
+      "committed_chunks_total": 2,
+      "committed_after_end": 27,
+      "final_expected_frames": 27,
+      "dim_tokens_cleared_at_final": 0,
+      "dim_frames_cleared_at_final": null,
+      "prov_tokens_displayed_feed": 9,
+      "prov_tokens_replaced_at_commits": 9,
+      "prov_tokens_ignored_stale": 0,
+      "token_edits_at_commit": 9,
+      "committed_streaming_tokens": 14,
+      "edit_rate_per_committed_token": 0.6429,
+      "dim_lifespan_s": {
+       "n": 9,
+       "mean": 0.312,
+       "p50": 0.312,
+       "p95": 0.312,
+       "max": 0.312,
+       "min": 0.312,
+       "sum": 2.807
+      },
+      "invariant_violations": 0,
+      "visible_line_word_edits": 5,
+      "visible_line_changed_commits": 2,
+      "visible_line_unchanged_commits": 0,
+      "visible_line_word_edits_max": 4,
+      "visible_line_word_edits_by_commit": [
+       1,
+       4
+      ]
+     },
+     "timing": {
+      "audio_s": 2.095,
+      "wall_end_s": 2.60647,
+      "max_backlog_s": 0.19367,
+      "total_live_enc_s": 0.4807,
+      "total_live_dec_s": 0.0159,
+      "total_enc_rtf": 0.2295,
+      "total_e2e_rtf": 0.237,
+      "worker_busy_ms": 569.64,
+      "worker_busy_rtf": 0.2719,
+      "combined_tick_feed_ms": {
+       "n": 1,
+       "mean": 193.15,
+       "p50": 193.15,
+       "p95": 193.15,
+       "max": 193.15,
+       "min": 193.15,
+       "sum": 193.15
+      },
+      "combined_tick_chunk_enc_ms": {
+       "n": 1,
+       "mean": 184.08,
+       "p50": 184.08,
+       "p95": 184.08,
+       "max": 184.08,
+       "min": 184.08,
+       "sum": 184.08
+      },
+      "combined_tick_chunk_proc_ms": {
+       "n": 1,
+       "mean": 188.73,
+       "p50": 188.73,
+       "p95": 188.73,
+       "max": 188.73,
+       "min": 188.73,
+       "sum": 188.73
+      },
+      "combined_tick_feed_ms_excl_gt1280": {
+       "n": 1,
+       "mean": 193.15,
+       "p50": 193.15,
+       "p95": 193.15,
+       "max": 193.15,
+       "min": 193.15,
+       "sum": 193.15
+      },
+      "ticks_with_chunks": 1,
+      "ticks_over_1280ms": 0,
+      "overflow_ticks": []
+     }
+    },
+    "test-other:1469": {
+     "ref": "THE PACIFIC CRAYFISH HOWEVER SERVES EVERY PURPOSE AND WHILE MANY CONTEND THAT ITS MEAT IS NOT SO DELICATE IN FLAVOR AS THAT OF ITS EASTERN COUSIN THE CALIFORNIAN WILL AS STRENUOUSLY INSIST THAT IT IS BETTER BUT OF COURSE SOMETHING MUST ALWAYS BE ALLOWED FOR THE PATRIOTISM OF THE CALIFORNIAN",
+     "audio_s": 15.005,
+     "first_committed_text_s": 3.56675,
+     "first_prov_text_s": 2.19293,
+     "first_visual_text_s": 2.19293,
+     "committed_lag_wall_s": {
+      "n": 101,
+      "mean": 2.717,
+      "p50": 2.757,
+      "p95": 3.432,
+      "max": 3.538,
+      "min": 1.077,
+      "sum": 274.433
+     },
+     "prov_lag_wall_s": {
+      "n": 93,
+      "mean": 1.683,
+      "p50": 1.646,
+      "p95": 2.3,
+      "max": 2.454,
+      "min": 0.913,
+      "sum": 156.486
+     },
+     "committed_wer": 0.0,
+     "committed_cer": 0.0,
+     "provisional_wer_full": 0.0,
+     "provisional_cer_full": 0.0,
+     "committed_text": "The Pacific crayfish, however, serves every purpose, and while many contend that its meat is not so delicate in flavor as that of its eastern cousin, the Californian will as strenuously insist that it is better, but of course something must always be allowed for the patriotism of the Californian.",
+     "provisional_text_full": "The Pacific crayfish however serves every purpose and while many contend that its meat is not so delicate in flavor as that of its eastern cousin, the Californian will as strenuously insist that it is better, but of course something must always be allowed for the patriotism of the Californian.",
+     "reconciliation": {
+      "counts": {
+       "clean_confirmed": 1,
+       "comp_nonempty": 12,
+       "comp_nonempty_confirmed": 1,
+       "corrected": 10,
+       "comp_nonempty_wrong": 10,
+       "any_mismatch": 11,
+       "not_ready": 1,
+       "comp_nonempty_missing": 1
+      },
+      "commits_total": 12,
+      "committed_chunks_total": 12,
+      "committed_after_end": 188,
+      "final_expected_frames": 188,
+      "dim_tokens_cleared_at_final": 0,
+      "dim_frames_cleared_at_final": null,
+      "prov_tokens_displayed_feed": 93,
+      "prov_tokens_replaced_at_commits": 93,
+      "prov_tokens_ignored_stale": 0,
+      "token_edits_at_commit": 24,
+      "committed_streaming_tokens": 101,
+      "edit_rate_per_committed_token": 0.2376,
+      "dim_lifespan_s": {
+       "n": 93,
+       "mean": 1.035,
+       "p50": 1.066,
+       "p95": 1.374,
+       "max": 1.374,
+       "min": 0.425,
+       "sum": 96.215
+      },
+      "invariant_violations": 0,
+      "visible_line_word_edits": 16,
+      "visible_line_changed_commits": 11,
+      "visible_line_unchanged_commits": 1,
+      "visible_line_word_edits_max": 2,
+      "visible_line_word_edits_by_commit": [
+       0,
+       1,
+       2,
+       2,
+       1,
+       1,
+       2,
+       1,
+       1,
+       2,
+       2,
+       1
+      ]
+     },
+     "timing": {
+      "audio_s": 15.005,
+      "wall_end_s": 15.9411,
+      "max_backlog_s": 0.58584,
+      "total_live_enc_s": 5.3463,
+      "total_live_dec_s": 0.1361,
+      "total_enc_rtf": 0.3563,
+      "total_e2e_rtf": 0.3654,
+      "worker_busy_ms": 5900.52,
+      "worker_busy_rtf": 0.3932,
+      "combined_tick_feed_ms": {
+       "n": 11,
+       "mean": 473.73,
+       "p50": 480.93,
+       "p95": 578.21,
+       "max": 585.04,
+       "min": 192.69,
+       "sum": 5210.98
+      },
+      "combined_tick_chunk_enc_ms": {
+       "n": 11,
+       "mean": 450.41,
+       "p50": 460.44,
+       "p95": 547.66,
+       "max": 550.53,
+       "min": 180.33,
+       "sum": 4954.51
+      },
+      "combined_tick_chunk_proc_ms": {
+       "n": 11,
+       "mean": 461.87,
+       "p50": 470.01,
+       "p95": 560.32,
+       "max": 566.91,
+       "min": 189.32,
+       "sum": 5080.56
+      },
+      "combined_tick_feed_ms_excl_gt1280": {
+       "n": 11,
+       "mean": 473.73,
+       "p50": 480.93,
+       "p95": 578.21,
+       "max": 585.04,
+       "min": 192.69,
+       "sum": 5210.98
+      },
+      "ticks_with_chunks": 11,
+      "ticks_over_1280ms": 0,
+      "overflow_ticks": []
+     }
+    },
+    "tv:0": {
+     "ref": "This one brand is finally fixing the biggest TV problem we all face. The lag. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast Media Tech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast, clicks register to the moment you press the buttons. So if you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that.",
+     "audio_s": 43.37488,
+     "first_committed_text_s": 3.54717,
+     "first_prov_text_s": 2.156,
+     "first_visual_text_s": 2.156,
+     "committed_lag_wall_s": {
+      "n": 310,
+      "mean": 2.937,
+      "p50": 2.945,
+      "p95": 3.859,
+      "max": 4.625,
+      "min": 0.541,
+      "sum": 910.515
+     },
+     "prov_lag_wall_s": {
+      "n": 302,
+      "mean": 1.918,
+      "p50": 1.846,
+      "p95": 2.931,
+      "max": 4.294,
+      "min": 0.876,
+      "sum": 579.278
+     },
+     "committed_wer": 0.0366,
+     "committed_cer": 0.0188,
+     "provisional_wer_full": 0.0427,
+     "provisional_cer_full": 0.0201,
+     "committed_text": "This one brand is finally fixing the biggest TV problem we all face. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast. Clicks register the moment you press the buttons. If you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that.",
+     "provisional_text_full": "This one brand is finally fixing the biggest T V problem we all face. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers, but that's not the crazy part. I'm sure you'll agree, most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a past 64GB DDR4 storage and a fast media tech pentonic 700 chipset and numbers aside. This literally does not lag at all. The apps open crazy fast. Clicks register the moment you press the buttons. If you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that.",
+     "reconciliation": {
+      "counts": {
+       "corrected": 26,
+       "comp_nonempty": 33,
+       "comp_nonempty_wrong": 26,
+       "any_mismatch": 28,
+       "extra_removed": 1,
+       "clean_confirmed": 6,
+       "comp_nonempty_confirmed": 6,
+       "not_ready": 1,
+       "comp_nonempty_missing": 1
+      },
+      "commits_total": 34,
+      "committed_chunks_total": 34,
+      "committed_after_end": 543,
+      "final_expected_frames": 543,
+      "dim_tokens_cleared_at_final": 0,
+      "dim_frames_cleared_at_final": null,
+      "prov_tokens_displayed_feed": 302,
+      "prov_tokens_replaced_at_commits": 302,
+      "prov_tokens_ignored_stale": 0,
+      "token_edits_at_commit": 50,
+      "committed_streaming_tokens": 310,
+      "edit_rate_per_committed_token": 0.1613,
+      "dim_lifespan_s": {
+       "n": 302,
+       "mean": 1.018,
+       "p50": 1.046,
+       "p95": 1.391,
+       "max": 2.156,
+       "min": 0.331,
+       "sum": 307.393
+      },
+      "invariant_violations": 0,
+      "visible_line_word_edits": 38,
+      "visible_line_changed_commits": 24,
+      "visible_line_unchanged_commits": 10,
+      "visible_line_word_edits_max": 4,
+      "visible_line_word_edits_by_commit": [
+       1,
+       1,
+       3,
+       2,
+       1,
+       1,
+       2,
+       0,
+       3,
+       1,
+       1,
+       1,
+       0,
+       0,
+       0,
+       1,
+       1,
+       1,
+       2,
+       0,
+       1,
+       0,
+       2,
+       0,
+       1,
+       2,
+       2,
+       1,
+       2,
+       1,
+       0,
+       0,
+       0,
+       4
+      ]
+     },
+     "timing": {
+      "audio_s": 43.37488,
+      "wall_end_s": 44.08014,
+      "max_backlog_s": 2.35446,
+      "total_live_enc_s": 18.8407,
+      "total_live_dec_s": 0.5112,
+      "total_enc_rtf": 0.4344,
+      "total_e2e_rtf": 0.4462,
+      "worker_busy_ms": 21039.87,
+      "worker_busy_rtf": 0.4851,
+      "combined_tick_feed_ms": {
+       "n": 33,
+       "mean": 590.03,
+       "p50": 549.44,
+       "p95": 634.92,
+       "max": 2353.12,
+       "min": 155.38,
+       "sum": 19470.88
+      },
+      "combined_tick_chunk_enc_ms": {
+       "n": 33,
+       "mean": 559.03,
+       "p50": 515.6,
+       "p95": 601.57,
+       "max": 2257.42,
+       "min": 145.94,
+       "sum": 18448.15
+      },
+      "combined_tick_chunk_proc_ms": {
+       "n": 33,
+       "mean": 574.18,
+       "p50": 534.84,
+       "p95": 618.38,
+       "max": 2317.21,
+       "min": 151.97,
+       "sum": 18947.97
+      },
+      "combined_tick_feed_ms_excl_gt1280": {
+       "n": 32,
+       "mean": 534.93,
+       "p50": 548.55,
+       "p95": 607.46,
+       "max": 660.43,
+       "min": 155.38,
+       "sum": 17117.76
+      },
+      "ticks_with_chunks": 33,
+      "ticks_over_1280ms": 1,
+      "overflow_ticks": [
+       {
+        "tick": 96,
+        "target_s": 9.7,
+        "feed_ms": 2353.12,
+        "chunk_enc_ms": 2257.42,
+        "chunk_proc_ms": 2317.21,
+        "backlog_s": 2.35446,
+        "streams": {
+         "committed": {
+          "feed_ms": 1376.209,
+          "n_chunks": 1,
+          "chunk_ids": [
+           5
+          ],
+          "wall_after_s": 11.07738
+         },
+         "prov": {
+          "feed_ms": 976.914,
+          "n_chunks": 1,
+          "chunk_ids": [
+           6
+          ],
+          "wall_after_s": 12.05441
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ },
+ "quality_unpaced": {
+  "U24": {
+   "streaming_wer_all6": 0.0328,
+   "streaming_cer_all6": 0.0146,
+   "streaming_wer_long5_excl_short": 0.0264,
+   "streaming_cer_long5_excl_short": 0.012,
+   "by_set": {
+    "test-clean": 0.0196,
+    "test-other": 0.0339,
+    "tv": 0.0366
+   },
+   "flagged_n": 0,
+   "alerts": [],
+   "empty_streaming_text_n": 0,
+   "per_utt": [
+    {
+     "item_id": "test-clean:0",
+     "dur_s": 3.505,
+     "wer": 0.125,
+     "n_tokens": 19,
+     "n_chunks": 3,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "tokens_per_speech_s": 5.398,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "Concorde returned to its place amidst the tents."
+    },
+    {
+     "item_id": "test-clean:873",
+     "dur_s": 3.91,
+     "wer": 0.0,
+     "n_tokens": 31,
+     "n_chunks": 4,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "tokens_per_speech_s": 8.073,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "Ambrose met me at the bottom of the stairs and showed me the way to the supper room."
+    },
+    {
+     "item_id": "test-clean:1746",
+     "dur_s": 7.915,
+     "wer": 0.0,
+     "n_tokens": 39,
+     "n_chunks": 7,
+     "n_zero_speech_chunks": 1,
+     "max_zero_speech_run": 1,
+     "tokens_per_speech_s": 4.924,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "If ever he was impelled to cast sin from him and to repent, the impulse that moved him was the wish to be her knight."
+    },
+    {
+     "item_id": "test-other:0",
+     "dur_s": 2.095,
+     "wer": 0.2222,
+     "n_tokens": 14,
+     "n_chunks": 2,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "tokens_per_speech_s": 6.481,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "or from the cutter lying off the coast."
+    },
+    {
+     "item_id": "test-other:1469",
+     "dur_s": 15.005,
+     "wer": 0.0,
+     "n_tokens": 101,
+     "n_chunks": 12,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "tokens_per_speech_s": 6.715,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "The Pacific crayfish, however, serves every purpose, and while many contend that its meat is not so delicate in flavor as that of its eastern cousin, the Californian will as strenuously insist that it is better, but of course something must always be allowed for the patriotism of the Californian."
+    },
+    {
+     "item_id": "tv:0",
+     "dur_s": 43.37488,
+     "wer": 0.0366,
+     "n_tokens": 310,
+     "n_chunks": 34,
+     "n_zero_speech_chunks": 1,
+     "max_zero_speech_run": 1,
+     "tokens_per_speech_s": 7.136,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "This one brand is finally fixing the biggest TV problem we all face. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast. Clicks register the moment you press the buttons. If you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that."
+    }
+   ]
+  },
+  "M8": {
+   "streaming_wer_all6": 0.1058,
+   "streaming_cer_all6": 0.0655,
+   "streaming_wer_long5_excl_short": 0.0755,
+   "streaming_cer_long5_excl_short": 0.0375,
+   "by_set": {
+    "test-clean": 0.0196,
+    "test-other": 0.1864,
+    "tv": 0.1037
+   },
+   "flagged_n": 0,
+   "alerts": [],
+   "empty_streaming_text_n": 1,
+   "per_utt": [
+    {
+     "item_id": "test-clean:0",
+     "dur_s": 3.505,
+     "wer": 0.125,
+     "n_tokens": 18,
+     "n_chunks": 3,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "tokens_per_speech_s": 5.114,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "Record returned to its place amidst the tents."
+    },
+    {
+     "item_id": "test-clean:873",
+     "dur_s": 3.91,
+     "wer": 0.0,
+     "n_tokens": 31,
+     "n_chunks": 4,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "tokens_per_speech_s": 8.073,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "Ambrose met me at the bottom of the stairs and showed me the way to the supper room."
+    },
+    {
+     "item_id": "test-clean:1746",
+     "dur_s": 7.915,
+     "wer": 0.0,
+     "n_tokens": 39,
+     "n_chunks": 7,
+     "n_zero_speech_chunks": 1,
+     "max_zero_speech_run": 1,
+     "tokens_per_speech_s": 4.924,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "If ever he was impelled to cast sin from him and to repent, the impulse that moved him was the wish to be her knight."
+    },
+    {
+     "item_id": "test-other:0",
+     "dur_s": 2.095,
+     "wer": 1.0,
+     "n_tokens": 0,
+     "n_chunks": 2,
+     "n_zero_speech_chunks": 2,
+     "max_zero_speech_run": 2,
+     "tokens_per_speech_s": 0.0,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": ""
+    },
+    {
+     "item_id": "test-other:1469",
+     "dur_s": 15.005,
+     "wer": 0.04,
+     "n_tokens": 104,
+     "n_chunks": 12,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "tokens_per_speech_s": 6.915,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "The Pacific Crayfish, however, serves every purpose. And while many contend that its meat is not so delicate in flavor as that of its eastern cousin, the California will as strenuously insist that it is better. But, of course, some must always be allowed for the patriotism of the Californian."
+    },
+    {
+     "item_id": "tv:0",
+     "dur_s": 43.37488,
+     "wer": 0.1037,
+     "n_tokens": 312,
+     "n_chunks": 34,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "tokens_per_speech_s": 7.182,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "This one brand is finely fixing the biggest T V problem we all face. This is called the Lumio Vision Nine. It's a sixty five inch mini LED T V with fifty watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM of past 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset and numbers aside. This literally does not lag at all. The apps open crazy fast. Clicks register the moment you press the buttons. If you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that."
+    }
+   ]
+  },
+  "U8": {
+   "streaming_wer_all6": 0.0365,
+   "streaming_cer_all6": 0.016,
+   "streaming_wer_long5_excl_short": 0.0302,
+   "streaming_cer_long5_excl_short": 0.0128,
+   "by_set": {
+    "test-clean": 0.0196,
+    "test-other": 0.0339,
+    "tv": 0.0427
+   },
+   "flagged_n": 0,
+   "alerts": [],
+   "empty_streaming_text_n": 0,
+   "per_utt": [
+    {
+     "item_id": "test-clean:0",
+     "dur_s": 3.505,
+     "wer": 0.125,
+     "n_tokens": 19,
+     "n_chunks": 3,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "tokens_per_speech_s": 5.398,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "Concorde returned to its place amidst the tents."
+    },
+    {
+     "item_id": "test-clean:873",
+     "dur_s": 3.91,
+     "wer": 0.0,
+     "n_tokens": 31,
+     "n_chunks": 4,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "tokens_per_speech_s": 8.073,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "Ambrose met me at the bottom of the stairs and showed me the way to the supper room."
+    },
+    {
+     "item_id": "test-clean:1746",
+     "dur_s": 7.915,
+     "wer": 0.0,
+     "n_tokens": 39,
+     "n_chunks": 7,
+     "n_zero_speech_chunks": 1,
+     "max_zero_speech_run": 1,
+     "tokens_per_speech_s": 4.924,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "If ever he was impelled to cast sin from him and to repent, the impulse that moved him was the wish to be her knight."
+    },
+    {
+     "item_id": "test-other:0",
+     "dur_s": 2.095,
+     "wer": 0.2222,
+     "n_tokens": 15,
+     "n_chunks": 2,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "tokens_per_speech_s": 6.944,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "From the cutter lying off the coast."
+    },
+    {
+     "item_id": "test-other:1469",
+     "dur_s": 15.005,
+     "wer": 0.0,
+     "n_tokens": 98,
+     "n_chunks": 12,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "tokens_per_speech_s": 6.516,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "The Pacific crayfish however serves every purpose and while many contend that its meat is not so delicate in flavor as that of its eastern cousin, the Californian will as strenuously insist that it is better, but of course something must always be allowed for the patriotism of the Californian."
+    },
+    {
+     "item_id": "tv:0",
+     "dur_s": 43.37488,
+     "wer": 0.0427,
+     "n_tokens": 309,
+     "n_chunks": 34,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "tokens_per_speech_s": 7.113,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "This one brand is finally fixing the biggest T V problem we all face. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers, but that's not the crazy part. I'm sure you'll agree, most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a past 64GB DDR4 storage and a fast media tech pentonic 700 chipset and numbers aside. This literally does not lag at all. The apps open crazy fast. Clicks register the moment you press the buttons. If you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that."
+    }
+   ]
+  },
+  "M4": {
+   "streaming_wer_all6": 0.1606,
+   "streaming_cer_all6": 0.1114,
+   "streaming_wer_long5_excl_short": 0.1321,
+   "streaming_cer_long5_excl_short": 0.0848,
+   "by_set": {
+    "test-clean": 0.1569,
+    "test-other": 0.2881,
+    "tv": 0.1159
+   },
+   "flagged_n": 0,
+   "alerts": [],
+   "empty_streaming_text_n": 1,
+   "per_utt": [
+    {
+     "item_id": "test-clean:0",
+     "dur_s": 3.505,
+     "wer": 0.125,
+     "n_tokens": 18,
+     "n_chunks": 3,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "tokens_per_speech_s": 5.114,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "Record returned to its place amidst the tents."
+    },
+    {
+     "item_id": "test-clean:873",
+     "dur_s": 3.91,
+     "wer": 0.1111,
+     "n_tokens": 33,
+     "n_chunks": 4,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "tokens_per_speech_s": 8.594,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "Ambrose met me at the bottom of the stairs and showed me the me the way to the supper room."
+    },
+    {
+     "item_id": "test-clean:1746",
+     "dur_s": 7.915,
+     "wer": 0.2,
+     "n_tokens": 46,
+     "n_chunks": 7,
+     "n_zero_speech_chunks": 1,
+     "max_zero_speech_run": 1,
+     "tokens_per_speech_s": 5.808,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "If ever he was in impelled to cast sin for sin from him and to repent, the impulse that moved him was the wish to wish to be her knight."
+    },
+    {
+     "item_id": "test-other:0",
+     "dur_s": 2.095,
+     "wer": 1.0,
+     "n_tokens": 0,
+     "n_chunks": 2,
+     "n_zero_speech_chunks": 2,
+     "max_zero_speech_run": 2,
+     "tokens_per_speech_s": 0.0,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": ""
+    },
+    {
+     "item_id": "test-other:1469",
+     "dur_s": 15.005,
+     "wer": 0.16,
+     "n_tokens": 115,
+     "n_chunks": 12,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "tokens_per_speech_s": 7.646,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "The Pacific Crayfish, however, serves every purpose, and while many contend that it's meat is not so delicate in flavor as that of its Easter Eastern cousin, the California will as strenuously easily insist that it is better. But, of course, some something must always be allowed for the for the patriotism of the Californian."
+    },
+    {
+     "item_id": "tv:0",
+     "dur_s": 43.37488,
+     "wer": 0.1159,
+     "n_tokens": 308,
+     "n_chunks": 34,
+     "n_zero_speech_chunks": 1,
+     "max_zero_speech_run": 1,
+     "tokens_per_speech_s": 7.09,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "This one brand is finely fixing the biggest T V problem we all face. The Lumio Vision Nine, it's a sixty five inch machine mini LED T V with fifty watt loudspeakers but that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something and this happens with not just affordable TVs but even the expensive ones but this is supposed to fix just that. So this has got 3GB RAM of past 64GB DDR4 storage and a fast media tech penonic 700 chipset and numbers aside. This literally does not lag at all. The apps open crazy fast. Clicks register to the moment you press the buttons. If you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that."
+    }
+   ]
+  },
+  "A0": {
+   "streaming_wer_all6": 0.5182,
+   "streaming_cer_all6": 0.4683,
+   "streaming_wer_long5_excl_short": 0.5208,
+   "streaming_cer_long5_excl_short": 0.4741,
+   "by_set": {
+    "test-clean": 0.3922,
+    "test-other": 0.7119,
+    "tv": 0.4878
+   },
+   "flagged_n": 4,
+   "alerts": [
+    {
+     "item_id": "test-clean:0",
+     "reason": "zero_run_2",
+     "chunk": 2
+    },
+    {
+     "item_id": "test-clean:1746",
+     "reason": "zero_run_2",
+     "chunk": 4
+    },
+    {
+     "item_id": "test-other:1469",
+     "reason": "zero_run_2",
+     "chunk": 6
+    },
+    {
+     "item_id": "tv:0",
+     "reason": "zero_run_2",
+     "chunk": 2
+    }
+   ],
+   "empty_streaming_text_n": 0,
+   "per_utt": [
+    {
+     "item_id": "test-clean:0",
+     "dur_s": 3.505,
+     "wer": 1.0,
+     "n_tokens": 3,
+     "n_chunks": 3,
+     "n_zero_speech_chunks": 2,
+     "max_zero_speech_run": 2,
+     "tokens_per_speech_s": 0.852,
+     "collapse_flagged": true,
+     "collapse_alert": {
+      "chunk": 2,
+      "audio_end_s": 3.52,
+      "reason": "zero_run_2",
+      "tokens_cumulative": 3,
+      "speech_sec": 3.52
+     },
+     "text_streaming": "record."
+    },
+    {
+     "item_id": "test-clean:873",
+     "dur_s": 3.91,
+     "wer": 0.0,
+     "n_tokens": 31,
+     "n_chunks": 4,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "tokens_per_speech_s": 8.073,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "Ambrose met me at the bottom of the stairs and showed me the way to the supper room."
+    },
+    {
+     "item_id": "test-clean:1746",
+     "dur_s": 7.915,
+     "wer": 0.48,
+     "n_tokens": 21,
+     "n_chunks": 7,
+     "n_zero_speech_chunks": 4,
+     "max_zero_speech_run": 4,
+     "tokens_per_speech_s": 2.652,
+     "collapse_flagged": true,
+     "collapse_alert": {
+      "chunk": 4,
+      "audio_end_s": 6.4,
+      "reason": "zero_run_2",
+      "tokens_cumulative": 21,
+      "speech_sec": 6.4
+     },
+     "text_streaming": "If ever he was impelled to cast sin from him and to repent."
+    },
+    {
+     "item_id": "test-other:0",
+     "dur_s": 2.095,
+     "wer": 0.4444,
+     "n_tokens": 16,
+     "n_chunks": 2,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "tokens_per_speech_s": 7.407,
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "text_streaming": "From the colour line. Off the coast."
+    },
+    {
+     "item_id": "test-other:1469",
+     "dur_s": 15.005,
+     "wer": 0.76,
+     "n_tokens": 41,
+     "n_chunks": 12,
+     "n_zero_speech_chunks": 7,
+     "max_zero_speech_run": 7,
+     "tokens_per_speech_s": 2.726,
+     "collapse_flagged": true,
+     "collapse_alert": {
+      "chunk": 6,
+      "audio_end_s": 8.96,
+      "reason": "zero_run_2",
+      "tokens_cumulative": 41,
+      "speech_sec": 8.96
+     },
+     "text_streaming": "The Pacific Crayford shower serves every purpose. And while many contenders are not afraid that its meat is not so."
+    },
+    {
+     "item_id": "tv:0",
+     "dur_s": 43.37488,
+     "wer": 0.4878,
+     "n_tokens": 174,
+     "n_chunks": 34,
+     "n_zero_speech_chunks": 15,
+     "max_zero_speech_run": 4,
+     "tokens_per_speech_s": 4.006,
+     "collapse_flagged": true,
+     "collapse_alert": {
+      "chunk": 2,
+      "audio_end_s": 3.84,
+      "reason": "zero_run_2",
+      "tokens_cumulative": 9,
+      "speech_sec": 3.84
+     },
+     "text_streaming": "This one brand is fine. This is called the Lumio Vision. But that's not the crazy. And it just takes forever. To open an app or even search for something and this happens with not just a photo. So this has got 3G. And a fast media technique Tonic 700 chipset. And numbers aside. This literally does not lag at all. Clicks register the more. Moment you press the buttons. If you've ever used an Apple T V this comes very close to the T V problems and I'll tell you if this fixes that."
+    }
+   ]
+  }
+ },
+ "extra_long_stability": {
+  "U24": {
+   "per_utt": [
+    {
+     "item_id": "test-clean:436",
+     "set": "test-clean",
+     "dur_s": 8.865,
+     "wer": 0.0,
+     "text_streaming": "When she perceived the young man, she rose, like a woman surprised in the midst of ideas she was desirous of concealing from herself.",
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "n_tokens": 51,
+     "n_chunks": 7,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "speech_sec": 8.88,
+     "tokens_per_speech_s": 5.743,
+     "chunk_token_counts": [
+      6,
+      7,
+      7,
+      12,
+      8,
+      7,
+      4
+     ],
+     "text_effective": "When she perceived the young man, she rose, like a woman surprised in the midst of ideas she was desirous of concealing from herself."
+    },
+    {
+     "item_id": "test-clean:1308",
+     "set": "test-clean",
+     "dur_s": 13.72,
+     "wer": 0.0571,
+     "text_streaming": "The child had a native grace which does not invariably coexist with faultless beauty. Its attire, however simple, always impressed the beholder as if it were the very garb that precisely became it best.",
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "n_tokens": 71,
+     "n_chunks": 11,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "speech_sec": 13.76,
+     "tokens_per_speech_s": 5.16,
+     "chunk_token_counts": [
+      6,
+      6,
+      7,
+      8,
+      7,
+      6,
+      5,
+      9,
+      7,
+      7,
+      3
+     ],
+     "text_effective": "The child had a native grace which does not invariably coexist with faultless beauty. Its attire, however simple, always impressed the beholder as if it were the very garb that precisely became it best."
+    },
+    {
+     "item_id": "test-clean:1744",
+     "set": "test-clean",
+     "dur_s": 12.445,
+     "wer": 0.0,
+     "text_streaming": "On Saturday mornings when the sodality met in the chapel to recite the little office, his place was a cushioned kneeling desk at the right of the altar from which he led his wing of boys through the responses.",
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "n_tokens": 72,
+     "n_chunks": 10,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "speech_sec": 12.48,
+     "tokens_per_speech_s": 5.769,
+     "chunk_token_counts": [
+      6,
+      10,
+      8,
+      6,
+      5,
+      10,
+      9,
+      7,
+      8,
+      3
+     ],
+     "text_effective": "On Saturday mornings when the sodality met in the chapel to recite the little office, his place was a cushioned kneeling desk at the right of the altar from which he led his wing of boys through the responses."
+    },
+    {
+     "item_id": "test-other:1468",
+     "set": "test-other",
+     "dur_s": 11.28,
+     "wer": 0.025,
+     "text_streaming": "This question and answer might well go into the primary of information for those who come to San Francisco from the east for what is called a lobster in San Francisco is not a lobster at all, but a crayfish.",
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "n_tokens": 71,
+     "n_chunks": 9,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "speech_sec": 11.36,
+     "tokens_per_speech_s": 6.25,
+     "chunk_token_counts": [
+      3,
+      8,
+      8,
+      10,
+      8,
+      10,
+      10,
+      10,
+      4
+     ],
+     "text_effective": "This question and answer might well go into the primary of information for those who come to San Francisco from the east for what is called a lobster in San Francisco is not a lobster at all, but a crayfish."
+    }
+   ],
+   "flagged_n": 0,
+   "alerts": []
+  },
+  "M8": {
+   "per_utt": [
+    {
+     "item_id": "test-clean:436",
+     "set": "test-clean",
+     "dur_s": 8.865,
+     "wer": 0.0417,
+     "text_streaming": "She perceived the young man, she rose, like a woman surprised in the midst of ideas she was desirous of concealing from herself.",
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "n_tokens": 50,
+     "n_chunks": 7,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "speech_sec": 8.88,
+     "tokens_per_speech_s": 5.631,
+     "chunk_token_counts": [
+      5,
+      8,
+      7,
+      12,
+      7,
+      7,
+      4
+     ],
+     "text_effective": "She perceived the young man, she rose, like a woman surprised in the midst of ideas she was desirous of concealing from herself."
+    },
+    {
+     "item_id": "test-clean:1308",
+     "set": "test-clean",
+     "dur_s": 13.72,
+     "wer": 0.0571,
+     "text_streaming": "The child had a native grace which does not invariably coexist with faultless beauty. Its attire, however simple, always impressed the beholder as if it were the very garb that precisely became it best.",
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "n_tokens": 71,
+     "n_chunks": 11,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "speech_sec": 13.76,
+     "tokens_per_speech_s": 5.16,
+     "chunk_token_counts": [
+      7,
+      6,
+      6,
+      9,
+      6,
+      6,
+      5,
+      10,
+      6,
+      7,
+      3
+     ],
+     "text_effective": "The child had a native grace which does not invariably coexist with faultless beauty. Its attire, however simple, always impressed the beholder as if it were the very garb that precisely became it best."
+    },
+    {
+     "item_id": "test-clean:1744",
+     "set": "test-clean",
+     "dur_s": 12.445,
+     "wer": 0.0256,
+     "text_streaming": "On Saturday mornings when the sodality met in the chapel to resite the little office, his place was a cushioned kneeling desk at the right of the altar from which he led his wing of boys through the responses.",
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "n_tokens": 72,
+     "n_chunks": 10,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "speech_sec": 12.48,
+     "tokens_per_speech_s": 5.769,
+     "chunk_token_counts": [
+      7,
+      9,
+      9,
+      6,
+      5,
+      10,
+      8,
+      8,
+      7,
+      3
+     ],
+     "text_effective": "On Saturday mornings when the sodality met in the chapel to resite the little office, his place was a cushioned kneeling desk at the right of the altar from which he led his wing of boys through the responses."
+    },
+    {
+     "item_id": "test-other:1468",
+     "set": "test-other",
+     "dur_s": 11.28,
+     "wer": 0.025,
+     "text_streaming": "This question and answer might well go into the primary of information for those who come to San Francisco from the east. For what is called a lobster in San Francisco is not a lobster at all, but a crayfish.",
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "n_tokens": 72,
+     "n_chunks": 9,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "speech_sec": 11.36,
+     "tokens_per_speech_s": 6.338,
+     "chunk_token_counts": [
+      3,
+      8,
+      9,
+      10,
+      9,
+      9,
+      11,
+      9,
+      4
+     ],
+     "text_effective": "This question and answer might well go into the primary of information for those who come to San Francisco from the east. For what is called a lobster in San Francisco is not a lobster at all, but a crayfish."
+    }
+   ],
+   "flagged_n": 0,
+   "alerts": []
+  },
+  "U8": {
+   "per_utt": [
+    {
+     "item_id": "test-clean:436",
+     "set": "test-clean",
+     "dur_s": 8.865,
+     "wer": 0.0417,
+     "text_streaming": "She perceived the young man. She rose, like a woman surprised in the midst of ideas she was desirous of concealing from herself.",
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "n_tokens": 51,
+     "n_chunks": 7,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "speech_sec": 8.88,
+     "tokens_per_speech_s": 5.743,
+     "chunk_token_counts": [
+      6,
+      7,
+      8,
+      12,
+      8,
+      6,
+      4
+     ],
+     "text_effective": "She perceived the young man. She rose, like a woman surprised in the midst of ideas she was desirous of concealing from herself."
+    },
+    {
+     "item_id": "test-clean:1308",
+     "set": "test-clean",
+     "dur_s": 13.72,
+     "wer": 0.0571,
+     "text_streaming": "The child had a native grace which does not invariably coexist with faultless beauty. Its attire, however simple, always impressed the beholder as if it were the very garb that precisely became it best.",
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "n_tokens": 71,
+     "n_chunks": 11,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "speech_sec": 13.76,
+     "tokens_per_speech_s": 5.16,
+     "chunk_token_counts": [
+      7,
+      6,
+      7,
+      8,
+      6,
+      6,
+      6,
+      9,
+      7,
+      6,
+      3
+     ],
+     "text_effective": "The child had a native grace which does not invariably coexist with faultless beauty. Its attire, however simple, always impressed the beholder as if it were the very garb that precisely became it best."
+    },
+    {
+     "item_id": "test-clean:1744",
+     "set": "test-clean",
+     "dur_s": 12.445,
+     "wer": 0.3333,
+     "text_streaming": "On Saturday mornings when the sodality met in the chapel to recite the little office, from which he led his wing of boys through the responses.",
+     "collapse_flagged": true,
+     "collapse_alert": {
+      "chunk": 5,
+      "audio_end_s": 7.68,
+      "reason": "zero_run_2",
+      "tokens_cumulative": 31,
+      "speech_sec": 7.68
+     },
+     "n_tokens": 49,
+     "n_chunks": 10,
+     "n_zero_speech_chunks": 3,
+     "max_zero_speech_run": 3,
+     "speech_sec": 12.48,
+     "tokens_per_speech_s": 3.926,
+     "chunk_token_counts": [
+      7,
+      9,
+      9,
+      6,
+      0,
+      0,
+      0,
+      8,
+      7,
+      3
+     ],
+     "text_effective": "On Saturday mornings when the sodality met in the chapel to recite the little office, his place was a cushioned kneeling desk at the right of the altar from which he led his wing of boys through the responses."
+    },
+    {
+     "item_id": "test-other:1468",
+     "set": "test-other",
+     "dur_s": 11.28,
+     "wer": 0.025,
+     "text_streaming": "This question and answer might well go into the primary of information for those who come to San Francisco from the east for what is called a lobster in San Francisco is not a lobster at all, but a crayfish.",
+     "collapse_flagged": false,
+     "collapse_alert": null,
+     "n_tokens": 71,
+     "n_chunks": 9,
+     "n_zero_speech_chunks": 0,
+     "max_zero_speech_run": 0,
+     "speech_sec": 11.36,
+     "tokens_per_speech_s": 6.25,
+     "chunk_token_counts": [
+      3,
+      8,
+      9,
+      10,
+      8,
+      9,
+      11,
+      9,
+      4
+     ],
+     "text_effective": "This question and answer might well go into the primary of information for those who come to San Francisco from the east for what is called a lobster in San Francisco is not a lobster at all, but a crayfish."
+    }
+   ],
+   "flagged_n": 1,
+   "alerts": [
+    {
+     "item_id": "test-clean:1744",
+     "alert": {
+      "chunk": 5,
+      "audio_end_s": 7.68,
+      "reason": "zero_run_2",
+      "tokens_cumulative": 31,
+      "speech_sec": 7.68
+     }
+    }
+   ]
+  }
+ },
+ "smoke": {
+  "baseline": {
+   "item": "test-other:0",
+   "audio_s": 2.095,
+   "committed_text": "or from the cutter lying off the coast.",
+   "committed_n_tokens": 14,
+   "prov_text_full": null,
+   "prov_n_tokens": null,
+   "prov_feed_events": [],
+   "final_wall_s": 2.4462
+  },
+  "dual_M8": {
+   "item": "test-other:0",
+   "audio_s": 2.095,
+   "committed_text": "or from the cutter lying off the coast.",
+   "committed_n_tokens": 14,
+   "prov_text_full": "",
+   "prov_n_tokens": 0,
+   "prov_feed_events": [
+    [
+     0,
+     0,
+     2.18971
+    ]
+   ],
+   "final_wall_s": 2.483
+  },
+  "dual_U8": {
+   "item": "test-other:0",
+   "audio_s": 2.095,
+   "committed_text": "or from the cutter lying off the coast.",
+   "committed_n_tokens": 14,
+   "prov_text_full": "From the cutter lying off the coast.",
+   "prov_n_tokens": 15,
+   "prov_feed_events": [
+    [
+     0,
+     9,
+     2.18097
+    ]
+   ],
+   "final_wall_s": 2.45899
+  }
+ }
+}
