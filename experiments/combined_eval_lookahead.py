@@ -33,6 +33,17 @@ LA_CONFIGS = {
     "LK8": {"label": "LK_Q16_L32_chunkfull_A8_hid", "Q": 16, "L": 32, "mask_mode": "chunk_full", "lookahead": 8, "hide": True},
     "LK8v": {"label": "LK_Q16_L32_chunkfull_A8_vis", "Q": 16, "L": 32, "mask_mode": "chunk_full", "lookahead": 8, "hide": False},
     "LK4v": {"label": "LK_Q16_L32_chunkfull_A4_vis", "Q": 16, "L": 32, "mask_mode": "chunk_full", "lookahead": 4, "hide": False},
+    # sweep round 2: Q=16 conv-lookahead A=12/16/24, lookahead keys MASKED (hid)
+    "M12": {"label": "LK_Q16_L32_chunkfull_A12_hid", "Q": 16, "L": 32, "mask_mode": "chunk_full", "lookahead": 12, "hide": True},
+    "M16": {"label": "LK_Q16_L32_chunkfull_A16_hid", "Q": 16, "L": 32, "mask_mode": "chunk_full", "lookahead": 16, "hide": True},
+    "M24": {"label": "LK_Q16_L32_chunkfull_A24_hid", "Q": 16, "L": 32, "mask_mode": "chunk_full", "lookahead": 24, "hide": True},
+    # sweep round 2: Q=16 conv-lookahead A=8/16/24, lookahead keys UNMASKED (vis = attention lookahead)
+    "U8": {"label": "LK_Q16_L32_chunkfull_A8_vis", "Q": 16, "L": 32, "mask_mode": "chunk_full", "lookahead": 8, "hide": False},
+    "U16": {"label": "LK_Q16_L32_chunkfull_A16_vis", "Q": 16, "L": 32, "mask_mode": "chunk_full", "lookahead": 16, "hide": False},
+    "U24": {"label": "LK_Q16_L32_chunkfull_A24_vis", "Q": 16, "L": 32, "mask_mode": "chunk_full", "lookahead": 24, "hide": False},
+    # sweep round 2: Q=8 low-latency, A=8 lookahead keys UNMASKED (requires model lookahead_q=8)
+    "Q8U8": {"label": "LK_Q8_L32_chunkfull_A8_vis", "Q": 8, "L": 32, "mask_mode": "chunk_full", "lookahead": 8, "hide": False},
+    "Q8M8": {"label": "LK_Q8_L32_chunkfull_A8_hid", "Q": 8, "L": 32, "mask_mode": "chunk_full", "lookahead": 8, "hide": True},
 }
 
 
@@ -114,13 +125,16 @@ def main():
     ap.add_argument("--out", default=None)
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--arena", type=int, default=1)
+    ap.add_argument("--core-q", type=int, default=16,
+                    help="core frames Q the conv_state_next slice was built for (must equal cfg['Q'])")
     args = ap.parse_args()
     out_path = Path(args.out) if args.out else (OUT / f"eval_lookahead_{args.mode}.json")
     keys = [k.strip() for k in args.configs.split(",") if k.strip()]
     for k in keys:
         assert k in LA_CONFIGS, k
+        assert LA_CONFIGS[k]["Q"] == args.core_q, (k, LA_CONFIGS[k]["Q"], args.core_q)
     t_all = time.time()
-    ec.log(f"eval_lookahead mode={args.mode} configs={keys} threads={args.threads} out={out_path}")
+    ec.log(f"eval_lookahead mode={args.mode} core_q={args.core_q} configs={keys} threads={args.threads} out={out_path}")
     data = cl.load_libri_mels(verbose=True)
     res = {}
     if out_path.exists():
@@ -131,7 +145,8 @@ def main():
     res.setdefault("mode", args.mode)
     res["threads"] = args.threads
     res["arena"] = bool(args.arena)
-    res["model"] = "combined lookahead_q=16 variant (conv_state_next = conv_in[16:20]); core Q=16"
+    res["model"] = (f"combined lookahead_q={args.core_q} variant (conv_state_next = conv_in[{args.core_q}:{args.core_q + 4}]); "
+                    f"core Q={args.core_q}")
     res["static_calib"] = str(cl.DQL_TV_CALIB) if args.mode == "static" else None
     res.setdefault("configs", {})
     pending = [k for k in keys if k not in res["configs"]]
@@ -142,7 +157,7 @@ def main():
     try:
         t0 = time.time()
         static_calib = cl.DQL_TV_CALIB if args.mode == "static" else None
-        b = cl.build_bytes(static_calib=static_calib, verbose=True, lookahead_q=16)
+        b = cl.build_bytes(static_calib=static_calib, verbose=True, lookahead_q=args.core_q)
         ec.heartbeat()
         res["build"] = {"build_s": round(time.time() - t0, 1), "bytes_mb": round(len(b) / 1e6, 1)}
         t1 = time.time()
