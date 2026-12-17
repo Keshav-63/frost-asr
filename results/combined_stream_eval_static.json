@@ -1,0 +1,8783 @@
+{
+ "mode": "static",
+ "threads": 2,
+ "arena": true,
+ "static_calib": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\dql_static\\calib_tv.json",
+ "configs": {
+  "A": {
+   "config": {
+    "label": "A_Q16_L32_chunkfull",
+    "Q": 16,
+    "L": 32,
+    "mask_mode": "chunk_full"
+   },
+   "sets": {
+    "test-clean": {
+     "summary": {
+      "n": 60,
+      "wer": 0.4838,
+      "cer": 0.4729,
+      "audio_s": 417.71,
+      "enc_s": 52.58,
+      "dec_s": 1.21,
+      "wall_s": 54.06,
+      "enc_rtf": 0.1259,
+      "end2end_rtf": 0.1288,
+      "total_wall_rtf": 0.1294,
+      "frames": 5252,
+      "n_chunks": 359,
+      "chunk_s_mean_ms": 146.5,
+      "chunk_s_p50_ms": 141.0,
+      "chunk_s_p95_ms": 200.0,
+      "chunk_s_max_ms": 571.2,
+      "n_tokens": 1431,
+      "n_joins": 3427,
+      "parity_first_utt": {
+       "incremental_equals_batch": true,
+       "batch_joins": 38
+      }
+     },
+     "utts": [
+      {
+       "set": "test-clean",
+       "idx": 0,
+       "dur_s": 3.505,
+       "T_mel": 351,
+       "frames": 44,
+       "n_chunks": 3,
+       "enc_s": 0.40042,
+       "dec_s": 0.01013,
+       "wall_s": 0.41965,
+       "n_tokens": 12,
+       "n_joins": 38,
+       "chunk_s": [
+        0.13563,
+        0.13234,
+        0.13245
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        12
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        44
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "parity": {
+        "incremental_equals_batch": true,
+        "batch_joins": 38
+       },
+       "ref": "CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS",
+       "hyp": "Concord referred to the same."
+      },
+      {
+       "set": "test-clean",
+       "idx": 43,
+       "dur_s": 1.895,
+       "T_mel": 190,
+       "frames": 24,
+       "n_chunks": 2,
+       "enc_s": 0.22417,
+       "dec_s": 0.00666,
+       "wall_s": 0.23268,
+       "n_tokens": 12,
+       "n_joins": 23,
+       "chunk_s": [
+        0.12108,
+        0.10309
+       ],
+       "chunk_T_new": [
+        16,
+        8
+       ],
+       "chunk_T_total": [
+        16,
+        24
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "THEN SHE SUDDENLY REMARKED",
+       "hyp": "Then she suddenly remarked."
+      },
+      {
+       "set": "test-clean",
+       "idx": 86,
+       "dur_s": 4.185,
+       "T_mel": 419,
+       "frames": 53,
+       "n_chunks": 4,
+       "enc_s": 0.54794,
+       "dec_s": 0.00724,
+       "wall_s": 0.55803,
+       "n_tokens": 5,
+       "n_joins": 43,
+       "chunk_s": [
+        0.12674,
+        0.18611,
+        0.14555,
+        0.08954
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        5
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        53
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.30189
+       ],
+       "parity": null,
+       "ref": "THE YOUNG MAN IS IN BONDAGE AND MUCH I FEAR HIS DEATH IS DECREED",
+       "hyp": "The young man"
+      },
+      {
+       "set": "test-clean",
+       "idx": 129,
+       "dur_s": 3.88,
+       "T_mel": 389,
+       "frames": 49,
+       "n_chunks": 4,
+       "enc_s": 0.46353,
+       "dec_s": 0.01122,
+       "wall_s": 0.47745,
+       "n_tokens": 17,
+       "n_joins": 41,
+       "chunk_s": [
+        0.11411,
+        0.12861,
+        0.14703,
+        0.07377
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        1
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        49
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.32653
+       ],
+       "parity": null,
+       "ref": "IT WOULD HAVE BEEN MORE WONDERFUL HAD HE SPOKEN WITHOUT A BIDDING",
+       "hyp": "It would have been. More wonderful had he spoken."
+      },
+      {
+       "set": "test-clean",
+       "idx": 172,
+       "dur_s": 17.52,
+       "T_mel": 1753,
+       "frames": 220,
+       "n_chunks": 14,
+       "enc_s": 2.43345,
+       "dec_s": 0.06716,
+       "wall_s": 2.51357,
+       "n_tokens": 91,
+       "n_joins": 153,
+       "chunk_s": [
+        0.13343,
+        0.16509,
+        0.12149,
+        0.13148,
+        0.16059,
+        0.15619,
+        0.17577,
+        0.20361,
+        0.18073,
+        0.24335,
+        0.19978,
+        0.19439,
+        0.19768,
+        0.16986
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        12
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        220
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.625,
+        0.66667,
+        0.7,
+        0.72727,
+        0.75,
+        0.76923,
+        0.8
+       ],
+       "parity": null,
+       "ref": "SHE REFLECTED HOW NEAR SHE STOOD TO THE CRISIS WHICH WAS TO DETERMINE WHETHER SHE WAS TO BE BLESSED OR UNHAPPY FOR EVER AND RACKED BY THE INTENSITY OF HER EMOTIONS SHE SUDDENLY CHANGED COLOUR HER HEAD DROPPED AND SHE FELL FORWARD IN A SWOON INTO THE ARMS OF THE DISMAYED ESTAFANIA",
+       "hyp": "She reflected. Whether she was to be blessed. Or unhappy forever. And racked by the intense intensity of her emotions. She suddenly changed colour. Her head dropped, and she fell. Forward in a swoon into. Stephania."
+      },
+      {
+       "set": "test-clean",
+       "idx": 215,
+       "dur_s": 5.21,
+       "T_mel": 522,
+       "frames": 66,
+       "n_chunks": 5,
+       "enc_s": 0.6439,
+       "dec_s": 0.01339,
+       "wall_s": 0.66312,
+       "n_tokens": 21,
+       "n_joins": 42,
+       "chunk_s": [
+        0.12106,
+        0.12378,
+        0.1377,
+        0.1558,
+        0.10555
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        2
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        66
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.48485
+       ],
+       "parity": null,
+       "ref": "IT MUST BE AS WIDE AS THE MEDITERRANEAN OR THE ATLANTIC AND WHY NOT",
+       "hyp": "It must be as wide. Or the Atlantic. And why not?"
+      },
+      {
+       "set": "test-clean",
+       "idx": 258,
+       "dur_s": 16.04,
+       "T_mel": 1605,
+       "frames": 201,
+       "n_chunks": 13,
+       "enc_s": 2.03698,
+       "dec_s": 0.03829,
+       "wall_s": 2.08615,
+       "n_tokens": 51,
+       "n_joins": 119,
+       "chunk_s": [
+        0.14012,
+        0.12176,
+        0.13213,
+        0.134,
+        0.13988,
+        0.17618,
+        0.17543,
+        0.16983,
+        0.14957,
+        0.16565,
+        0.17991,
+        0.21236,
+        0.14018
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        9
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        201
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.625,
+        0.66667,
+        0.7,
+        0.72727,
+        0.75,
+        0.79602
+       ],
+       "parity": null,
+       "ref": "WE SHALL BE BLOWN UP BUT NO THE DAZZLING DISK OF MYSTERIOUS LIGHT NIMBLY LEAPS ASIDE IT APPROACHES HANS WHO FIXES HIS BLUE EYE UPON IT STEADILY IT THREATENS THE HEAD OF MY UNCLE WHO FALLS UPON HIS KNEES WITH HIS HEAD DOWN TO AVOID IT",
+       "hyp": "We shall be blown up. But no. The dazzling disk of mysterious light nimbly leaps aside. It threatens the head of my uncle."
+      },
+      {
+       "set": "test-clean",
+       "idx": 301,
+       "dur_s": 11.76,
+       "T_mel": 1177,
+       "frames": 148,
+       "n_chunks": 10,
+       "enc_s": 1.41737,
+       "dec_s": 0.03471,
+       "wall_s": 1.45831,
+       "n_tokens": 40,
+       "n_joins": 92,
+       "chunk_s": [
+        0.10617,
+        0.1361,
+        0.13215,
+        0.14227,
+        0.14867,
+        0.14028,
+        0.14933,
+        0.16986,
+        0.1763,
+        0.11623
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        148
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.625,
+        0.66667,
+        0.75676
+       ],
+       "parity": null,
+       "ref": "IN THIS INCIDENT CONTRASTING THE CREATIVE AND THE DESTRUCTIVE SPIRIT OF THE FACTIONS THE EMIGRANT AID SOCIETY OF MASSACHUSETTS FINDS ITS MOST HONORABLE AND TRIUMPHANT VINDICATION",
+       "hyp": "In this incident, contrasting the creative and the destructive. Its most honorable and triumphant vindication."
+      },
+      {
+       "set": "test-clean",
+       "idx": 344,
+       "dur_s": 6.915,
+       "T_mel": 692,
+       "frames": 87,
+       "n_chunks": 6,
+       "enc_s": 0.82242,
+       "dec_s": 0.02644,
+       "wall_s": 0.85252,
+       "n_tokens": 35,
+       "n_joins": 61,
+       "chunk_s": [
+        0.11028,
+        0.12921,
+        0.14841,
+        0.15204,
+        0.15173,
+        0.13074
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        7
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        87
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.55172
+       ],
+       "parity": null,
+       "ref": "NAY DEAR AUNT YOU NEVER HEARD ME SAY THAT ALL PEOPLE ARE CALLED TO FORSAKE THEIR WORK AND THEIR FAMILIES",
+       "hyp": "Nay, dear aunt, you never heard heard me say that all people are called to forsake the work and their families."
+      },
+      {
+       "set": "test-clean",
+       "idx": 387,
+       "dur_s": 2.92,
+       "T_mel": 293,
+       "frames": 37,
+       "n_chunks": 3,
+       "enc_s": 0.33662,
+       "dec_s": 0.00816,
+       "wall_s": 0.35189,
+       "n_tokens": 11,
+       "n_joins": 21,
+       "chunk_s": [
+        0.12088,
+        0.12538,
+        0.09036
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        5
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        37
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "SIR MARCH SIXTEENTH",
+       "hyp": "Sir march sixteenth."
+      },
+      {
+       "set": "test-clean",
+       "idx": 430,
+       "dur_s": 1.905,
+       "T_mel": 191,
+       "frames": 24,
+       "n_chunks": 2,
+       "enc_s": 0.21038,
+       "dec_s": 0.00806,
+       "wall_s": 0.22013,
+       "n_tokens": 7,
+       "n_joins": 16,
+       "chunk_s": [
+        0.1129,
+        0.09748
+       ],
+       "chunk_T_new": [
+        16,
+        8
+       ],
+       "chunk_T_total": [
+        16,
+        24
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "EXPLAIN YOURSELF",
+       "hyp": "Explain yourself."
+      },
+      {
+       "set": "test-clean",
+       "idx": 473,
+       "dur_s": 7.98,
+       "T_mel": 799,
+       "frames": 100,
+       "n_chunks": 7,
+       "enc_s": 0.91585,
+       "dec_s": 0.02532,
+       "wall_s": 0.94548,
+       "n_tokens": 31,
+       "n_joins": 63,
+       "chunk_s": [
+        0.11717,
+        0.11919,
+        0.15074,
+        0.13919,
+        0.15083,
+        0.14433,
+        0.09439
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        100
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.64
+       ],
+       "parity": null,
+       "ref": "HE HAS GIVEN THEM WITH TOO MUCH GRACE NOT TO HAVE OTHERS STILL TO GIVE IF THEY ARE REQUIRED WHICH IS THE CASE AT THE PRESENT MOMENT",
+       "hyp": "He has given them with too much grace not to be able to do it. The case at the present moment."
+      },
+      {
+       "set": "test-clean",
+       "idx": 516,
+       "dur_s": 12.13,
+       "T_mel": 1214,
+       "frames": 152,
+       "n_chunks": 10,
+       "enc_s": 1.52117,
+       "dec_s": 0.03083,
+       "wall_s": 1.55772,
+       "n_tokens": 23,
+       "n_joins": 78,
+       "chunk_s": [
+        0.12896,
+        0.11797,
+        0.12865,
+        0.14301,
+        0.15159,
+        0.15644,
+        0.19172,
+        0.20021,
+        0.17544,
+        0.12718
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        8
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        152
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.625,
+        0.66667,
+        0.73684
+       ],
+       "parity": null,
+       "ref": "HE COULD WRITE IN ONE STYLE BUT NOT IN ANOTHER AND THE GREEK LANGUAGE HAD NOT AS YET BEEN FASHIONED BY ANY POET OR PHILOSOPHER TO DESCRIBE PHYSICAL PHENOMENA",
+       "hyp": "He could write in one's style. Any poet or philosopher."
+      },
+      {
+       "set": "test-clean",
+       "idx": 559,
+       "dur_s": 7.805,
+       "T_mel": 781,
+       "frames": 98,
+       "n_chunks": 7,
+       "enc_s": 0.92503,
+       "dec_s": 0.00783,
+       "wall_s": 0.93682,
+       "n_tokens": 8,
+       "n_joins": 50,
+       "chunk_s": [
+        0.12974,
+        0.13576,
+        0.14838,
+        0.14356,
+        0.13267,
+        0.13325,
+        0.10168
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        2
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        98
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.65306
+       ],
+       "parity": null,
+       "ref": "THIS REALITY BEGINS TO EXPLAIN THE DARK POWER AND OTHERWORLDLY FASCINATION OF TWENTY THOUSAND LEAGUES UNDER THE SEAS",
+       "hyp": "This reality begins."
+      },
+      {
+       "set": "test-clean",
+       "idx": 602,
+       "dur_s": 1.975,
+       "T_mel": 198,
+       "frames": 25,
+       "n_chunks": 2,
+       "enc_s": 0.21545,
+       "dec_s": 0.00643,
+       "wall_s": 0.22412,
+       "n_tokens": 10,
+       "n_joins": 21,
+       "chunk_s": [
+        0.11929,
+        0.09616
+       ],
+       "chunk_T_new": [
+        16,
+        9
+       ],
+       "chunk_T_total": [
+        16,
+        25
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "WE DON'T KNOW WHERE IT WILL TAKE US",
+       "hyp": "We don't know where it will take."
+      },
+      {
+       "set": "test-clean",
+       "idx": 645,
+       "dur_s": 11.56,
+       "T_mel": 1157,
+       "frames": 145,
+       "n_chunks": 10,
+       "enc_s": 1.38058,
+       "dec_s": 0.01357,
+       "wall_s": 1.39913,
+       "n_tokens": 7,
+       "n_joins": 72,
+       "chunk_s": [
+        0.14092,
+        0.14433,
+        0.11944,
+        0.1437,
+        0.13533,
+        0.14961,
+        0.13363,
+        0.15379,
+        0.16383,
+        0.09599
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        1
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        145
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.625,
+        0.66667,
+        0.77241
+       ],
+       "parity": null,
+       "ref": "I CAN SET TO WORK NOW TO REMEMBER THINGS I NEVER REMEMBERED BEFORE SUCH AS WHAT I HAD TO EAT FOR BREAKFAST THIS MORNING AND IT CAN HARDLY BE WHOLLY HABIT THAT ENABLES ME TO DO THIS",
+       "hyp": "I can set to work now."
+      },
+      {
+       "set": "test-clean",
+       "idx": 688,
+       "dur_s": 2.835,
+       "T_mel": 284,
+       "frames": 36,
+       "n_chunks": 3,
+       "enc_s": 0.33799,
+       "dec_s": 0.00889,
+       "wall_s": 0.34963,
+       "n_tokens": 11,
+       "n_joins": 31,
+       "chunk_s": [
+        0.11842,
+        0.13563,
+        0.08394
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        36
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "LADY LARKSPUR STARTS SUDDENLY AND TURNS TOWARDS HIM",
+       "hyp": "Lady Larkspurs to her."
+      },
+      {
+       "set": "test-clean",
+       "idx": 731,
+       "dur_s": 8.195,
+       "T_mel": 820,
+       "frames": 103,
+       "n_chunks": 7,
+       "enc_s": 0.94696,
+       "dec_s": 0.01547,
+       "wall_s": 0.9664,
+       "n_tokens": 15,
+       "n_joins": 63,
+       "chunk_s": [
+        0.12575,
+        0.14402,
+        0.14084,
+        0.14628,
+        0.14032,
+        0.14104,
+        0.10871
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        7
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        103
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.62136
+       ],
+       "parity": null,
+       "ref": "THE LAST DROP FLY AS LUCK WOULD HAVE IT CAUGHT JUST IN THE CORNER OF THE HAWK'S ANGRILY OPEN BEAK HOOKING ITSELF FIRMLY",
+       "hyp": "The last drop fly as luck would have it."
+      },
+      {
+       "set": "test-clean",
+       "idx": 774,
+       "dur_s": 5.095,
+       "T_mel": 510,
+       "frames": 64,
+       "n_chunks": 4,
+       "enc_s": 0.54002,
+       "dec_s": 0.01614,
+       "wall_s": 0.55908,
+       "n_tokens": 20,
+       "n_joins": 39,
+       "chunk_s": [
+        0.12265,
+        0.12434,
+        0.12839,
+        0.16463
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25
+       ],
+       "parity": null,
+       "ref": "THE GOLDEN FLEECE IT'S THE SILVER FLEECE HE HARKENED",
+       "hyp": "The golden fleece it's the silver fleece."
+      },
+      {
+       "set": "test-clean",
+       "idx": 817,
+       "dur_s": 6.435,
+       "T_mel": 644,
+       "frames": 81,
+       "n_chunks": 6,
+       "enc_s": 0.77033,
+       "dec_s": 0.01934,
+       "wall_s": 0.79512,
+       "n_tokens": 31,
+       "n_joins": 59,
+       "chunk_s": [
+        0.11897,
+        0.12529,
+        0.13504,
+        0.14043,
+        0.14437,
+        0.10622
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        1
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        81
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.59259
+       ],
+       "parity": null,
+       "ref": "THEIR CONTENTS HAD ALL BOILED AWAY LEAVING IN THE BOTTOM OF EACH KETTLE A FEW GRAINS OF FINE WHITE POWDER",
+       "hyp": "Their contents had almost all boiled away, leaving in the bottom of each cash."
+      },
+      {
+       "set": "test-clean",
+       "idx": 860,
+       "dur_s": 4.825,
+       "T_mel": 483,
+       "frames": 61,
+       "n_chunks": 4,
+       "enc_s": 0.51736,
+       "dec_s": 0.02585,
+       "wall_s": 0.54584,
+       "n_tokens": 37,
+       "n_joins": 55,
+       "chunk_s": [
+        0.11242,
+        0.12506,
+        0.1359,
+        0.14398
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        13
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        61
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.2623
+       ],
+       "parity": null,
+       "ref": "AT THE EMERALD CITY WHERE OUR PRINCESS OZMA LIVES GREEN IS THE POPULAR COLOR",
+       "hyp": "At the Emerald City, the where our Princess Ozma lives, Green is the popular colour."
+      },
+      {
+       "set": "test-clean",
+       "idx": 903,
+       "dur_s": 2.225,
+       "T_mel": 223,
+       "frames": 28,
+       "n_chunks": 2,
+       "enc_s": 0.24389,
+       "dec_s": 0.01081,
+       "wall_s": 0.25651,
+       "n_tokens": 21,
+       "n_joins": 27,
+       "chunk_s": [
+        0.12494,
+        0.11895
+       ],
+       "chunk_T_new": [
+        16,
+        12
+       ],
+       "chunk_T_total": [
+        16,
+        28
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "BUT I STAYED THAT SPRING AND BUILT ME A BOAT",
+       "hyp": "But I stayed that spring at the end and built me a boat."
+      },
+      {
+       "set": "test-clean",
+       "idx": 946,
+       "dur_s": 3.96,
+       "T_mel": 397,
+       "frames": 50,
+       "n_chunks": 4,
+       "enc_s": 0.48404,
+       "dec_s": 0.02352,
+       "wall_s": 0.51039,
+       "n_tokens": 30,
+       "n_joins": 45,
+       "chunk_s": [
+        0.12164,
+        0.13937,
+        0.13777,
+        0.08526
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        2
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        50
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.32
+       ],
+       "parity": null,
+       "ref": "BY THE HAMMER OF THOR SHOUTED GRIM HERE IS NO STINGY COWARD",
+       "hyp": "By the hammer authority shouted Grimm, there is no stingy coward."
+      },
+      {
+       "set": "test-clean",
+       "idx": 989,
+       "dur_s": 5.3301,
+       "T_mel": 534,
+       "frames": 67,
+       "n_chunks": 5,
+       "enc_s": 0.64344,
+       "dec_s": 0.0192,
+       "wall_s": 0.66567,
+       "n_tokens": 33,
+       "n_joins": 52,
+       "chunk_s": [
+        0.11851,
+        0.13852,
+        0.14625,
+        0.14861,
+        0.09155
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        3
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        67
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.47761
+       ],
+       "parity": null,
+       "ref": "MY WIFE ON THE SPUR OF THE MOMENT MANAGED TO GIVE THE GENTLEMEN A VERY GOOD DINNER",
+       "hyp": "My wife on the spur of the moment managed to give the gentleman a very good dinner."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1032,
+       "dur_s": 7.075,
+       "T_mel": 708,
+       "frames": 89,
+       "n_chunks": 6,
+       "enc_s": 0.77215,
+       "dec_s": 0.01469,
+       "wall_s": 0.79019,
+       "n_tokens": 22,
+       "n_joins": 54,
+       "chunk_s": [
+        0.11592,
+        0.12527,
+        0.14099,
+        0.13552,
+        0.13621,
+        0.11824
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        9
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        89
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.53933
+       ],
+       "parity": null,
+       "ref": "THE JOHN BRIGHT IS ARMED WITH A WEAPON OF GREAT POWER AGAINST WHICH IT IS IMPOSSIBLE THAT THE PEOPLE OF BRITANNULA SHOULD PREVAIL",
+       "hyp": "The John Bright is armed with a weapon of great power."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1075,
+       "dur_s": 7.22,
+       "T_mel": 723,
+       "frames": 91,
+       "n_chunks": 6,
+       "enc_s": 0.80213,
+       "dec_s": 0.01259,
+       "wall_s": 0.81959,
+       "n_tokens": 7,
+       "n_joins": 44,
+       "chunk_s": [
+        0.10916,
+        0.14278,
+        0.12391,
+        0.15232,
+        0.13738,
+        0.13659
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        11
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        91
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.52747
+       ],
+       "parity": null,
+       "ref": "WE LOOK FOR THAT REWARD WHICH EYE HATH NOT SEEN NOR EAR HEARD NEITHER HATH ENTERED INTO THE HEART OF MAN",
+       "hyp": "We look for that reward."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1118,
+       "dur_s": 5.79,
+       "T_mel": 580,
+       "frames": 73,
+       "n_chunks": 5,
+       "enc_s": 0.7388,
+       "dec_s": 0.02891,
+       "wall_s": 0.77122,
+       "n_tokens": 33,
+       "n_joins": 53,
+       "chunk_s": [
+        0.10704,
+        0.12223,
+        0.13894,
+        0.17672,
+        0.19387
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        9
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        73
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.43836
+       ],
+       "parity": null,
+       "ref": "BUT THE REAL SIGNIFICANCE AND COMFORT OF THE WORDS FOR OUR SINS IS LOST UPON THEM",
+       "hyp": "But the real significant difference and comfort of the words. For our sins. is lost upon them."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1161,
+       "dur_s": 7.835,
+       "T_mel": 784,
+       "frames": 98,
+       "n_chunks": 7,
+       "enc_s": 0.9543,
+       "dec_s": 0.01323,
+       "wall_s": 0.97118,
+       "n_tokens": 14,
+       "n_joins": 61,
+       "chunk_s": [
+        0.16401,
+        0.12715,
+        0.13409,
+        0.13831,
+        0.1389,
+        0.16095,
+        0.09089
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        2
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        98
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.65306
+       ],
+       "parity": null,
+       "ref": "WHEN BARTLEY ARRIVED AT BEDFORD SQUARE ON SUNDAY EVENING MARIE THE PRETTY LITTLE FRENCH GIRL MET HIM AT THE DOOR AND CONDUCTED HIM UPSTAIRS",
+       "hyp": "When Bartley arrived, Marie."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1204,
+       "dur_s": 2.09,
+       "T_mel": 210,
+       "frames": 27,
+       "n_chunks": 2,
+       "enc_s": 0.24041,
+       "dec_s": 0.00712,
+       "wall_s": 0.24918,
+       "n_tokens": 9,
+       "n_joins": 23,
+       "chunk_s": [
+        0.11618,
+        0.12423
+       ],
+       "chunk_T_new": [
+        16,
+        11
+       ],
+       "chunk_T_total": [
+        16,
+        27
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "I GOT IN ABOUT TEN MINUTES AGO",
+       "hyp": "I got in about 10 years."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1247,
+       "dur_s": 12.7499,
+       "T_mel": 1275,
+       "frames": 160,
+       "n_chunks": 10,
+       "enc_s": 1.45387,
+       "dec_s": 0.0352,
+       "wall_s": 1.49584,
+       "n_tokens": 46,
+       "n_joins": 109,
+       "chunk_s": [
+        0.10837,
+        0.12836,
+        0.11638,
+        0.15636,
+        0.1649,
+        0.15489,
+        0.14107,
+        0.14832,
+        0.15603,
+        0.17919
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.625,
+        0.66667,
+        0.7
+       ],
+       "parity": null,
+       "ref": "WHAT THE LATTER DAY SAINTS CALL CELESTIAL MARRIAGE IS CHARACTERISTIC OF THE CHURCH AND IS IN VERY GENERAL PRACTISE BUT OF CELESTIAL MARRIAGE PLURALITY OF WIVES WAS AN INCIDENT NEVER AN ESSENTIAL",
+       "hyp": "What the Latter-day Security is characteristic of the church. Plurality of wives was an incident, never an essential."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1290,
+       "dur_s": 8.2,
+       "T_mel": 821,
+       "frames": 103,
+       "n_chunks": 7,
+       "enc_s": 0.90606,
+       "dec_s": 0.01637,
+       "wall_s": 0.926,
+       "n_tokens": 11,
+       "n_joins": 63,
+       "chunk_s": [
+        0.11788,
+        0.11967,
+        0.1246,
+        0.13191,
+        0.1423,
+        0.14738,
+        0.12232
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        7
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        103
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.62136
+       ],
+       "parity": null,
+       "ref": "SHE SCREAMED AND SHOUTED TOO WITH A TERRIFIC VOLUME OF SOUND WHICH DOUBTLESS CAUSED THE HEARTS OF THE FUGITIVES TO QUAKE WITHIN THEM",
+       "hyp": "She screamed and shouted."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1333,
+       "dur_s": 10.09,
+       "T_mel": 1010,
+       "frames": 127,
+       "n_chunks": 8,
+       "enc_s": 1.18679,
+       "dec_s": 0.0251,
+       "wall_s": 1.2165,
+       "n_tokens": 35,
+       "n_joins": 78,
+       "chunk_s": [
+        0.11328,
+        0.13978,
+        0.1497,
+        0.15082,
+        0.16852,
+        0.14498,
+        0.14023,
+        0.17946
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        15
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        127
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.62992
+       ],
+       "parity": null,
+       "ref": "BUT THEL IS LIKE A FAINT CLOUD KINDLED AT THE RISING SUN I VANISH FROM MY PEARLY THRONE AND WHO SHALL FIND MY PLACE",
+       "hyp": "But they'll is like a faint cloud cloud kindled at the rising sun. And who shall find my place?"
+      },
+      {
+       "set": "test-clean",
+       "idx": 1376,
+       "dur_s": 7.54,
+       "T_mel": 755,
+       "frames": 95,
+       "n_chunks": 6,
+       "enc_s": 0.81791,
+       "dec_s": 0.01714,
+       "wall_s": 0.83842,
+       "n_tokens": 29,
+       "n_joins": 59,
+       "chunk_s": [
+        0.1181,
+        0.14268,
+        0.13266,
+        0.1349,
+        0.14536,
+        0.14419
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        15
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        95
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.50526
+       ],
+       "parity": null,
+       "ref": "I LOVE THEE WITH THE PASSION PUT TO USE IN MY OLD GRIEFS AND WITH MY CHILDHOOD'S FAITH",
+       "hyp": "I love thee with the passion put to you. Old griefs. And with my childhood."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1419,
+       "dur_s": 8.015,
+       "T_mel": 802,
+       "frames": 101,
+       "n_chunks": 7,
+       "enc_s": 0.92741,
+       "dec_s": 0.02824,
+       "wall_s": 0.96001,
+       "n_tokens": 40,
+       "n_joins": 67,
+       "chunk_s": [
+        0.12207,
+        0.12535,
+        0.14042,
+        0.14088,
+        0.13884,
+        0.14903,
+        0.11082
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        5
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        101
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.63366
+       ],
+       "parity": null,
+       "ref": "ON HUGE SILVER PLATTERS WERE PYRAMIDS OF TARTS AND CAKES AND RED WINE SPARKLED IN GLITTERING DECANTERS",
+       "hyp": "On huge silver places platters were pierced. Red wine sparkled in. Glittering decanters."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1462,
+       "dur_s": 6.48,
+       "T_mel": 649,
+       "frames": 82,
+       "n_chunks": 6,
+       "enc_s": 0.75873,
+       "dec_s": 0.01816,
+       "wall_s": 0.78051,
+       "n_tokens": 19,
+       "n_joins": 53,
+       "chunk_s": [
+        0.12082,
+        0.13371,
+        0.14515,
+        0.13797,
+        0.12931,
+        0.09178
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        2
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        82
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.58537
+       ],
+       "parity": null,
+       "ref": "HIS CONDUCT AND PRESENCE OF MIND IN THIS EMERGENCE APPEARED CONSPICUOUS",
+       "hyp": "His conduct and presence of mind in this emergency."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1505,
+       "dur_s": 5.435,
+       "T_mel": 544,
+       "frames": 68,
+       "n_chunks": 5,
+       "enc_s": 0.59794,
+       "dec_s": 0.00638,
+       "wall_s": 0.60747,
+       "n_tokens": 5,
+       "n_joins": 37,
+       "chunk_s": [
+        0.10555,
+        0.12109,
+        0.12306,
+        0.1508,
+        0.09743
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        68
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.47059
+       ],
+       "parity": null,
+       "ref": "FACTS FORM ONE OF THESE AND IDEAS THE OTHER",
+       "hyp": "Facts four."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1548,
+       "dur_s": 4.11,
+       "T_mel": 412,
+       "frames": 52,
+       "n_chunks": 4,
+       "enc_s": 0.5071,
+       "dec_s": 0.00534,
+       "wall_s": 0.51497,
+       "n_tokens": 6,
+       "n_joins": 29,
+       "chunk_s": [
+        0.12925,
+        0.14625,
+        0.14631,
+        0.08529
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        52
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.30769
+       ],
+       "parity": null,
+       "ref": "REJOICE IN THY OWN FRESH YOUTH",
+       "hyp": "Rejoice."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1591,
+       "dur_s": 2.675,
+       "T_mel": 268,
+       "frames": 34,
+       "n_chunks": 3,
+       "enc_s": 0.32807,
+       "dec_s": 0.00632,
+       "wall_s": 0.3365,
+       "n_tokens": 7,
+       "n_joins": 22,
+       "chunk_s": [
+        0.10785,
+        0.13338,
+        0.08684
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        2
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        34
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "NO SAID THE TREE",
+       "hyp": "No. said the tree."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1634,
+       "dur_s": 2.935,
+       "T_mel": 294,
+       "frames": 37,
+       "n_chunks": 3,
+       "enc_s": 0.35067,
+       "dec_s": 0.00644,
+       "wall_s": 0.35912,
+       "n_tokens": 10,
+       "n_joins": 27,
+       "chunk_s": [
+        0.12242,
+        0.14152,
+        0.08674
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        5
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        37
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "CAPTAIN SERVADAC HASTENED TOWARDS HIM",
+       "hyp": "Captain Servadac."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1677,
+       "dur_s": 17.99,
+       "T_mel": 1800,
+       "frames": 225,
+       "n_chunks": 15,
+       "enc_s": 2.33597,
+       "dec_s": 0.03091,
+       "wall_s": 2.37532,
+       "n_tokens": 31,
+       "n_joins": 125,
+       "chunk_s": [
+        0.11715,
+        0.13336,
+        0.1289,
+        0.13701,
+        0.14159,
+        0.15509,
+        0.15132,
+        0.16694,
+        0.17301,
+        0.15956,
+        0.1648,
+        0.1845,
+        0.19461,
+        0.19377,
+        0.13438
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        1
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        225
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.625,
+        0.66667,
+        0.7,
+        0.72727,
+        0.75,
+        0.76923,
+        0.78571,
+        0.85333
+       ],
+       "parity": null,
+       "ref": "I SEE A QUANTITY OF CHAIRS FOR HIRE AT THE RATE OF ONE SOU MEN READING THE NEWSPAPER UNDER THE SHADE OF THE TREES GIRLS AND MEN BREAKFASTING EITHER ALONE OR IN COMPANY WAITERS WHO WERE RAPIDLY GOING UP AND DOWN A NARROW STAIRCASE HIDDEN UNDER THE FOLIAGE",
+       "hyp": "I see a quantum chairs for hire. Girls and men breakfasting either."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1720,
+       "dur_s": 16.33,
+       "T_mel": 1634,
+       "frames": 205,
+       "n_chunks": 13,
+       "enc_s": 2.08395,
+       "dec_s": 0.02472,
+       "wall_s": 2.11558,
+       "n_tokens": 24,
+       "n_joins": 112,
+       "chunk_s": [
+        0.10808,
+        0.14715,
+        0.13833,
+        0.14653,
+        0.13181,
+        0.13948,
+        0.15016,
+        0.16945,
+        0.15305,
+        0.20268,
+        0.19774,
+        0.20054,
+        0.19894
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        13
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        205
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.625,
+        0.66667,
+        0.7,
+        0.72727,
+        0.75,
+        0.78049
+       ],
+       "parity": null,
+       "ref": "IDLE AND EMBITTERING FINALLY TO ARGUE AGAINST HIS OWN DISPASSIONATE CERTITUDE THAT THE COMMANDMENT OF LOVE BADE US NOT TO LOVE OUR NEIGHBOUR AS OURSELVES WITH THE SAME AMOUNT AND INTENSITY OF LOVE BUT TO LOVE HIM AS OURSELVES WITH THE SAME KIND OF LOVE",
+       "hyp": "Idle enemy bittering finally to ourselves. With the same kind of love."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1763,
+       "dur_s": 2.715,
+       "T_mel": 272,
+       "frames": 34,
+       "n_chunks": 3,
+       "enc_s": 0.33753,
+       "dec_s": 0.00476,
+       "wall_s": 0.34554,
+       "n_tokens": 7,
+       "n_joins": 22,
+       "chunk_s": [
+        0.10493,
+        0.14795,
+        0.08464
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        2
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        34
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "BEWARE OF MAKING THAT MISTAKE",
+       "hyp": "Beware of men."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1806,
+       "dur_s": 2.925,
+       "T_mel": 293,
+       "frames": 37,
+       "n_chunks": 3,
+       "enc_s": 0.33218,
+       "dec_s": 0.00887,
+       "wall_s": 0.34359,
+       "n_tokens": 12,
+       "n_joins": 31,
+       "chunk_s": [
+        0.11868,
+        0.12907,
+        0.08442
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        5
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        37
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "THUS IN CHAUCER'S DREAM",
+       "hyp": "Thus in Chaucer's dream"
+      },
+      {
+       "set": "test-clean",
+       "idx": 1849,
+       "dur_s": 17.605,
+       "T_mel": 1761,
+       "frames": 221,
+       "n_chunks": 14,
+       "enc_s": 2.18613,
+       "dec_s": 0.04178,
+       "wall_s": 2.23814,
+       "n_tokens": 56,
+       "n_joins": 125,
+       "chunk_s": [
+        0.12576,
+        0.14341,
+        0.13434,
+        0.14295,
+        0.15623,
+        0.15243,
+        0.15583,
+        0.16229,
+        0.15714,
+        0.15689,
+        0.16996,
+        0.16692,
+        0.18358,
+        0.1784
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        13
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        221
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.625,
+        0.66667,
+        0.7,
+        0.72727,
+        0.75,
+        0.76923,
+        0.79638
+       ],
+       "parity": null,
+       "ref": "IN DECEMBER EIGHTEEN EIGHTY EIGHT MISTER W J JENKS READ AN INTERESTING PAPER BEFORE THE AMERICAN INSTITUTE OF ELECTRICAL ENGINEERS ON THE SIX YEARS OF PRACTICAL EXPERIENCE HAD UP TO THAT TIME WITH THE METER THEN MORE GENERALLY IN USE THAN ANY OTHER",
+       "hyp": "In December 1898, mister W. J. Jenks read in an interesting paper before the American Institute. Experience had up to that time with the meter."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1892,
+       "dur_s": 6.055,
+       "T_mel": 606,
+       "frames": 76,
+       "n_chunks": 5,
+       "enc_s": 0.68767,
+       "dec_s": 0.03517,
+       "wall_s": 0.72656,
+       "n_tokens": 42,
+       "n_joins": 61,
+       "chunk_s": [
+        0.11907,
+        0.14089,
+        0.16938,
+        0.1335,
+        0.12483
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        12
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        76
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.42105
+       ],
+       "parity": null,
+       "ref": "I'M GOING TO SEE MISTER MARSHALL SAID KENNETH AND DISCOVER WHAT I CAN DO TO ASSIST YOU THANK YOU SIR",
+       "hyp": "I'm going to see Miss. Marshall, said Kenneth. And discover what I can do to assist you. Thank you, sir."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1935,
+       "dur_s": 5.425,
+       "T_mel": 543,
+       "frames": 68,
+       "n_chunks": 5,
+       "enc_s": 0.69468,
+       "dec_s": 0.02534,
+       "wall_s": 0.72388,
+       "n_tokens": 19,
+       "n_joins": 44,
+       "chunk_s": [
+        0.11931,
+        0.16585,
+        0.15781,
+        0.14408,
+        0.10763
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        68
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.47059
+       ],
+       "parity": null,
+       "ref": "YOU SPEAK LIKE AN EDUCATED PERSON SAID BETH WONDERINGLY WHERE IS YOUR HOME",
+       "hyp": "You speak like an educated person. Where is your home?"
+      },
+      {
+       "set": "test-clean",
+       "idx": 1978,
+       "dur_s": 10.055,
+       "T_mel": 1006,
+       "frames": 126,
+       "n_chunks": 8,
+       "enc_s": 1.21749,
+       "dec_s": 0.03185,
+       "wall_s": 1.25514,
+       "n_tokens": 34,
+       "n_joins": 80,
+       "chunk_s": [
+        0.14073,
+        0.13833,
+        0.14974,
+        0.15353,
+        0.1564,
+        0.16088,
+        0.15448,
+        0.1634
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        14
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        126
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.63492
+       ],
+       "parity": null,
+       "ref": "HE WAS IN THE MIDST OF THAT WHEN YOUR RETURN CAUSED HIM TO MAKE A VERY HURRIED RETREAT VERY HURRIED SINCE HE HAD NOT TIME TO REPLACE THE PAPERS WHICH WOULD TELL YOU THAT HE HAD BEEN THERE",
+       "hyp": "He was in the midst of that. When your return caused him to be to make a very hurried return."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2021,
+       "dur_s": 3.345,
+       "T_mel": 335,
+       "frames": 42,
+       "n_chunks": 3,
+       "enc_s": 0.39558,
+       "dec_s": 0.01444,
+       "wall_s": 0.41293,
+       "n_tokens": 15,
+       "n_joins": 27,
+       "chunk_s": [
+        0.13142,
+        0.13633,
+        0.12783
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        10
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        42
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "I THINK SO YOU HAVE FORMED A CONCLUSION",
+       "hyp": "I think so. You have formed a conclusion."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2064,
+       "dur_s": 2.64,
+       "T_mel": 265,
+       "frames": 34,
+       "n_chunks": 3,
+       "enc_s": 0.37097,
+       "dec_s": 0.00691,
+       "wall_s": 0.38014,
+       "n_tokens": 8,
+       "n_joins": 28,
+       "chunk_s": [
+        0.13603,
+        0.14619,
+        0.08874
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        2
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        34
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "THEE STUDY MEDICINE",
+       "hyp": "B study medicine."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2107,
+       "dur_s": 4.275,
+       "T_mel": 428,
+       "frames": 54,
+       "n_chunks": 4,
+       "enc_s": 1.0677,
+       "dec_s": 0.02724,
+       "wall_s": 1.0981,
+       "n_tokens": 19,
+       "n_joins": 37,
+       "chunk_s": [
+        0.128,
+        0.14523,
+        0.22327,
+        0.5712
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        6
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        54
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.2963
+       ],
+       "parity": null,
+       "ref": "WELL I'M GOING AS AN ENGINEER YOU CAN GO AS ONE",
+       "hyp": "Well, I'm going as an engineer. You could go as one."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2150,
+       "dur_s": 5.0,
+       "T_mel": 501,
+       "frames": 63,
+       "n_chunks": 4,
+       "enc_s": 1.00394,
+       "dec_s": 0.0158,
+       "wall_s": 1.0271,
+       "n_tokens": 18,
+       "n_joins": 44,
+       "chunk_s": [
+        0.14158,
+        0.19419,
+        0.28295,
+        0.38522
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        15
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        63
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25397
+       ],
+       "parity": null,
+       "ref": "BUT IN SUCH A CASE MISS MILNER'S ELECTION OF A HUSBAND SHALL NOT DIRECT MINE",
+       "hyp": "But in such a case, Miss Milner's election."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2193,
+       "dur_s": 7.485,
+       "T_mel": 749,
+       "frames": 94,
+       "n_chunks": 6,
+       "enc_s": 1.24472,
+       "dec_s": 0.01127,
+       "wall_s": 1.26075,
+       "n_tokens": 7,
+       "n_joins": 46,
+       "chunk_s": [
+        0.17094,
+        0.16828,
+        0.18709,
+        0.20286,
+        0.20358,
+        0.31197
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        14
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        94
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.51064
+       ],
+       "parity": null,
+       "ref": "WHAT IS THE TUMULT AND RIOTING CRIED OUT THE SQUIRE AUTHORITATIVELY AND HE BLEW TWICE ON A SILVER WHISTLE WHICH HUNG AT HIS BELT",
+       "hyp": "What is the tumult?"
+      },
+      {
+       "set": "test-clean",
+       "idx": 2236,
+       "dur_s": 5.065,
+       "T_mel": 507,
+       "frames": 64,
+       "n_chunks": 4,
+       "enc_s": 0.8107,
+       "dec_s": 0.02137,
+       "wall_s": 0.8402,
+       "n_tokens": 18,
+       "n_joins": 41,
+       "chunk_s": [
+        0.20562,
+        0.21661,
+        0.19994,
+        0.18854
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25
+       ],
+       "parity": null,
+       "ref": "THESE ESCAPADES ARE NOT FOR OLD GAMEWELL LAD HIS DAY HAS COME TO TWILIGHT",
+       "hyp": "These escapades are not. His day has come."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2279,
+       "dur_s": 5.98,
+       "T_mel": 599,
+       "frames": 75,
+       "n_chunks": 5,
+       "enc_s": 0.87522,
+       "dec_s": 0.00818,
+       "wall_s": 0.88775,
+       "n_tokens": 8,
+       "n_joins": 42,
+       "chunk_s": [
+        0.21616,
+        0.16099,
+        0.18005,
+        0.17059,
+        0.14743
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        11
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        75
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.42667
+       ],
+       "parity": null,
+       "ref": "HIS TONES RANG PLEASANTLY ON WARRENTON'S EARS AND FORTHWITH A GOOD FELLOWSHIP WAS HERALDED BETWEEN THEM",
+       "hyp": "His tones rang."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2322,
+       "dur_s": 7.155,
+       "T_mel": 716,
+       "frames": 90,
+       "n_chunks": 6,
+       "enc_s": 0.92299,
+       "dec_s": 0.05048,
+       "wall_s": 0.97775,
+       "n_tokens": 57,
+       "n_joins": 83,
+       "chunk_s": [
+        0.13323,
+        0.13369,
+        0.14518,
+        0.16613,
+        0.17818,
+        0.1666
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        10
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        90
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.53333
+       ],
+       "parity": null,
+       "ref": "I COULDN'T SHIVER MUCH BEIN BOUND SO TIGHT BUT WHEN I'M LOOSE I MEAN TO HAVE JUS ONE GOOD SHIVER TO RELIEVE MY FEELIN'S",
+       "hyp": "I couldn't shiver much more. Being bound so tight. But when I'm loose, I'm mean to have just swung good. Shiver to relieve my fear. Feelings."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2365,
+       "dur_s": 2.18,
+       "T_mel": 219,
+       "frames": 28,
+       "n_chunks": 2,
+       "enc_s": 0.24148,
+       "dec_s": 0.00842,
+       "wall_s": 0.25149,
+       "n_tokens": 9,
+       "n_joins": 23,
+       "chunk_s": [
+        0.11955,
+        0.12193
+       ],
+       "chunk_T_new": [
+        16,
+        12
+       ],
+       "chunk_T_total": [
+        16,
+        28
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "YES DON'T YOU",
+       "hyp": "Yes, but don't you?"
+      },
+      {
+       "set": "test-clean",
+       "idx": 2408,
+       "dur_s": 11.965,
+       "T_mel": 1197,
+       "frames": 150,
+       "n_chunks": 10,
+       "enc_s": 1.6194,
+       "dec_s": 0.03751,
+       "wall_s": 1.66573,
+       "n_tokens": 36,
+       "n_joins": 97,
+       "chunk_s": [
+        0.16941,
+        0.15215,
+        0.16742,
+        0.14822,
+        0.16212,
+        0.15278,
+        0.17365,
+        0.1655,
+        0.19115,
+        0.13698
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        6
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        150
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.625,
+        0.66667,
+        0.74667
+       ],
+       "parity": null,
+       "ref": "EVERY CHANCE SHE COULD STEAL AFTER PRACTICE HOURS WERE OVER AND AFTER THE CLAMOROUS DEMANDS OF THE BOYS UPON HER TIME WERE FULLY SATISFIED WAS SEIZED TO FLY ON THE WINGS OF THE WIND TO THE FLOWERS",
+       "hyp": "Every chance she had steal after practicing. Was C. To fly on the wings of the wind to the flowers."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2451,
+       "dur_s": 7.815,
+       "T_mel": 782,
+       "frames": 98,
+       "n_chunks": 7,
+       "enc_s": 0.98759,
+       "dec_s": 0.02057,
+       "wall_s": 1.012,
+       "n_tokens": 21,
+       "n_joins": 64,
+       "chunk_s": [
+        0.13746,
+        0.1393,
+        0.15908,
+        0.14039,
+        0.15905,
+        0.16032,
+        0.09199
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        2
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        98
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.65306
+       ],
+       "parity": null,
+       "ref": "THE WEARERS OF UNIFORMS AND LIVERIES MAY BE ROUGHLY DIVIDED INTO TWO CLASSES THE FREE AND THE SERVILE OR THE NOBLE AND THE IGNOBLE",
+       "hyp": "The wearers of uniforms and liveries may be rubbed."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2494,
+       "dur_s": 6.355,
+       "T_mel": 636,
+       "frames": 80,
+       "n_chunks": 5,
+       "enc_s": 0.78497,
+       "dec_s": 0.02916,
+       "wall_s": 0.81755,
+       "n_tokens": 33,
+       "n_joins": 69,
+       "chunk_s": [
+        0.14046,
+        0.14562,
+        0.16163,
+        0.1684,
+        0.16885
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4
+       ],
+       "parity": null,
+       "ref": "WHEREUPON LAKE LAUGHED QUIETLY STILL LOOKING ON THE ACE OF HEARTS WITH HIS SLY EYES",
+       "hyp": "Whereupon Lee laughed quietly, still looking on the age of hearts with his sly."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2537,
+       "dur_s": 15.03,
+       "T_mel": 1504,
+       "frames": 188,
+       "n_chunks": 12,
+       "enc_s": 2.05541,
+       "dec_s": 0.06015,
+       "wall_s": 2.12316,
+       "n_tokens": 85,
+       "n_joins": 143,
+       "chunk_s": [
+        0.13253,
+        0.15621,
+        0.14845,
+        0.16008,
+        0.17481,
+        0.17769,
+        0.16656,
+        0.16246,
+        0.18616,
+        0.20547,
+        0.20785,
+        0.17714
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        12
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        188
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.625,
+        0.66667,
+        0.7,
+        0.72727,
+        0.76596
+       ],
+       "parity": null,
+       "ref": "WELL YOU KNOW RADIE WOMEN LIKE WICKED FELLOWS IT IS CONTRAST I SUPPOSE BUT THEY DO AND I'M SURE FROM WHAT BRACTON HAS SAID TO ME I KNOW HIM INTIMATELY THAT DORCAS LIKES HIM AND I CAN'T CONCEIVE WHY THEY ARE NOT MARRIED",
+       "hyp": "Well, you know, Rhea. Women like wicked fellows. It is contrast, I suppose. Suppose, but they do. I'm sure from what bracket. I know him intimately. That Dorcas likes. And I can't conceive why they are not married."
+      }
+     ]
+    },
+    "test-other": {
+     "summary": {
+      "n": 30,
+      "wer": 0.5107,
+      "cer": 0.4621,
+      "audio_s": 209.05,
+      "enc_s": 39.99,
+      "dec_s": 0.99,
+      "wall_s": 41.24,
+      "enc_rtf": 0.1913,
+      "end2end_rtf": 0.196,
+      "total_wall_rtf": 0.1973,
+      "frames": 2628,
+      "n_chunks": 177,
+      "chunk_s_mean_ms": 225.9,
+      "chunk_s_p50_ms": 178.8,
+      "chunk_s_p95_ms": 432.0,
+      "chunk_s_max_ms": 1893.7,
+      "n_tokens": 709,
+      "n_joins": 1721,
+      "parity_first_utt": {
+       "incremental_equals_batch": true,
+       "batch_joins": 27
+      }
+     },
+     "utts": [
+      {
+       "set": "test-other",
+       "idx": 0,
+       "dur_s": 2.095,
+       "T_mel": 210,
+       "frames": 27,
+       "n_chunks": 2,
+       "enc_s": 0.24517,
+       "dec_s": 0.01623,
+       "wall_s": 0.26332,
+       "n_tokens": 18,
+       "n_joins": 27,
+       "chunk_s": [
+        0.11304,
+        0.13213
+       ],
+       "chunk_T_new": [
+        16,
+        11
+       ],
+       "chunk_T_total": [
+        16,
+        27
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0
+       ],
+       "parity": {
+        "incremental_equals_batch": true,
+        "batch_joins": 27
+       },
+       "ref": "I AM FROM THE CUTTER LYING OFF THE COAST",
+       "hyp": "I'm from the cutter lying on the off the coast."
+      },
+      {
+       "set": "test-other",
+       "idx": 97,
+       "dur_s": 2.315,
+       "T_mel": 232,
+       "frames": 29,
+       "n_chunks": 2,
+       "enc_s": 0.29114,
+       "dec_s": 0.01192,
+       "wall_s": 0.30654,
+       "n_tokens": 10,
+       "n_joins": 23,
+       "chunk_s": [
+        0.14444,
+        0.1467
+       ],
+       "chunk_T_new": [
+        16,
+        13
+       ],
+       "chunk_T_total": [
+        16,
+        29
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "HOPPING ABOUT LIKE A CAT ON HOT BRICKS",
+       "hyp": "Hopping about like a cat."
+      },
+      {
+       "set": "test-other",
+       "idx": 194,
+       "dur_s": 11.79,
+       "T_mel": 1180,
+       "frames": 148,
+       "n_chunks": 10,
+       "enc_s": 1.61994,
+       "dec_s": 0.03747,
+       "wall_s": 1.66518,
+       "n_tokens": 39,
+       "n_joins": 91,
+       "chunk_s": [
+        0.14173,
+        0.15525,
+        0.15768,
+        0.17145,
+        0.16207,
+        0.17504,
+        0.16505,
+        0.18587,
+        0.17451,
+        0.13129
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        148
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.625,
+        0.66667,
+        0.75676
+       ],
+       "parity": null,
+       "ref": "WHEREFORE IS IT THAT OUR DEVOTIONS WERE INSTITUTED TO BE SHORT IN THE TIME OF HARVEST AND VINTAGE AND LONG IN THE ADVENT AND ALL THE WINTER",
+       "hyp": "Wherefore is it that our devotions were instituted to be short in the time of harvest invented? And all the winter."
+      },
+      {
+       "set": "test-other",
+       "idx": 291,
+       "dur_s": 16.71,
+       "T_mel": 1672,
+       "frames": 209,
+       "n_chunks": 14,
+       "enc_s": 2.831,
+       "dec_s": 0.07151,
+       "wall_s": 2.91752,
+       "n_tokens": 67,
+       "n_joins": 127,
+       "chunk_s": [
+        0.23589,
+        0.16731,
+        0.14869,
+        0.16024,
+        0.16863,
+        0.22169,
+        0.28675,
+        0.22437,
+        0.19689,
+        0.22414,
+        0.21403,
+        0.22247,
+        0.21205,
+        0.14785
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        1
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        209
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.625,
+        0.66667,
+        0.7,
+        0.72727,
+        0.75,
+        0.76923,
+        0.84211
+       ],
+       "parity": null,
+       "ref": "IF I DROWN BY THE WAY THIS WILL BE MY LAST LETTER AND LIKE A WILL I BEQUEATH ALL MY KINDNESS TO YOU IN IT WITH A CHARGE NEVER TO BESTOW IT ALL UPON ANOTHER MISTRESS LEST MY GHOST RISE AGAIN AND HAUNT YOU",
+       "hyp": "If I drown, by the way, this will be my last letter. I bequeath all my kindness to you in it. With a charge. Never to be bestowed all upon another. The mistress. Again, and haunt you."
+      },
+      {
+       "set": "test-other",
+       "idx": 388,
+       "dur_s": 6.685,
+       "T_mel": 669,
+       "frames": 84,
+       "n_chunks": 6,
+       "enc_s": 0.9754,
+       "dec_s": 0.02873,
+       "wall_s": 1.0079,
+       "n_tokens": 22,
+       "n_joins": 54,
+       "chunk_s": [
+        0.13864,
+        0.15855,
+        0.19988,
+        0.17958,
+        0.19179,
+        0.10696
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        84
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.57143
+       ],
+       "parity": null,
+       "ref": "THEN MISTER LILBURN WAKING FROM HIS FIRST SLEEP IN A STATEROOM NEAR BY THOUGHT HE WOULD BREAK IT UP ONCE MORE",
+       "hyp": "Then Mr Lowburn. Thought he would break it up once more."
+      },
+      {
+       "set": "test-other",
+       "idx": 485,
+       "dur_s": 9.92,
+       "T_mel": 993,
+       "frames": 125,
+       "n_chunks": 8,
+       "enc_s": 1.42705,
+       "dec_s": 0.01008,
+       "wall_s": 1.44571,
+       "n_tokens": 4,
+       "n_joins": 62,
+       "chunk_s": [
+        0.1409,
+        0.17774,
+        0.15922,
+        0.17118,
+        0.18255,
+        0.20043,
+        0.20142,
+        0.19362
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        13
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        125
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.64
+       ],
+       "parity": null,
+       "ref": "WE NOW KNOW IF WE KNOW ANYTHING THAT THE UNIVERSE IS NATURAL AND THAT MEN AND WOMEN HAVE BEEN NATURALLY PRODUCED",
+       "hyp": "We now know."
+      },
+      {
+       "set": "test-other",
+       "idx": 582,
+       "dur_s": 6.65,
+       "T_mel": 666,
+       "frames": 84,
+       "n_chunks": 6,
+       "enc_s": 0.93402,
+       "dec_s": 0.00783,
+       "wall_s": 0.94838,
+       "n_tokens": 8,
+       "n_joins": 44,
+       "chunk_s": [
+        0.14081,
+        0.17627,
+        0.1628,
+        0.14945,
+        0.16785,
+        0.13684
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        84
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.57143
+       ],
+       "parity": null,
+       "ref": "THE PLACE BY HERMON'S SIDE WHICH ALTHEA HAD CHOSEN FOR HERSELF WOULD THEN BE GIVEN UP TO ARSINOE",
+       "hyp": "The place by Hermann."
+      },
+      {
+       "set": "test-other",
+       "idx": 679,
+       "dur_s": 14.955,
+       "T_mel": 1496,
+       "frames": 187,
+       "n_chunks": 12,
+       "enc_s": 2.62788,
+       "dec_s": 0.05708,
+       "wall_s": 2.6977,
+       "n_tokens": 18,
+       "n_joins": 97,
+       "chunk_s": [
+        0.15156,
+        0.16285,
+        0.17255,
+        0.16973,
+        0.18486,
+        0.2012,
+        0.20455,
+        0.28744,
+        0.34843,
+        0.30502,
+        0.25093,
+        0.18877
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        11
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        187
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.625,
+        0.66667,
+        0.7,
+        0.72727,
+        0.77005
+       ],
+       "parity": null,
+       "ref": "I SAY WHAT MADE MY IGNOMY WHATE'ER THE BITTER CUP I DRAIN FAR BE FRO ME THAT LAND TO FLEE NOR WILL I BOW TO THOSE WHO BLAME AND FOR SUCH LOVE WOULD DEAL ME SHAME",
+       "hyp": "I say what made my ignomy? Nor will I bow."
+      },
+      {
+       "set": "test-other",
+       "idx": 776,
+       "dur_s": 6.23,
+       "T_mel": 624,
+       "frames": 78,
+       "n_chunks": 5,
+       "enc_s": 0.84473,
+       "dec_s": 0.02747,
+       "wall_s": 0.87541,
+       "n_tokens": 28,
+       "n_joins": 58,
+       "chunk_s": [
+        0.15045,
+        0.17308,
+        0.16917,
+        0.17814,
+        0.1739
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        14
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        78
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.41026
+       ],
+       "parity": null,
+       "ref": "BUT TELL ME SHOULD YOU WISH YOUR SONS TO BE LIKE MISTER HUNTINGDON OR EVEN LIKE YOURSELF",
+       "hyp": "But tell me, she said. Should you wish your sons to be a man? Or even like yourself?"
+      },
+      {
+       "set": "test-other",
+       "idx": 873,
+       "dur_s": 2.785,
+       "T_mel": 279,
+       "frames": 35,
+       "n_chunks": 3,
+       "enc_s": 0.42691,
+       "dec_s": 0.00893,
+       "wall_s": 0.43782,
+       "n_tokens": 13,
+       "n_joins": 30,
+       "chunk_s": [
+        0.14903,
+        0.18005,
+        0.09783
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        3
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        35
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "THEY LOST THEMSELVES IN CONJECTURES",
+       "hyp": "They lost in self-defense."
+      },
+      {
+       "set": "test-other",
+       "idx": 970,
+       "dur_s": 3.33,
+       "T_mel": 334,
+       "frames": 42,
+       "n_chunks": 3,
+       "enc_s": 0.51351,
+       "dec_s": 0.02276,
+       "wall_s": 0.54339,
+       "n_tokens": 19,
+       "n_joins": 36,
+       "chunk_s": [
+        0.15219,
+        0.17348,
+        0.18785
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        10
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        42
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "THE MOST FEROCIOUS BEASTS ARE BEASTS WHICH ARE BLIND",
+       "hyp": "The most ferocious beasts are beasts which are blind."
+      },
+      {
+       "set": "test-other",
+       "idx": 1067,
+       "dur_s": 4.37,
+       "T_mel": 438,
+       "frames": 55,
+       "n_chunks": 4,
+       "enc_s": 0.71716,
+       "dec_s": 0.03964,
+       "wall_s": 0.76073,
+       "n_tokens": 37,
+       "n_joins": 50,
+       "chunk_s": [
+        0.19685,
+        0.22281,
+        0.1743,
+        0.12319
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        7
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        55
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.29091
+       ],
+       "parity": null,
+       "ref": "MAJOR FOSTER IN A LETTER TO JUDGE GEORGE M BENNETT OF MINNEAPOLIS SAID",
+       "hyp": "Major Foster in a letter to Judge George E. Bennett of Minneapolis says."
+      },
+      {
+       "set": "test-other",
+       "idx": 1164,
+       "dur_s": 2.23,
+       "T_mel": 224,
+       "frames": 28,
+       "n_chunks": 2,
+       "enc_s": 0.26699,
+       "dec_s": 0.01088,
+       "wall_s": 0.27975,
+       "n_tokens": 11,
+       "n_joins": 22,
+       "chunk_s": [
+        0.12677,
+        0.14022
+       ],
+       "chunk_T_new": [
+        16,
+        12
+       ],
+       "chunk_T_total": [
+        16,
+        28
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "WHY CHILD IT LL BE STOLE",
+       "hyp": "Why child, it is stole."
+      },
+      {
+       "set": "test-other",
+       "idx": 1261,
+       "dur_s": 3.545,
+       "T_mel": 355,
+       "frames": 45,
+       "n_chunks": 3,
+       "enc_s": 0.47226,
+       "dec_s": 0.00695,
+       "wall_s": 0.4856,
+       "n_tokens": 8,
+       "n_joins": 34,
+       "chunk_s": [
+        0.13924,
+        0.15963,
+        0.17338
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        13
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        45
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "WE SENT TWENTY OTHERS THE SAME WAY AND THEY FAILED",
+       "hyp": "We sent twenty other."
+      },
+      {
+       "set": "test-other",
+       "idx": 1358,
+       "dur_s": 3.715,
+       "T_mel": 372,
+       "frames": 47,
+       "n_chunks": 3,
+       "enc_s": 0.491,
+       "dec_s": 0.01398,
+       "wall_s": 0.50723,
+       "n_tokens": 15,
+       "n_joins": 33,
+       "chunk_s": [
+        0.15336,
+        0.16573,
+        0.17191
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        15
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        47
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "COST EM MORE BUT THEY'D BE RESPECTABLE",
+       "hyp": "Cost em more. But they'd be responsible."
+      },
+      {
+       "set": "test-other",
+       "idx": 1455,
+       "dur_s": 22.765,
+       "T_mel": 2277,
+       "frames": 285,
+       "n_chunks": 18,
+       "enc_s": 4.33904,
+       "dec_s": 0.04357,
+       "wall_s": 4.39634,
+       "n_tokens": 34,
+       "n_joins": 159,
+       "chunk_s": [
+        0.14317,
+        0.19885,
+        0.18865,
+        0.17876,
+        0.17321,
+        0.19527,
+        0.20506,
+        0.21251,
+        0.21304,
+        0.21023,
+        0.23735,
+        0.24309,
+        0.25689,
+        0.30386,
+        0.32357,
+        0.38312,
+        0.32817,
+        0.34424
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        13
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240,
+        256,
+        272,
+        285
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.625,
+        0.66667,
+        0.7,
+        0.72727,
+        0.75,
+        0.76923,
+        0.78571,
+        0.8,
+        0.8125,
+        0.82353,
+        0.84211
+       ],
+       "parity": null,
+       "ref": "SANCHO GOT UP WITH PAIN ENOUGH IN HIS BONES AND WENT AFTER THE INNKEEPER IN THE DARK AND MEETING THE OFFICER WHO WAS LOOKING TO SEE WHAT HAD BECOME OF HIS ENEMY HE SAID TO HIM SENOR WHOEVER YOU ARE DO US THE FAVOUR AND KINDNESS TO GIVE US A LITTLE ROSEMARY OIL SALT AND WINE FOR IT IS WANTED TO CURE ONE OF THE BEST KNIGHTS ERRANT ON EARTH WHO LIES ON YONDER BED WOUNDED BY THE HANDS OF THE ENCHANTED MOOR THAT IS IN THIS INN",
+       "hyp": "Sandra got up with a little bit of pain enough in his bones and went after the innkeeper in the chat."
+      },
+      {
+       "set": "test-other",
+       "idx": 1552,
+       "dur_s": 6.655,
+       "T_mel": 666,
+       "frames": 84,
+       "n_chunks": 6,
+       "enc_s": 1.82757,
+       "dec_s": 0.03466,
+       "wall_s": 1.87103,
+       "n_tokens": 14,
+       "n_joins": 56,
+       "chunk_s": [
+        0.27869,
+        0.19075,
+        0.19444,
+        0.22877,
+        0.34159,
+        0.59333
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        84
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.57143
+       ],
+       "parity": null,
+       "ref": "BUT SIGURD WAITED TILL HALF OF HIM HAD CRAWLED OVER THE PIT AND THEN HE THRUST THE SWORD GRAM RIGHT INTO HIS VERY HEART",
+       "hyp": "But Sigurd waited till the same time."
+      },
+      {
+       "set": "test-other",
+       "idx": 1649,
+       "dur_s": 3.65,
+       "T_mel": 366,
+       "frames": 46,
+       "n_chunks": 3,
+       "enc_s": 3.2368,
+       "dec_s": 0.05301,
+       "wall_s": 3.30254,
+       "n_tokens": 13,
+       "n_joins": 31,
+       "chunk_s": [
+        1.89373,
+        0.92242,
+        0.42065
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        14
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        46
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "WHEN IT WAS THE SEVEN HUNDRED AND EIGHTEENTH NIGHT",
+       "hyp": "When it was the 700 and it night"
+      },
+      {
+       "set": "test-other",
+       "idx": 1746,
+       "dur_s": 3.36,
+       "T_mel": 337,
+       "frames": 43,
+       "n_chunks": 3,
+       "enc_s": 1.55569,
+       "dec_s": 0.07528,
+       "wall_s": 1.64955,
+       "n_tokens": 15,
+       "n_joins": 25,
+       "chunk_s": [
+        0.36542,
+        0.42591,
+        0.76436
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        11
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        43
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "THE MAN REPLIED THE GRAVE DIGGER",
+       "hyp": "The man replied, The grave digger."
+      },
+      {
+       "set": "test-other",
+       "idx": 1843,
+       "dur_s": 4.73,
+       "T_mel": 474,
+       "frames": 60,
+       "n_chunks": 4,
+       "enc_s": 1.69124,
+       "dec_s": 0.05225,
+       "wall_s": 1.78439,
+       "n_tokens": 22,
+       "n_joins": 45,
+       "chunk_s": [
+        0.3962,
+        0.39761,
+        0.42732,
+        0.47011
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        12
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        60
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.26667
+       ],
+       "parity": null,
+       "ref": "HONESTLY DO YOU CARE FOR ME A LITTLE A GREAT DEAL",
+       "hyp": "On the sweet, do you care? For me a little? A great deal."
+      },
+      {
+       "set": "test-other",
+       "idx": 1940,
+       "dur_s": 11.35,
+       "T_mel": 1136,
+       "frames": 142,
+       "n_chunks": 9,
+       "enc_s": 3.76541,
+       "dec_s": 0.10574,
+       "wall_s": 3.88603,
+       "n_tokens": 48,
+       "n_joins": 99,
+       "chunk_s": [
+        0.35457,
+        0.41022,
+        0.52815,
+        0.56075,
+        0.45062,
+        0.58049,
+        0.3542,
+        0.3005,
+        0.22591
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        14
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        142
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.625,
+        0.67606
+       ],
+       "parity": null,
+       "ref": "MARIUS SENT BACK THE THIRTY LOUIS TO HIS AUNT WITH A RESPECTFUL LETTER IN WHICH HE STATED THAT HE HAD SUFFICIENT MEANS OF SUBSISTENCE AND THAT HE SHOULD BE ABLE THENCEFORTH TO SUPPLY ALL HIS NEEDS",
+       "hyp": "Marius Sympathetic the thirty Louis to his aunt. Stated that he had suspicions. And that he should be able then. His needs."
+      },
+      {
+       "set": "test-other",
+       "idx": 2037,
+       "dur_s": 5.48,
+       "T_mel": 549,
+       "frames": 69,
+       "n_chunks": 5,
+       "enc_s": 0.90702,
+       "dec_s": 0.02162,
+       "wall_s": 0.93265,
+       "n_tokens": 12,
+       "n_joins": 46,
+       "chunk_s": [
+        0.16341,
+        0.23875,
+        0.18699,
+        0.18342,
+        0.13445
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        5
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        69
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.46377
+       ],
+       "parity": null,
+       "ref": "PERHAPS SHE MAY HAVE A RELATION WHO MIGHT SUIT US AND BE GLAD OF OUR PLACE",
+       "hyp": "Perhaps she may have a relation."
+      },
+      {
+       "set": "test-other",
+       "idx": 2134,
+       "dur_s": 1.915,
+       "T_mel": 192,
+       "frames": 24,
+       "n_chunks": 2,
+       "enc_s": 0.26872,
+       "dec_s": 0.0068,
+       "wall_s": 0.28029,
+       "n_tokens": 9,
+       "n_joins": 12,
+       "chunk_s": [
+        0.14688,
+        0.12184
+       ],
+       "chunk_T_new": [
+        16,
+        8
+       ],
+       "chunk_T_total": [
+        16,
+        24
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "YES SIR HE SAID",
+       "hyp": "Yes, sir. He said."
+      },
+      {
+       "set": "test-other",
+       "idx": 2231,
+       "dur_s": 9.205,
+       "T_mel": 921,
+       "frames": 116,
+       "n_chunks": 8,
+       "enc_s": 1.31958,
+       "dec_s": 0.03118,
+       "wall_s": 1.35923,
+       "n_tokens": 28,
+       "n_joins": 72,
+       "chunk_s": [
+        0.18673,
+        0.17175,
+        0.15403,
+        0.16075,
+        0.16406,
+        0.18866,
+        0.18177,
+        0.11182
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        116
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.68966
+       ],
+       "parity": null,
+       "ref": "THE RESIDUE OF THE MATERIAL AFTER DIGESTION WITH HYDROCHLORIC ACID AND POTASSIUM CHLORATE MAY HAVE TO BE EXAMINED FOR SILVER LEAD AND BARIUM",
+       "hyp": "The residue of the material after digesting the material. Lead and barium."
+      },
+      {
+       "set": "test-other",
+       "idx": 2328,
+       "dur_s": 7.175,
+       "T_mel": 718,
+       "frames": 90,
+       "n_chunks": 6,
+       "enc_s": 0.88671,
+       "dec_s": 0.01757,
+       "wall_s": 0.90798,
+       "n_tokens": 23,
+       "n_joins": 59,
+       "chunk_s": [
+        0.13262,
+        0.15258,
+        0.16353,
+        0.15427,
+        0.15397,
+        0.12975
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        10
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        90
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.53333
+       ],
+       "parity": null,
+       "ref": "HE SAYS HE NEVER HAS LEFT PRISON WITHOUT A BRASS BAND TO PLAY HIM OUT AND HE'S NOT GOING TO GO WITHOUT ONE NOW",
+       "hyp": "He says he never had a prison without a breastband to play his own."
+      },
+      {
+       "set": "test-other",
+       "idx": 2425,
+       "dur_s": 8.355,
+       "T_mel": 836,
+       "frames": 105,
+       "n_chunks": 7,
+       "enc_s": 1.22598,
+       "dec_s": 0.05162,
+       "wall_s": 1.28224,
+       "n_tokens": 46,
+       "n_joins": 83,
+       "chunk_s": [
+        0.13002,
+        0.14343,
+        0.15832,
+        0.1503,
+        0.15923,
+        0.22834,
+        0.25633
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        9
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        105
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.60952
+       ],
+       "parity": null,
+       "ref": "THE CAPTAIN BEHAVED PERFECTLY WELL IN THIS CRITICAL INSTANT COMMANDING A DEAD SILENCE AND THE CLOSEST ATTENTION TO HIS ORDERS",
+       "hyp": "The captain behaved quite perfectly well and its critical incident, commanding a dead silence in the closest attention to his orders."
+      },
+      {
+       "set": "test-other",
+       "idx": 2522,
+       "dur_s": 10.88,
+       "T_mel": 1089,
+       "frames": 137,
+       "n_chunks": 9,
+       "enc_s": 1.89926,
+       "dec_s": 0.06785,
+       "wall_s": 1.98259,
+       "n_tokens": 65,
+       "n_joins": 106,
+       "chunk_s": [
+        0.20736,
+        0.17058,
+        0.19841,
+        0.21393,
+        0.20806,
+        0.23084,
+        0.25289,
+        0.24226,
+        0.17491
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        9
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        137
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.57143,
+        0.625,
+        0.70073
+       ],
+       "parity": null,
+       "ref": "IT WOULDN'T DO YOU KNOW AFTER THAT STORY CAME OUT FOR ME AND THE VICE CHANCELLOR WHO SAT IN THE CASE AS WELL AS OTHER JUDGES AND MEMBERS OF THE BAR TO BE SEEN THERE KENNETH EXPLAINED TO THE COLONEL",
+       "hyp": "It wouldn't do, you know. Vice-Chancellor who sat in the case, as well as other judges and members of the bar to be seen there. Kenneth explained to the colonel."
+      },
+      {
+       "set": "test-other",
+       "idx": 2619,
+       "dur_s": 2.495,
+       "T_mel": 250,
+       "frames": 32,
+       "n_chunks": 2,
+       "enc_s": 0.32308,
+       "dec_s": 0.00882,
+       "wall_s": 0.33424,
+       "n_tokens": 9,
+       "n_joins": 21,
+       "chunk_s": [
+        0.15112,
+        0.17196
+       ],
+       "chunk_T_new": [
+        16,
+        16
+       ],
+       "chunk_T_total": [
+        16,
+        32
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0
+       ],
+       "parity": null,
+       "ref": "MY SHADOW CALLETH ME",
+       "hyp": "My shadow calleth me"
+      },
+      {
+       "set": "test-other",
+       "idx": 2716,
+       "dur_s": 5.1549,
+       "T_mel": 516,
+       "frames": 65,
+       "n_chunks": 5,
+       "enc_s": 0.8014,
+       "dec_s": 0.02959,
+       "wall_s": 0.83413,
+       "n_tokens": 39,
+       "n_joins": 54,
+       "chunk_s": [
+        0.14762,
+        0.16505,
+        0.17692,
+        0.19654,
+        0.11526
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        1
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        65
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.49231
+       ],
+       "parity": null,
+       "ref": "HE PERCEIVED THAT IT WAS NO GOOD TALKING TO THE OLD MAN AND THAT THE PRINCIPAL PERSON IN THE HOUSE WAS THE MOTHER",
+       "hyp": "He perceived that it was no longer good talking to the old man. And that the principal person in the house was the mother."
+      },
+      {
+       "set": "test-other",
+       "idx": 2813,
+       "dur_s": 8.555,
+       "T_mel": 856,
+       "frames": 107,
+       "n_chunks": 7,
+       "enc_s": 1.25646,
+       "dec_s": 0.02111,
+       "wall_s": 1.29245,
+       "n_tokens": 15,
+       "n_joins": 65,
+       "chunk_s": [
+        0.14794,
+        0.18331,
+        0.17764,
+        0.1765,
+        0.20625,
+        0.18906,
+        0.17577
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        11
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        107
+       ],
+       "chunk_masked_frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.4,
+        0.5,
+        0.59813
+       ],
+       "parity": null,
+       "ref": "THE CASE OF LORD MOUNTNORRIS OF ALL THOSE WHICH WERE COLLECTED WITH SO MUCH INDUSTRY IS THE MOST FLAGRANT AND THE LEAST EXCUSABLE",
+       "hyp": "The case of Leonardo. Excusable."
+      }
+     ]
+    }
+   },
+   "overall_chunk_s": {
+    "mean_ms": 172.7,
+    "p50_ms": 150.8,
+    "p95_ms": 306.8,
+    "max_ms": 1893.7
+   },
+   "eval_s": 95.7
+  },
+  "B": {
+   "config": {
+    "label": "B_Q16_L32_sliding",
+    "Q": 16,
+    "L": 32,
+    "mask_mode": "sliding"
+   },
+   "sets": {
+    "test-clean": {
+     "summary": {
+      "n": 60,
+      "wer": 0.5355,
+      "cer": 0.5057,
+      "audio_s": 417.71,
+      "enc_s": 57.38,
+      "dec_s": 1.35,
+      "wall_s": 59.0,
+      "enc_rtf": 0.1374,
+      "end2end_rtf": 0.1406,
+      "total_wall_rtf": 0.1412,
+      "frames": 5252,
+      "n_chunks": 359,
+      "chunk_s_mean_ms": 159.8,
+      "chunk_s_p50_ms": 154.3,
+      "chunk_s_p95_ms": 229.1,
+      "chunk_s_max_ms": 466.6,
+      "n_tokens": 1399,
+      "n_joins": 3716,
+      "parity_first_utt": {
+       "incremental_equals_batch": true,
+       "batch_joins": 35
+      }
+     },
+     "utts": [
+      {
+       "set": "test-clean",
+       "idx": 0,
+       "dur_s": 3.505,
+       "T_mel": 351,
+       "frames": 44,
+       "n_chunks": 3,
+       "enc_s": 0.61124,
+       "dec_s": 0.01488,
+       "wall_s": 0.63548,
+       "n_tokens": 7,
+       "n_joins": 35,
+       "chunk_s": [
+        0.25516,
+        0.19578,
+        0.16029
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        12
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        44
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.25
+       ],
+       "parity": {
+        "incremental_equals_batch": true,
+        "batch_joins": 35
+       },
+       "ref": "CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS",
+       "hyp": "Common chord."
+      },
+      {
+       "set": "test-clean",
+       "idx": 43,
+       "dur_s": 1.895,
+       "T_mel": 190,
+       "frames": 24,
+       "n_chunks": 2,
+       "enc_s": 0.27975,
+       "dec_s": 0.009,
+       "wall_s": 0.29241,
+       "n_tokens": 10,
+       "n_joins": 19,
+       "chunk_s": [
+        0.15214,
+        0.12761
+       ],
+       "chunk_T_new": [
+        16,
+        8
+       ],
+       "chunk_T_total": [
+        16,
+        24
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.14583
+       ],
+       "parity": null,
+       "ref": "THEN SHE SUDDENLY REMARKED",
+       "hyp": "Then she sently remarked."
+      },
+      {
+       "set": "test-clean",
+       "idx": 86,
+       "dur_s": 4.185,
+       "T_mel": 419,
+       "frames": 53,
+       "n_chunks": 4,
+       "enc_s": 0.69894,
+       "dec_s": 0.03206,
+       "wall_s": 0.73475,
+       "n_tokens": 25,
+       "n_joins": 53,
+       "chunk_s": [
+        0.15839,
+        0.2425,
+        0.18018,
+        0.11788
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        5
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        53
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.37736
+       ],
+       "parity": null,
+       "ref": "THE YOUNG MAN IS IN BONDAGE AND MUCH I FEAR HIS DEATH IS DECREED",
+       "hyp": "The young man. Bondage and much of. I fear his death is decreed."
+      },
+      {
+       "set": "test-clean",
+       "idx": 129,
+       "dur_s": 3.88,
+       "T_mel": 389,
+       "frames": 49,
+       "n_chunks": 4,
+       "enc_s": 0.61243,
+       "dec_s": 0.00847,
+       "wall_s": 0.62366,
+       "n_tokens": 9,
+       "n_joins": 38,
+       "chunk_s": [
+        0.13823,
+        0.18479,
+        0.19072,
+        0.09869
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        1
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        49
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.32653
+       ],
+       "parity": null,
+       "ref": "IT WOULD HAVE BEEN MORE WONDERFUL HAD HE SPOKEN WITHOUT A BIDDING",
+       "hyp": "Without a bidding."
+      },
+      {
+       "set": "test-clean",
+       "idx": 172,
+       "dur_s": 17.52,
+       "T_mel": 1753,
+       "frames": 220,
+       "n_chunks": 14,
+       "enc_s": 3.66192,
+       "dec_s": 0.13412,
+       "wall_s": 3.80892,
+       "n_tokens": 77,
+       "n_joins": 167,
+       "chunk_s": [
+        0.14669,
+        0.26713,
+        0.32165,
+        0.29866,
+        0.22481,
+        0.41617,
+        0.29394,
+        0.2135,
+        0.20488,
+        0.2149,
+        0.26311,
+        0.27781,
+        0.26137,
+        0.2573
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        12
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        220
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.74219,
+        0.77083,
+        0.79375,
+        0.8125,
+        0.82812,
+        0.84135,
+        0.85
+       ],
+       "parity": null,
+       "ref": "SHE REFLECTED HOW NEAR SHE STOOD TO THE CRISIS WHICH WAS TO DETERMINE WHETHER SHE WAS TO BE BLESSED OR UNHAPPY FOR EVER AND RACKED BY THE INTENSITY OF HER EMOTIONS SHE SUDDENLY CHANGED COLOUR HER HEAD DROPPED AND SHE FELL FORWARD IN A SWOON INTO THE ARMS OF THE DISMAYED ESTAFANIA",
+       "hyp": "She reflected how near she stood. To the crisis would be blessed. She suddenly changed colour. Her head dropped, and she fell. Forward in the swoon into the water. The arms of the dismayed."
+      },
+      {
+       "set": "test-clean",
+       "idx": 215,
+       "dur_s": 5.21,
+       "T_mel": 522,
+       "frames": 66,
+       "n_chunks": 5,
+       "enc_s": 0.92083,
+       "dec_s": 0.02562,
+       "wall_s": 0.95161,
+       "n_tokens": 31,
+       "n_joins": 48,
+       "chunk_s": [
+        0.23405,
+        0.21681,
+        0.17868,
+        0.17986,
+        0.11144
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        2
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        66
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5
+       ],
+       "parity": null,
+       "ref": "IT MUST BE AS WIDE AS THE MEDITERRANEAN OR THE ATLANTIC AND WHY NOT",
+       "hyp": "It must be as why. As the Mediterranean. Or the Atlantic. And why not?"
+      },
+      {
+       "set": "test-clean",
+       "idx": 258,
+       "dur_s": 16.04,
+       "T_mel": 1605,
+       "frames": 201,
+       "n_chunks": 13,
+       "enc_s": 2.75879,
+       "dec_s": 0.05027,
+       "wall_s": 2.81825,
+       "n_tokens": 39,
+       "n_joins": 114,
+       "chunk_s": [
+        0.22909,
+        0.21582,
+        0.17158,
+        0.17628,
+        0.21406,
+        0.22992,
+        0.22963,
+        0.22134,
+        0.21667,
+        0.22248,
+        0.21094,
+        0.23141,
+        0.18957
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        9
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        201
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.74219,
+        0.77083,
+        0.79375,
+        0.8125,
+        0.82812,
+        0.83582
+       ],
+       "parity": null,
+       "ref": "WE SHALL BE BLOWN UP BUT NO THE DAZZLING DISK OF MYSTERIOUS LIGHT NIMBLY LEAPS ASIDE IT APPROACHES HANS WHO FIXES HIS BLUE EYE UPON IT STEADILY IT THREATENS THE HEAD OF MY UNCLE WHO FALLS UPON HIS KNEES WITH HIS HEAD DOWN TO AVOID IT",
+       "hyp": "We shall be blown up. But no. The dazzling disk of mysterious light nimbled. Avoid it."
+      },
+      {
+       "set": "test-clean",
+       "idx": 301,
+       "dur_s": 11.76,
+       "T_mel": 1177,
+       "frames": 148,
+       "n_chunks": 10,
+       "enc_s": 1.82646,
+       "dec_s": 0.0521,
+       "wall_s": 1.88553,
+       "n_tokens": 70,
+       "n_joins": 129,
+       "chunk_s": [
+        0.14876,
+        0.18358,
+        0.17389,
+        0.1691,
+        0.17881,
+        0.18221,
+        0.22663,
+        0.21201,
+        0.21241,
+        0.13908
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        148
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.74219,
+        0.77083,
+        0.77703
+       ],
+       "parity": null,
+       "ref": "IN THIS INCIDENT CONTRASTING THE CREATIVE AND THE DESTRUCTIVE SPIRIT OF THE FACTIONS THE EMIGRANT AID SOCIETY OF MASSACHUSETTS FINDS ITS MOST HONORABLE AND TRIUMPHANT VINDICATION",
+       "hyp": "Contrasting the creative and the destructive. Spirit of the faction. The immigrant aid society of Massachusetts. Finds it. Its most honorable and triumphant vindication."
+      },
+      {
+       "set": "test-clean",
+       "idx": 344,
+       "dur_s": 6.915,
+       "T_mel": 692,
+       "frames": 87,
+       "n_chunks": 6,
+       "enc_s": 0.9438,
+       "dec_s": 0.01312,
+       "wall_s": 0.96051,
+       "n_tokens": 15,
+       "n_joins": 57,
+       "chunk_s": [
+        0.12702,
+        0.15953,
+        0.14929,
+        0.17856,
+        0.18085,
+        0.14854
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        7
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        87
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.62069
+       ],
+       "parity": null,
+       "ref": "NAY DEAR AUNT YOU NEVER HEARD ME SAY THAT ALL PEOPLE ARE CALLED TO FORSAKE THEIR WORK AND THEIR FAMILIES",
+       "hyp": "You never heard. Their work and their families."
+      },
+      {
+       "set": "test-clean",
+       "idx": 387,
+       "dur_s": 2.92,
+       "T_mel": 293,
+       "frames": 37,
+       "n_chunks": 3,
+       "enc_s": 0.37533,
+       "dec_s": 0.00668,
+       "wall_s": 0.38456,
+       "n_tokens": 8,
+       "n_joins": 27,
+       "chunk_s": [
+        0.12474,
+        0.15321,
+        0.09737
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        5
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        37
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.10811
+       ],
+       "parity": null,
+       "ref": "SIR MARCH SIXTEENTH",
+       "hyp": "Sir March 16th"
+      },
+      {
+       "set": "test-clean",
+       "idx": 430,
+       "dur_s": 1.905,
+       "T_mel": 191,
+       "frames": 24,
+       "n_chunks": 2,
+       "enc_s": 0.22532,
+       "dec_s": 0.00547,
+       "wall_s": 0.23239,
+       "n_tokens": 7,
+       "n_joins": 23,
+       "chunk_s": [
+        0.12231,
+        0.10301
+       ],
+       "chunk_T_new": [
+        16,
+        8
+       ],
+       "chunk_T_total": [
+        16,
+        24
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.14583
+       ],
+       "parity": null,
+       "ref": "EXPLAIN YOURSELF",
+       "hyp": "Explain yourself."
+      },
+      {
+       "set": "test-clean",
+       "idx": 473,
+       "dur_s": 7.98,
+       "T_mel": 799,
+       "frames": 100,
+       "n_chunks": 7,
+       "enc_s": 0.94938,
+       "dec_s": 0.02088,
+       "wall_s": 0.97522,
+       "n_tokens": 21,
+       "n_joins": 73,
+       "chunk_s": [
+        0.11929,
+        0.12937,
+        0.13621,
+        0.15311,
+        0.15935,
+        0.14922,
+        0.10282
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        100
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.67
+       ],
+       "parity": null,
+       "ref": "HE HAS GIVEN THEM WITH TOO MUCH GRACE NOT TO HAVE OTHERS STILL TO GIVE IF THEY ARE REQUIRED WHICH IS THE CASE AT THE PRESENT MOMENT",
+       "hyp": "To have others still together. Give, if they are required."
+      },
+      {
+       "set": "test-clean",
+       "idx": 516,
+       "dur_s": 12.13,
+       "T_mel": 1214,
+       "frames": 152,
+       "n_chunks": 10,
+       "enc_s": 1.54616,
+       "dec_s": 0.02148,
+       "wall_s": 1.57405,
+       "n_tokens": 22,
+       "n_joins": 94,
+       "chunk_s": [
+        0.1263,
+        0.13778,
+        0.15069,
+        0.16625,
+        0.15881,
+        0.15802,
+        0.154,
+        0.17895,
+        0.17042,
+        0.14494
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        8
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        152
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.74219,
+        0.77083,
+        0.78289
+       ],
+       "parity": null,
+       "ref": "HE COULD WRITE IN ONE STYLE BUT NOT IN ANOTHER AND THE GREEK LANGUAGE HAD NOT AS YET BEEN FASHIONED BY ANY POET OR PHILOSOPHER TO DESCRIBE PHYSICAL PHENOMENA",
+       "hyp": "In one style. But not in another. Any poet or philosopher."
+      },
+      {
+       "set": "test-clean",
+       "idx": 559,
+       "dur_s": 7.805,
+       "T_mel": 781,
+       "frames": 98,
+       "n_chunks": 7,
+       "enc_s": 0.97461,
+       "dec_s": 0.0308,
+       "wall_s": 1.00935,
+       "n_tokens": 24,
+       "n_joins": 66,
+       "chunk_s": [
+        0.13169,
+        0.14129,
+        0.15997,
+        0.13444,
+        0.13745,
+        0.15992,
+        0.10985
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        2
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        98
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.66327
+       ],
+       "parity": null,
+       "ref": "THIS REALITY BEGINS TO EXPLAIN THE DARK POWER AND OTHERWORLDLY FASCINATION OF TWENTY THOUSAND LEAGUES UNDER THE SEAS",
+       "hyp": "This reality began. Begins to explain the dark. Under the seas."
+      },
+      {
+       "set": "test-clean",
+       "idx": 602,
+       "dur_s": 1.975,
+       "T_mel": 198,
+       "frames": 25,
+       "n_chunks": 2,
+       "enc_s": 0.22674,
+       "dec_s": 0.01146,
+       "wall_s": 0.23966,
+       "n_tokens": 9,
+       "n_joins": 24,
+       "chunk_s": [
+        0.12378,
+        0.10295
+       ],
+       "chunk_T_new": [
+        16,
+        9
+       ],
+       "chunk_T_total": [
+        16,
+        25
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.16
+       ],
+       "parity": null,
+       "ref": "WE DON'T KNOW WHERE IT WILL TAKE US",
+       "hyp": "We don't know where it will."
+      },
+      {
+       "set": "test-clean",
+       "idx": 645,
+       "dur_s": 11.56,
+       "T_mel": 1157,
+       "frames": 145,
+       "n_chunks": 10,
+       "enc_s": 1.57189,
+       "dec_s": 0.03492,
+       "wall_s": 1.61279,
+       "n_tokens": 45,
+       "n_joins": 102,
+       "chunk_s": [
+        0.14564,
+        0.18015,
+        0.14414,
+        0.14165,
+        0.15707,
+        0.18266,
+        0.178,
+        0.16651,
+        0.16964,
+        0.10643
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        1
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        145
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.74219,
+        0.77083,
+        0.77241
+       ],
+       "parity": null,
+       "ref": "I CAN SET TO WORK NOW TO REMEMBER THINGS I NEVER REMEMBERED BEFORE SUCH AS WHAT I HAD TO EAT FOR BREAKFAST THIS MORNING AND IT CAN HARDLY BE WHOLLY HABIT THAT ENABLES ME TO DO THIS",
+       "hyp": "I can say it to work now. To remember things. I never remembered before. Before, such as what I had to eat for breakfast. That animal."
+      },
+      {
+       "set": "test-clean",
+       "idx": 688,
+       "dur_s": 2.835,
+       "T_mel": 284,
+       "frames": 36,
+       "n_chunks": 3,
+       "enc_s": 0.36944,
+       "dec_s": 0.00744,
+       "wall_s": 0.37869,
+       "n_tokens": 12,
+       "n_joins": 34,
+       "chunk_s": [
+        0.13164,
+        0.14913,
+        0.08867
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        36
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.08333
+       ],
+       "parity": null,
+       "ref": "LADY LARKSPUR STARTS SUDDENLY AND TURNS TOWARDS HIM",
+       "hyp": "Lady Lark's Burt Star."
+      },
+      {
+       "set": "test-clean",
+       "idx": 731,
+       "dur_s": 8.195,
+       "T_mel": 820,
+       "frames": 103,
+       "n_chunks": 7,
+       "enc_s": 1.05625,
+       "dec_s": 0.03032,
+       "wall_s": 1.091,
+       "n_tokens": 44,
+       "n_joins": 81,
+       "chunk_s": [
+        0.13743,
+        0.15988,
+        0.14984,
+        0.16235,
+        0.14955,
+        0.17309,
+        0.12411
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        7
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        103
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.67961
+       ],
+       "parity": null,
+       "ref": "THE LAST DROP FLY AS LUCK WOULD HAVE IT CAUGHT JUST IN THE CORNER OF THE HAWK'S ANGRILY OPEN BEAK HOOKING ITSELF FIRMLY",
+       "hyp": "The last drop. Fly as luck would have it. It caught just the corner of the Hawk's. Angrily opened beak."
+      },
+      {
+       "set": "test-clean",
+       "idx": 774,
+       "dur_s": 5.095,
+       "T_mel": 510,
+       "frames": 64,
+       "n_chunks": 4,
+       "enc_s": 0.61801,
+       "dec_s": 0.0197,
+       "wall_s": 0.64055,
+       "n_tokens": 26,
+       "n_joins": 38,
+       "chunk_s": [
+        0.13433,
+        0.15314,
+        0.17306,
+        0.15749
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438
+       ],
+       "parity": null,
+       "ref": "THE GOLDEN FLEECE IT'S THE SILVER FLEECE HE HARKENED",
+       "hyp": "The golden flea. It's the silver fleece. He harkened."
+      },
+      {
+       "set": "test-clean",
+       "idx": 817,
+       "dur_s": 6.435,
+       "T_mel": 644,
+       "frames": 81,
+       "n_chunks": 6,
+       "enc_s": 0.8589,
+       "dec_s": 0.01235,
+       "wall_s": 0.87496,
+       "n_tokens": 8,
+       "n_joins": 43,
+       "chunk_s": [
+        0.14314,
+        0.16075,
+        0.15733,
+        0.15743,
+        0.15349,
+        0.08677
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        1
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        81
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.59259
+       ],
+       "parity": null,
+       "ref": "THEIR CONTENTS HAD ALL BOILED AWAY LEAVING IN THE BOTTOM OF EACH KETTLE A FEW GRAINS OF FINE WHITE POWDER",
+       "hyp": "They're contents at all."
+      },
+      {
+       "set": "test-clean",
+       "idx": 860,
+       "dur_s": 4.825,
+       "T_mel": 483,
+       "frames": 61,
+       "n_chunks": 4,
+       "enc_s": 0.61968,
+       "dec_s": 0.02931,
+       "wall_s": 0.6523,
+       "n_tokens": 37,
+       "n_joins": 55,
+       "chunk_s": [
+        0.13267,
+        0.15461,
+        0.16335,
+        0.16904
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        13
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        61
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.45902
+       ],
+       "parity": null,
+       "ref": "AT THE EMERALD CITY WHERE OUR PRINCESS OZMA LIVES GREEN IS THE POPULAR COLOR",
+       "hyp": "At the Emerald City. Where are Princess Oz? Lives, Green is the popular color."
+      },
+      {
+       "set": "test-clean",
+       "idx": 903,
+       "dur_s": 2.225,
+       "T_mel": 223,
+       "frames": 28,
+       "n_chunks": 2,
+       "enc_s": 0.26746,
+       "dec_s": 0.01263,
+       "wall_s": 0.28155,
+       "n_tokens": 19,
+       "n_joins": 25,
+       "chunk_s": [
+        0.13609,
+        0.13137
+       ],
+       "chunk_T_new": [
+        16,
+        12
+       ],
+       "chunk_T_total": [
+        16,
+        28
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.19643
+       ],
+       "parity": null,
+       "ref": "BUT I STAYED THAT SPRING AND BUILT ME A BOAT",
+       "hyp": "But I stayed that spring. And built me a boat."
+      },
+      {
+       "set": "test-clean",
+       "idx": 946,
+       "dur_s": 3.96,
+       "T_mel": 397,
+       "frames": 50,
+       "n_chunks": 4,
+       "enc_s": 0.52396,
+       "dec_s": 0.0165,
+       "wall_s": 0.54282,
+       "n_tokens": 19,
+       "n_joins": 45,
+       "chunk_s": [
+        0.13383,
+        0.14411,
+        0.15909,
+        0.08693
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        2
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        50
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.34
+       ],
+       "parity": null,
+       "ref": "BY THE HAMMER OF THOR SHOUTED GRIM HERE IS NO STINGY COWARD",
+       "hyp": "By the hammer authority shouted Grim."
+      },
+      {
+       "set": "test-clean",
+       "idx": 989,
+       "dur_s": 5.3301,
+       "T_mel": 534,
+       "frames": 67,
+       "n_chunks": 5,
+       "enc_s": 0.68857,
+       "dec_s": 0.03154,
+       "wall_s": 0.72339,
+       "n_tokens": 32,
+       "n_joins": 55,
+       "chunk_s": [
+        0.12661,
+        0.14094,
+        0.15418,
+        0.16247,
+        0.10437
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        3
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        67
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.50746
+       ],
+       "parity": null,
+       "ref": "MY WIFE ON THE SPUR OF THE MOMENT MANAGED TO GIVE THE GENTLEMEN A VERY GOOD DINNER",
+       "hyp": "My wife. On the spur of the moment. Managed to give him a very good dinner."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1032,
+       "dur_s": 7.075,
+       "T_mel": 708,
+       "frames": 89,
+       "n_chunks": 6,
+       "enc_s": 0.94144,
+       "dec_s": 0.03227,
+       "wall_s": 0.97898,
+       "n_tokens": 50,
+       "n_joins": 78,
+       "chunk_s": [
+        0.14797,
+        0.14865,
+        0.15579,
+        0.15407,
+        0.17628,
+        0.15868
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        9
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        89
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.62921
+       ],
+       "parity": null,
+       "ref": "THE JOHN BRIGHT IS ARMED WITH A WEAPON OF GREAT POWER AGAINST WHICH IT IS IMPOSSIBLE THAT THE PEOPLE OF BRITANNULA SHOULD PREVAIL",
+       "hyp": "The John Bright is his arm. With a weapon of great power. Against which it is impossible that the people of Britain Eula should perform."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1075,
+       "dur_s": 7.22,
+       "T_mel": 723,
+       "frames": 91,
+       "n_chunks": 6,
+       "enc_s": 0.90607,
+       "dec_s": 0.03021,
+       "wall_s": 0.94018,
+       "n_tokens": 33,
+       "n_joins": 73,
+       "chunk_s": [
+        0.1267,
+        0.15696,
+        0.1584,
+        0.14554,
+        0.17479,
+        0.14368
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        11
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        91
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.63736
+       ],
+       "parity": null,
+       "ref": "WE LOOK FOR THAT REWARD WHICH EYE HATH NOT SEEN NOR EAR HEARD NEITHER HATH ENTERED INTO THE HEART OF MAN",
+       "hyp": "Yeah. We look for that reward. Which I have not. Nor heard, nor hath entered into the heart of man."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1118,
+       "dur_s": 5.79,
+       "T_mel": 580,
+       "frames": 73,
+       "n_chunks": 5,
+       "enc_s": 0.75755,
+       "dec_s": 0.02331,
+       "wall_s": 0.78517,
+       "n_tokens": 19,
+       "n_joins": 50,
+       "chunk_s": [
+        0.14162,
+        0.18052,
+        0.14515,
+        0.16103,
+        0.12923
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        9
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        73
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.54795
+       ],
+       "parity": null,
+       "ref": "BUT THE REAL SIGNIFICANCE AND COMFORT OF THE WORDS FOR OUR SINS IS LOST UPON THEM",
+       "hyp": "But the real signal. For our sins. Is lost upon."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1161,
+       "dur_s": 7.835,
+       "T_mel": 784,
+       "frames": 98,
+       "n_chunks": 7,
+       "enc_s": 0.96141,
+       "dec_s": 0.02103,
+       "wall_s": 0.98756,
+       "n_tokens": 23,
+       "n_joins": 73,
+       "chunk_s": [
+        0.13532,
+        0.12302,
+        0.15129,
+        0.15371,
+        0.15762,
+        0.147,
+        0.09344
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        2
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        98
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.66327
+       ],
+       "parity": null,
+       "ref": "WHEN BARTLEY ARRIVED AT BEDFORD SQUARE ON SUNDAY EVENING MARIE THE PRETTY LITTLE FRENCH GIRL MET HIM AT THE DOOR AND CONDUCTED HIM UPSTAIRS",
+       "hyp": "Sunday evening, Marie. The pretty little French girl."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1204,
+       "dur_s": 2.09,
+       "T_mel": 210,
+       "frames": 27,
+       "n_chunks": 2,
+       "enc_s": 0.25088,
+       "dec_s": 0.00704,
+       "wall_s": 0.26012,
+       "n_tokens": 8,
+       "n_joins": 26,
+       "chunk_s": [
+        0.12876,
+        0.12213
+       ],
+       "chunk_T_new": [
+        16,
+        11
+       ],
+       "chunk_T_total": [
+        16,
+        27
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.18519
+       ],
+       "parity": null,
+       "ref": "I GOT IN ABOUT TEN MINUTES AGO",
+       "hyp": "I got in about 10."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1247,
+       "dur_s": 12.7499,
+       "T_mel": 1275,
+       "frames": 160,
+       "n_chunks": 10,
+       "enc_s": 1.64859,
+       "dec_s": 0.01629,
+       "wall_s": 1.67115,
+       "n_tokens": 7,
+       "n_joins": 88,
+       "chunk_s": [
+        0.13524,
+        0.15323,
+        0.14644,
+        0.14354,
+        0.14835,
+        0.1725,
+        0.18233,
+        0.17948,
+        0.17895,
+        0.20854
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.74219,
+        0.77083,
+        0.79375
+       ],
+       "parity": null,
+       "ref": "WHAT THE LATTER DAY SAINTS CALL CELESTIAL MARRIAGE IS CHARACTERISTIC OF THE CHURCH AND IS IN VERY GENERAL PRACTISE BUT OF CELESTIAL MARRIAGE PLURALITY OF WIVES WAS AN INCIDENT NEVER AN ESSENTIAL",
+       "hyp": "Or the latter day."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1290,
+       "dur_s": 8.2,
+       "T_mel": 821,
+       "frames": 103,
+       "n_chunks": 7,
+       "enc_s": 1.03768,
+       "dec_s": 0.01314,
+       "wall_s": 1.05648,
+       "n_tokens": 11,
+       "n_joins": 58,
+       "chunk_s": [
+        0.14158,
+        0.1485,
+        0.15562,
+        0.14193,
+        0.16746,
+        0.16891,
+        0.11367
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        7
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        103
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.67961
+       ],
+       "parity": null,
+       "ref": "SHE SCREAMED AND SHOUTED TOO WITH A TERRIFIC VOLUME OF SOUND WHICH DOUBTLESS CAUSED THE HEARTS OF THE FUGITIVES TO QUAKE WITHIN THEM",
+       "hyp": "She screamed and shouted."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1333,
+       "dur_s": 10.09,
+       "T_mel": 1010,
+       "frames": 127,
+       "n_chunks": 8,
+       "enc_s": 1.29761,
+       "dec_s": 0.03016,
+       "wall_s": 1.336,
+       "n_tokens": 42,
+       "n_joins": 90,
+       "chunk_s": [
+        0.12826,
+        0.14887,
+        0.17059,
+        0.15664,
+        0.17133,
+        0.16489,
+        0.15315,
+        0.20389
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        15
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        127
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.74016
+       ],
+       "parity": null,
+       "ref": "BUT THEL IS LIKE A FAINT CLOUD KINDLED AT THE RISING SUN I VANISH FROM MY PEARLY THRONE AND WHO SHALL FIND MY PLACE",
+       "hyp": "But it's still. It's like a faint cloud. Cloud at the rising sun. I vanished. And who shall find?"
+      },
+      {
+       "set": "test-clean",
+       "idx": 1376,
+       "dur_s": 7.54,
+       "T_mel": 755,
+       "frames": 95,
+       "n_chunks": 6,
+       "enc_s": 0.92242,
+       "dec_s": 0.02,
+       "wall_s": 0.94651,
+       "n_tokens": 31,
+       "n_joins": 64,
+       "chunk_s": [
+        0.13153,
+        0.13682,
+        0.16063,
+        0.16627,
+        0.15351,
+        0.17365
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        15
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        95
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65263
+       ],
+       "parity": null,
+       "ref": "I LOVE THEE WITH THE PASSION PUT TO USE IN MY OLD GRIEFS AND WITH MY CHILDHOOD'S FAITH",
+       "hyp": "I love thee with the passion put to you. And my old griefs and with my children's."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1419,
+       "dur_s": 8.015,
+       "T_mel": 802,
+       "frames": 101,
+       "n_chunks": 7,
+       "enc_s": 0.96942,
+       "dec_s": 0.02357,
+       "wall_s": 0.99775,
+       "n_tokens": 26,
+       "n_joins": 73,
+       "chunk_s": [
+        0.13316,
+        0.13373,
+        0.13847,
+        0.14823,
+        0.14706,
+        0.1598,
+        0.10898
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        5
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        101
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.67327
+       ],
+       "parity": null,
+       "ref": "ON HUGE SILVER PLATTERS WERE PYRAMIDS OF TARTS AND CAKES AND RED WINE SPARKLED IN GLITTERING DECANTERS",
+       "hyp": "And huge, silver. Cake and raised. Glittering decanters."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1462,
+       "dur_s": 6.48,
+       "T_mel": 649,
+       "frames": 82,
+       "n_chunks": 6,
+       "enc_s": 0.8101,
+       "dec_s": 0.00956,
+       "wall_s": 0.82616,
+       "n_tokens": 8,
+       "n_joins": 57,
+       "chunk_s": [
+        0.13396,
+        0.13371,
+        0.14351,
+        0.16374,
+        0.15251,
+        0.08266
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        2
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        82
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.59756
+       ],
+       "parity": null,
+       "ref": "HIS CONDUCT AND PRESENCE OF MIND IN THIS EMERGENCE APPEARED CONSPICUOUS",
+       "hyp": "In this emergency."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1505,
+       "dur_s": 5.435,
+       "T_mel": 544,
+       "frames": 68,
+       "n_chunks": 5,
+       "enc_s": 0.67478,
+       "dec_s": 0.01468,
+       "wall_s": 0.69365,
+       "n_tokens": 15,
+       "n_joins": 47,
+       "chunk_s": [
+        0.12878,
+        0.15138,
+        0.15351,
+        0.14173,
+        0.09938
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        68
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.51471
+       ],
+       "parity": null,
+       "ref": "FACTS FORM ONE OF THESE AND IDEAS THE OTHER",
+       "hyp": "Facts, folks. And idea is the other."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1548,
+       "dur_s": 4.11,
+       "T_mel": 412,
+       "frames": 52,
+       "n_chunks": 4,
+       "enc_s": 0.5445,
+       "dec_s": 0.01379,
+       "wall_s": 0.56099,
+       "n_tokens": 15,
+       "n_joins": 26,
+       "chunk_s": [
+        0.1228,
+        0.15733,
+        0.16041,
+        0.10395
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        52
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.36538
+       ],
+       "parity": null,
+       "ref": "REJOICE IN THY OWN FRESH YOUTH",
+       "hyp": "Rejoice. In my own fresh youth."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1591,
+       "dur_s": 2.675,
+       "T_mel": 268,
+       "frames": 34,
+       "n_chunks": 3,
+       "enc_s": 0.37259,
+       "dec_s": 0.00481,
+       "wall_s": 0.38016,
+       "n_tokens": 6,
+       "n_joins": 21,
+       "chunk_s": [
+        0.14652,
+        0.14129,
+        0.08479
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        2
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        34
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.02941
+       ],
+       "parity": null,
+       "ref": "NO SAID THE TREE",
+       "hyp": "No said the tree."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1634,
+       "dur_s": 2.935,
+       "T_mel": 294,
+       "frames": 37,
+       "n_chunks": 3,
+       "enc_s": 0.35109,
+       "dec_s": 0.01131,
+       "wall_s": 0.3646,
+       "n_tokens": 18,
+       "n_joins": 29,
+       "chunk_s": [
+        0.12394,
+        0.13827,
+        0.08887
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        5
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        37
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.10811
+       ],
+       "parity": null,
+       "ref": "CAPTAIN SERVADAC HASTENED TOWARDS HIM",
+       "hyp": "Captain Servadadan hastened toward him."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1677,
+       "dur_s": 17.99,
+       "T_mel": 1800,
+       "frames": 225,
+       "n_chunks": 15,
+       "enc_s": 2.48603,
+       "dec_s": 0.02402,
+       "wall_s": 2.51828,
+       "n_tokens": 24,
+       "n_joins": 136,
+       "chunk_s": [
+        0.12405,
+        0.14418,
+        0.13539,
+        0.16175,
+        0.15349,
+        0.14572,
+        0.15392,
+        0.18741,
+        0.18845,
+        0.17536,
+        0.18876,
+        0.17531,
+        0.19513,
+        0.21565,
+        0.14147
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        1
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        225
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.74219,
+        0.77083,
+        0.79375,
+        0.8125,
+        0.82812,
+        0.84135,
+        0.85268,
+        0.85333
+       ],
+       "parity": null,
+       "ref": "I SEE A QUANTITY OF CHAIRS FOR HIRE AT THE RATE OF ONE SOU MEN READING THE NEWSPAPER UNDER THE SHADE OF THE TREES GIRLS AND MEN BREAKFASTING EITHER ALONE OR IN COMPANY WAITERS WHO WERE RAPIDLY GOING UP AND DOWN A NARROW STAIRCASE HIDDEN UNDER THE FOLIAGE",
+       "hyp": "I see a quantum. Girls and men breakfasting either."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1720,
+       "dur_s": 16.33,
+       "T_mel": 1634,
+       "frames": 205,
+       "n_chunks": 13,
+       "enc_s": 2.6783,
+       "dec_s": 0.02605,
+       "wall_s": 2.71558,
+       "n_tokens": 9,
+       "n_joins": 121,
+       "chunk_s": [
+        0.12902,
+        0.15558,
+        0.15978,
+        0.1603,
+        0.17113,
+        0.16839,
+        0.16946,
+        0.15532,
+        0.18189,
+        0.21151,
+        0.46661,
+        0.34555,
+        0.20377
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        13
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        205
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.74219,
+        0.77083,
+        0.79375,
+        0.8125,
+        0.82812,
+        0.83902
+       ],
+       "parity": null,
+       "ref": "IDLE AND EMBITTERING FINALLY TO ARGUE AGAINST HIS OWN DISPASSIONATE CERTITUDE THAT THE COMMANDMENT OF LOVE BADE US NOT TO LOVE OUR NEIGHBOUR AS OURSELVES WITH THE SAME AMOUNT AND INTENSITY OF LOVE BUT TO LOVE HIM AS OURSELVES WITH THE SAME KIND OF LOVE",
+       "hyp": "Idol and finally to our."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1763,
+       "dur_s": 2.715,
+       "T_mel": 272,
+       "frames": 34,
+       "n_chunks": 3,
+       "enc_s": 0.35732,
+       "dec_s": 0.01547,
+       "wall_s": 0.37597,
+       "n_tokens": 12,
+       "n_joins": 23,
+       "chunk_s": [
+        0.13351,
+        0.13834,
+        0.08547
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        2
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        34
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.02941
+       ],
+       "parity": null,
+       "ref": "BEWARE OF MAKING THAT MISTAKE",
+       "hyp": "Beware of me making that mistake."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1806,
+       "dur_s": 2.925,
+       "T_mel": 293,
+       "frames": 37,
+       "n_chunks": 3,
+       "enc_s": 0.36058,
+       "dec_s": 0.00278,
+       "wall_s": 0.36528,
+       "n_tokens": 0,
+       "n_joins": 28,
+       "chunk_s": [
+        0.14203,
+        0.13519,
+        0.08337
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        5
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        37
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.10811
+       ],
+       "parity": null,
+       "ref": "THUS IN CHAUCER'S DREAM",
+       "hyp": ""
+      },
+      {
+       "set": "test-clean",
+       "idx": 1849,
+       "dur_s": 17.605,
+       "T_mel": 1761,
+       "frames": 221,
+       "n_chunks": 14,
+       "enc_s": 2.41339,
+       "dec_s": 0.03137,
+       "wall_s": 2.45392,
+       "n_tokens": 30,
+       "n_joins": 131,
+       "chunk_s": [
+        0.12756,
+        0.14746,
+        0.1615,
+        0.15422,
+        0.13314,
+        0.16485,
+        0.16712,
+        0.16858,
+        0.1674,
+        0.1761,
+        0.19902,
+        0.22048,
+        0.23251,
+        0.19346
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        13
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        221
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.74219,
+        0.77083,
+        0.79375,
+        0.8125,
+        0.82812,
+        0.84135,
+        0.85068
+       ],
+       "parity": null,
+       "ref": "IN DECEMBER EIGHTEEN EIGHTY EIGHT MISTER W J JENKS READ AN INTERESTING PAPER BEFORE THE AMERICAN INSTITUTE OF ELECTRICAL ENGINEERS ON THE SIX YEARS OF PRACTICAL EXPERIENCE HAD UP TO THAT TIME WITH THE METER THEN MORE GENERALLY IN USE THAN ANY OTHER",
+       "hyp": "In December. The American Institute. Then more jettison. Any other."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1892,
+       "dur_s": 6.055,
+       "T_mel": 606,
+       "frames": 76,
+       "n_chunks": 5,
+       "enc_s": 0.73545,
+       "dec_s": 0.02773,
+       "wall_s": 0.76682,
+       "n_tokens": 42,
+       "n_joins": 65,
+       "chunk_s": [
+        0.12692,
+        0.14771,
+        0.16928,
+        0.15431,
+        0.13721
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        12
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        76
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.56579
+       ],
+       "parity": null,
+       "ref": "I'M GOING TO SEE MISTER MARSHALL SAID KENNETH AND DISCOVER WHAT I CAN DO TO ASSIST YOU THANK YOU SIR",
+       "hyp": "I'm going to see Mr. Marshall, said Kenneth. And discover what I can do to assist you. Thank you, sir."
+      },
+      {
+       "set": "test-clean",
+       "idx": 1935,
+       "dur_s": 5.425,
+       "T_mel": 543,
+       "frames": 68,
+       "n_chunks": 5,
+       "enc_s": 0.68647,
+       "dec_s": 0.01081,
+       "wall_s": 0.69986,
+       "n_tokens": 8,
+       "n_joins": 49,
+       "chunk_s": [
+        0.15161,
+        0.14827,
+        0.13662,
+        0.14765,
+        0.10232
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        68
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.51471
+       ],
+       "parity": null,
+       "ref": "YOU SPEAK LIKE AN EDUCATED PERSON SAID BETH WONDERINGLY WHERE IS YOUR HOME",
+       "hyp": "Where's your home?"
+      },
+      {
+       "set": "test-clean",
+       "idx": 1978,
+       "dur_s": 10.055,
+       "T_mel": 1006,
+       "frames": 126,
+       "n_chunks": 8,
+       "enc_s": 1.23397,
+       "dec_s": 0.02268,
+       "wall_s": 1.26165,
+       "n_tokens": 35,
+       "n_joins": 86,
+       "chunk_s": [
+        0.12578,
+        0.14125,
+        0.16172,
+        0.15714,
+        0.14586,
+        0.17059,
+        0.16633,
+        0.16529
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        14
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        126
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.7381
+       ],
+       "parity": null,
+       "ref": "HE WAS IN THE MIDST OF THAT WHEN YOUR RETURN CAUSED HIM TO MAKE A VERY HURRIED RETREAT VERY HURRIED SINCE HE HAD NOT TIME TO REPLACE THE PAPERS WHICH WOULD TELL YOU THAT HE HAD BEEN THERE",
+       "hyp": "He was in the midst of that. When you return, Carlson. To make a very hurried return."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2021,
+       "dur_s": 3.345,
+       "T_mel": 335,
+       "frames": 42,
+       "n_chunks": 3,
+       "enc_s": 0.42612,
+       "dec_s": 0.00997,
+       "wall_s": 0.43923,
+       "n_tokens": 15,
+       "n_joins": 34,
+       "chunk_s": [
+        0.13267,
+        0.16028,
+        0.13316
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        10
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        42
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.21429
+       ],
+       "parity": null,
+       "ref": "I THINK SO YOU HAVE FORMED A CONCLUSION",
+       "hyp": "I think so. You have formed a conclusion."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2064,
+       "dur_s": 2.64,
+       "T_mel": 265,
+       "frames": 34,
+       "n_chunks": 3,
+       "enc_s": 0.33733,
+       "dec_s": 0.00235,
+       "wall_s": 0.34161,
+       "n_tokens": 0,
+       "n_joins": 26,
+       "chunk_s": [
+        0.12152,
+        0.13497,
+        0.08084
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        2
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        34
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.02941
+       ],
+       "parity": null,
+       "ref": "THEE STUDY MEDICINE",
+       "hyp": ""
+      },
+      {
+       "set": "test-clean",
+       "idx": 2107,
+       "dur_s": 4.275,
+       "T_mel": 428,
+       "frames": 54,
+       "n_chunks": 4,
+       "enc_s": 0.53055,
+       "dec_s": 0.01143,
+       "wall_s": 0.54544,
+       "n_tokens": 16,
+       "n_joins": 39,
+       "chunk_s": [
+        0.12159,
+        0.15369,
+        0.14783,
+        0.10744
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        6
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        54
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.38889
+       ],
+       "parity": null,
+       "ref": "WELL I'M GOING AS AN ENGINEER YOU CAN GO AS ONE",
+       "hyp": "Well I going as an engineer, you could go as one."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2150,
+       "dur_s": 5.0,
+       "T_mel": 501,
+       "frames": 63,
+       "n_chunks": 4,
+       "enc_s": 0.58353,
+       "dec_s": 0.01828,
+       "wall_s": 0.60423,
+       "n_tokens": 26,
+       "n_joins": 55,
+       "chunk_s": [
+        0.12536,
+        0.12396,
+        0.15643,
+        0.17778
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        15
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        63
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.47619
+       ],
+       "parity": null,
+       "ref": "BUT IN SUCH A CASE MISS MILNER'S ELECTION OF A HUSBAND SHALL NOT DIRECT MINE",
+       "hyp": "Miss Milner's election. Of a husband shall not direct mine."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2193,
+       "dur_s": 7.485,
+       "T_mel": 749,
+       "frames": 94,
+       "n_chunks": 6,
+       "enc_s": 0.88841,
+       "dec_s": 0.00737,
+       "wall_s": 0.89865,
+       "n_tokens": 4,
+       "n_joins": 57,
+       "chunk_s": [
+        0.13674,
+        0.16352,
+        0.13331,
+        0.14927,
+        0.14909,
+        0.15648
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        14
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        94
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.64894
+       ],
+       "parity": null,
+       "ref": "WHAT IS THE TUMULT AND RIOTING CRIED OUT THE SQUIRE AUTHORITATIVELY AND HE BLEW TWICE ON A SILVER WHISTLE WHICH HUNG AT HIS BELT",
+       "hyp": "What is that?"
+      },
+      {
+       "set": "test-clean",
+       "idx": 2236,
+       "dur_s": 5.065,
+       "T_mel": 507,
+       "frames": 64,
+       "n_chunks": 4,
+       "enc_s": 0.60591,
+       "dec_s": 0.01898,
+       "wall_s": 0.62805,
+       "n_tokens": 24,
+       "n_joins": 48,
+       "chunk_s": [
+        0.12255,
+        0.15222,
+        0.17235,
+        0.15879
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438
+       ],
+       "parity": null,
+       "ref": "THESE ESCAPADES ARE NOT FOR OLD GAMEWELL LAD HIS DAY HAS COME TO TWILIGHT",
+       "hyp": "Please escapades are not for old game well. His day has come."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2279,
+       "dur_s": 5.98,
+       "T_mel": 599,
+       "frames": 75,
+       "n_chunks": 5,
+       "enc_s": 0.77094,
+       "dec_s": 0.03136,
+       "wall_s": 0.80534,
+       "n_tokens": 47,
+       "n_joins": 72,
+       "chunk_s": [
+        0.13325,
+        0.15634,
+        0.16662,
+        0.1596,
+        0.15513
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        11
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        75
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.56
+       ],
+       "parity": null,
+       "ref": "HIS TONES RANG PLEASANTLY ON WARRENTON'S EARS AND FORTHWITH A GOOD FELLOWSHIP WAS HERALDED BETWEEN THEM",
+       "hyp": "His tone's ring. Pleasantly on Warrington's ear. Ears, and forthwith the good fellowship was heralded."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2322,
+       "dur_s": 7.155,
+       "T_mel": 716,
+       "frames": 90,
+       "n_chunks": 6,
+       "enc_s": 0.84881,
+       "dec_s": 0.02682,
+       "wall_s": 0.87984,
+       "n_tokens": 39,
+       "n_joins": 69,
+       "chunk_s": [
+        0.11783,
+        0.14873,
+        0.13471,
+        0.15752,
+        0.15738,
+        0.13265
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        10
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        90
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.63333
+       ],
+       "parity": null,
+       "ref": "I COULDN'T SHIVER MUCH BEIN BOUND SO TIGHT BUT WHEN I'M LOOSE I MEAN TO HAVE JUS ONE GOOD SHIVER TO RELIEVE MY FEELIN'S",
+       "hyp": "I couldn't shiver much. Being bound so tight. But when I'm loose, I'm mean to have just swung good."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2365,
+       "dur_s": 2.18,
+       "T_mel": 219,
+       "frames": 28,
+       "n_chunks": 2,
+       "enc_s": 0.27613,
+       "dec_s": 0.01116,
+       "wall_s": 0.28911,
+       "n_tokens": 9,
+       "n_joins": 22,
+       "chunk_s": [
+        0.13345,
+        0.14268
+       ],
+       "chunk_T_new": [
+        16,
+        12
+       ],
+       "chunk_T_total": [
+        16,
+        28
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.19643
+       ],
+       "parity": null,
+       "ref": "YES DON'T YOU",
+       "hyp": "Yes, but don't you?"
+      },
+      {
+       "set": "test-clean",
+       "idx": 2408,
+       "dur_s": 11.965,
+       "T_mel": 1197,
+       "frames": 150,
+       "n_chunks": 10,
+       "enc_s": 1.7441,
+       "dec_s": 0.07593,
+       "wall_s": 1.83118,
+       "n_tokens": 53,
+       "n_joins": 119,
+       "chunk_s": [
+        0.16553,
+        0.19904,
+        0.20059,
+        0.18164,
+        0.17834,
+        0.16215,
+        0.16278,
+        0.1715,
+        0.1852,
+        0.13734
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        6
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        150
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.74219,
+        0.77083,
+        0.78
+       ],
+       "parity": null,
+       "ref": "EVERY CHANCE SHE COULD STEAL AFTER PRACTICE HOURS WERE OVER AND AFTER THE CLAMOROUS DEMANDS OF THE BOYS UPON HER TIME WERE FULLY SATISFIED WAS SEIZED TO FLY ON THE WINGS OF THE WIND TO THE FLOWERS",
+       "hyp": "Every chance. She could steal after practicing. Hours were over, and after the clamorous. Was C. To fly on the wings of the wind, to the flowers."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2451,
+       "dur_s": 7.815,
+       "T_mel": 782,
+       "frames": 98,
+       "n_chunks": 7,
+       "enc_s": 1.04555,
+       "dec_s": 0.01453,
+       "wall_s": 1.06598,
+       "n_tokens": 10,
+       "n_joins": 58,
+       "chunk_s": [
+        0.13809,
+        0.16137,
+        0.16633,
+        0.15458,
+        0.15102,
+        0.17149,
+        0.10267
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        2
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        98
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.66327
+       ],
+       "parity": null,
+       "ref": "THE WEARERS OF UNIFORMS AND LIVERIES MAY BE ROUGHLY DIVIDED INTO TWO CLASSES THE FREE AND THE SERVILE OR THE NOBLE AND THE IGNOBLE",
+       "hyp": "The wearers of uniform."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2494,
+       "dur_s": 6.355,
+       "T_mel": 636,
+       "frames": 80,
+       "n_chunks": 5,
+       "enc_s": 0.74927,
+       "dec_s": 0.00841,
+       "wall_s": 0.76088,
+       "n_tokens": 9,
+       "n_joins": 46,
+       "chunk_s": [
+        0.13396,
+        0.1514,
+        0.14699,
+        0.15857,
+        0.15836
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875
+       ],
+       "parity": null,
+       "ref": "WHEREUPON LAKE LAUGHED QUIETLY STILL LOOKING ON THE ACE OF HEARTS WITH HIS SLY EYES",
+       "hyp": "Whereupon Lee."
+      },
+      {
+       "set": "test-clean",
+       "idx": 2537,
+       "dur_s": 15.03,
+       "T_mel": 1504,
+       "frames": 188,
+       "n_chunks": 12,
+       "enc_s": 1.99057,
+       "dec_s": 0.04687,
+       "wall_s": 2.04527,
+       "n_tokens": 59,
+       "n_joins": 134,
+       "chunk_s": [
+        0.1258,
+        0.13364,
+        0.16181,
+        0.16968,
+        0.15575,
+        0.16276,
+        0.17755,
+        0.16664,
+        0.18875,
+        0.1822,
+        0.17624,
+        0.18976
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        12
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        188
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.74219,
+        0.77083,
+        0.79375,
+        0.8125,
+        0.82447
+       ],
+       "parity": null,
+       "ref": "WELL YOU KNOW RADIE WOMEN LIKE WICKED FELLOWS IT IS CONTRAST I SUPPOSE BUT THEY DO AND I'M SURE FROM WHAT BRACTON HAS SAID TO ME I KNOW HIM INTIMATELY THAT DORCAS LIKES HIM AND I CAN'T CONCEIVE WHY THEY ARE NOT MARRIED",
+       "hyp": "Well you know Ray. Women like wicked fellows. It is contrast I suppose, but they do. That Dorcas likes him, and I can't conceive why they are not. Married."
+      }
+     ]
+    },
+    "test-other": {
+     "summary": {
+      "n": 30,
+      "wer": 0.5025,
+      "cer": 0.4523,
+      "audio_s": 209.05,
+      "enc_s": 30.54,
+      "dec_s": 0.74,
+      "wall_s": 31.41,
+      "enc_rtf": 0.1461,
+      "end2end_rtf": 0.1496,
+      "total_wall_rtf": 0.1503,
+      "frames": 2628,
+      "n_chunks": 177,
+      "chunk_s_mean_ms": 172.5,
+      "chunk_s_p50_ms": 159.5,
+      "chunk_s_p95_ms": 250.4,
+      "chunk_s_max_ms": 744.9,
+      "n_tokens": 739,
+      "n_joins": 1922,
+      "parity_first_utt": {
+       "incremental_equals_batch": true,
+       "batch_joins": 26
+      }
+     },
+     "utts": [
+      {
+       "set": "test-other",
+       "idx": 0,
+       "dur_s": 2.095,
+       "T_mel": 210,
+       "frames": 27,
+       "n_chunks": 2,
+       "enc_s": 0.2366,
+       "dec_s": 0.00319,
+       "wall_s": 0.24165,
+       "n_tokens": 0,
+       "n_joins": 26,
+       "chunk_s": [
+        0.13335,
+        0.10325
+       ],
+       "chunk_T_new": [
+        16,
+        11
+       ],
+       "chunk_T_total": [
+        16,
+        27
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.18519
+       ],
+       "parity": {
+        "incremental_equals_batch": true,
+        "batch_joins": 26
+       },
+       "ref": "I AM FROM THE CUTTER LYING OFF THE COAST",
+       "hyp": ""
+      },
+      {
+       "set": "test-other",
+       "idx": 97,
+       "dur_s": 2.315,
+       "T_mel": 232,
+       "frames": 29,
+       "n_chunks": 2,
+       "enc_s": 0.25956,
+       "dec_s": 0.00283,
+       "wall_s": 0.26455,
+       "n_tokens": 0,
+       "n_joins": 26,
+       "chunk_s": [
+        0.12001,
+        0.13956
+       ],
+       "chunk_T_new": [
+        16,
+        13
+       ],
+       "chunk_T_total": [
+        16,
+        29
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.2069
+       ],
+       "parity": null,
+       "ref": "HOPPING ABOUT LIKE A CAT ON HOT BRICKS",
+       "hyp": ""
+      },
+      {
+       "set": "test-other",
+       "idx": 194,
+       "dur_s": 11.79,
+       "T_mel": 1180,
+       "frames": 148,
+       "n_chunks": 10,
+       "enc_s": 1.56177,
+       "dec_s": 0.03208,
+       "wall_s": 1.6026,
+       "n_tokens": 29,
+       "n_joins": 91,
+       "chunk_s": [
+        0.1209,
+        0.14123,
+        0.16843,
+        0.16406,
+        0.1553,
+        0.15601,
+        0.16595,
+        0.17328,
+        0.18529,
+        0.13132
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        148
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.74219,
+        0.77083,
+        0.77703
+       ],
+       "parity": null,
+       "ref": "WHEREFORE IS IT THAT OUR DEVOTIONS WERE INSTITUTED TO BE SHORT IN THE TIME OF HARVEST AND VINTAGE AND LONG IN THE ADVENT AND ALL THE WINTER",
+       "hyp": "Wherefore is it that our devotions invented? And long and adventure and all the winter."
+      },
+      {
+       "set": "test-other",
+       "idx": 291,
+       "dur_s": 16.71,
+       "T_mel": 1672,
+       "frames": 209,
+       "n_chunks": 14,
+       "enc_s": 2.32878,
+       "dec_s": 0.04386,
+       "wall_s": 2.37925,
+       "n_tokens": 62,
+       "n_joins": 134,
+       "chunk_s": [
+        0.13204,
+        0.14573,
+        0.15758,
+        0.15954,
+        0.15497,
+        0.16443,
+        0.15943,
+        0.18493,
+        0.1609,
+        0.17204,
+        0.20911,
+        0.19406,
+        0.21274,
+        0.12127
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        1
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        209
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.74219,
+        0.77083,
+        0.79375,
+        0.8125,
+        0.82812,
+        0.84135,
+        0.84211
+       ],
+       "parity": null,
+       "ref": "IF I DROWN BY THE WAY THIS WILL BE MY LAST LETTER AND LIKE A WILL I BEQUEATH ALL MY KINDNESS TO YOU IN IT WITH A CHARGE NEVER TO BESTOW IT ALL UPON ANOTHER MISTRESS LEST MY GHOST RISE AGAIN AND HAUNT YOU",
+       "hyp": "If I drown. By the way, this will be my last letter. I bequeath all my kindness to you in it. All upon another. The mistress. My ghost rising. Again, and haunt you."
+      },
+      {
+       "set": "test-other",
+       "idx": 388,
+       "dur_s": 6.685,
+       "T_mel": 669,
+       "frames": 84,
+       "n_chunks": 6,
+       "enc_s": 0.94519,
+       "dec_s": 0.02758,
+       "wall_s": 0.97684,
+       "n_tokens": 37,
+       "n_joins": 70,
+       "chunk_s": [
+        0.11666,
+        0.15507,
+        0.14883,
+        0.17691,
+        0.19506,
+        0.15267
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        84
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.60714
+       ],
+       "parity": null,
+       "ref": "THEN MISTER LILBURN WAKING FROM HIS FIRST SLEEP IN A STATEROOM NEAR BY THOUGHT HE WOULD BREAK IT UP ONCE MORE",
+       "hyp": "Then Mr. Lilborne. Waking from his first sleep in a state room near. Break it up once more."
+      },
+      {
+       "set": "test-other",
+       "idx": 485,
+       "dur_s": 9.92,
+       "T_mel": 993,
+       "frames": 125,
+       "n_chunks": 8,
+       "enc_s": 1.44653,
+       "dec_s": 0.01888,
+       "wall_s": 1.47139,
+       "n_tokens": 19,
+       "n_joins": 79,
+       "chunk_s": [
+        0.18052,
+        0.20372,
+        0.17315,
+        0.15447,
+        0.17831,
+        0.18544,
+        0.18873,
+        0.18219
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        13
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        125
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.736
+       ],
+       "parity": null,
+       "ref": "WE NOW KNOW IF WE KNOW ANYTHING THAT THE UNIVERSE IS NATURAL AND THAT MEN AND WOMEN HAVE BEEN NATURALLY PRODUCED",
+       "hyp": "We now know. And that man and women have been a very good idea."
+      },
+      {
+       "set": "test-other",
+       "idx": 582,
+       "dur_s": 6.65,
+       "T_mel": 666,
+       "frames": 84,
+       "n_chunks": 6,
+       "enc_s": 1.45812,
+       "dec_s": 0.01748,
+       "wall_s": 1.47988,
+       "n_tokens": 8,
+       "n_joins": 53,
+       "chunk_s": [
+        0.13716,
+        0.13428,
+        0.12846,
+        0.12973,
+        0.18361,
+        0.74488
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        84
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.60714
+       ],
+       "parity": null,
+       "ref": "THE PLACE BY HERMON'S SIDE WHICH ALTHEA HAD CHOSEN FOR HERSELF WOULD THEN BE GIVEN UP TO ARSINOE",
+       "hyp": "They played by Harold."
+      },
+      {
+       "set": "test-other",
+       "idx": 679,
+       "dur_s": 14.955,
+       "T_mel": 1496,
+       "frames": 187,
+       "n_chunks": 12,
+       "enc_s": 3.44334,
+       "dec_s": 0.07226,
+       "wall_s": 3.52975,
+       "n_tokens": 30,
+       "n_joins": 107,
+       "chunk_s": [
+        0.23039,
+        0.2639,
+        0.27272,
+        0.24642,
+        0.62355,
+        0.49855,
+        0.20864,
+        0.24022,
+        0.23137,
+        0.17318,
+        0.24723,
+        0.20715
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        11
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        187
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.74219,
+        0.77083,
+        0.79375,
+        0.8125,
+        0.82353
+       ],
+       "parity": null,
+       "ref": "I SAY WHAT MADE MY IGNOMY WHATE'ER THE BITTER CUP I DRAIN FAR BE FRO ME THAT LAND TO FLEE NOR WILL I BOW TO THOSE WHO BLAME AND FOR SUCH LOVE WOULD DEAL ME SHAME",
+       "hyp": "I say what made my ignomy. Nor will I. And for such love, would deal me. Shame."
+      },
+      {
+       "set": "test-other",
+       "idx": 776,
+       "dur_s": 6.23,
+       "T_mel": 624,
+       "frames": 78,
+       "n_chunks": 5,
+       "enc_s": 0.82152,
+       "dec_s": 0.02763,
+       "wall_s": 0.85414,
+       "n_tokens": 33,
+       "n_joins": 60,
+       "chunk_s": [
+        0.1338,
+        0.15298,
+        0.16984,
+        0.19115,
+        0.17375
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        14
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        78
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.57692
+       ],
+       "parity": null,
+       "ref": "BUT TELL ME SHOULD YOU WISH YOUR SONS TO BE LIKE MISTER HUNTINGDON OR EVEN LIKE YOURSELF",
+       "hyp": "But tell me. Should you wish your sons to be like Mr. Huntingdon? Or even like yourself."
+      },
+      {
+       "set": "test-other",
+       "idx": 873,
+       "dur_s": 2.785,
+       "T_mel": 279,
+       "frames": 35,
+       "n_chunks": 3,
+       "enc_s": 0.41892,
+       "dec_s": 0.01341,
+       "wall_s": 0.43501,
+       "n_tokens": 9,
+       "n_joins": 28,
+       "chunk_s": [
+        0.13905,
+        0.17713,
+        0.10274
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        3
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        35
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.05714
+       ],
+       "parity": null,
+       "ref": "THEY LOST THEMSELVES IN CONJECTURES",
+       "hyp": "They've lost themselves."
+      },
+      {
+       "set": "test-other",
+       "idx": 970,
+       "dur_s": 3.33,
+       "T_mel": 334,
+       "frames": 42,
+       "n_chunks": 3,
+       "enc_s": 0.38873,
+       "dec_s": 0.01404,
+       "wall_s": 0.40647,
+       "n_tokens": 19,
+       "n_joins": 35,
+       "chunk_s": [
+        0.13499,
+        0.13763,
+        0.11611
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        10
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        42
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.21429
+       ],
+       "parity": null,
+       "ref": "THE MOST FEROCIOUS BEASTS ARE BEASTS WHICH ARE BLIND",
+       "hyp": "The most ferocious beasts are beasts which are blind."
+      },
+      {
+       "set": "test-other",
+       "idx": 1067,
+       "dur_s": 4.37,
+       "T_mel": 438,
+       "frames": 55,
+       "n_chunks": 4,
+       "enc_s": 0.5589,
+       "dec_s": 0.03343,
+       "wall_s": 0.59704,
+       "n_tokens": 39,
+       "n_joins": 56,
+       "chunk_s": [
+        0.1264,
+        0.15838,
+        0.15494,
+        0.11917
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        7
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        55
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.4
+       ],
+       "parity": null,
+       "ref": "MAJOR FOSTER IN A LETTER TO JUDGE GEORGE M BENNETT OF MINNEAPOLIS SAID",
+       "hyp": "Yeah. Major Foster. And a letter to Judge George. Bennett of Minneapolis, S."
+      },
+      {
+       "set": "test-other",
+       "idx": 1164,
+       "dur_s": 2.23,
+       "T_mel": 224,
+       "frames": 28,
+       "n_chunks": 2,
+       "enc_s": 0.2528,
+       "dec_s": 0.00441,
+       "wall_s": 0.25893,
+       "n_tokens": 4,
+       "n_joins": 21,
+       "chunk_s": [
+        0.12899,
+        0.12381
+       ],
+       "chunk_T_new": [
+        16,
+        12
+       ],
+       "chunk_T_total": [
+        16,
+        28
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.19643
+       ],
+       "parity": null,
+       "ref": "WHY CHILD IT LL BE STOLE",
+       "hyp": "Watch out."
+      },
+      {
+       "set": "test-other",
+       "idx": 1261,
+       "dur_s": 3.545,
+       "T_mel": 355,
+       "frames": 45,
+       "n_chunks": 3,
+       "enc_s": 0.40891,
+       "dec_s": 0.00358,
+       "wall_s": 0.41468,
+       "n_tokens": 0,
+       "n_joins": 39,
+       "chunk_s": [
+        0.13203,
+        0.13664,
+        0.14025
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        13
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        45
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.26667
+       ],
+       "parity": null,
+       "ref": "WE SENT TWENTY OTHERS THE SAME WAY AND THEY FAILED",
+       "hyp": ""
+      },
+      {
+       "set": "test-other",
+       "idx": 1358,
+       "dur_s": 3.715,
+       "T_mel": 372,
+       "frames": 47,
+       "n_chunks": 3,
+       "enc_s": 0.45642,
+       "dec_s": 0.01133,
+       "wall_s": 0.46969,
+       "n_tokens": 15,
+       "n_joins": 30,
+       "chunk_s": [
+        0.13246,
+        0.16436,
+        0.1596
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        15
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        47
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.29787
+       ],
+       "parity": null,
+       "ref": "COST EM MORE BUT THEY'D BE RESPECTABLE",
+       "hyp": "The cost of more. But they'd be respectable."
+      },
+      {
+       "set": "test-other",
+       "idx": 1455,
+       "dur_s": 22.765,
+       "T_mel": 2277,
+       "frames": 285,
+       "n_chunks": 18,
+       "enc_s": 3.83656,
+       "dec_s": 0.07722,
+       "wall_s": 3.9249,
+       "n_tokens": 70,
+       "n_joins": 190,
+       "chunk_s": [
+        0.13769,
+        0.16403,
+        0.18304,
+        0.16744,
+        0.18851,
+        0.22524,
+        0.17202,
+        0.18908,
+        0.18367,
+        0.19049,
+        0.28154,
+        0.2034,
+        0.24078,
+        0.22582,
+        0.23873,
+        0.26297,
+        0.28306,
+        0.29905
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        13
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        144,
+        160,
+        176,
+        192,
+        208,
+        224,
+        240,
+        256,
+        272,
+        285
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.74219,
+        0.77083,
+        0.79375,
+        0.8125,
+        0.82812,
+        0.84135,
+        0.85268,
+        0.8625,
+        0.87109,
+        0.87868,
+        0.88421
+       ],
+       "parity": null,
+       "ref": "SANCHO GOT UP WITH PAIN ENOUGH IN HIS BONES AND WENT AFTER THE INNKEEPER IN THE DARK AND MEETING THE OFFICER WHO WAS LOOKING TO SEE WHAT HAD BECOME OF HIS ENEMY HE SAID TO HIM SENOR WHOEVER YOU ARE DO US THE FAVOUR AND KINDNESS TO GIVE US A LITTLE ROSEMARY OIL SALT AND WINE FOR IT IS WANTED TO CURE ONE OF THE BEST KNIGHTS ERRANT ON EARTH WHO LIES ON YONDER BED WOUNDED BY THE HANDS OF THE ENCHANTED MOOR THAT IS IN THIS INN",
+       "hyp": "Pain enough in his bones. And meeting the officer. Whoever you are, do us the favorite and kindness to give us a little rosemary. For it is water. Wounded by the hands of the chanted moor, that is, in"
+      },
+      {
+       "set": "test-other",
+       "idx": 1552,
+       "dur_s": 6.655,
+       "T_mel": 666,
+       "frames": 84,
+       "n_chunks": 6,
+       "enc_s": 0.86724,
+       "dec_s": 0.02416,
+       "wall_s": 0.89514,
+       "n_tokens": 28,
+       "n_joins": 72,
+       "chunk_s": [
+        0.14158,
+        0.14535,
+        0.15052,
+        0.15012,
+        0.17758,
+        0.10209
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        84
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.60714
+       ],
+       "parity": null,
+       "ref": "BUT SIGURD WAITED TILL HALF OF HIM HAD CRAWLED OVER THE PIT AND THEN HE THRUST THE SWORD GRAM RIGHT INTO HIS VERY HEART",
+       "hyp": "Half of him had crawled over. And then he thrust the sword graham right."
+      },
+      {
+       "set": "test-other",
+       "idx": 1649,
+       "dur_s": 3.65,
+       "T_mel": 366,
+       "frames": 46,
+       "n_chunks": 3,
+       "enc_s": 0.41156,
+       "dec_s": 0.00919,
+       "wall_s": 0.42267,
+       "n_tokens": 11,
+       "n_joins": 33,
+       "chunk_s": [
+        0.11774,
+        0.14836,
+        0.14546
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        14
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        46
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.28261
+       ],
+       "parity": null,
+       "ref": "WHEN IT WAS THE SEVEN HUNDRED AND EIGHTEENTH NIGHT",
+       "hyp": "700 and it's night."
+      },
+      {
+       "set": "test-other",
+       "idx": 1746,
+       "dur_s": 3.36,
+       "T_mel": 337,
+       "frames": 43,
+       "n_chunks": 3,
+       "enc_s": 0.39867,
+       "dec_s": 0.01415,
+       "wall_s": 0.41519,
+       "n_tokens": 15,
+       "n_joins": 33,
+       "chunk_s": [
+        0.1288,
+        0.14092,
+        0.12895
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        11
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        43
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.23256
+       ],
+       "parity": null,
+       "ref": "THE MAN REPLIED THE GRAVE DIGGER",
+       "hyp": "The man replied, The grave digger."
+      },
+      {
+       "set": "test-other",
+       "idx": 1843,
+       "dur_s": 4.73,
+       "T_mel": 474,
+       "frames": 60,
+       "n_chunks": 4,
+       "enc_s": 0.60879,
+       "dec_s": 0.01116,
+       "wall_s": 0.62243,
+       "n_tokens": 15,
+       "n_joins": 41,
+       "chunk_s": [
+        0.1285,
+        0.14671,
+        0.17426,
+        0.15933
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        12
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        60
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.45
+       ],
+       "parity": null,
+       "ref": "HONESTLY DO YOU CARE FOR ME A LITTLE A GREAT DEAL",
+       "hyp": "Honestly, do you care? A great deal."
+      },
+      {
+       "set": "test-other",
+       "idx": 1940,
+       "dur_s": 11.35,
+       "T_mel": 1136,
+       "frames": 142,
+       "n_chunks": 9,
+       "enc_s": 1.52657,
+       "dec_s": 0.05481,
+       "wall_s": 1.58708,
+       "n_tokens": 61,
+       "n_joins": 114,
+       "chunk_s": [
+        0.16122,
+        0.13793,
+        0.15946,
+        0.15322,
+        0.1463,
+        0.17758,
+        0.18915,
+        0.20164,
+        0.20007
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        14
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        142
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.74219,
+        0.76761
+       ],
+       "parity": null,
+       "ref": "MARIUS SENT BACK THE THIRTY LOUIS TO HIS AUNT WITH A RESPECTFUL LETTER IN WHICH HE STATED THAT HE HAD SUFFICIENT MEANS OF SUBSISTENCE AND THAT HE SHOULD BE ABLE THENCEFORTH TO SUPPLY ALL HIS NEEDS",
+       "hyp": "Mario Simpson. Act the 30 Louis to his anger. With the respectful letter, in which she stated that he had suspected. Means of subsistence. His needs."
+      },
+      {
+       "set": "test-other",
+       "idx": 2037,
+       "dur_s": 5.48,
+       "T_mel": 549,
+       "frames": 69,
+       "n_chunks": 5,
+       "enc_s": 0.78545,
+       "dec_s": 0.02202,
+       "wall_s": 0.81206,
+       "n_tokens": 15,
+       "n_joins": 50,
+       "chunk_s": [
+        0.16454,
+        0.16123,
+        0.16608,
+        0.17186,
+        0.12175
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        5
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        69
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.52174
+       ],
+       "parity": null,
+       "ref": "PERHAPS SHE MAY HAVE A RELATION WHO MIGHT SUIT US AND BE GLAD OF OUR PLACE",
+       "hyp": "She may have a relation. Who might suit us?"
+      },
+      {
+       "set": "test-other",
+       "idx": 2134,
+       "dur_s": 1.915,
+       "T_mel": 192,
+       "frames": 24,
+       "n_chunks": 2,
+       "enc_s": 0.27918,
+       "dec_s": 0.00772,
+       "wall_s": 0.28941,
+       "n_tokens": 9,
+       "n_joins": 21,
+       "chunk_s": [
+        0.15823,
+        0.12095
+       ],
+       "chunk_T_new": [
+        16,
+        8
+       ],
+       "chunk_T_total": [
+        16,
+        24
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.14583
+       ],
+       "parity": null,
+       "ref": "YES SIR HE SAID",
+       "hyp": "Yes, sir. You said?"
+      },
+      {
+       "set": "test-other",
+       "idx": 2231,
+       "dur_s": 9.205,
+       "T_mel": 921,
+       "frames": 116,
+       "n_chunks": 8,
+       "enc_s": 1.32098,
+       "dec_s": 0.04012,
+       "wall_s": 1.36786,
+       "n_tokens": 49,
+       "n_joins": 100,
+       "chunk_s": [
+        0.15022,
+        0.1705,
+        0.19953,
+        0.17441,
+        0.18002,
+        0.17668,
+        0.16283,
+        0.10679
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        4
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        116
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.71552
+       ],
+       "parity": null,
+       "ref": "THE RESIDUE OF THE MATERIAL AFTER DIGESTION WITH HYDROCHLORIC ACID AND POTASSIUM CHLORATE MAY HAVE TO BE EXAMINED FOR SILVER LEAD AND BARIUM",
+       "hyp": "The residue of the material after their chloroic. Acid and potassium chloride. May have to be silver, like lead and barrier."
+      },
+      {
+       "set": "test-other",
+       "idx": 2328,
+       "dur_s": 7.175,
+       "T_mel": 718,
+       "frames": 90,
+       "n_chunks": 6,
+       "enc_s": 0.86911,
+       "dec_s": 0.01554,
+       "wall_s": 0.88865,
+       "n_tokens": 14,
+       "n_joins": 66,
+       "chunk_s": [
+        0.13307,
+        0.13706,
+        0.15147,
+        0.15102,
+        0.16338,
+        0.13312
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        10
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        90
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.63333
+       ],
+       "parity": null,
+       "ref": "HE SAYS HE NEVER HAS LEFT PRISON WITHOUT A BRASS BAND TO PLAY HIM OUT AND HE'S NOT GOING TO GO WITHOUT ONE NOW",
+       "hyp": "To play. And he snuggled. Now,"
+      },
+      {
+       "set": "test-other",
+       "idx": 2425,
+       "dur_s": 8.355,
+       "T_mel": 836,
+       "frames": 105,
+       "n_chunks": 7,
+       "enc_s": 1.0342,
+       "dec_s": 0.00713,
+       "wall_s": 1.04472,
+       "n_tokens": 0,
+       "n_joins": 69,
+       "chunk_s": [
+        0.13555,
+        0.14233,
+        0.13737,
+        0.15933,
+        0.16367,
+        0.16352,
+        0.13244
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        9
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        105
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.68571
+       ],
+       "parity": null,
+       "ref": "THE CAPTAIN BEHAVED PERFECTLY WELL IN THIS CRITICAL INSTANT COMMANDING A DEAD SILENCE AND THE CLOSEST ATTENTION TO HIS ORDERS",
+       "hyp": ""
+      },
+      {
+       "set": "test-other",
+       "idx": 2522,
+       "dur_s": 10.88,
+       "T_mel": 1089,
+       "frames": 137,
+       "n_chunks": 9,
+       "enc_s": 1.48509,
+       "dec_s": 0.0643,
+       "wall_s": 1.55463,
+       "n_tokens": 77,
+       "n_joins": 119,
+       "chunk_s": [
+        0.13625,
+        0.18273,
+        0.16238,
+        0.18272,
+        0.15938,
+        0.15189,
+        0.1874,
+        0.17482,
+        0.14751
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        9
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128,
+        137
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.70536,
+        0.74219,
+        0.75912
+       ],
+       "parity": null,
+       "ref": "IT WOULDN'T DO YOU KNOW AFTER THAT STORY CAME OUT FOR ME AND THE VICE CHANCELLOR WHO SAT IN THE CASE AS WELL AS OTHER JUDGES AND MEMBERS OF THE BAR TO BE SEEN THERE KENNETH EXPLAINED TO THE COLONEL",
+       "hyp": "It wouldn't do, you know. After that story. Came out for me and the body. Chancellor, who sat in the camp. Other judges and members of the bar to be seen there. Kenneth explained to the Colonel."
+      },
+      {
+       "set": "test-other",
+       "idx": 2619,
+       "dur_s": 2.495,
+       "T_mel": 250,
+       "frames": 32,
+       "n_chunks": 2,
+       "enc_s": 0.28905,
+       "dec_s": 0.00872,
+       "wall_s": 0.29945,
+       "n_tokens": 11,
+       "n_joins": 26,
+       "chunk_s": [
+        0.14074,
+        0.14831
+       ],
+       "chunk_T_new": [
+        16,
+        16
+       ],
+       "chunk_T_total": [
+        16,
+        32
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438
+       ],
+       "parity": null,
+       "ref": "MY SHADOW CALLETH ME",
+       "hyp": "My shadow. Calleth me"
+      },
+      {
+       "set": "test-other",
+       "idx": 2716,
+       "dur_s": 5.1549,
+       "T_mel": 516,
+       "frames": 65,
+       "n_chunks": 5,
+       "enc_s": 0.75508,
+       "dec_s": 0.02403,
+       "wall_s": 0.78194,
+       "n_tokens": 28,
+       "n_joins": 57,
+       "chunk_s": [
+        0.14686,
+        0.14881,
+        0.17074,
+        0.17278,
+        0.1159
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        1
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        65
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.49231
+       ],
+       "parity": null,
+       "ref": "HE PERCEIVED THAT IT WAS NO GOOD TALKING TO THE OLD MAN AND THAT THE PRINCIPAL PERSON IN THE HOUSE WAS THE MOTHER",
+       "hyp": "Talking to the old man. And that the principal person in the house was the mother."
+      },
+      {
+       "set": "test-other",
+       "idx": 2813,
+       "dur_s": 8.555,
+       "T_mel": 856,
+       "frames": 107,
+       "n_chunks": 7,
+       "enc_s": 1.08393,
+       "dec_s": 0.03485,
+       "wall_s": 1.12259,
+       "n_tokens": 32,
+       "n_joins": 76,
+       "chunk_s": [
+        0.1352,
+        0.13665,
+        0.15283,
+        0.17666,
+        0.17063,
+        0.16188,
+        0.15007
+       ],
+       "chunk_T_new": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        11
+       ],
+       "chunk_T_total": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96,
+        107
+       ],
+       "chunk_masked_frac": [
+        0.46875,
+        0.23438,
+        0.3125,
+        0.48438,
+        0.5875,
+        0.65625,
+        0.69159
+       ],
+       "parity": null,
+       "ref": "THE CASE OF LORD MOUNTNORRIS OF ALL THOSE WHICH WERE COLLECTED WITH SO MUCH INDUSTRY IS THE MOST FLAGRANT AND THE LEAST EXCUSABLE",
+       "hyp": "The case of Lord Mont Norris, of all those which were collected with so acting destroyed."
+      }
+     ]
+    }
+   },
+   "overall_chunk_s": {
+    "mean_ms": 164.0,
+    "p50_ms": 156.2,
+    "p95_ms": 235.2,
+    "max_ms": 744.9
+   },
+   "eval_s": 90.7
+  }
+ },
+ "build": {
+  "build_s": 4.5,
+  "bytes_mb": 652.3,
+  "session_create_s": 2.8,
+  "mem_after_session_mb": [
+   1097,
+   0
+  ]
+ }
+}

@@ -1,0 +1,98 @@
+{
+ "steps": {},
+ "build_s": 6.1,
+ "combined_bytes_mb": 652.3,
+ "session_create_s": 3.2,
+ "oneshot_vs_orig": [
+  {
+   "utt": 0,
+   "dur_s": 3.505,
+   "T_mel": 351,
+   "T_frames": 44,
+   "out_shape": [
+    1,
+    1024,
+    44
+   ],
+   "encoded_lengths": [
+    44
+   ],
+   "vs_orig": {
+    "max_abs": 0.0,
+    "mean_abs": 0.0,
+    "bit_exact": true
+   },
+   "shapes_ok": true,
+   "orig_run_s": 0.265
+  },
+  {
+   "utt": 1,
+   "dur_s": 2.095,
+   "T_mel": 210,
+   "T_frames": 27,
+   "out_shape": [
+    1,
+    1024,
+    27
+   ],
+   "encoded_lengths": [
+    27
+   ],
+   "vs_orig": {
+    "max_abs": 0.0,
+    "mean_abs": 0.0,
+    "bit_exact": true
+   },
+   "shapes_ok": true,
+   "orig_run_s": 0.189
+  }
+ ],
+ "stream_smoke": {
+  "dur_s": 3.505,
+  "T_mel": 351,
+  "frames": 44,
+  "expected_frames": 44,
+  "n_chunks": 3,
+  "chunk_s": [
+   0.1642,
+   0.1668,
+   0.1311
+  ],
+  "chunk_T_new": [
+   16,
+   16,
+   12
+  ],
+  "chunk_mel_window": [
+   128,
+   136,
+   103
+  ],
+  "chunk_sub_start": [
+   0,
+   1,
+   1
+  ],
+  "chunk_T_total": [
+   16,
+   32,
+   44
+  ],
+  "chunk_masked_frac": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "enc_s": 0.4621,
+  "dec_s": 0.0079,
+  "wall_s": 0.484,
+  "enc_rtf": 0.1319,
+  "incremental_text": "Concord refused.",
+  "batch_text": "Concord refused.",
+  "incremental_equals_batch": true,
+  "n_tokens": 9,
+  "n_joins": 28,
+  "batch_joins": 28,
+  "ref": "CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS"
+ }
+}
