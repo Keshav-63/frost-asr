@@ -1,0 +1,14 @@
+{
+ "model_dir": "static_all",
+ "audio_sec": 43.37,
+ "mel_T": 4338,
+ "orig_run_s": 10.61,
+ "static_run_s": 11.58,
+ "encoder_output": {
+  "max_abs": 0.4612938314676285,
+  "mean_abs": 0.0067440497860648515,
+  "max_rel_to_peak": 0.6231943975503274,
+  "rel_l2": 0.1608969808310824,
+  "exact_frac": 1.7984576427255986e-06
+ }
+}

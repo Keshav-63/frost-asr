@@ -1,0 +1,19 @@
+{
+  "model_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\dql_static\\static_tv",
+  "threads": 2,
+  "load_s": 5.7,
+  "monsoon6_wer": 0.0638,
+  "monsoon6_cer": 0.0223,
+  "tv_wer_vs_06b_offline": 0.0,
+  "tv_cer_vs_06b_offline": 0.0,
+  "tv_dt_s": 5.8,
+  "tv_hyp": "This one brand is finally fixing the biggest TV problem we all face. The lag. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast Media Tech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast, clicks register to the moment you press the buttons. So if you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that.",
+  "monsoon_hyps": [
+    "No experience.",
+    "uh because I love everything uh while doing gardening. It's a it is a pleasant place where I sit and think about the people and whatever it may be. So it is a pleasant place where I sit and I usually used to talk with mother, family or whatever it may be.",
+    "I feel more positive and refreshed.",
+    "they have a multiple product of the same catalogue.",
+    "So yes, definitely food trucks are always um more better option than restaurants.",
+    "I see the whole play with my parents and very enjoyable that moment."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+ "model_dir": "static_tv",
+ "audio_sec": 43.37,
+ "mel_T": 4338,
+ "orig_run_s": 9.2,
+ "static_run_s": 11.87,
+ "encoder_output": {
+  "max_abs": 0.0,
+  "mean_abs": 0.0,
+  "max_rel_to_peak": 0.0,
+  "rel_l2": 0.0,
+  "exact_frac": 1.0
+ }
+}

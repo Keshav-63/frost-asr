@@ -1,0 +1,1563 @@
+[
+ {
+  "name": "/pre_encode/conv/Mul_3_output_0_QuantizeLinear",
+  "x": "/pre_encode/conv/Mul_3_output_0",
+  "y": "/pre_encode/conv/Mul_3_output_0_quantized",
+  "scale": "/pre_encode/conv/Mul_3_output_0_scale",
+  "zp": "/pre_encode/conv/Mul_3_output_0_zero_point"
+ },
+ {
+  "name": "/pre_encode/conv/Mul_9_output_0_QuantizeLinear",
+  "x": "/pre_encode/conv/Mul_9_output_0",
+  "y": "/pre_encode/conv/Mul_9_output_0_quantized",
+  "scale": "/pre_encode/conv/Mul_9_output_0_scale",
+  "zp": "/pre_encode/conv/Mul_9_output_0_zero_point"
+ },
+ {
+  "name": "/pre_encode/conv/Mul_13_output_0_QuantizeLinear",
+  "x": "/pre_encode/conv/Mul_13_output_0",
+  "y": "/pre_encode/conv/Mul_13_output_0_quantized",
+  "scale": "/pre_encode/conv/Mul_13_output_0_scale",
+  "zp": "/pre_encode/conv/Mul_13_output_0_zero_point"
+ },
+ {
+  "name": "/pre_encode/conv/Mul_17_output_0_QuantizeLinear",
+  "x": "/pre_encode/conv/Mul_17_output_0",
+  "y": "/pre_encode/conv/Mul_17_output_0_quantized",
+  "scale": "/pre_encode/conv/Mul_17_output_0_scale",
+  "zp": "/pre_encode/conv/Mul_17_output_0_zero_point"
+ },
+ {
+  "name": "/pre_encode/conv/Mul_21_output_0_QuantizeLinear",
+  "x": "/pre_encode/conv/Mul_21_output_0",
+  "y": "/pre_encode/conv/Mul_21_output_0_quantized",
+  "scale": "/pre_encode/conv/Mul_21_output_0_scale",
+  "zp": "/pre_encode/conv/Mul_21_output_0_zero_point"
+ },
+ {
+  "name": "/pre_encode/Reshape_output_0_QuantizeLinear",
+  "x": "/pre_encode/Reshape_output_0",
+  "y": "/pre_encode/Reshape_output_0_quantized",
+  "scale": "/pre_encode/Reshape_output_0_scale",
+  "zp": "/pre_encode/Reshape_output_0_zero_point"
+ },
+ {
+  "name": "/layers.0/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.0/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.0/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.0/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.0/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/pos_enc/Slice_output_0_QuantizeLinear",
+  "x": "/pos_enc/Slice_output_0",
+  "y": "/pos_enc/Slice_output_0_quantized",
+  "scale": "/pos_enc/Slice_output_0_scale",
+  "zp": "/pos_enc/Slice_output_0_zero_point"
+ },
+ {
+  "name": "/layers.0/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.0/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.0/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.0/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.0/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.0/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.0/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.0/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.0/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.0/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.0/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.0/self_attn/Reshape_8_output_0",
+  "y": "/layers.0/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.0/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.0/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.0/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.0/conv/Transpose_output_0",
+  "y": "/layers.0/conv/Transpose_output_0_quantized",
+  "scale": "/layers.0/conv/Transpose_output_0_scale",
+  "zp": "/layers.0/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.0/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.0/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.0/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.0/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.0/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.0/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.0/conv/activation/Mul_output_0",
+  "y": "/layers.0/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.0/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.0/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.0/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.0/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.0/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.0/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.0/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.0/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.0/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.0/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.0/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.0/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.1/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.1/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.1/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.1/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.1/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.1/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.1/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.1/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.1/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.1/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.1/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.1/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.1/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.1/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.1/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.1/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.1/self_attn/Reshape_8_output_0",
+  "y": "/layers.1/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.1/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.1/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.1/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.1/conv/Transpose_output_0",
+  "y": "/layers.1/conv/Transpose_output_0_quantized",
+  "scale": "/layers.1/conv/Transpose_output_0_scale",
+  "zp": "/layers.1/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.1/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.1/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.1/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.1/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.1/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.1/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.1/conv/activation/Mul_output_0",
+  "y": "/layers.1/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.1/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.1/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.1/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.1/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.1/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.1/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.1/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.1/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.1/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.1/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.1/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.1/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.2/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.2/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.2/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.2/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.2/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.2/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.2/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.2/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.2/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.2/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.2/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.2/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.2/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.2/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.2/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.2/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.2/self_attn/Reshape_8_output_0",
+  "y": "/layers.2/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.2/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.2/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.2/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.2/conv/Transpose_output_0",
+  "y": "/layers.2/conv/Transpose_output_0_quantized",
+  "scale": "/layers.2/conv/Transpose_output_0_scale",
+  "zp": "/layers.2/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.2/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.2/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.2/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.2/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.2/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.2/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.2/conv/activation/Mul_output_0",
+  "y": "/layers.2/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.2/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.2/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.2/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.2/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.2/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.2/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.2/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.2/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.2/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.2/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.2/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.2/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.3/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.3/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.3/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.3/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.3/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.3/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.3/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.3/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.3/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.3/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.3/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.3/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.3/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.3/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.3/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.3/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.3/self_attn/Reshape_8_output_0",
+  "y": "/layers.3/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.3/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.3/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.3/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.3/conv/Transpose_output_0",
+  "y": "/layers.3/conv/Transpose_output_0_quantized",
+  "scale": "/layers.3/conv/Transpose_output_0_scale",
+  "zp": "/layers.3/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.3/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.3/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.3/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.3/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.3/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.3/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.3/conv/activation/Mul_output_0",
+  "y": "/layers.3/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.3/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.3/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.3/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.3/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.3/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.3/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.3/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.3/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.3/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.3/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.3/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.3/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.4/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.4/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.4/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.4/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.4/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.4/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.4/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.4/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.4/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.4/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.4/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.4/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.4/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.4/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.4/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.4/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.4/self_attn/Reshape_8_output_0",
+  "y": "/layers.4/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.4/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.4/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.4/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.4/conv/Transpose_output_0",
+  "y": "/layers.4/conv/Transpose_output_0_quantized",
+  "scale": "/layers.4/conv/Transpose_output_0_scale",
+  "zp": "/layers.4/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.4/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.4/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.4/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.4/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.4/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.4/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.4/conv/activation/Mul_output_0",
+  "y": "/layers.4/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.4/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.4/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.4/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.4/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.4/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.4/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.4/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.4/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.4/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.4/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.4/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.4/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.5/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.5/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.5/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.5/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.5/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.5/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.5/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.5/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.5/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.5/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.5/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.5/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.5/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.5/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.5/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.5/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.5/self_attn/Reshape_8_output_0",
+  "y": "/layers.5/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.5/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.5/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.5/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.5/conv/Transpose_output_0",
+  "y": "/layers.5/conv/Transpose_output_0_quantized",
+  "scale": "/layers.5/conv/Transpose_output_0_scale",
+  "zp": "/layers.5/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.5/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.5/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.5/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.5/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.5/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.5/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.5/conv/activation/Mul_output_0",
+  "y": "/layers.5/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.5/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.5/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.5/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.5/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.5/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.5/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.5/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.5/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.5/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.5/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.5/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.5/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.6/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.6/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.6/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.6/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.6/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.6/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.6/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.6/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.6/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.6/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.6/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.6/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.6/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.6/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.6/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.6/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.6/self_attn/Reshape_8_output_0",
+  "y": "/layers.6/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.6/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.6/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.6/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.6/conv/Transpose_output_0",
+  "y": "/layers.6/conv/Transpose_output_0_quantized",
+  "scale": "/layers.6/conv/Transpose_output_0_scale",
+  "zp": "/layers.6/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.6/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.6/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.6/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.6/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.6/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.6/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.6/conv/activation/Mul_output_0",
+  "y": "/layers.6/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.6/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.6/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.6/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.6/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.6/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.6/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.6/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.6/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.6/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.6/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.6/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.6/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.7/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.7/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.7/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.7/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.7/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.7/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.7/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.7/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.7/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.7/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.7/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.7/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.7/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.7/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.7/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.7/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.7/self_attn/Reshape_8_output_0",
+  "y": "/layers.7/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.7/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.7/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.7/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.7/conv/Transpose_output_0",
+  "y": "/layers.7/conv/Transpose_output_0_quantized",
+  "scale": "/layers.7/conv/Transpose_output_0_scale",
+  "zp": "/layers.7/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.7/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.7/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.7/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.7/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.7/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.7/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.7/conv/activation/Mul_output_0",
+  "y": "/layers.7/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.7/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.7/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.7/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.7/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.7/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.7/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.7/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.7/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.7/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.7/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.7/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.7/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.8/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.8/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.8/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.8/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.8/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.8/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.8/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.8/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.8/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.8/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.8/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.8/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.8/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.8/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.8/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.8/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.8/self_attn/Reshape_8_output_0",
+  "y": "/layers.8/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.8/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.8/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.8/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.8/conv/Transpose_output_0",
+  "y": "/layers.8/conv/Transpose_output_0_quantized",
+  "scale": "/layers.8/conv/Transpose_output_0_scale",
+  "zp": "/layers.8/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.8/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.8/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.8/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.8/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.8/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.8/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.8/conv/activation/Mul_output_0",
+  "y": "/layers.8/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.8/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.8/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.8/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.8/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.8/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.8/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.8/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.8/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.8/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.8/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.8/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.8/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.9/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.9/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.9/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.9/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.9/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.9/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.9/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.9/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.9/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.9/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.9/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.9/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.9/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.9/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.9/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.9/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.9/self_attn/Reshape_8_output_0",
+  "y": "/layers.9/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.9/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.9/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.9/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.9/conv/Transpose_output_0",
+  "y": "/layers.9/conv/Transpose_output_0_quantized",
+  "scale": "/layers.9/conv/Transpose_output_0_scale",
+  "zp": "/layers.9/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.9/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.9/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.9/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.9/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.9/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.9/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.9/conv/activation/Mul_output_0",
+  "y": "/layers.9/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.9/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.9/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.9/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.9/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.9/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.9/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.9/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.9/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.9/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.9/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.9/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.9/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.10/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.10/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.10/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.10/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.10/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.10/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.10/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.10/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.10/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.10/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.10/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.10/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.10/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.10/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.10/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.10/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.10/self_attn/Reshape_8_output_0",
+  "y": "/layers.10/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.10/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.10/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.10/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.10/conv/Transpose_output_0",
+  "y": "/layers.10/conv/Transpose_output_0_quantized",
+  "scale": "/layers.10/conv/Transpose_output_0_scale",
+  "zp": "/layers.10/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.10/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.10/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.10/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.10/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.10/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.10/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.10/conv/activation/Mul_output_0",
+  "y": "/layers.10/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.10/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.10/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.10/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.10/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.10/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.10/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.10/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.10/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.10/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.10/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.10/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.10/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.11/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.11/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.11/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.11/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.11/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.11/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.11/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.11/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.11/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.11/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.11/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.11/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.11/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.11/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.11/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.11/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.11/self_attn/Reshape_8_output_0",
+  "y": "/layers.11/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.11/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.11/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.11/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.11/conv/Transpose_output_0",
+  "y": "/layers.11/conv/Transpose_output_0_quantized",
+  "scale": "/layers.11/conv/Transpose_output_0_scale",
+  "zp": "/layers.11/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.11/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.11/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.11/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.11/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.11/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.11/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.11/conv/activation/Mul_output_0",
+  "y": "/layers.11/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.11/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.11/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.11/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.11/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.11/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.11/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.11/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.11/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.11/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.11/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.11/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.11/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.12/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.12/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.12/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.12/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.12/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.12/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.12/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.12/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.12/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.12/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.12/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.12/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.12/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.12/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.12/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.12/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.12/self_attn/Reshape_8_output_0",
+  "y": "/layers.12/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.12/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.12/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.12/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.12/conv/Transpose_output_0",
+  "y": "/layers.12/conv/Transpose_output_0_quantized",
+  "scale": "/layers.12/conv/Transpose_output_0_scale",
+  "zp": "/layers.12/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.12/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.12/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.12/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.12/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.12/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.12/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.12/conv/activation/Mul_output_0",
+  "y": "/layers.12/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.12/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.12/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.12/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.12/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.12/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.12/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.12/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.12/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.12/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.12/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.12/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.12/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.13/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.13/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.13/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.13/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.13/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.13/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.13/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.13/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.13/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.13/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.13/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.13/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.13/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.13/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.13/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.13/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.13/self_attn/Reshape_8_output_0",
+  "y": "/layers.13/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.13/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.13/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.13/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.13/conv/Transpose_output_0",
+  "y": "/layers.13/conv/Transpose_output_0_quantized",
+  "scale": "/layers.13/conv/Transpose_output_0_scale",
+  "zp": "/layers.13/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.13/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.13/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.13/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.13/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.13/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.13/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.13/conv/activation/Mul_output_0",
+  "y": "/layers.13/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.13/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.13/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.13/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.13/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.13/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.13/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.13/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.13/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.13/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.13/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.13/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.13/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.14/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.14/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.14/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.14/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.14/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.14/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.14/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.14/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.14/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.14/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.14/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.14/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.14/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.14/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.14/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.14/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.14/self_attn/Reshape_8_output_0",
+  "y": "/layers.14/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.14/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.14/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.14/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.14/conv/Transpose_output_0",
+  "y": "/layers.14/conv/Transpose_output_0_quantized",
+  "scale": "/layers.14/conv/Transpose_output_0_scale",
+  "zp": "/layers.14/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.14/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.14/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.14/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.14/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.14/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.14/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.14/conv/activation/Mul_output_0",
+  "y": "/layers.14/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.14/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.14/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.14/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.14/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.14/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.14/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.14/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.14/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.14/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.14/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.14/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.14/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.15/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.15/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.15/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.15/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.15/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.15/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.15/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.15/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.15/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.15/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.15/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.15/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.15/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.15/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.15/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.15/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.15/self_attn/Reshape_8_output_0",
+  "y": "/layers.15/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.15/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.15/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.15/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.15/conv/Transpose_output_0",
+  "y": "/layers.15/conv/Transpose_output_0_quantized",
+  "scale": "/layers.15/conv/Transpose_output_0_scale",
+  "zp": "/layers.15/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.15/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.15/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.15/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.15/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.15/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.15/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.15/conv/activation/Mul_output_0",
+  "y": "/layers.15/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.15/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.15/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.15/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.15/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.15/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.15/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.15/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.15/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.15/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.15/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.15/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.15/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.16/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.16/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.16/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.16/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.16/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.16/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.16/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.16/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.16/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.16/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.16/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.16/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.16/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.16/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.16/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.16/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.16/self_attn/Reshape_8_output_0",
+  "y": "/layers.16/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.16/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.16/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.16/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.16/conv/Transpose_output_0",
+  "y": "/layers.16/conv/Transpose_output_0_quantized",
+  "scale": "/layers.16/conv/Transpose_output_0_scale",
+  "zp": "/layers.16/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.16/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.16/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.16/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.16/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.16/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.16/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.16/conv/activation/Mul_output_0",
+  "y": "/layers.16/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.16/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.16/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.16/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.16/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.16/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.16/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.16/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.16/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.16/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.16/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.16/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.16/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.17/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.17/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.17/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.17/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.17/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.17/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.17/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.17/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.17/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.17/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.17/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.17/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.17/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.17/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.17/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.17/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.17/self_attn/Reshape_8_output_0",
+  "y": "/layers.17/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.17/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.17/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.17/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.17/conv/Transpose_output_0",
+  "y": "/layers.17/conv/Transpose_output_0_quantized",
+  "scale": "/layers.17/conv/Transpose_output_0_scale",
+  "zp": "/layers.17/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.17/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.17/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.17/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.17/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.17/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.17/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.17/conv/activation/Mul_output_0",
+  "y": "/layers.17/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.17/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.17/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.17/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.17/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.17/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.17/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.17/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.17/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.17/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.17/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.17/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.17/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.18/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.18/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.18/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.18/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.18/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.18/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.18/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.18/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.18/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.18/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.18/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.18/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.18/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.18/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.18/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.18/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.18/self_attn/Reshape_8_output_0",
+  "y": "/layers.18/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.18/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.18/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.18/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.18/conv/Transpose_output_0",
+  "y": "/layers.18/conv/Transpose_output_0_quantized",
+  "scale": "/layers.18/conv/Transpose_output_0_scale",
+  "zp": "/layers.18/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.18/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.18/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.18/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.18/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.18/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.18/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.18/conv/activation/Mul_output_0",
+  "y": "/layers.18/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.18/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.18/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.18/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.18/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.18/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.18/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.18/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.18/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.18/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.18/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.18/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.18/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.19/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.19/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.19/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.19/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.19/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.19/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.19/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.19/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.19/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.19/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.19/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.19/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.19/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.19/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.19/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.19/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.19/self_attn/Reshape_8_output_0",
+  "y": "/layers.19/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.19/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.19/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.19/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.19/conv/Transpose_output_0",
+  "y": "/layers.19/conv/Transpose_output_0_quantized",
+  "scale": "/layers.19/conv/Transpose_output_0_scale",
+  "zp": "/layers.19/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.19/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.19/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.19/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.19/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.19/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.19/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.19/conv/activation/Mul_output_0",
+  "y": "/layers.19/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.19/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.19/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.19/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.19/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.19/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.19/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.19/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.19/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.19/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.19/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.19/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.19/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.20/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.20/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.20/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.20/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.20/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.20/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.20/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.20/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.20/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.20/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.20/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.20/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.20/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.20/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.20/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.20/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.20/self_attn/Reshape_8_output_0",
+  "y": "/layers.20/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.20/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.20/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.20/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.20/conv/Transpose_output_0",
+  "y": "/layers.20/conv/Transpose_output_0_quantized",
+  "scale": "/layers.20/conv/Transpose_output_0_scale",
+  "zp": "/layers.20/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.20/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.20/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.20/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.20/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.20/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.20/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.20/conv/activation/Mul_output_0",
+  "y": "/layers.20/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.20/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.20/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.20/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.20/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.20/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.20/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.20/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.20/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.20/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.20/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.20/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.20/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.21/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.21/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.21/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.21/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.21/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.21/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.21/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.21/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.21/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.21/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.21/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.21/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.21/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.21/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.21/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.21/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.21/self_attn/Reshape_8_output_0",
+  "y": "/layers.21/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.21/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.21/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.21/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.21/conv/Transpose_output_0",
+  "y": "/layers.21/conv/Transpose_output_0_quantized",
+  "scale": "/layers.21/conv/Transpose_output_0_scale",
+  "zp": "/layers.21/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.21/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.21/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.21/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.21/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.21/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.21/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.21/conv/activation/Mul_output_0",
+  "y": "/layers.21/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.21/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.21/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.21/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.21/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.21/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.21/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.21/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.21/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.21/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.21/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.21/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.21/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.22/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.22/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.22/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.22/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.22/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.22/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.22/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.22/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.22/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.22/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.22/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.22/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.22/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.22/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.22/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.22/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.22/self_attn/Reshape_8_output_0",
+  "y": "/layers.22/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.22/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.22/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.22/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.22/conv/Transpose_output_0",
+  "y": "/layers.22/conv/Transpose_output_0_quantized",
+  "scale": "/layers.22/conv/Transpose_output_0_scale",
+  "zp": "/layers.22/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.22/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.22/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.22/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.22/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.22/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.22/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.22/conv/activation/Mul_output_0",
+  "y": "/layers.22/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.22/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.22/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.22/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.22/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.22/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.22/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.22/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.22/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.22/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.22/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.22/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.22/feed_forward2/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.23/norm_feed_forward1/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.23/norm_feed_forward1/LayerNormalization_output_0",
+  "y": "/layers.23/norm_feed_forward1/LayerNormalization_output_0_quantized",
+  "scale": "/layers.23/norm_feed_forward1/LayerNormalization_output_0_scale",
+  "zp": "/layers.23/norm_feed_forward1/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.23/feed_forward1/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.23/feed_forward1/activation/Mul_output_0",
+  "y": "/layers.23/feed_forward1/activation/Mul_output_0_quantized",
+  "scale": "/layers.23/feed_forward1/activation/Mul_output_0_scale",
+  "zp": "/layers.23/feed_forward1/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.23/norm_self_att/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.23/norm_self_att/LayerNormalization_output_0",
+  "y": "/layers.23/norm_self_att/LayerNormalization_output_0_quantized",
+  "scale": "/layers.23/norm_self_att/LayerNormalization_output_0_scale",
+  "zp": "/layers.23/norm_self_att/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.23/self_attn/Reshape_8_output_0_QuantizeLinear",
+  "x": "/layers.23/self_attn/Reshape_8_output_0",
+  "y": "/layers.23/self_attn/Reshape_8_output_0_quantized",
+  "scale": "/layers.23/self_attn/Reshape_8_output_0_scale",
+  "zp": "/layers.23/self_attn/Reshape_8_output_0_zero_point"
+ },
+ {
+  "name": "/layers.23/conv/Transpose_output_0_QuantizeLinear",
+  "x": "/layers.23/conv/Transpose_output_0",
+  "y": "/layers.23/conv/Transpose_output_0_quantized",
+  "scale": "/layers.23/conv/Transpose_output_0_scale",
+  "zp": "/layers.23/conv/Transpose_output_0_zero_point"
+ },
+ {
+  "name": "/layers.23/conv/depthwise_conv/Pad_output_0_QuantizeLinear",
+  "x": "/layers.23/conv/depthwise_conv/Pad_output_0",
+  "y": "/layers.23/conv/depthwise_conv/Pad_output_0_quantized",
+  "scale": "/layers.23/conv/depthwise_conv/Pad_output_0_scale",
+  "zp": "/layers.23/conv/depthwise_conv/Pad_output_0_zero_point"
+ },
+ {
+  "name": "/layers.23/conv/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.23/conv/activation/Mul_output_0",
+  "y": "/layers.23/conv/activation/Mul_output_0_quantized",
+  "scale": "/layers.23/conv/activation/Mul_output_0_scale",
+  "zp": "/layers.23/conv/activation/Mul_output_0_zero_point"
+ },
+ {
+  "name": "/layers.23/norm_feed_forward2/LayerNormalization_output_0_QuantizeLinear",
+  "x": "/layers.23/norm_feed_forward2/LayerNormalization_output_0",
+  "y": "/layers.23/norm_feed_forward2/LayerNormalization_output_0_quantized",
+  "scale": "/layers.23/norm_feed_forward2/LayerNormalization_output_0_scale",
+  "zp": "/layers.23/norm_feed_forward2/LayerNormalization_output_0_zero_point"
+ },
+ {
+  "name": "/layers.23/feed_forward2/activation/Mul_output_0_QuantizeLinear",
+  "x": "/layers.23/feed_forward2/activation/Mul_output_0",
+  "y": "/layers.23/feed_forward2/activation/Mul_output_0_quantized",
+  "scale": "/layers.23/feed_forward2/activation/Mul_output_0_scale",
+  "zp": "/layers.23/feed_forward2/activation/Mul_output_0_zero_point"
+ }
+]
