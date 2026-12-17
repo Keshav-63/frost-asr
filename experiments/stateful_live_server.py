@@ -516,11 +516,15 @@ PAGE_HTML = r"""<!DOCTYPE html>
   #tokens { max-height:240px; overflow:auto; font-size:12.5px; color:#a9b7c4; line-height:1.55; border-top:1px solid #232e3a; padding-top:10px; }
   .tok { white-space:pre; }
   .hint { color:#6e7d8c; font-size:12.5px; margin-top:16px; max-width:900px; line-height:1.5; }
+  input[type=file] { color:#a9b7c4; font:inherit; font-size:12.5px; }
+  input[type=file]:disabled { opacity:.45; }
+  .mute { color:#8b9aa8; font-size:12.5px; }
+  canvas { width:100%; height:150px; display:block; margin:4px 0 16px; background:#0d1217; border:1px solid #232e3a; border-radius:10px; }
 </style>
 </head>
 <body>
 <h1>Stateful Parakeet <span>live prototype</span></h1>
-<div class="sub">state-cached KV + conv/subsampling encoder · conv/attention lookahead · incremental greedy TDT · 16 kHz mic</div>
+<div class="sub">state-cached KV + conv/subsampling encoder · conv/attention lookahead · incremental greedy TDT · 16 kHz mic / audio file</div>
 <div class="row">
   <label>config
     <select id="cfg">
@@ -531,16 +535,31 @@ PAGE_HTML = r"""<!DOCTYPE html>
   <span id="status">idle</span>
   <span id="meterWrap" aria-hidden="true"><span id="meter"></span></span>
 </div>
+<div class="row">
+  <label for="fileIn">Audio file:</label>
+  <input type="file" id="fileIn" accept="audio/*">
+  <button id="fileBtn" disabled>Play file live</button>
+  <label class="mute"><input type="checkbox" id="mute"> mute file sound</label>
+</div>
+<canvas id="wave" width="1200" height="150" role="img" aria-label="Live audio waveform">Live audio waveform</canvas>
 <div id="caps"></div>
 <div id="tokens"></div>
-<p class="hint">Committed text is append-only (greedy TDT; no provisional rewrites). Fixed U24 config: tokens commit in 1.28 s chunks once lookahead audio has arrived, so text trails speech by ~1.9–3.1 s — speak in sentences and click Stop to flush the tail. One utterance per Start/Stop cycle.</p>
+<p class="hint">Committed text is append-only (greedy TDT; no provisional rewrites). Fixed U24 config: tokens commit in 1.28 s chunks once lookahead audio has arrived, so text trails speech by ~1.9–3.1 s — speak in sentences and click Stop to flush the tail. One utterance per Start/Stop cycle. Audio files are decoded in the browser and streamed in real time through the same engine (sound on by default, mute if you like); the waveform shows incoming audio — green = older than ~2.5 s, grey = recent.</p>
 <script>
 const $ = id => document.getElementById(id);
 let live = false, starting = false, sid = null, evSrc = null, ctx = null, micStream = null;
 let procNode = null, workletNode = null, workletSink = null, workletLoaded = false, carry = [];
 let sendChain = Promise.resolve(), text = '', tokenCount = 0;
+let fileTimer = null, fileSrc = null, fileEnded = false;
+let samples = [], lastDrawAt = 0;
+const reducedMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
 function setStatus(s) { $('status').textContent = s; }
-function resetBtn() { $('btn').disabled = false; $('btn').textContent = 'Start microphone'; $('btn').classList.remove('stop'); }
+function resetButtons() {
+  $('btn').disabled = false; $('btn').textContent = 'Start microphone'; $('btn').classList.remove('stop');
+  $('fileBtn').textContent = 'Play file live';
+  $('fileBtn').disabled = live || starting || !($('fileIn').files && $('fileIn').files.length);
+  $('fileIn').disabled = false;
+}
 function floatToInt16(f) {
   const o = new Int16Array(f.length);
   for (let i = 0; i < f.length; i++) { let v = f[i]; if (v > 1) v = 1; else if (v < -1) v = -1; o[i] = Math.round(v * 32767); }
@@ -552,8 +571,36 @@ function postAudio(int16, sr) {
   sendChain = sendChain.catch(() => {}).then(() =>
     fetch('/api/audio?sid=' + s + '&sr=' + sr, {method: 'POST', body}).catch(() => {}));
 }
+function pushWave(f) {
+  for (let i = 0; i < f.length; i += 16) samples.push(Math.abs(f[i]));
+  if (samples.length > 4000) samples = samples.slice(-4000);
+  drawWave();
+}
+function drawWave() {
+  const nowMs = performance.now();
+  if (reducedMotion && reducedMotion.matches && nowMs - lastDrawAt < 1000) return;
+  lastDrawAt = nowMs;
+  const c = $('wave'), g = c.getContext('2d');
+  const W = c.width, H = c.height;
+  g.fillStyle = '#0d1217'; g.fillRect(0, 0, W, H);
+  const n = Math.min(samples.length, 160);
+  const bw = W / 160;
+  for (let i = 0; i < n; i++) {
+    const v = samples[samples.length - n + i] || 0;
+    const h = Math.max(2, Math.min(1, v * 1.6) * (H - 12));
+    const ageMs = (n - i) * 16 * (ctx ? 1000 / ctx.sampleRate * 16 : 16);
+    g.fillStyle = ageMs > 2500 ? '#2ea043' : '#6e7d8c';
+    g.fillRect(i * bw + 1, (H - h) / 2, bw - 1.5, h);
+  }
+}
+function clearWave() { samples = []; drawWave(); }
+function setMeter(peak) {
+  const pct = Math.min(100, Math.round(peak * 100));
+  $('meter').style.width = pct + '%';
+}
 function onBatch(f, peak) {
-  $('meter').style.width = Math.min(100, Math.round(peak * 100)) + '%';
+  pushWave(f);
+  setMeter(peak);
   postAudio(floatToInt16(f), ctx.sampleRate);
 }
 function appendTokens(toks, commitT) {
@@ -580,51 +627,61 @@ function cleanupCapture() {
   if (procNode) { try { procNode.disconnect(); } catch (e) {} procNode = null; }
   if (micStream) { try { micStream.getTracks().forEach(t => t.stop()); } catch (e) {} micStream = null; }
 }
+async function openSession() {
+  const cfg = $('cfg').value;
+  const r = await fetch('/api/start', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                       body: JSON.stringify({config: cfg})});
+  const j = await r.json();
+  if (!r.ok || !j.sid) throw new Error(j.error || ('start failed (' + r.status + ')'));
+  sid = j.sid; text = ''; tokenCount = 0; carry = []; sendChain = Promise.resolve();
+  $('caps').textContent = ''; $('caps').classList.remove('replaced'); $('tokens').innerHTML = '';
+  clearWave();
+  const es = new EventSource('/api/events?sid=' + sid);
+  evSrc = es;
+  es.onmessage = ev => {
+    const m = JSON.parse(ev.data);
+    if (m.type === 'commit') {
+      if (m.tokens && m.tokens.length) appendTokens(m.tokens, m.audio_ready_s);
+      const ca = m.collapse_alert ? ' · collapse alert (' + m.collapse_alert.reason + '), fallback at stop' : '';
+      setStatus('streaming — chunk ' + m.chunk + ' (' + m.enc_ms.toFixed(0) + ' ms), audio ' + m.audio_s.toFixed(2) + ' s, tokens ' + tokenCount + ca);
+    } else if (m.type === 'final_replace') {
+      // whole-file fallback replaces the provisional utterance text (never appended)
+      text = m.text || ''; tokenCount = 0;
+      $('caps').textContent = m.text || '';
+      $('caps').classList.add('replaced');
+      $('tokens').innerHTML = '';
+      const al = m.alert || {};
+      const note = document.createElement('div'); note.className = 'tok';
+      note.textContent = '[fallback_whole] replaced ' + m.replaced_commits + ' provisional commit(s) (' +
+        (m.replaced_tokens || 0) + ' tokens) — alert ' + (al.reason || '?') + ' at chunk ' + al.chunk + ' / ' +
+        Number(al.audio_end_s || 0).toFixed(2) + ' s; fallback ' + Number(m.fallback_elapsed_s || 0).toFixed(2) + ' s';
+      $('tokens').appendChild(note);
+      const st = m.stats || {};
+      const fbt = (st.fallback_stats && st.fallback_stats.n_tokens) || 0;
+      setStatus('final (fallback whole-file) — replaced ' + m.replaced_commits + ' provisional commit(s) with ' +
+                fbt + ' fallback tokens, enc RTF ' + st.enc_rtf);
+    } else if (m.type === 'final') {
+      $('caps').textContent = m.text || '';
+      const st = m.stats || {};
+      setStatus('final — ' + st.n_tokens + ' tokens, ' + st.chunks + ' chunks, ' + st.audio_s + ' s audio, enc RTF ' + st.enc_rtf);
+    } else if (m.type === 'error') {
+      setStatus('engine error: ' + m.error);
+    } else if (m.type === 'done') {
+      es.close(); if (evSrc === es) evSrc = null; sid = null;
+      live = false; starting = false;
+      if (fileTimer) { clearInterval(fileTimer); fileTimer = null; }
+      fileSrc = null;
+      cleanupCapture();
+      resetButtons();
+    }
+  };
+  return cfg;
+}
 async function start() {
   if (live || starting) return;
-  starting = true; $('btn').disabled = true;
+  starting = true; $('btn').disabled = true; $('fileBtn').disabled = true; $('fileIn').disabled = true;
   try {
-    const cfg = $('cfg').value;
-    const r = await fetch('/api/start', {method: 'POST', headers: {'Content-Type': 'application/json'},
-                                         body: JSON.stringify({config: cfg})});
-    const j = await r.json();
-    if (!r.ok || !j.sid) throw new Error(j.error || ('start failed (' + r.status + ')'));
-    sid = j.sid; text = ''; tokenCount = 0; carry = []; sendChain = Promise.resolve();
-    $('caps').textContent = ''; $('caps').classList.remove('replaced'); $('tokens').innerHTML = '';
-    const es = new EventSource('/api/events?sid=' + sid);
-    evSrc = es;
-    es.onmessage = ev => {
-      const m = JSON.parse(ev.data);
-      if (m.type === 'commit') {
-        if (m.tokens && m.tokens.length) appendTokens(m.tokens, m.audio_ready_s);
-        const ca = m.collapse_alert ? ' · collapse alert (' + m.collapse_alert.reason + '), fallback at stop' : '';
-        setStatus('listening — chunk ' + m.chunk + ' (' + m.enc_ms.toFixed(0) + ' ms), audio ' + m.audio_s.toFixed(2) + ' s, tokens ' + tokenCount + ca);
-      } else if (m.type === 'final_replace') {
-        // whole-file fallback replaces the provisional utterance text (never appended)
-        text = m.text || ''; tokenCount = 0;
-        $('caps').textContent = m.text || '';
-        $('caps').classList.add('replaced');
-        $('tokens').innerHTML = '';
-        const al = m.alert || {};
-        const note = document.createElement('div'); note.className = 'tok';
-        note.textContent = '[fallback_whole] replaced ' + m.replaced_commits + ' provisional commit(s) (' +
-          (m.replaced_tokens || 0) + ' tokens) — alert ' + (al.reason || '?') + ' at chunk ' + al.chunk + ' / ' +
-          Number(al.audio_end_s || 0).toFixed(2) + ' s; fallback ' + Number(m.fallback_elapsed_s || 0).toFixed(2) + ' s';
-        $('tokens').appendChild(note);
-        const st = m.stats || {};
-        const fbt = (st.fallback_stats && st.fallback_stats.n_tokens) || 0;
-        setStatus('final (fallback whole-file) — replaced ' + m.replaced_commits + ' provisional commit(s) with ' +
-                  fbt + ' fallback tokens, enc RTF ' + st.enc_rtf);
-      } else if (m.type === 'final') {
-        $('caps').textContent = m.text || '';
-        const st = m.stats || {};
-        setStatus('final — ' + st.n_tokens + ' tokens, ' + st.chunks + ' chunks, ' + st.audio_s + ' s audio, enc RTF ' + st.enc_rtf);
-      } else if (m.type === 'error') {
-        setStatus('engine error: ' + m.error);
-      } else if (m.type === 'done') {
-        es.close(); if (evSrc === es) evSrc = null; sid = null; resetBtn();
-      }
-    };
+    const cfg = await openSession();
     micStream = await navigator.mediaDevices.getUserMedia({audio: {
       echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
     ensureCtx();
@@ -664,26 +721,89 @@ async function start() {
     }
     live = true; starting = false; $('btn').disabled = false;
     $('btn').textContent = 'Stop'; $('btn').classList.add('stop');
+    $('fileBtn').disabled = true; $('fileIn').disabled = true;
     setStatus('listening — config ' + cfg + ', sr ' + ctx.sampleRate + ' Hz, capture ' + (useWorklet ? 'worklet' : 'scriptprocessor'));
   } catch (e) {
     starting = false; live = false;
     cleanupCapture();
     if (sid) { try { await fetch('/api/stop?sid=' + sid, {method: 'POST'}); } catch (_) {} }
     setStatus('error: ' + (e && e.message ? e.message : e) + ' — allow microphone access (Chrome/Edge on http://127.0.0.1)');
-    // keep button usable; sid/SSE will clean up via done event or allow retry after it clears
-    if (!sid) resetBtn(); else $('btn').disabled = false;
+    if (!sid) resetButtons(); else { $('btn').disabled = false; $('fileBtn').disabled = true; }
   }
 }
-async function stop() {
+async function playFile() {
+  if (live || starting) return;
+  const f = $('fileIn').files && $('fileIn').files[0];
+  if (!f) return;
+  starting = true;
+  $('btn').disabled = true; $('fileBtn').disabled = true; $('fileIn').disabled = true;
+  try {
+    const buf = await f.arrayBuffer();
+    ensureCtx();
+    await ctx.resume();
+    const audio = await ctx.decodeAudioData(buf);
+    const data = audio.getChannelData(0);
+    const sr = audio.sampleRate;
+    const cfg = await openSession();
+    live = true; starting = false; fileEnded = false;
+    $('btn').disabled = false; $('btn').textContent = 'Stop'; $('btn').classList.add('stop');
+    $('fileBtn').textContent = 'Playing…'; $('fileBtn').disabled = true; $('fileIn').disabled = true;
+    setStatus('playing file live (sound ' + ($('mute').checked ? 'muted' : 'on') + ') — ' + audio.duration.toFixed(1) + ' s, ' + sr + ' Hz, config ' + cfg);
+    fileSrc = ctx.createBufferSource(); fileSrc.buffer = audio;
+    if (!$('mute').checked) fileSrc.connect(ctx.destination);
+    const t0 = ctx.currentTime + 0.03;
+    fileSrc.start(t0);
+    let pos = 0;
+    const step = Math.round(sr * 0.32);
+    const finishFile = () => { if (!fileEnded) { fileEnded = true; stop(false); } };
+    fileSrc.onended = finishFile;
+    fileTimer = setInterval(() => {
+      const elapsed = ctx.currentTime - t0;
+      const target = Math.min(data.length, Math.floor((elapsed + 0.05) * sr));
+      while (pos < target) {
+        const end = Math.min(target, pos + step);
+        const chunk = data.slice(pos, end);
+        pos = end;
+        pushWave(chunk);
+        let peak = 0; for (let i = 0; i < chunk.length; i += 8) { const a = Math.abs(chunk[i]); if (a > peak) peak = a; }
+        setMeter(peak);
+        postAudio(floatToInt16(chunk), sr);
+      }
+      if (pos >= data.length && elapsed >= audio.duration) finishFile();
+    }, 100);
+  } catch (e) {
+    starting = false; live = false;
+    if (fileTimer) { clearInterval(fileTimer); fileTimer = null; }
+    if (fileSrc) { try { fileSrc.disconnect(); } catch (_) {} fileSrc = null; }
+    if (sid) { try { await fetch('/api/stop?sid=' + sid, {method: 'POST'}); } catch (_) {} }
+    setStatus('file error: ' + (e && e.message ? e.message : e));
+    if (!sid) resetButtons(); else { $('btn').disabled = false; $('fileBtn').disabled = true; $('fileIn').disabled = false; }
+  }
+}
+async function stop(manual = true) {
   if (!live && !sid) return;
-  live = false; $('btn').disabled = true;
+  live = false;
+  if (fileTimer) { clearInterval(fileTimer); fileTimer = null; }
+  if (fileSrc) {
+    if (manual) { try { fileSrc.stop(); } catch (e) {} }
+    try { fileSrc.onended = null; fileSrc.disconnect(); } catch (e) {}
+    fileSrc = null;
+  }
   cleanupCapture();
   await sendChain.catch(() => {});
   if (sid) { try { await fetch('/api/stop?sid=' + sid, {method: 'POST'}); } catch (_) {} }
   setStatus('finalizing…');
+  $('btn').disabled = true; $('fileBtn').disabled = true;
 }
-$('btn').onclick = () => { if (live) stop(); else if (sid && !starting) { setStatus('waiting for previous session to finish…'); } else start(); };
+$('btn').onclick = () => { if (live) stop(); else if (sid && !starting) { setStatus('waiting for previous session to finish…'); } else if (!starting) start(); };
+$('fileBtn').onclick = () => { if (!live && !starting) playFile(); };
+$('fileIn').onchange = () => { if (!live && !starting) $('fileBtn').disabled = !($('fileIn').files && $('fileIn').files.length); };
+document.addEventListener('visibilitychange', () => {
+  if (!ctx || !fileSrc) return;
+  if (document.hidden) ctx.suspend(); else ctx.resume();
+});
 window.addEventListener('pagehide', () => { if (sid) navigator.sendBeacon('/api/stop?sid=' + sid); });
+drawWave();
 </script>
 </body>
 </html>
