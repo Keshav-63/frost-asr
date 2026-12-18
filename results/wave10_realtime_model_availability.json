@@ -1,0 +1,91 @@
+{
+  "accessed": "2026-12-19",
+  "official": {
+    "repo": "nvidia/parakeet_realtime_eou_120m-v1",
+    "url": "https://huggingface.co/nvidia/parakeet_realtime_eou_120m-v1",
+    "hf_sha": "a7e2b4629593dce0ec19f600e00e9904353fda2d",
+    "last_modified": "2025-12-03T22:28:49.000Z",
+    "gated": false,
+    "license": "NVIDIA Open Model License",
+    "license_url": "https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/",
+    "files": {
+      "parakeet_realtime_eou_120m-v1.nemo": 460062720,
+      "README.md": 8514,
+      "figure-streaming.png": 58717,
+      "voice-agent.png": 159571
+    },
+    "architecture": "FastConformer-RNNT (cache-aware streaming), 120M params, 17 encoder layers, attention context [70,1], 1-layer LSTM prediction net hidden 640, vocab 1026 + blank",
+    "runtime_published": "NeMo 2.5.3+, Linux, Volta/Ampere/Hopper/Blackwell",
+    "published_160ms_wer_pct": {"average": 9.30, "LS-test-clean": 3.61, "LS-test-other": 7.79, "AMI": 15.62, "Earnings22": 15.76, "GigaSpeech": 13.31, "SPGI": 3.79, "Tedlium": 5.48, "Voxpopuli": 9.07},
+    "published_eou_latency_ms": {"p50": 160, "p90": 280, "p95": 320, "note": "TTS DialogStudio audio + 3 s appended silence; token-frame latency"},
+    "outputs": "lowercase English, no punctuation/capitalization/digits, inline <EOU> (and <EOB>) tokens"
+  },
+  "community_onnx": [
+    {
+      "repo": "imbcmdth/parakeet-realtime-eou-120m-onnx",
+      "url": "https://huggingface.co/imbcmdth/parakeet-realtime-eou-120m-onnx",
+      "hf_sha": "974110555ac70906cbb1fe9f758cecde790d8645",
+      "last_modified": "2026-10-25T19:12:10.000Z",
+      "gated": false,
+      "license": "NVIDIA Open Model License (LICENSE + NOTICE + export scripts in repo)",
+      "base_revision": "a7e2b4629593dce0ec19f600e00e9904353fda2d",
+      "files_bytes": {
+        "parakeet_realtime_eou_120m.int8.onnx": 194020988,
+        "parakeet_realtime_eou_120m.fp16.onnx": 251999807,
+        "parakeet_realtime_eou_120m.fp32.onnx": 481284058,
+        "vocab.txt": 5207,
+        "driver.py": 4090,
+        "STREAMING.md": 7707,
+        "export/export.py": 19441
+      },
+      "tested": true,
+      "downloaded_sha256": {
+        "parakeet_realtime_eou_120m.int8.onnx": "7dbdf3e4f539a78819c71d1fc8c0aaf0be8d34417661a16e643cd47e17c319fd",
+        "vocab.txt": "8fe6871fa1df0813fee690d5e5ba8dfd7a66f028b12fce32ab7d51a1d1704e6f"
+      },
+      "notes": "Single self-contained ONNX graph: 128-bin Slaney log-mel frontend (pre-emphasis 0.97, 512 FFT, 400 Hann, 25 ms/10 ms, 160-sample lookback, 9-frame mel cache) + cache-aware FastConformer encoder step (160 ms chunks, 25 mel frames -> 2 valid encoder frames) + RNNT greedy loop (max 10 symbols/frame, 2 frames=20 tokens max) + <EOU>/<EOB> state reset. Fixed 2560-sample input. Decoder and frontend stay fp32; MatMul/Gemm encoder weights dynamic int8 per-tensor. Export verified vs NeMo 3.0.0 cache_aware_stream_step + greedy_batch + reset; int8 had 2 word diffs vs NeMo on 266-word check and 3/283 including EOU."
+    },
+    {
+      "repo": "CHRV/parakeet_realtime_eou_120m-v1-onnx",
+      "url": "https://huggingface.co/CHRV/parakeet_realtime_eou_120m-v1-onnx",
+      "hf_sha": "e903faf720258293be96aeb710524023f88fbccc",
+      "last_modified": "2025-11-21T10:34:59.000Z",
+      "gated": false,
+      "license": "No card/license file in repo; base weights are NVIDIA Open Model License",
+      "files_bytes": {"encoder-model.int8.onnx": 131595296, "decoder_joint-model.int8.onnx": 5367249, "vocab.txt": 9238, "config.json": 993},
+      "total_bytes": 136972776,
+      "tested": false,
+      "notes": "137 MB total. Encoder ONNX metadata: 128 features, window_size 25, chunk_shift 16, pre_encode_cache_size 9, subsampling_factor 8, cache_last_channel [17,70,512], cache_last_time [17,512,8], model_type EncDecHybridRNNTCTCBPEModel. Fused decoder_joint (5.37 MB, vocab 1027) and no sherpa metadata; needs NeMo-style mel frontend + custom cache/RNNT loop or splitting decoder/joint. Download verified (encoder sha256 e5a8bf8f... matches HF ETag); not benchmarked; deleted after test."
+    },
+    {
+      "repo": "ysdede/parakeet-realtime-eou-120m-v1-onnx",
+      "url": "https://huggingface.co/ysdede/parakeet-realtime-eou-120m-v1-onnx",
+      "hf_sha": "6d6be8e9113b4aa8ae7b4d5dfb655795c084d0c6",
+      "last_modified": "2026-03-16T22:31:41.000Z",
+      "gated": false,
+      "license": "other (NVIDIA Open Model License per base model)",
+      "files_bytes": {"encoder-model.int8.onnx": 131479377, "decoder_joint.int8.onnx": 5368692, "encoder-model.fp16.onnx": 230121472, "encoder-model.onnx": 459170470, "vocab.txt": 6233, "config.json": 320},
+      "tested": false,
+      "notes": "Same split encoder + fused decoder_joint layout as CHRV/chunked-limited export (~137 MB int8). Not downloaded."
+    },
+    {
+      "repo": "altunenes/parakeet-rs",
+      "url": "https://huggingface.co/altunenes/parakeet-rs",
+      "files_bytes": {"realtime_eou_120m-v1-onnx/encoder.onnx": 461446924, "realtime_eou_120m-v1-onnx/decoder_joint.onnx": 21379651, "realtime_eou_120m-v1-onnx/tokenizer.json": 89339},
+      "tested": false,
+      "notes": "fp32 only (~483 MB), no int8; streaming cache export added after discussion; larger and slower, not needed."
+    },
+    {
+      "repo": "talatapp/parakeet-realtime-eou-120m-onnx-split",
+      "url": "https://huggingface.co/talatapp/parakeet-realtime-eou-120m-onnx-split",
+      "tested": false,
+      "notes": "Split encoder/decoder/joint int8 for 320 ms chunks (not 160 ms); card claims CC-BY-4.0 (conflicts with NVIDIA Open Model License on base repo); not used."
+    },
+    {
+      "repo": "TonyWu1995/vellum-models GitHub release parakeet-eou-120m-v1",
+      "url": "https://github.com/TonyWu1995/vellum-models/releases/tag/parakeet-eou-120m-v1",
+      "tested": false,
+      "notes": "Search index (Nov 6) described sherpa-onnx-compatible split int8 files (encoder 131,595,004 B; decoder 3,957,143 B; joiner 1,409,470 B; tokens 9,238 B) loading with sherpa-onnx-node 2.0.1, featureDim 128, EOU id 1024. Direct URL and GitHub API return 404 on 2026-12-19; unverifiable/dead."
+    }
+  ]
+}

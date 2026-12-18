@@ -1,0 +1,112 @@
+[
+ {
+  "component": "Frost U24 committed (Parakeet-TDT-0.6B-v2 int8 frozen offline conversion)",
+  "size": "637.6 MB (encoder.int8.onnx 652.3 MB + decoder 7.3 MB + joiner 1.7 MB + tokens)",
+  "streaming_config_latency": "Q=16 core 1.28 s, A=24 lookahead 1.92 s, initial window 3.20 s, L=W=128; token lag window p50/p95 2.25/3.05 s; first committed token 3.41 s continuous / 4.06 s burst; 100 ms ticks",
+  "libri_wer_cer": "Libri 60+30: clean 2.63/1.10, other 3.13/1.08 (WER/CER %); Libri 180: 2.46/3.31",
+  "tv_monsoon": "TV 3.66/1.00; Monsoon6 6.38/2.43",
+  "rtf_chunk_ms": "enc RTF 0.156-0.172; chunk mean 183-201 ms, p95 247-284 ms; e2e RTF 0.165-0.180",
+  "rss": "~2.0 GB after load, 2.36 GB streaming; transient peak ~2.55 GB; startup 6.5-8 s",
+  "role_verdict": "COMMITTED PATH - KEEP. Best accuracy and exact streaming parity; only latency (lookahead) is the gap, addressed by display-only dim provider and EOU signalling.",
+  "license_url": "CC-BY-4.0 (NVIDIA Parakeet-TDT-0.6B-v2); local models-native/parakeet06b-v2; https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2"
+ },
+ {
+  "component": "Frost M8 provisional dim stream (in-engine, shared 0.6B encoder)",
+  "size": "0 extra disk (shares U24 encoder session)",
+  "streaming_config_latency": "Q=16 core, A=8 lookahead (0.64 s), hide lookahead keys; first visual text 2.173 s (5 long clips); visual lag wall p50/p95 1.726/2.349 s (intrinsic 1.206/1.766 s)",
+  "libri_wer_cer": "no standalone Libri set; 6-clip provisional WER 10.58% (long-5 7.55%; clean 1.96 / other 18.64 [empty on 2.10 s clip] / TV 10.37)",
+  "tv_monsoon": "TV 10.37% dim WER; not evaluated on Monsoon",
+  "rtf_chunk_ms": "total enc RTF 0.348 = 0.210 commit + 0.139 prov; prov chunk ~195 ms mean/224 p95; boundary work mean 472 / p95 571 / max 604 ms (0/54 >1.28 s)",
+  "rss": "shared U24 ~2.0-2.36 GB",
+  "role_verdict": "CURRENT DEFAULT display-only; 100% committed identity, 0.6B encoder shared. Superseded as latency target by external providers: 1.73/2.35 s visual lag and +0.139 RTF. Has punctuation/case; TV dim WER ~2x better than Parakeet-EOU but appears ~1.4 s later.",
+  "license_url": "in-engine; U24 licence CC-BY-4.0"
+ },
+ {
+  "component": "Frost U8 provisional dim stream (in-engine, shared 0.6B encoder)",
+  "size": "0 extra disk (shares U24 encoder session)",
+  "streaming_config_latency": "Q=16, A=8, visible lookahead keys; first visual text 2.170 s; visual lag wall p50/p95 1.749/2.479 s (intrinsic 1.185/1.766 s)",
+  "libri_wer_cer": "no standalone Libri set; 6-clip provisional WER 3.65% (long-5 3.02%; clean 1.96 / other 3.39 / TV 4.27)",
+  "tv_monsoon": "TV 4.27% dim WER; not evaluated on Monsoon",
+  "rtf_chunk_ms": "total enc RTF 0.384 raw / ~0.361 normal = ~0.218 commit + 0.143-0.149 prov; boundary normal mean 487 / p95 596 / max 660 ms",
+  "rss": "shared U24 ~2.0-2.36 GB",
+  "role_verdict": "OPT-IN alternate display-only; most accurate dim text on 6-clip set, but shares/loads 0.6B encoder, +0.14-0.15 RTF, and collapsed on 1/10 long clips (clean:1744, 33.3% WER). Keep as accuracy-first fallback only if latency tolerated.",
+  "license_url": "in-engine; U24 licence CC-BY-4.0"
+ },
+ {
+  "component": "Kroko streaming Zipformer2-EN 2025-08-06 (sherpa-onnx)",
+  "size": "71.2 MB (encoder 70.1 MB fp32 + decoder/joiner/tokens)",
+  "streaming_config_latency": "1.28 s chunk, 5.12 s left context, greedy; first fed text 1.5 s median (wall 0.06-0.08 s); cascade frontier lag p50/p95 0.64/1.52 s; strict lead 0.83/2.12 s; word recall at U24 commit 89.7%, chunk exact 32/47 (68%)",
+  "libri_wer_cer": "Libri 60+30: clean 5.35 / other 9.06 (combined 6.64/3.18 WER/CER by us); published beam-4 full LS 3.94/9.17",
+  "tv_monsoon": "TV 12.80; Monsoon6 10.64; Monsoon20 10.48; 6-clip 9.85",
+  "rtf_chunk_ms": "comp RTF 0.049 clean / 0.072 other / 0.055 TV / 0.105 Monsoon20; ~3-9 ms per 100 ms tick",
+  "rss": "157-463 MB measured (RSS); load 5.3 s",
+  "role_verdict": "BEST prior external dim provider (accuracy-balanced, punctuated/cased); 1.28 s chunk + left context makes frontier lag 0.64/1.52 s (still ~2-3x Parakeet-EOU's 0.20/0.27 s token lag). Licence CC-BY-SA is a shipping consideration. Still good accuracy-first dim alternative, especially TV/Monsoon.",
+  "license_url": "Banafo/Kroko-ASR (CC-BY-SA community / commercial OEM); sherpa export csukuangfj/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06; arXiv 2610.38739"
+ },
+ {
+  "component": "parakeet110 whole-file (Parakeet-TDT-CTC-110M int8, sherpa nemo_ctc, offline)",
+  "size": "125.6 MB local (models-native/parakeet110)",
+  "streaming_config_latency": "not streaming (whole-file offline CTC); used as tail-window re-decoder every 1.28 s",
+  "libri_wer_cer": "Libri 60+30: clean 3.94 / other 5.27; Libri 180 ref offline",
+  "tv_monsoon": "TV 16.46; Monsoon6 7.45; Monsoon20 9.07; 6-clip 12.04",
+  "rtf_chunk_ms": "whole-file RTF 0.033-0.045; RSS 183 MB; load 4.4-4.9 s",
+  "rss": "183 MB",
+  "role_verdict": "No-download tail drafter/secondary dimmer; better than Parakeet-EOU on TV (16.46 vs 20.73) and Monsoon6 (7.45 vs 9.57) but ~2x worse than U24; offline, not a standalone stream/EOU.",
+  "license_url": "CC-BY-4.0 (nvidia/parakeet-tdt_ctc-110m); local conversion"
+ },
+ {
+  "component": "parakeet110 tail-window dim draft (offline CTC re-decode, 1.28 s cadence, ctx 0.8 s)",
+  "size": "125.6 MB (same local model)",
+  "streaming_config_latency": "decode uncommitted tail [committed_after-0.8 s, now] every 1.28 s; first dim text 1.337 s mean (0.90 s at 0.64 s cadence); frontier lag p50/p95 0.352/0.618 s",
+  "libri_wer_cer": "visible-line dim WER TV 4.22-4.60% / other:1469 9.79-9.85%; tail-region snapshot WER TV 37-41% (boundary artifacts); full provisional line concept differs",
+  "tv_monsoon": "TV whole-file 16.46; Monsoon6 7.45; 6-clip whole 12.04",
+  "rtf_chunk_ms": "draft +0.0866-0.1028 RTF at 1.28 s cadence (mean decode 97-110 ms, p95 152-213 ms); +0.17-0.21 at 0.64 s cadence",
+  "rss": "+183 MB separate session",
+  "role_verdict": "Best no-download fallback dimmer; 1.34 s first text / 0.35-0.62 s frontier lag, no EOU, frozen transcripts noisy in draft windows; good secondary/consensus partner. Parakeet-EOU dominates on latency (0.86 s first text, 0.20/0.27 s lag) and adds EOU.",
+  "license_url": "CC-BY-4.0; local models-native/parakeet110"
+ },
+ {
+  "component": "NVIDIA Parakeet-Realtime-EOU-120M-v1 int8 ONNX (imbcmdth self-contained; TESTED, threads=2)",
+  "size": "194.0 MB single ONNX (int8 MatMul/Gemm encoder; fp32 frontend+decoder) + 5.2 KB vocab; total downloaded 194.0 MB",
+  "streaming_config_latency": "fixed 160 ms chunks (2560 samples), 2 encoder frames/run, 8 state tensors fed back; intrinsic token lag p50/p95 0.160/0.160 s; 100 ms-tick paced wall lag p50/p95 0.202/0.274 s (sixclips); first visual text 0.728 s TV, 0.856 s sixclips mean (incl. leading silence); EOU token resets graph state; 1.0 s zero tail needed for final words/EOU flush",
+  "libri_wer_cer": "Libri 60+30: clean 3.86/1.36 (WER/CER %), other 9.39/4.23, combined 5.78/2.33 (n=90, 1748 words)",
+  "tv_monsoon": "TV 20.73/15.29 WER/CER; Monsoon6 9.57/5.27; Monsoon20 12.46/6.67; 6-clip provisional set 14.23/9.61 (Libri5 4.54, TV 20.73)",
+  "rtf_chunk_ms": "raw runs (shared host contention): enc RTF 0.188 sixclips, 0.276 Libri90, 0.356 Monsoon20; chunk ms mean/p50/p95 = 27.7/24.2/54.8 sixclips, 38.2/27.0/111.3 Libri90; quiet-subset est. RTF 0.193 incl 1 s EOU tail (~0.15-0.16 steady feed); steady median chunk 24-26 ms = 0.15-0.16 RTF",
+  "rss": "RSS 402 MB after load, 426 MB peak, 246 MB end (threads=2)",
+  "role_verdict": "NOT a committed alternative (WER worse than U24 everywhere). Strong dim/display candidate: 6-8x lower visual lag than M8/U8, 3-4x lower than Kroko frontier, best Libri90 WER among external streamers tested, but TV WER 20.73% (half digit/number-word formatting, plus real deletions) and Monsoon20 12.46% are weaker than Kroko/M8; no punctuation/case. Also EOU endpointing (90/90 Libri, 6/6 sixclips trailing EOU). Run as separate 1-thread session, display-only, replace whole dim tail per refresh.",
+  "license_url": "NVIDIA Open Model License: https://huggingface.co/imbcmdth/parakeet-realtime-eou-120m-onnx (base https://huggingface.co/nvidia/parakeet_realtime_eou_120m-v1; license https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/)"
+ },
+ {
+  "component": "Parakeet-Realtime-EOU-120M-v1 int8 ONNX (same graph, threads=1 recommended)",
+  "size": "194.0 MB single ONNX; total 194.0 MB",
+  "streaming_config_latency": "same 160 ms chunks/state/EOU; intrinsic lag 0.160/0.160 s; paced-100ms wall lag p50/p95 0.204/0.269 s (Monsoon6), 0.204/0.268 s (clean 5/6 sixclips); first visual mean 0.892 s Monsoon6, 0.888 s Libri5; identical transcripts to threads=2 (116/116)",
+  "libri_wer_cer": "identical to threads=2: clean 3.86/1.36, other 9.39/4.23, combined 5.78/2.33",
+  "tv_monsoon": "identical WER: TV 20.73/15.29; Monsoon6 9.57/5.27; Monsoon20 12.46/6.67; 6-clip 14.23/9.61",
+  "rtf_chunk_ms": "quiet windows: Monsoon6 enc RTF 0.1955, chunk mean/p50/p95 26.6/24.3/36.1 ms; Libri5 sixclips enc RTF 0.1951, chunk mean 26.7 ms; clean Libri90 subset 78/90 clips RTF 0.197 incl tail, median chunk 25.1 ms; raw full runs hit contention (Libri90 0.264, TV 0.365)",
+  "rss": "RSS 314 MB after load, 388 MB peak, 242 MB end (threads=1; ~88 MB less than threads=2); no thread-pool spinning",
+  "role_verdict": "PREFERRED config for a live session alongside U24 (separate ORT session, 1 thread): same speed/accuracy as 2 threads, lower RSS, no spin-wait stealing CPU from the 0.6B encoder. Projected total enc RTF U24+EOU ~0.31-0.36 (vs 0.348 U24+M8), RAM ~2.3-2.8 GB. Needs real paced dual-stream test.",
+  "license_url": "NVIDIA Open Model License: https://huggingface.co/imbcmdth/parakeet-realtime-eou-120m-onnx"
+ },
+ {
+  "component": "CHRV/parakeet_realtime_eou_120m-v1-onnx (137 MB split int8, NOT benchmarked)",
+  "size": "137.0 MB (encoder 131.6 MB int8 + decoder_joint 5.37 MB int8 + vocab/config 10 KB)",
+  "streaming_config_latency": "encoder metadata chunk_shift 16, pre_encode_cache 9, att [70,1], 8x subsampling; fused decoder_joint; needs custom NeMo 128-mel frontend + cache loop or split decoder/joint; not sherpa-loadable as-is",
+  "libri_wer_cer": "not measured (same base weights/export; expected similar to tested 194 MB self-contained graph, int8)",
+  "tv_monsoon": "not measured",
+  "rtf_chunk_ms": "not measured; 137 MB model + custom loop likely slightly lower RSS/latency than 194 MB fused graph, but engineering cost",
+  "rss": "not measured",
+  "role_verdict": "Backup size-optimized option only; no model card/license file (inherit NVIDIA Open Model License), fused decoder_joint and no sherpa metadata. Prefer tested imbcmdth single-graph export unless 57 MB matters.",
+  "license_url": "https://huggingface.co/CHRV/parakeet_realtime_eou_120m-v1-onnx (no card; base NVIDIA Open Model License)"
+ },
+ {
+  "component": "Reference: NVIDIA published Parakeet-Realtime-EOU-120M-v1 (official .nemo, 160 ms, NeMo GPU)",
+  "size": "460.1 MB .nemo (official); no official ONNX",
+  "streaming_config_latency": "160 ms streaming, cache-aware FastConformer-RNNT 17 layers att [70,1]; EOU token; 80 ms also supported in voice agent",
+  "libri_wer_cer": "full LS test-clean 3.61 / test-other 7.79 WER (whisper-normalized); OpenASR avg 9.30",
+  "tv_monsoon": "not published for TV/Monsoon; AMI 15.62, Earnings22 15.76, GigaSpeech 13.31, SPGI 3.79, TED-LIUM 5.48, VoxPopuli 9.07",
+  "rtf_chunk_ms": "not published CPU; NeMo CUDA on V100/A100/A6000; EOU latency p50/p90/p95 160/280/320 ms (TTS + 3 s silence)",
+  "rss": "not published",
+  "role_verdict": "Reference/card numbers only; our ONNX int8 reproduces LS clean (3.86 vs 3.61) closely and EOU semantics, with community export + explicit 1 s tail. Card says commercial/non-commercial use allowed under NVIDIA Open Model License.",
+  "license_url": "NVIDIA Open Model License; https://huggingface.co/nvidia/parakeet_realtime_eou_120m-v1"
+ }
+]
