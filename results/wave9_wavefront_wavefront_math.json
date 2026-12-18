@@ -1,0 +1,254 @@
+{
+ "definitions": {
+  "Q": 16,
+  "A": 24,
+  "E": 40,
+  "L": 128,
+  "W": 128,
+  "NL": 24,
+  "frame_s": 0.08,
+  "U24_frame_layers_per_chunk": 960
+ },
+ "u24_frame_multiplicity": {
+  "core_positions_j0_7_evaluated": 3,
+  "core_positions_j8_15_evaluated": 2,
+  "average_evals_per_emitted_frame": 2.5,
+  "redundant_fraction": 0.6,
+  "explanation": "frame with core index j appears as lookahead in previous chunk always, and in chunk c-2 iff j < A-Q=8"
+ },
+ "u24_core_horizons": {
+  "core_i_0_to_15": [
+   39,
+   38,
+   37,
+   36,
+   35,
+   34,
+   33,
+   32,
+   31,
+   30,
+   29,
+   28,
+   27,
+   26,
+   25,
+   24
+  ],
+  "core_first_1_to_37_horizon": [
+   23,
+   22,
+   21,
+   20,
+   19,
+   18,
+   17,
+   16,
+   15,
+   14,
+   13,
+   12,
+   11,
+   10,
+   9,
+   8,
+   7,
+   6,
+   5,
+   4,
+   3,
+   2,
+   1,
+   0
+  ]
+ },
+ "compute_ratio_formula_wavefront_equal_blocks": "(Q + A/B) / (Q + A)",
+ "wavefront_compute_ratio_by_B_at_A24": {
+  "1": 1.0,
+  "2": 0.7,
+  "3": 0.6,
+  "4": 0.55,
+  "6": 0.5,
+  "8": 0.475,
+  "24": 0.425
+ },
+ "candidates": [
+  {
+   "name": "U24_baseline",
+   "fresh_E_per_chunk": 40,
+   "frame_evals_per_emitted": 2.5,
+   "frame_layers_per_chunk": 960,
+   "compute_ratio_vs_U24": 1.0,
+   "mean_lag_s_uniform": 2.52,
+   "min_lag_s_uniform": 1.92,
+   "max_lag_s_uniform": 3.12,
+   "frozen_horizon_frames": null,
+   "notes": "reference; lag range A..A+Q-1=24..39 f"
+  },
+  {
+   "name": "reuse_prefix_r2_early_commit",
+   "fresh_E_per_chunk": 38,
+   "frame_evals_per_emitted": 2.375,
+   "frame_layers_per_chunk": 912,
+   "compute_ratio_vs_U24": 0.95,
+   "mean_lag_s_uniform": 2.36,
+   "min_lag_s_uniform": 1.76,
+   "max_lag_s_uniform": 2.96,
+   "frozen_horizon_frames": [
+    23,
+    22
+   ],
+   "notes": "frozen first r lookahead outputs admitted as core in chunk c-1; fresh core frames keep U24 window"
+  },
+  {
+   "name": "reuse_prefix_r4_early_commit",
+   "fresh_E_per_chunk": 36,
+   "frame_evals_per_emitted": 2.25,
+   "frame_layers_per_chunk": 864,
+   "compute_ratio_vs_U24": 0.9,
+   "mean_lag_s_uniform": 2.2,
+   "min_lag_s_uniform": 1.6,
+   "max_lag_s_uniform": 2.8,
+   "frozen_horizon_frames": [
+    23,
+    20
+   ],
+   "notes": "frozen first r lookahead outputs admitted as core in chunk c-1; fresh core frames keep U24 window"
+  },
+  {
+   "name": "reuse_prefix_r6_early_commit",
+   "fresh_E_per_chunk": 34,
+   "frame_evals_per_emitted": 2.125,
+   "frame_layers_per_chunk": 816,
+   "compute_ratio_vs_U24": 0.85,
+   "mean_lag_s_uniform": 2.04,
+   "min_lag_s_uniform": 1.44,
+   "max_lag_s_uniform": 2.64,
+   "frozen_horizon_frames": [
+    23,
+    18
+   ],
+   "notes": "frozen first r lookahead outputs admitted as core in chunk c-1; fresh core frames keep U24 window"
+  },
+  {
+   "name": "reuse_prefix_r8_early_commit",
+   "fresh_E_per_chunk": 32,
+   "frame_evals_per_emitted": 2.0,
+   "frame_layers_per_chunk": 768,
+   "compute_ratio_vs_U24": 0.8,
+   "mean_lag_s_uniform": 1.88,
+   "min_lag_s_uniform": 1.28,
+   "max_lag_s_uniform": 2.48,
+   "frozen_horizon_frames": [
+    23,
+    16
+   ],
+   "notes": "frozen first r lookahead outputs admitted as core in chunk c-1; fresh core frames keep U24 window"
+  },
+  {
+   "name": "reuse_prefix_r10_early_commit",
+   "fresh_E_per_chunk": 30,
+   "frame_evals_per_emitted": 1.875,
+   "frame_layers_per_chunk": 720,
+   "compute_ratio_vs_U24": 0.75,
+   "mean_lag_s_uniform": 1.72,
+   "min_lag_s_uniform": 1.12,
+   "max_lag_s_uniform": 2.32,
+   "frozen_horizon_frames": [
+    23,
+    14
+   ],
+   "notes": "frozen first r lookahead outputs admitted as core in chunk c-1; fresh core frames keep U24 window"
+  },
+  {
+   "name": "reuse_prefix_r12_early_commit",
+   "fresh_E_per_chunk": 28,
+   "frame_evals_per_emitted": 1.75,
+   "frame_layers_per_chunk": 672,
+   "compute_ratio_vs_U24": 0.7,
+   "mean_lag_s_uniform": 1.56,
+   "min_lag_s_uniform": 0.96,
+   "max_lag_s_uniform": 2.16,
+   "frozen_horizon_frames": [
+    23,
+    12
+   ],
+   "notes": "frozen first r lookahead outputs admitted as core in chunk c-1; fresh core frames keep U24 window"
+  },
+  {
+   "name": "reuse_prefix_r16_early_commit",
+   "fresh_E_per_chunk": 24,
+   "frame_evals_per_emitted": 1.5,
+   "frame_layers_per_chunk": 576,
+   "compute_ratio_vs_U24": 0.6,
+   "mean_lag_s_uniform": 1.24,
+   "min_lag_s_uniform": 0.64,
+   "max_lag_s_uniform": 1.84,
+   "frozen_horizon_frames": [
+    23,
+    8
+   ],
+   "notes": "frozen first r lookahead outputs admitted as core in chunk c-1; fresh core frames keep U24 window"
+  },
+  {
+   "name": "two_block_wavefront_R1=8_R2=16",
+   "fresh_E_per_chunk": 0,
+   "frame_evals_per_emitted": 1.75,
+   "frame_layers_per_chunk": 0,
+   "compute_ratio_vs_U24": 0.7,
+   "mean_lag_s_uniform": 2.52,
+   "min_lag_s_uniform": 1.92,
+   "max_lag_s_uniform": 3.12,
+   "frozen_horizon_frames": null,
+   "notes": "12 layers*(16+8) + 12 layers*(16+16)=672 vs 960 frame-layers; total A=R1+R2=24; two ORT sessions/layer split"
+  },
+  {
+   "name": "two_block_wavefront_R1=8_R2=24",
+   "fresh_E_per_chunk": 0,
+   "frame_evals_per_emitted": 2.0,
+   "frame_layers_per_chunk": 0,
+   "compute_ratio_vs_U24": 0.8,
+   "mean_lag_s_uniform": 3.16,
+   "min_lag_s_uniform": 2.56,
+   "max_lag_s_uniform": 3.76,
+   "frozen_horizon_frames": null,
+   "notes": "12*(16+8)+12*(16+24)=768 vs 960; total A=32 (+0.64 s floor); two ORT sessions"
+  },
+  {
+   "name": "three_block_wavefront_R=8x3",
+   "fresh_E_per_chunk": 0,
+   "frame_evals_per_emitted": 1.5,
+   "frame_layers_per_chunk": 0,
+   "compute_ratio_vs_U24": 0.6,
+   "mean_lag_s_uniform": 2.52,
+   "min_lag_s_uniform": 1.92,
+   "max_lag_s_uniform": 3.12,
+   "frozen_horizon_frames": null,
+   "notes": "8 layers*(16+8)*3=576 vs 960; total A=24; three sessions"
+  },
+  {
+   "name": "ideal_per_layer_wavefront_sumR=24",
+   "fresh_E_per_chunk": 0,
+   "frame_evals_per_emitted": 1.0,
+   "frame_layers_per_chunk": 0,
+   "compute_ratio_vs_U24": 0.4,
+   "mean_lag_s_uniform": 2.52,
+   "min_lag_s_uniform": 1.92,
+   "max_lag_s_uniform": 3.12,
+   "frozen_horizon_frames": null,
+   "notes": "24*16=384 vs 960; lower bound at fixed A=24 if each layer has own delay summing 24"
+  },
+  {
+   "name": "Q24_A24_standard",
+   "fresh_E_per_chunk": 48,
+   "frame_evals_per_emitted": 2.0,
+   "frame_layers_per_chunk": 1152,
+   "compute_ratio_vs_U24": 0.8,
+   "mean_lag_s_uniform": 2.84,
+   "min_lag_s_uniform": 1.92,
+   "max_lag_s_uniform": 3.76,
+   "frozen_horizon_frames": null,
+   "notes": "lag 24..47 f (1.92..3.76 s), first-token wait 3.84 s; compute-only"
+  }
+ ]
+}
