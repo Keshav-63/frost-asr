@@ -1,0 +1,953 @@
+{
+ "note": "Wave-9 engine round 2 (temp-only, no repo edits). All chunk-ms numbers are ORT sess.run timings on the steady E=40/past=128/T_total=168 chunk (threads=2, synthetic graph_opt make_feed) unless stated. Host was shared and volatile: per-block n=10 means drift +/-15-35% (base brackets 193.7 -> 272.5 across runs; contention bursts add +30-100 ms). Only parity and within-session paired deltas (IOBinding, HIGH priority, threads) are reliable; cross-variant deltas are within noise.",
+ "compiled": "2026-12-19 00:45:10",
+ "environment": {
+  "cpu": "Intel i3-1115G4 (2P/4L, AVX2 + AVX-512 VNNI)",
+  "ram_gb": 8,
+  "ort": "1.22.0 CPU EP",
+  "disk_free_mb_at_end": 500,
+  "model": "models-native/parakeet06b-v2/encoder.int8.onnx (652.3 MB)"
+ },
+ "table": [
+  {
+   "optimization": "linpos_pretranspose (LinPosCache stores [1,8,128,T_rel]; remove Reshape_3+Transpose_3 x24)",
+   "chunk_ms_baseline": "repo-optimized graph: 196.0 / 193.7 mean (r2 clean blocks); 201.8 (r3 base_b)",
+   "chunk_ms_variant": "pt alone: 210.8 (r1, contended window); combined full: 189.1 / 199.1 (r2), 204.9 / 220.3 (r3)",
+   "speedup": "not resolvable above host noise (profiled Transpose_3+Reshape_3 = 9.95 ms/run = 3.2% of profiled run; 33 MB/chunk transpose copies removed)",
+   "parity": "BIT-EXACT: SHA-256 identical all 74 outputs x 3 chunk geometries (E40/past128/T168, E24/past16/T40, E13/past128/T141)",
+   "integration_note": "SAFE, low complexity: transpose once when filling LinPosCache (reshape(1,T,8,128).transpose(0,2,3,1)); MatMul B input = linear_pos_k with shape [1,8,128,T_rel]; dead Shape/Gather/Unsqueeze/Concat chains pruned (-195 nodes); cache size unchanged; single_shot unchanged."
+  },
+  {
+   "optimization": "pre_nomask (drop 8 pre_encode padding-mask Muls + dynamic mask/shape machinery; valid when length == audio width)",
+   "chunk_ms_baseline": "sub-model orig 50.05 mean / 45.85 med (549 nodes); full-graph pre_encode = 37.3 ms/run profiled (11.8%)",
+   "chunk_ms_variant": "sub-model nomask 33.10 mean / 29.56 med (136 nodes); full-graph pt_pre_nomask 212.4 (r1, vs pt 210.8), pt_pm_pre_nomask 207.6",
+   "speedup": "sub-model 1.51x (mean) / 1.55x (median) on the isolated pre_encode; full-graph delta within noise (profiled mask Mul 6.31 + Expand 2.53 + shape ops ~3 ms/run; profiler inflates many-tiny-node cost)",
+   "parity": "BIT-EXACT: all 8 mask tensors proven all-ones for 13 widths incl. odd (16..329) -> Muls are identity; sub-model identical on 12 widths; full-graph identical all 74 outputs x 3 geometries",
+   "integration_note": "SAFE under invariant length == audio_signal width (true in StatefulParakeetEncoder._run_chunk, single_shot_encode, chunk_full; assert in encoder or fall back to non-pre_nomask graph otherwise). -370 nodes, no weights."
+  },
+  {
+   "optimization": "pm_mmi (layer pointwise ConvInteger 1x1 -> Squeeze + MatMulInteger + Unsqueeze; weight dims [M,C,1]->[M,C] in place)",
+   "chunk_ms_baseline": "full graph without pm_mmi (pt_pre_nomask 212.4 / pt_pm_pre_nomask 207.6, same window)",
+   "chunk_ms_variant": "pt_pm_pre_nomask 207.6 mean / 195.3 med (r1); included in full candidate",
+   "speedup": "not resolvable above noise (profiled pw1+pw2 ConvInteger+Cast+Mul = 28 ms/run = 8.9%, but MLAS int8 GEMM already used)",
+   "parity": "BIT-EXACT: same int32 sums (|sum|<=66.6M < 2^31); SHA-256 identical all 74 outputs x 3 geometries",
+   "integration_note": "OPTIONAL: 48 ConvInteger replaced by 48 MatMulInteger + 96 view ops (+96 nodes); zero weight-copy (dims only); no measured wall gain -> keep only if a quiet-box A/B confirms; otherwise skip for simplicity."
+  },
+  {
+   "optimization": "static_b1 (fold Reshape shape Concat([Unsqueeze(Gather(Shape(x),0)), ...]) -> constant [1,-1,8,128]/[1,-1,1024])",
+   "chunk_ms_baseline": "pt_pm_pre_nomask 5103 nodes",
+   "chunk_ms_variant": "pt_pm_pre_nomask_b1 4407 nodes, 249.0 mean (r1 block hit by contention burst; base_end 246.1 same window)",
+   "speedup": "not resolvable above noise; -696 nodes (mostly tiny Shape/Gather/Unsqueeze/Concat/Reshape)",
+   "parity": "BIT-EXACT: valid because every graph input has batch dim 1 (B=1); SHA-256 identical 74 outputs x 3 geometries",
+   "integration_note": "OPTIONAL/LOW priority; purely fewer tiny shape nodes; depends on B=1 invariant (always true in module)."
+  },
+  {
+   "optimization": "dqmm_mmitf (DQL+MatMulInteger+Cast+Mul -> DQL + com.microsoft.MatMulIntegerToFloat for 121 DQMM layers: FFN x96, attn linear_out x24, pre_out)",
+   "chunk_ms_baseline": "pt_pm_pre_nomask_b1 4407 nodes",
+   "chunk_ms_variant": "pt_pm_pre_nomask_b1_mmitf 3828 nodes, 200.4 mean / 200.8 med / p95 216.4 (r1); full_b 220.3 (r3)",
+   "speedup": "microbench per [40,1024]x[1024,4096] uint8 GEMM: DQL+MMITF 1.14 ms med vs DQM 1.40 ms med (bit-identical); full-graph effect within noise (-596 nodes, same GEMM work)",
+   "parity": "BIT-EXACT: micro-verified identical to DQM and to per-tensor DQL formula; full-graph SHA-256 identical 74 outputs x 3 geometries",
+   "integration_note": "OPTIONAL: alternative exact fusion of the same GEMM (FFN 26% of profiled run is unchanged int8 GEMM work); requires com.microsoft opset import (already supported by ORT); no reliable full-graph win -> low priority."
+  },
+  {
+   "optimization": "REJECTED: pre_encode depthwise exact float Conv (conv.2, conv.5 -> Cast/Sub/float Conv group=256)",
+   "chunk_ms_baseline": "sub-model orig 50.05 mean / 45.85 med (conv.2 ConvInteger 5.81 ms/run)",
+   "chunk_ms_variant": "sub-model predw 51.24 mean / 51.25 med; nomask+predw 32.30 vs nomask 29.56",
+   "speedup": "<1.0 (slower)",
+   "parity": "bit-exact (12 widths) but rejected",
+   "integration_note": "DO NOT USE: float Conv triggers NCHWc reorder (ReorderInput 2.27 ms, ReorderOutput 0.53 ms, acc_nchwc) costing more than ORT's int8 depthwise ConvInteger (unlike the 4-tap layer dw conv)."
+  },
+  {
+   "optimization": "REJECTED: pre_encode pointwise conv.3/conv.6 -> MatMulInteger on flattened [C, H*W]",
+   "chunk_ms_baseline": "sub-model orig 50.05 mean",
+   "chunk_ms_variant": "sub-model prepm 54.98 mean",
+   "speedup": "<1.0 (slower)",
+   "parity": "bit-exact (12 widths)",
+   "integration_note": "DO NOT USE (no gain; extra Reshape/Shape/Gather/Concat)."
+  },
+  {
+   "optimization": "FFN alternatives (explicit DQL+MatMulInteger+Cast+Mul; pure MatMulInteger; fp32 MatMul)",
+   "chunk_ms_baseline": "DynamicQuantizeMatMul [40,1024]x[1024,4096] uint8: 1.40 ms med (mean 1.87, min 0.58) in microbench",
+   "chunk_ms_variant": "explicit DQL+MMI+Cast+Mul 2.52 ms med; MMI only 2.82 ms med; fp32 MatMul 3.71 ms med (not exact)",
+   "speedup": "0.5-0.55x (slower) for exact alternatives; 0.38x for fp32",
+   "parity": "exact alternatives identical; fp32 not exact",
+   "integration_note": "KEEP DynamicQuantizeMatMul: ORT's fused kernel (prepacked uint8 weights + fused per-tensor DQL) is the fastest exact int8 GEMM on this CPU; FFN GEMM (82.8 ms/run profiled, 26.3%) is the floor for ORT CPU EP. Static DQL rejected (docs/STATIC_DQL_REPORT.md, changes outputs on slices)."
+  },
+  {
+   "optimization": "IOBinding with preallocated output OrtValues (74 outputs, 33.6 MB/call; encoded_lengths shape must be [1])",
+   "chunk_ms_baseline": "plain sess.run 187.97 mean / 188.85 med (r1 clean round); 224.34/201.47 (r0 burst round)",
+   "chunk_ms_variant": "prebound io (all inputs+outputs bound once): 169.79 mean / 173.65 med (r1, -9.7% mean / -8.1% med); 221.54/208.41 (r0); rebound per call (101 inputs+74 outputs): 181.01/182.13 (r1, -3.7% mean / -3.6% med)",
+   "speedup": "1.0-1.11x (quiet r1: 1.11x prebound, 1.04x rebind); inconsistent under contention",
+   "parity": "BIT-EXACT outputs (np.array_equal all 74 vs sess.run)",
+   "integration_note": "RECOMMEND as follow-up module change: cache double-buffered output OrtValues per (E, T_total); bind static-input arrays once and only rebind per-chunk inputs (audio, cache_len, sub_start, conv_state/past KV, linear_pos); read frames/KV via OrtValue.numpy() views. Same finding as INFERENCE_ENG_REPORT (-7-8% quiet run), now reproduced on the optimized graph. Not integrable without touching StatefulParakeetEncoder._run_chunk."
+  },
+  {
+   "optimization": "Threads: 2 vs 4 vs 3 vs 1 (same full graph, bytes, threads=2/4 interleaved two rounds)",
+   "chunk_ms_baseline": "threads=2: r0 203.67/205.22, r1 185.15/182.41 mean/med (p95 213/205)",
+   "chunk_ms_variant": "threads=4: r0 185.47/172.17, r1 186.30/157.22 (p95 235/284); threads=3: 176.80/177.06 (p95 202); threads=1: 211.07/209.00",
+   "speedup": "threads=2 approx threads=4 in mean (r1 1.00x, r0 0.91x); threads=4 worse variance/p95 (+30-80 ms); threads=1 0.88x",
+   "parity": "all thread counts bit-exact (same session bytes)",
+   "integration_note": "KEEP threads=2 (no reliable mean gain from 3/4 on this 2P/4L CPU; SMT adds variance and consumes all logical CPUs needed by audio/UI/TDM decode)."
+  },
+  {
+   "optimization": "HIGH_PRIORITY_CLASS (process-wide, same session: normal -> HIGH -> normal)",
+   "chunk_ms_baseline": "normal before 187.82 mean / 185.48 med / p95 196.3; normal after 189.93 / 191.35 / p95 238.6",
+   "chunk_ms_variant": "HIGH 163.06 mean / 157.72 med / p95 194.2",
+   "speedup": "1.15x mean, 1.18x median in a busy window (shares CPU with other processes; ~0 gain when machine idle)",
+   "parity": "bit-exact (no math change)",
+   "integration_note": "RECOMMEND for live server (reversible, zero-risk, never hurt in any run; biggest effect when box is busy). Do not pin CPU affinity."
+  },
+  {
+   "optimization": "Memory arena reuse: arena ON (default) vs arena OFF + mem_pattern OFF",
+   "chunk_ms_baseline": "arena ON: 187.97 mean / 188.85 med (r1 plain); 185-205 typical",
+   "chunk_ms_variant": "arena OFF + mem_pattern OFF: 200.77 mean / 196.27 med / p95 225.2",
+   "speedup": "0.94x (slower)",
+   "parity": "bit-exact",
+   "integration_note": "KEEP arena=True, mem_pattern=True, one long-lived session reused across utterances (reset() not rebuild); session creation 1.5-3.4 s from bytes; steady RSS ~2.0-2.4 GB incl. 217-254 MB linpos cache; build transient ~2.7 GB."
+  }
+ ],
+ "variants_all_identical_parity": {
+  "r1": {
+   "base": {
+    "transforms": [],
+    "nodes": 5579,
+    "bytes_mb": 586.7,
+    "mean": 198.85,
+    "median": 203.81,
+    "min": 160.49,
+    "p95": 225.39,
+    "times_ms": [
+     206.78,
+     224.68,
+     225.97,
+     200.84,
+     207.12,
+     192.89,
+     220.68,
+     181.77,
+     160.49,
+     167.25
+    ],
+    "parity_all_identical": "reference"
+   },
+   "base_end": {
+    "transforms": [],
+    "nodes": 5579,
+    "bytes_mb": 586.7,
+    "mean": 246.09,
+    "median": 238.56,
+    "min": 215.14,
+    "p95": 292.69,
+    "times_ms": [
+     223.26,
+     301.47,
+     249.06,
+     281.96,
+     254.68,
+     236.37,
+     227.87,
+     215.14,
+     230.31,
+     240.75
+    ],
+    "parity_all_identical": true
+   },
+   "pt": {
+    "transforms": [
+     "linpos_pt"
+    ],
+    "nodes": 5384,
+    "bytes_mb": 586.6,
+    "mean": 210.83,
+    "median": 208.31,
+    "min": 197.5,
+    "p95": 225.92,
+    "times_ms": [
+     197.5,
+     209.14,
+     207.49,
+     210.64,
+     206.5,
+     215.03,
+     205.69,
+     221.2,
+     229.78,
+     205.31
+    ],
+    "parity_all_identical": true
+   },
+   "pt_pm_pre_nomask": {
+    "transforms": [
+     "linpos_pt",
+     "pm_mmi",
+     "pre_nomask"
+    ],
+    "nodes": 5103,
+    "bytes_mb": 586.5,
+    "mean": 207.57,
+    "median": 195.3,
+    "min": 186.38,
+    "p95": 262.16,
+    "times_ms": [
+     186.38,
+     212.25,
+     192.04,
+     189.1,
+     197.16,
+     188.5,
+     198.92,
+     290.99,
+     226.93,
+     193.45
+    ],
+    "parity_all_identical": true
+   },
+   "pt_pm_pre_nomask_b1": {
+    "transforms": [
+     "linpos_pt",
+     "pm_mmi",
+     "pre_nomask",
+     "static_b1"
+    ],
+    "nodes": 4407,
+    "bytes_mb": 586.4,
+    "mean": 249.02,
+    "median": 244.86,
+    "min": 223.15,
+    "p95": 281.16,
+    "times_ms": [
+     249.01,
+     238.58,
+     223.15,
+     254.4,
+     243.28,
+     241.67,
+     244.71,
+     245.01,
+     247.33,
+     303.06
+    ],
+    "parity_all_identical": true
+   },
+   "pt_pm_pre_nomask_b1_mmitf": {
+    "transforms": [
+     "linpos_pt",
+     "pm_mmi",
+     "pre_nomask",
+     "static_b1",
+     "dqmm_mmitf"
+    ],
+    "nodes": 3828,
+    "bytes_mb": 586.3,
+    "mean": 200.39,
+    "median": 200.83,
+    "min": 187.19,
+    "p95": 216.41,
+    "times_ms": [
+     194.21,
+     190.69,
+     187.19,
+     201.38,
+     204.12,
+     192.12,
+     200.29,
+     210.21,
+     221.49,
+     202.22
+    ],
+    "parity_all_identical": true
+   },
+   "pt_pre_nomask": {
+    "transforms": [
+     "linpos_pt",
+     "pre_nomask"
+    ],
+    "nodes": 5007,
+    "bytes_mb": 586.5,
+    "mean": 212.43,
+    "median": 208.66,
+    "min": 193.68,
+    "p95": 236.53,
+    "times_ms": [
+     202.3,
+     203.38,
+     244.12,
+     202.08,
+     213.93,
+     193.68,
+     224.32,
+     227.25,
+     219.46,
+     193.76
+    ],
+    "parity_all_identical": true
+   }
+  },
+  "r2": {
+   "base": {
+    "transforms": [],
+    "nodes": 5579,
+    "bytes_mb": 586.7,
+    "mean": 196.02,
+    "median": 195.79,
+    "min": 177.81,
+    "p95": 217.27,
+    "times_ms": [
+     222.08,
+     211.39,
+     197.63,
+     199.78,
+     182.67,
+     181.56,
+     187.18,
+     206.2,
+     177.81,
+     193.96
+    ],
+    "parity_all_identical": "reference"
+   },
+   "base_b": {
+    "transforms": [],
+    "nodes": 5579,
+    "bytes_mb": 586.7,
+    "mean": 220.6,
+    "median": 205.37,
+    "min": 187.91,
+    "p95": 293.18,
+    "times_ms": [
+     208.0,
+     198.73,
+     187.91,
+     241.55,
+     202.74,
+     193.49,
+     218.64,
+     335.43,
+     227.86,
+     191.62
+    ],
+    "parity_all_identical": true
+   },
+   "base_c": {
+    "transforms": [],
+    "nodes": 5579,
+    "bytes_mb": 586.7,
+    "mean": 193.7,
+    "median": 194.85,
+    "min": 173.12,
+    "p95": 216.54,
+    "times_ms": [
+     218.81,
+     195.44,
+     212.36,
+     173.12,
+     175.78,
+     194.25,
+     174.57,
+     213.77,
+     174.48,
+     204.46
+    ],
+    "parity_all_identical": true
+   },
+   "full_a": {
+    "transforms": [
+     "linpos_pt",
+     "pm_mmi",
+     "pre_nomask",
+     "static_b1",
+     "dqmm_mmitf"
+    ],
+    "nodes": 3828,
+    "bytes_mb": 586.3,
+    "mean": 189.14,
+    "median": 188.36,
+    "min": 174.17,
+    "p95": 206.29,
+    "times_ms": [
+     196.04,
+     174.17,
+     175.77,
+     185.1,
+     178.31,
+     191.61,
+     203.89,
+     184.1,
+     208.26,
+     194.1
+    ],
+    "parity_all_identical": true
+   },
+   "full_b": {
+    "transforms": [
+     "linpos_pt",
+     "pm_mmi",
+     "pre_nomask",
+     "static_b1",
+     "dqmm_mmitf"
+    ],
+    "nodes": 3828,
+    "bytes_mb": 586.3,
+    "mean": 283.99,
+    "median": 270.61,
+    "min": 209.67,
+    "p95": 417.5,
+    "times_ms": [
+     225.52,
+     294.34,
+     289.11,
+     255.85,
+     209.67,
+     252.54,
+     313.62,
+     285.37,
+     502.49,
+     211.42
+    ],
+    "parity_all_identical": true
+   },
+   "full_c": {
+    "transforms": [
+     "linpos_pt",
+     "pm_mmi",
+     "pre_nomask",
+     "static_b1",
+     "dqmm_mmitf"
+    ],
+    "nodes": 3828,
+    "bytes_mb": 586.3,
+    "mean": 199.1,
+    "median": 197.93,
+    "min": 184.14,
+    "p95": 217.49,
+    "times_ms": [
+     211.23,
+     219.17,
+     191.12,
+     185.25,
+     184.14,
+     215.43,
+     184.17,
+     204.64,
+     202.26,
+     193.61
+    ],
+    "parity_all_identical": true
+   },
+   "mid_a": {
+    "transforms": [
+     "linpos_pt",
+     "pm_mmi",
+     "pre_nomask"
+    ],
+    "nodes": 5103,
+    "bytes_mb": 586.5,
+    "mean": 221.3,
+    "median": 221.28,
+    "min": 195.06,
+    "p95": 250.25,
+    "times_ms": [
+     209.67,
+     229.78,
+     231.29,
+     201.2,
+     195.06,
+     209.02,
+     265.76,
+     228.66,
+     227.07,
+     215.5
+    ],
+    "parity_all_identical": true
+   },
+   "mid_b": {
+    "transforms": [
+     "linpos_pt",
+     "pm_mmi",
+     "pre_nomask"
+    ],
+    "nodes": 5103,
+    "bytes_mb": 586.5,
+    "mean": 185.47,
+    "median": 188.96,
+    "min": 158.0,
+    "p95": 200.21,
+    "times_ms": [
+     197.77,
+     197.78,
+     202.19,
+     177.26,
+     181.97,
+     158.0,
+     182.04,
+     197.33,
+     164.46,
+     195.87
+    ],
+    "parity_all_identical": true
+   }
+  },
+  "r3": {
+   "base": {
+    "transforms": [],
+    "nodes": 5579,
+    "bytes_mb": 586.7,
+    "mean": 272.46,
+    "median": 254.95,
+    "min": 198.28,
+    "p95": 372.45,
+    "times_ms": [
+     398.5,
+     340.61,
+     231.92,
+     198.28,
+     248.33,
+     233.89,
+     265.95,
+     322.94,
+     261.56,
+     222.58
+    ],
+    "parity_all_identical": "reference"
+   },
+   "base_b": {
+    "transforms": [],
+    "nodes": 5579,
+    "bytes_mb": 586.7,
+    "mean": 201.82,
+    "median": 196.68,
+    "min": 179.49,
+    "p95": 225.71,
+    "times_ms": [
+     216.21,
+     196.07,
+     185.48,
+     220.44,
+     204.08,
+     230.02,
+     197.29,
+     179.49,
+     196.06,
+     193.03
+    ],
+    "parity_all_identical": true
+   },
+   "full_a": {
+    "transforms": [
+     "linpos_pt",
+     "pm_mmi",
+     "pre_nomask",
+     "static_b1",
+     "dqmm_mmitf"
+    ],
+    "nodes": 3828,
+    "bytes_mb": 586.3,
+    "mean": 204.91,
+    "median": 203.77,
+    "min": 195.26,
+    "p95": 217.79,
+    "times_ms": [
+     204.84,
+     207.03,
+     204.0,
+     202.88,
+     198.69,
+     213.43,
+     221.35,
+     203.55,
+     195.26,
+     198.07
+    ],
+    "parity_all_identical": true
+   },
+   "full_b": {
+    "transforms": [
+     "linpos_pt",
+     "pm_mmi",
+     "pre_nomask",
+     "static_b1",
+     "dqmm_mmitf"
+    ],
+    "nodes": 3828,
+    "bytes_mb": 586.3,
+    "mean": 220.31,
+    "median": 217.33,
+    "min": 195.45,
+    "p95": 244.02,
+    "times_ms": [
+     254.81,
+     221.17,
+     217.28,
+     229.18,
+     217.38,
+     214.9,
+     216.68,
+     195.45,
+     205.46,
+     230.84
+    ],
+    "parity_all_identical": true
+   }
+  }
+ },
+ "runtime_configs_full_graph": {
+  "threads_2_r0": {
+   "mean": 203.67,
+   "median": 205.22,
+   "min": 183.57,
+   "p95": 213.15
+  },
+  "threads_4_r0": {
+   "mean": 185.47,
+   "median": 172.17,
+   "min": 146.13,
+   "p95": 234.54
+  },
+  "threads_2_r1": {
+   "mean": 185.15,
+   "median": 182.41,
+   "min": 156.61,
+   "p95": 204.9
+  },
+  "threads_4_r1": {
+   "mean": 186.3,
+   "median": 157.22,
+   "min": 151.34,
+   "p95": 284.26
+  },
+  "threads_3": {
+   "mean": 176.8,
+   "median": 177.06,
+   "min": 157.51,
+   "p95": 201.75
+  },
+  "threads_1": {
+   "mean": 211.07,
+   "median": 209.0,
+   "min": 201.44,
+   "p95": 226.05
+  },
+  "t2_plain_r0": {
+   "mean": 224.34,
+   "median": 201.47,
+   "min": 184.16,
+   "p95": 280.35
+  },
+  "t2_iobound_prebound_r0": {
+   "mean": 221.54,
+   "median": 208.41,
+   "min": 188.54,
+   "p95": 284.42
+  },
+  "t2_iobound_rebind_r0": {
+   "mean": 193.21,
+   "median": 195.77,
+   "min": 175.98,
+   "p95": 209.1
+  },
+  "t2_plain_r1": {
+   "mean": 187.97,
+   "median": 188.85,
+   "min": 167.16,
+   "p95": 201.6
+  },
+  "t2_iobound_prebound_r1": {
+   "mean": 169.79,
+   "median": 173.65,
+   "min": 138.93,
+   "p95": 187.89
+  },
+  "t2_iobound_rebind_r1": {
+   "mean": 181.01,
+   "median": 182.13,
+   "min": 152.61,
+   "p95": 203.89
+  },
+  "t2_normal_before_high": {
+   "mean": 187.82,
+   "median": 185.48,
+   "min": 180.78,
+   "p95": 196.25
+  },
+  "t2_high_priority": {
+   "mean": 163.06,
+   "median": 157.72,
+   "min": 139.72,
+   "p95": 194.23
+  },
+  "t2_normal_after_high": {
+   "mean": 189.93,
+   "median": 191.35,
+   "min": 133.03,
+   "p95": 238.59
+  },
+  "t2_arena_off": {
+   "mean": 200.77,
+   "median": 196.27,
+   "min": 182.16,
+   "p95": 225.17
+  },
+  "iobinding_bit_identical": true
+ },
+ "headroom": {
+  "source": "headroom_full.json (combined graph 'full', threads=2, steady past=128, synthetic feed, quiet window 00:33)",
+  "chunk_ms": {
+   "40": {
+    "mean": 172.31,
+    "median": 169.01,
+    "min": 156.16,
+    "p95": 188.99
+   },
+   "36": {
+    "mean": 162.27,
+    "median": 160.46,
+    "min": 132.05,
+    "p95": 188.06
+   },
+   "32": {
+    "mean": 160.58,
+    "median": 161.99,
+    "min": 123.85,
+    "p95": 186.53
+   },
+   "24": {
+    "mean": 121.38,
+    "median": 121.79,
+    "min": 96.83,
+    "p95": 136.2
+   }
+  },
+  "fit_mean": {
+   "a": 50.43,
+   "b_per_frame": 3.143
+  },
+  "fit_median": {
+   "a": 57.53,
+   "b_per_frame": 2.902
+  },
+  "rows": [
+   {
+    "config": "Q16 (U24)",
+    "E": 40,
+    "cadence_ms": 1280,
+    "chunk_ms_mean": 172.31,
+    "chunk_ms_p95": 188.99,
+    "duty_pct": 13.5,
+    "headroom_mean_ms": 1107.7,
+    "headroom_p95_ms": 1091.0
+   },
+   {
+    "config": "Q12 (A24)",
+    "E": 36,
+    "cadence_ms": 960,
+    "chunk_ms_mean": 162.27,
+    "chunk_ms_p95": 188.06,
+    "duty_pct": 16.9,
+    "headroom_mean_ms": 797.7,
+    "headroom_p95_ms": 771.9
+   },
+   {
+    "config": "Q8 (A24)",
+    "E": 32,
+    "cadence_ms": 640,
+    "chunk_ms_mean": 160.58,
+    "chunk_ms_p95": 186.53,
+    "duty_pct": 25.1,
+    "headroom_mean_ms": 479.4,
+    "headroom_p95_ms": 453.5
+   },
+   {
+    "config": "Q4 (A24, fit only)",
+    "E": 28,
+    "cadence_ms": 320,
+    "chunk_ms_mean": 138.4,
+    "duty_pct": 43.3,
+    "headroom_mean_ms": 181.6,
+    "note": "fit 50.43 + 3.143*E, not directly measured; accuracy/robustness of Q4 not evaluated"
+   },
+   {
+    "config": "provisional M8/U8 (E=24) + committed Q16",
+    "E": 24,
+    "cadence_ms": 1280,
+    "provisional_chunk_ms_mean": 121.38,
+    "combined_ms_mean": 293.7,
+    "duty_pct": 22.9,
+    "headroom_mean_ms": 986.3
+   },
+   {
+    "config": "provisional + committed Q12",
+    "E": 24,
+    "cadence_ms": 960,
+    "combined_ms_mean": 283.6,
+    "duty_pct": 29.5,
+    "headroom_mean_ms": 676.4
+   },
+   {
+    "config": "provisional + committed Q8",
+    "E": 24,
+    "cadence_ms": 640,
+    "combined_ms_mean": 282.0,
+    "duty_pct": 44.1,
+    "headroom_mean_ms": 358.0,
+    "note": "now fits every chunk (previously tight 71%/83% mean/p95)"
+   }
+  ]
+ },
+ "module_libri30": {
+  "base_repo_optimized": {
+   "enc_rtf": 0.1349,
+   "e2e_rtf": 0.1429,
+   "chunk_ms_mean": 156.4528,
+   "chunk_p95": 217.5,
+   "n_chunks": 186,
+   "hyp_diff_vs_stored_u24": 0,
+   "build_s": 8.3
+  },
+  "full_candidate": {
+   "enc_rtf": 0.1536,
+   "e2e_rtf": 0.1671,
+   "chunk_ms_mean": 178.1326,
+   "chunk_p95": 301.7275,
+   "n_chunks": 186,
+   "hyp_diff_vs_stored_u24": 0,
+   "build_s": 19.01
+  },
+  "caveat": "runs were sequential adjacent windows; full candidate's window had heavy host contention (session build 19.0s vs 8.3s, p95 301.7 / max 626 ms, py p95 37 ms) so its enc_rtf 0.1536 is NOT comparable to base 0.1349; both 30/30 transcripts identical to stored U24 baseline."
+ },
+ "ffn_microbench": {
+  "dqm": {
+   "vs_pertensor": true,
+   "vs_perrow": false,
+   "mean": 1.8731,
+   "median": 1.3988,
+   "min": 0.5809,
+   "p95": 3.6467
+  },
+  "explicit_dql_mmi": {
+   "identical_to_dqm": true,
+   "identical_to_ref": true,
+   "mean": 3.1236,
+   "median": 2.5202,
+   "min": 1.0416,
+   "p95": 7.272
+  },
+  "mmi_only_uint8": {
+   "mean": 3.0773,
+   "median": 2.8182,
+   "min": 0.712,
+   "p95": 8.1952
+  },
+  "dql_mmitf": {
+   "identical_to_dqm": true,
+   "identical_to_ref": true,
+   "mean": 1.3516,
+   "median": 1.1375,
+   "min": 0.5655,
+   "p95": 2.6486
+  },
+  "fp32_matmul": {
+   "mean": 4.2188,
+   "median": 3.7103,
+   "min": 2.7463,
+   "p95": 6.9651
+  }
+ },
+ "pre_encode_submodel": {
+  "orig": {
+   "n_nodes": 549,
+   "bytes_mb": 4.43,
+   "build_s": 0.1,
+   "mean": 50.05,
+   "median": 45.849,
+   "min": 35.207,
+   "p95": 79.143
+  },
+  "nomask": {
+   "n_nodes": 136,
+   "bytes_mb": 4.37,
+   "build_s": 0.08,
+   "mean": 33.104,
+   "median": 29.558,
+   "min": 24.866,
+   "p95": 47.629
+  },
+  "predw": {
+   "n_nodes": 551,
+   "bytes_mb": 4.44,
+   "build_s": 0.18,
+   "mean": 51.244,
+   "median": 51.245,
+   "min": 30.565,
+   "p95": 81.228
+  },
+  "prepm": {
+   "n_nodes": 559,
+   "bytes_mb": 4.43,
+   "build_s": 0.14,
+   "mean": 54.981,
+   "median": 51.89,
+   "min": 36.375,
+   "p95": 79.816
+  },
+  "nomask_predw": {
+   "n_nodes": 138,
+   "bytes_mb": 4.38,
+   "build_s": 0.11,
+   "mean": 36.356,
+   "median": 32.296,
+   "min": 24.063,
+   "p95": 58.007
+  },
+  "masks_all_ones": true,
+  "parity": {
+   "orig": {
+    "identical": true
+   },
+   "nomask": {
+    "identical": true,
+    "max_abs_diff": 0.0,
+    "n_diff": 0,
+    "geometry_bad": []
+   },
+   "predw": {
+    "identical": true,
+    "max_abs_diff": 0.0,
+    "n_diff": 0,
+    "geometry_bad": []
+   },
+   "prepm": {
+    "identical": true,
+    "max_abs_diff": 0.0,
+    "n_diff": 0,
+    "geometry_bad": []
+   },
+   "nomask+predw": {
+    "identical": true,
+    "max_abs_diff": 0.0,
+    "n_diff": 0,
+    "geometry_bad": []
+   },
+   "nomask+predw+prepm": {
+    "identical": true,
+    "max_abs_diff": 0.0,
+    "n_diff": 0,
+    "geometry_bad": []
+   }
+  }
+ },
+ "external_ep": {
+  "status": "isolated installs tested on tiny model only; full-graph EP run skipped (disk fell to <0.1 GB free; extracted libs deleted)",
+  "directml": "onnxruntime-directml 1.22.0 cp311 wheel 23.3 MB (67.7 MB unpacked, bundles DirectML.dll 18.5 MB); installed to temp --target without touching main env; DmlExecutionProvider available; tiny MatMul on Intel UHD GPU ran, max_abs_diff 2.2e-4 vs CPU fp32 (NOT bit-exact).",
+  "openvino": "onnxruntime-openvino 1.22.0 cp311 wheel 11.7 MB (34.9 MB unpacked; provider DLL strings reference OpenVINO 2025.1) + OpenVINO 2025.2 runtime DLLs extracted from 39.5 MB wheel (openvino.dll, openvino_onnx_frontend.dll, CPU plugin 38.7 MB, GPU plugin 30.7 MB, tbb; 90 MB total, no Python package needed); OpenVINOExecutionProvider loaded; tiny MatMul: CPU max_abs_diff 9.9e-5, GPU max_abs_diff 0.277 vs CPU fp32 (NOT bit-exact; GPU defaults lower precision).",
+  "expectation": "OpenVINO/OV-GPU/DML change float accumulation order (attention MatMuls/LN/Softmax) -> breaks bit-exact output requirement; would need transcript-WER re-validation. OpenVINO EP would partition ORT-fused/contrib ops (DynamicQuantizeMatMul, MatMulIntegerToFloat, QuickGeluFusion, Where, 101 inputs/48 dynamic KV outputs) to CPU EP; expected win uncertain, requires a dedicated quiet run with >1 GB free disk and >4 GB free RAM.",
+  "recommendation": "Do not pursue for exact-output path; revisit only if approximate outputs are acceptable and the box is free."
+ },
+ "recommendations": [
+  "1. Integrate linpos_pt (LinPosCache pre-transposed cache + graph rewire) - bit-exact, low complexity, removes 48 nodes and 33 MB/chunk transpose traffic.",
+  "2. Integrate pre_nomask as a graph_opts entry (guard length == audio width; -370 nodes, removes 8 full-tensor mask multiplies + mask builder; sub-model 1.5x faster).",
+  "3. Optional: pm_mmi / static_b1 / dqmm_mmitf are bit-exact and shrink the graph to 3828 nodes (-31%) but show no wall-time gain outside noise on this shared box; leave out unless a quiet-box A/B confirms.",
+  "4. Runtime: keep threads=2, arena/mem_pattern ON, spinning default, no affinity pinning. Set HIGH_PRIORITY_CLASS in the live server (1.15-1.18x in busy windows).",
+  "5. Add IOBinding with shape-keyed preallocated output OrtValues (double-buffered) and prebound static inputs: bit-identical, -8-10% mean in a clean round (rebind-per-call ~-3.6%), inconsistent under heavy contention.",
+  "6. Headroom (quiet window, combined graph): E=40 172 ms (Q16 13.5% duty), E=36 162 ms (Q12 16.9%), E=32 161 ms (Q8 25.1%), E=24 121 ms (provisional 0.70x); provisional fits every chunk even at Q8 (282/640 ms = 44%); Q4 now projects to ~138 ms vs 320 ms cadence (43% duty) - needs accuracy/robustness evaluation before use."
+ ]
+}
