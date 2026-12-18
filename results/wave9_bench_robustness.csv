@@ -1,0 +1,8 @@
+group,clips,audio_s,flagged,fallback_rate_pct,raw_wer,raw_cer,whole_wer,whole_cer,fallback_wer,fallback_cer,extra_compute_s,extra_rtf_over_all_audio,overhead_pct_stream_compute,source
+out_of_set_long_40,40,588.52,1,2.5,4.09,2.13,2.32,0.53,2.81,0.8,1.52,0.0026,0.87,C: results/stateful_harden_summary.json
+known_7,7,104.32,1,14.3,13.48,11.99,2.62,0.83,2.25,0.76,2.04,0.0195,5.67,C: results/stateful_harden_summary.json
+sample_60_30_30clips,30,212.92,0,0.0,2.95,1.04,2.3,1.07,2.95,1.04,0.0,0.0,0.0,C: results/stateful_harden_summary.json
+short_16,16,54.26,0,0.0,5.76,2.02,5.76,2.02,5.76,2.02,0.0,0.0,0.0,C: results/stateful_harden_summary.json
+synth_speech_2,2,36.45,0,0.0,1.16,1.3,1.16,1.3,1.16,1.3,0.0,0.0,0.0,C: results/stateful_harden_summary.json
+synth_silence_noise_6,6,60.0,0,0.0,,,,,,,,,,C: results/stateful_harden_summary.json
+all_95_speech_clips,95,996.47,2,2.1,,,,,,,3.56,0.0036,1.24,C: docs/STATEFUL_HARDEN_REPORT.md; results/stateful_harden_summary.json

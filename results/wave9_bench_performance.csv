@@ -1,0 +1,19 @@
+set,run,enc_rtf,e2e_rtf,chunk_enc_ms_mean,chunk_enc_ms_p50,chunk_enc_ms_p95,chunk_enc_ms_max,dec_ms_mean,py_ms_mean,build_session_s,source,note
+libri60_30,"U24 fixed + graph opts (CURRENT), integration verification",0.1716,0.1799,200.6,212.6,284.0,400.3,5.78,3.94,10.07,C: GRAPH_OPT_INTEGRATION_REPORT.md; T: graph_opt/integration_verify_libri90.json,536 chunks; 626.76 s; 90/90 identical; clean enc 0.1736 chunk 202.0/288.1; other enc 0.1675 chunk 197.8/264.2
+libri60_30,"U24 fixed + graph opts (CURRENT), quiet eval window (combo_exact)",0.1563,0.1648,182.82,196.22,247.03,378.58,,4.75,,C: GRAPH_OPTIMIZATION_REPORT.md; T: graph_opt/table.json,quiet window 00:00-00:08; prefix 5.125 ms/chunk; cache 216.8 MB
+libri60_30,"U24 fixed baseline (graph_opts=None), same window",0.2547,0.265,297.9,305.3,452.3,1524.2,6.5,5.49,7.55,T: graph_opt/integration_verify_libri90.json baseline,py 5.49 ms; dec 6.50 ms; 90/90 identical
+long27,"U24 fixed + graph opts (CURRENT), integration verification",0.1842,0.1933,227.8,231.5,280.0,382.8,5.32,5.85,8.57,T: graph_opt/integration_verify_long.json; C: GRAPH_OPT_INTEGRATION_REPORT.md,341 chunks; 421.74 s; 27/27 identical; known7 enc 0.1926 e2e 0.2018 chunk 236.4/292.6; out_clean 0.1831/0.1921 chunk 227.7/278.5; out_other 0.1799/0.1888 chunk 222.4/262.5
+long27,"U24 fixed baseline (graph_opts=None), same window",0.2472,0.2577,305.7,314.2,385.5,474.4,5.51,7.46,7.3,T: graph_opt/integration_verify_long.json baseline,
+long27,U24 fixed + graph opts quiet window (combo_exact),0.1678,0.178,207.59,210.23,254.22,292.03,,7.41,,T: graph_opt/table.json; C: GRAPH_OPTIMIZATION_REPORT.md,prefix 7.446 ms/chunk; cache 240.4 MB
+steady_chunk,A/B E=40 past=128 T_total=168 n=15 warm cache: baseline,,,346.2,356.4,396.1,,,,5.08,T: graph_opt/integration_timing_mem.json,peak_wset 2747 MB in this artifact
+steady_chunk,A/B steady chunk: optimized,,,224.2,236.6,255.0,,,,6.51,T: graph_opt/integration_timing_mem.json; C: GRAPH_OPT_INTEGRATION_REPORT.md,"-35.2%, 1.54x; first prefix 168 51.4 ms; cache 237.2 MB; RSS after stream18 2361 MB; stream18 enc RTF 0.1866"
+libri60_30,U24 pre-fix L=32 (sweep),0.2175,0.2216,255.05,268.95,356.25,,,,,C: results/combined_stream_eval_sweep_q16.json,clean 0.2130/247.9/337.7; other 0.2220/262.2/374.8
+libri60_30,U24 fixed pre-graph-opt (fix eval),0.2715,0.2795,318.0,,613.8,,,,,C: results/stateful_fix_summary.json P3,clean 0.3021 chunk 351.5/818.3 (contended); other 0.2408 chunk 284.4/409.2
+libri180,U24 pre-fix L=32,0.2367,0.2416,279.3,271.3,444.6,1176.8,,,,C: results/stateful_validate_summary.json,clean; other enc 0.2368 e2e 0.2416 chunk 275.1/400.1
+libri180,U24 fixed pre-graph-opt,0.2448,0.2497,286.6,,417.3,,,,,C: results/stateful_fix_summary.json P4,clean 0.2424/0.2472 chunk 286.1/414.6; other 0.2472/0.2521 chunk 287.1/419.9; post-graphopt not re-run on 180
+tv,U24 pre-fix L=32 (validation),0.3606,0.3673,460.0,443.7,676.3,794.8,,,,C: results/stateful_validate_summary.json,contended window
+tv,U24 fixed L=128 pre-graph-opt (fix eval),0.2711,0.2771,345.8,,571.6,,,,,C: results/stateful_fix_summary.json P2,"2-rep means: enc RTF 0.239-0.298, chunk mean 305-380, p95 358-612"
+tv,U24 fixed + graph opts (CURRENT) sanity run (CONTENDED),0.5209,0.5317,664.5,373.5,2268.6,3130.1,13.8,,28.72,T: wave9_bench/tv_sanity.json,"NOT usable for perf: heavy host contention; text identical to fixed L128 (3.66/1.00, 314 tokens, 34 chunks)"
+monsoon6,U24 pre-fix L=32 (validation),0.2527,0.2567,290.9,302.6,429.8,535.1,,,,C: results/stateful_validate_summary.json,
+monsoon6,U24 fixed L=128 pre-graph-opt (fix eval),0.2975,0.3039,342.5,,526.4,,,,,C: results/stateful_fix_summary.json P2,"2-rep means: enc RTF 0.207-0.243, chunk 238-280, p95 329-517; post-graphopt not re-run"
+libri180,Shipped Frost VAD session wave7 (legacy),,0.502,,,,,,,,C: results/libri_bench_session_wave7.json,wall RTF 0.507 clean / 0.497 other
