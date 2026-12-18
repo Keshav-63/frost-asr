@@ -1,0 +1,1245 @@
+{
+ "baseline": {
+  "Q": 16,
+  "A": 24,
+  "E": 40,
+  "L": 128,
+  "W": 128,
+  "frame_s": 0.08,
+  "frame_layers_per_chunk": 960,
+  "evals_per_emitted_frame": 2.5,
+  "first_token_wait_frames": 40,
+  "first_token_wait_s": 3.2,
+  "horizon_core_range_frames": [
+   39,
+   24
+  ],
+  "horizon_core_range_s": [
+   3.12,
+   1.92
+  ]
+ },
+ "conv_cone": {
+  "Q": 16,
+  "conv_radius": 4,
+  "layers": 24,
+  "final_core_idx": 15,
+  "layer0_input_idx_needed": 111,
+  "E0_min_for_zero_direct_conv_contamination": 112,
+  "A_min_conv_only": 96,
+  "A_min_conv_only_s": 7.68,
+  "baseline_E": 40,
+  "baseline_A": 24,
+  "note": "Conv-only direct-path cone. Full-graph dependency is global because every layer's self-attention is unmasked over the whole current chunk window (and cached past)."
+ },
+ "clean_prefix": {
+  "uniform40": {
+   "E_l": [
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "clean_prefix_C_l": [
+    36,
+    32,
+    28,
+    24,
+    20,
+    16,
+    12,
+    8,
+    4,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "corrupted_suffix_len": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    28,
+    32,
+    36,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40
+   ]
+  },
+  "cone0": {
+   "E_l": [
+    40,
+    36,
+    32,
+    28,
+    24,
+    20,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16
+   ],
+   "clean_prefix_C_l": [
+    36,
+    32,
+    28,
+    24,
+    20,
+    16,
+    12,
+    8,
+    4,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "corrupted_suffix_len": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    8,
+    12,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16
+   ]
+  },
+  "cone8": {
+   "E_l": [
+    40,
+    36,
+    32,
+    28,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24
+   ],
+   "clean_prefix_C_l": [
+    36,
+    32,
+    28,
+    24,
+    20,
+    16,
+    12,
+    8,
+    4,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "corrupted_suffix_len": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24
+   ]
+  }
+ },
+ "halo_pyramid": {
+  "E_l_schedules": {
+   "0": {
+    "E_l": [
+     40,
+     36,
+     32,
+     28,
+     24,
+     20,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16
+    ],
+    "A_l": [
+     24,
+     20,
+     16,
+     12,
+     8,
+     4,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "mean_E": 19.5,
+    "ratio_vs_E40": 0.4875,
+    "saving_pct": 51.25,
+    "delta_E_l_to_l1": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "clean_conv_transitions_E_l>=E_l+1+4": 6,
+    "first_transition_violating_conv_halo (layer l -> l+1)": 6,
+    "n_layers_at_floor": 18,
+    "feasible_no_new_conv_pad_layers": [
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23
+    ]
+   },
+   "8": {
+    "E_l": [
+     40,
+     36,
+     32,
+     28,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24
+    ],
+    "A_l": [
+     24,
+     20,
+     16,
+     12,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "mean_E": 25.667,
+    "ratio_vs_E40": 0.6417,
+    "saving_pct": 35.83,
+    "delta_E_l_to_l1": [
+     4,
+     4,
+     4,
+     4,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "clean_conv_transitions_E_l>=E_l+1+4": 4,
+    "first_transition_violating_conv_halo (layer l -> l+1)": 4,
+    "n_layers_at_floor": 20,
+    "feasible_no_new_conv_pad_layers": [
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23
+    ]
+   },
+   "12": {
+    "E_l": [
+     40,
+     36,
+     32,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28
+    ],
+    "A_l": [
+     24,
+     20,
+     16,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12
+    ],
+    "mean_E": 29.0,
+    "ratio_vs_E40": 0.725,
+    "saving_pct": 27.5,
+    "delta_E_l_to_l1": [
+     4,
+     4,
+     4,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "clean_conv_transitions_E_l>=E_l+1+4": 3,
+    "first_transition_violating_conv_halo (layer l -> l+1)": 3,
+    "n_layers_at_floor": 21,
+    "feasible_no_new_conv_pad_layers": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23
+    ]
+   },
+   "16": {
+    "E_l": [
+     40,
+     36,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32,
+     32
+    ],
+    "A_l": [
+     24,
+     20,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16
+    ],
+    "mean_E": 32.5,
+    "ratio_vs_E40": 0.8125,
+    "saving_pct": 18.75,
+    "delta_E_l_to_l1": [
+     4,
+     4,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "clean_conv_transitions_E_l>=E_l+1+4": 2,
+    "first_transition_violating_conv_halo (layer l -> l+1)": 2,
+    "n_layers_at_floor": 22,
+    "feasible_no_new_conv_pad_layers": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23
+    ]
+   }
+  },
+  "bottom_up_exact_conv_clean_schedules": {
+   "0": {
+    "E_23": 16,
+    "needed_E_l_outputs": [
+     108,
+     104,
+     100,
+     96,
+     92,
+     88,
+     84,
+     80,
+     76,
+     72,
+     68,
+     64,
+     60,
+     56,
+     52,
+     48,
+     44,
+     40,
+     36,
+     32,
+     28,
+     24,
+     20,
+     16
+    ],
+    "needed_E_0_outputs": 108,
+    "needed_window_input_E": 112,
+    "exceeds_baseline_E_0_40": true
+   },
+   "8": {
+    "E_23": 24,
+    "needed_E_l_outputs": [
+     116,
+     112,
+     108,
+     104,
+     100,
+     96,
+     92,
+     88,
+     84,
+     80,
+     76,
+     72,
+     68,
+     64,
+     60,
+     56,
+     52,
+     48,
+     44,
+     40,
+     36,
+     32,
+     28,
+     24
+    ],
+    "needed_E_0_outputs": 116,
+    "needed_window_input_E": 120,
+    "exceeds_baseline_E_0_40": true
+   }
+  },
+  "note": "E_l = Q+max(A_min, A0-4l) shrinks by 4 per layer only until the floor; after the floor (l>=6 for A_min=0; l>=5 for A_min=8) E_l-E_{l+1}=0<4 so deeper layer convs see zero right pad. wave9_novel's claim that the formula satisfies E_l>=E_{l+1}+4 by construction is false at the floor."
+ },
+ "block_wavefront": {
+  "rows": [
+   {
+    "schedule": "U24 single block",
+    "blocks": [
+     {
+      "n_layers": 24,
+      "R_b": 24,
+      "window_E_b": 40
+     }
+    ],
+    "total_lookahead_A_frames": 24,
+    "total_lookahead_A_s": 1.92,
+    "horizon_core_range_frames": [
+     39,
+     24
+    ],
+    "horizon_core_range_s": [
+     3.12,
+     1.92
+    ],
+    "frame_layers_per_chunk": 960,
+    "compute_ratio_vs_U24": 1.0,
+    "saving_pct": 0.0
+   },
+   {
+    "schedule": "B=2 early R1=8 / late R2=16 (A=24)",
+    "blocks": [
+     {
+      "n_layers": 12,
+      "R_b": 8,
+      "window_E_b": 24
+     },
+     {
+      "n_layers": 12,
+      "R_b": 16,
+      "window_E_b": 32
+     }
+    ],
+    "total_lookahead_A_frames": 24,
+    "total_lookahead_A_s": 1.92,
+    "horizon_core_range_frames": [
+     39,
+     24
+    ],
+    "horizon_core_range_s": [
+     3.12,
+     1.92
+    ],
+    "frame_layers_per_chunk": 672,
+    "compute_ratio_vs_U24": 0.7,
+    "saving_pct": 30.0
+   },
+   {
+    "schedule": "B=2 early R1=8 / late R2=24 (A=32; NOT A=24)",
+    "blocks": [
+     {
+      "n_layers": 12,
+      "R_b": 8,
+      "window_E_b": 24
+     },
+     {
+      "n_layers": 12,
+      "R_b": 24,
+      "window_E_b": 40
+     }
+    ],
+    "total_lookahead_A_frames": 32,
+    "total_lookahead_A_s": 2.56,
+    "horizon_core_range_frames": [
+     47,
+     32
+    ],
+    "horizon_core_range_s": [
+     3.76,
+     2.56
+    ],
+    "frame_layers_per_chunk": 768,
+    "compute_ratio_vs_U24": 0.8,
+    "saving_pct": 20.0
+   },
+   {
+    "schedule": "B=2 early R1=16 / late R2=16 (A=32)",
+    "blocks": [
+     {
+      "n_layers": 12,
+      "R_b": 16,
+      "window_E_b": 32
+     },
+     {
+      "n_layers": 12,
+      "R_b": 16,
+      "window_E_b": 32
+     }
+    ],
+    "total_lookahead_A_frames": 32,
+    "total_lookahead_A_s": 2.56,
+    "horizon_core_range_frames": [
+     47,
+     32
+    ],
+    "horizon_core_range_s": [
+     3.76,
+     2.56
+    ],
+    "frame_layers_per_chunk": 768,
+    "compute_ratio_vs_U24": 0.8,
+    "saving_pct": 20.0
+   },
+   {
+    "schedule": "B=2 early R1=0 / late R2=24 (A=24)",
+    "blocks": [
+     {
+      "n_layers": 12,
+      "R_b": 0,
+      "window_E_b": 16
+     },
+     {
+      "n_layers": 12,
+      "R_b": 24,
+      "window_E_b": 40
+     }
+    ],
+    "total_lookahead_A_frames": 24,
+    "total_lookahead_A_s": 1.92,
+    "horizon_core_range_frames": [
+     39,
+     24
+    ],
+    "horizon_core_range_s": [
+     3.12,
+     1.92
+    ],
+    "frame_layers_per_chunk": 672,
+    "compute_ratio_vs_U24": 0.7,
+    "saving_pct": 30.0
+   },
+   {
+    "schedule": "B=3 equal R=8 (A=24)",
+    "blocks": [
+     {
+      "n_layers": 8,
+      "R_b": 8,
+      "window_E_b": 24
+     },
+     {
+      "n_layers": 8,
+      "R_b": 8,
+      "window_E_b": 24
+     },
+     {
+      "n_layers": 8,
+      "R_b": 8,
+      "window_E_b": 24
+     }
+    ],
+    "total_lookahead_A_frames": 24,
+    "total_lookahead_A_s": 1.92,
+    "horizon_core_range_frames": [
+     39,
+     24
+    ],
+    "horizon_core_range_s": [
+     3.12,
+     1.92
+    ],
+    "frame_layers_per_chunk": 576,
+    "compute_ratio_vs_U24": 0.6,
+    "saving_pct": 40.0
+   },
+   {
+    "schedule": "B=4 equal R=6 (A=24)",
+    "blocks": [
+     {
+      "n_layers": 6,
+      "R_b": 6,
+      "window_E_b": 22
+     },
+     {
+      "n_layers": 6,
+      "R_b": 6,
+      "window_E_b": 22
+     },
+     {
+      "n_layers": 6,
+      "R_b": 6,
+      "window_E_b": 22
+     },
+     {
+      "n_layers": 6,
+      "R_b": 6,
+      "window_E_b": 22
+     }
+    ],
+    "total_lookahead_A_frames": 24,
+    "total_lookahead_A_s": 1.92,
+    "horizon_core_range_frames": [
+     39,
+     24
+    ],
+    "horizon_core_range_s": [
+     3.12,
+     1.92
+    ],
+    "frame_layers_per_chunk": 528,
+    "compute_ratio_vs_U24": 0.55,
+    "saving_pct": 45.0
+   },
+   {
+    "schedule": "B=24 per-layer integer R_l summing to 24 (16 layers R=1, 8 layers R=0)",
+    "blocks": [
+     {
+      "n_layers": 16,
+      "R_b": 1,
+      "window_E_b": 17
+     },
+     {
+      "n_layers": 8,
+      "R_b": 0,
+      "window_E_b": 16
+     }
+    ],
+    "total_lookahead_A_frames": 1,
+    "total_lookahead_A_s": 0.08,
+    "horizon_core_range_frames": [
+     16,
+     1
+    ],
+    "horizon_core_range_s": [
+     1.28,
+     0.08
+    ],
+    "frame_layers_per_chunk": 400,
+    "compute_ratio_vs_U24": 0.4167,
+    "saving_pct": 58.33
+   },
+   {
+    "schedule": "B=24 ideal fractional (16 layers each R=1.0? lower bound Q/(Q+A))",
+    "blocks": [
+     {
+      "n_layers": 24,
+      "R_b": 0,
+      "window_E_b": 16
+     }
+    ],
+    "total_lookahead_A_frames": 0,
+    "total_lookahead_A_s": 0.0,
+    "horizon_core_range_frames": [
+     15,
+     0
+    ],
+    "horizon_core_range_s": [
+     1.2,
+     0.0
+    ],
+    "frame_layers_per_chunk": 384,
+    "compute_ratio_vs_U24": 0.4,
+    "saving_pct": 60.0
+   }
+  ],
+  "equal_block_formula_ratio_(Q+A/B)/(Q+A)": {
+   "1": 1.0,
+   "2": 0.7,
+   "3": 0.6,
+   "4": 0.55,
+   "6": 0.5,
+   "12": 0.45,
+   "24": 0.425
+  },
+  "continuous_lower_bound_B_to_inf": 0.4,
+  "continuous_integer_sum_Rl_24_ratio": 0.425,
+  "horizon_examples": {
+   "R1=8,R2=16": {
+    "R1": 8,
+    "R2": 16,
+    "A": 24,
+    "block1_layer12_state_horizon_by_pos": [
+     23,
+     22,
+     21,
+     20,
+     19,
+     18,
+     17,
+     16,
+     15,
+     14,
+     13,
+     12,
+     11,
+     10,
+     9,
+     8
+    ],
+    "block1_avg_horizon": 15.5,
+    "block2_own_attention_right_reach_by_core_pos": [
+     31,
+     30,
+     29,
+     28,
+     27,
+     26,
+     25,
+     24,
+     23,
+     22,
+     21,
+     20,
+     19,
+     18,
+     17,
+     16
+    ],
+    "block2_avg_own_right_reach": 23.5,
+    "final_layer_audio_horizon_by_core_pos": [
+     39,
+     38,
+     37,
+     36,
+     35,
+     34,
+     33,
+     32,
+     31,
+     30,
+     29,
+     28,
+     27,
+     26,
+     25,
+     24
+    ],
+    "first_token_wait_frames": 40
+   },
+   "R1=8,R2=24": {
+    "R1": 8,
+    "R2": 24,
+    "A": 32,
+    "block1_layer12_state_horizon_by_pos": [
+     23,
+     22,
+     21,
+     20,
+     19,
+     18,
+     17,
+     16,
+     15,
+     14,
+     13,
+     12,
+     11,
+     10,
+     9,
+     8
+    ],
+    "block1_avg_horizon": 15.5,
+    "block2_own_attention_right_reach_by_core_pos": [
+     39,
+     38,
+     37,
+     36,
+     35,
+     34,
+     33,
+     32,
+     31,
+     30,
+     29,
+     28,
+     27,
+     26,
+     25,
+     24
+    ],
+    "block2_avg_own_right_reach": 31.5,
+    "final_layer_audio_horizon_by_core_pos": [
+     47,
+     46,
+     45,
+     44,
+     43,
+     42,
+     41,
+     40,
+     39,
+     38,
+     37,
+     36,
+     35,
+     34,
+     33,
+     32
+    ],
+    "first_token_wait_frames": 48
+   }
+  },
+  "note": "Block wavefront total audio lookahead A = sum_b R_b (wave9_wavefront sec 2.1). R1=8,R2=24 gives A=32 (2.56 s floor, first-token wait Q+A=48 frames=3.84 s), NOT A=24. A 2-block wavefront at A=24 with early R1=8 forces late R2=16 (ratio 0.70)."
+ },
+ "mask_schedule_equivalents": {
+  "fixed_E40_per_query_radius_R_core_right_reach": {
+   "8": {
+    "min": 8,
+    "max": 8,
+    "avg": 8.0
+   },
+   "16": {
+    "min": 16,
+    "max": 16,
+    "avg": 16.0
+   },
+   "24": {
+    "min": 24,
+    "max": 24,
+    "avg": 24.0
+   },
+   "32": {
+    "min": 24,
+    "max": 32,
+    "avg": 29.75
+   }
+  },
+  "fixed_E40_window_cutoff_C_core_right_reach": {
+   "20": {
+    "min": 4,
+    "max": 19,
+    "avg": 11.5
+   },
+   "24": {
+    "min": 8,
+    "max": 23,
+    "avg": 15.5
+   },
+   "32": {
+    "min": 16,
+    "max": 31,
+    "avg": 23.5
+   },
+   "36": {
+    "min": 20,
+    "max": 35,
+    "avg": 27.5
+   },
+   "40": {
+    "min": 24,
+    "max": 39,
+    "avg": 31.5
+   }
+  },
+  "unmasked_U24_core_right_reach": {
+   "min": 24,
+   "max": 39,
+   "avg": 31.5
+  },
+  "wavefront_block_window_Q+R_core_right_reach": {
+   "8": {
+    "min": 8,
+    "max": 23,
+    "avg": 15.5
+   },
+   "16": {
+    "min": 16,
+    "max": 31,
+    "avg": 23.5
+   },
+   "24": {
+    "min": 24,
+    "max": 39,
+    "avg": 31.5
+   }
+  }
+ }
+}
