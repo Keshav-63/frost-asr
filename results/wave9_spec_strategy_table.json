@@ -1,0 +1,211 @@
+{
+ "meta": {
+  "generated": "2026-12-18",
+  "source_repo": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr",
+  "evidence": "Saved provisional_display traces (6 paced main clips) + quality_raw extra-long (4 unpaced clips) + existing whole-file/fallback evals + ORT confidence probe (6 main clips; ort_probe.json/confidence_results.json).",
+  "data_limitations": "Small main set (5 Libri + TV 43.4 s; 274 ref words; 54 feed chunks) and 4 extra-long clips (138 ref words; 33 feed chunks); token equality is sensitive to sentencepiece chunk-boundary shifts. No phase-shifted trace; dual-phase is analytic only."
+ },
+ "columns": [
+  "strategy",
+  "commit_latency_gain_s",
+  "token_error_or_revision_rate_vs_U24",
+  "compute_cost",
+  "accuracy_impact",
+  "feasibility",
+  "strict_zero_accuracy_loss"
+ ],
+ "verdict": {
+  "strict_zero_accuracy_loss_commit": "NONE. No strategy issues committed tokens earlier than U24 without risking accuracy loss. Every tested agreement/confidence/single-stream gate that actually commits tokens (freezes them) produces token/word revisions or WER regression: main6 immutable WER deltas A1 +4.38 pp, A2 +10.95 pp, A3 +4.74 pp, A4 +2.19 pp, T1 +5.47 pp, T2 +1.09 pp. A7 is the only zero-final-WER gate (pending overlay, final always exact U24), but it never commits tokens; it only shows a tiny, prefix-consistent pending suffix (main6 65/472 tokens, 9/54 chunks; TV 6 tokens) and still drops/flickers words at 50% of promoted boundaries. Only U24 exact (waiting) or non-committing display/pending overlays (D1/D2/A7) is strictly lossless.",
+  "honest_ui_semi_commit": "Three-tier UI: (1) verified/committed = exact U24 (or whole-file final pass), append-only, used for copy/export/WER evidence; (2) 'fast/unverified' semi-commit = bright but visibly distinct (e.g., solid underline/amber/italic + 'unverified' label), explicitly replaceable when U24 arrives, and never mixed into verified exports/evidence; (3) dim tail = current provisional. Agreement gating is optional inside tier 2, but data do not support calling it 'committed'; U8-only single-stream gives better frozen accuracy and lower engineering cost than M8==U8 gating on this set. If revision churn is unacceptable to the product, do not ship tier 2; keep dim + optional final pass.",
+  "final_refinement": "Keep fallback-only as default ('Auto'); expose 'Final pass' toggle with Off / Auto (fallback) / Always (whole-file at Stop) and Async refine-after-final for live mic. Recommend Always/async for file upload/batch/export and long recordings (TV 1.22% vs 3.66%, long40 2.32% vs 4.09%, 6/90 vs 2/90 on Libri, avg -0.29 pp) with a 'Final pass applied' badge and provenance; keep streaming final available for comparison/undo. Do not silently replace without badge (2/90 Libri clips lose one word; CIs include 0). Trigger serializes on same worker or idle queue and rebuilds structured view/exports on the refined raw (existing final_replace + structured/exports payloads already support this)."
+ },
+ "rows": [
+  {
+   "strategy": "S0_U24_only (reference)",
+   "family": "baseline",
+   "description": "Fixed exact committed U24 (Q16 A24 L128 W128); no speculative or provisional commit.",
+   "commit_latency_gain_s": "0 (reference): first token 3.46 s continuous; intrinsic token lag p50/p95 2.25/3.05 s",
+   "token_error_or_revision_rate_vs_U24": "0 errors / 0 revisions by definition",
+   "compute_cost": "enc RTF ~0.203-0.235; boundary ~0.34 s mean / 0.39 s p95; one encoder session",
+   "accuracy_impact": "reference: U24 WER main6 3.28%; 60+30 2.75%; TV 3.66%",
+   "feasibility": "already shipped/live default",
+   "strict_zero_accuracy_loss": "YES (reference)"
+  },
+  {
+   "strategy": "D1_display_only_dim_M8 (current default)",
+   "family": "display-only provisional (non-committing)",
+   "description": "Second A=8 hidden-lookahead stream sharing the U24 encoder session/ORT graph; dim tail only, never commits; U24 commits drop overlapping dim; provisional detector guard.",
+   "commit_latency_gain_s": "Earlier visible (non-committed) text: +1.14 s mean first visual text over all 6 clips (2.225 vs 3.367 s); +1.39 s on 5 clips >3.2 s (2.173 vs 3.560); visual lag p50 1.726 vs 2.770 (-1.04 s). Committed token latency gain = 0.",
+   "token_error_or_revision_rate_vs_U24": "Committed tokens/frames 100% identical (6/6 clips). Dim stream is replaced at commits: token edits 118/514 = 0.230 at reconciliation (not errors in committed text); 44/62 commits (71.0%) have any dim mismatch/correction; provisional WER 10.58% main6 (5.00/5.77 clean/other on 90-clip sweep); 0/10 collapse flags; empty on 2.10 s clip.",
+   "compute_cost": "U24+M8 combined enc RTF 0.348 (committed 0.210 + provisional 0.139); boundary mean 471.6 / p95 570.5 / max normal 604 ms; extra ~+0.13 RTF; 1 ORT encoder session, sequential calls, committed first.",
+   "accuracy_impact": "Committed/final accuracy untouched (0.00 pp; exact token/frame match 6/6 + unpaced==paced). Only dim display text is approximate; corrected before/when U24 arrives.",
+   "feasibility": "already integrated and live (experiments/stateful_live_server.py; default provisional=M8; provisional detector guard); no further work",
+   "strict_zero_accuracy_loss": "YES for committed/final text (earlier text is non-committed, explicitly provisional)"
+  },
+  {
+   "strategy": "D2_display_only_dim_U8 (opt-in)",
+   "family": "display-only provisional (non-committing)",
+   "description": "Same as D1 but A=8 stream with visible lookahead keys (better text on main6, occasional long-clip collapse; provisional-only detector clears dim and stops compute on alert).",
+   "commit_latency_gain_s": "Earlier visible text: first visual 2.174 vs 3.367 s (-1.19 s all 6; -1.39 s on 5 long clips); visual lag p50 1.749 vs 2.770 (-1.02 s). Committed gain = 0.",
+   "token_error_or_revision_rate_vs_U24": "Committed tokens/frames 100% identical. Dim WER 3.65% main6 (long-5 3.02%); token edits 113/514 = 0.220; 52/62 commits (83.9%) mismatch/correction; 1/10 collapse (clean:1744, detected online at chunk 5, 33.3% WER); 90-clip sweep 7.54/7.41 clean/other.",
+   "compute_cost": "U24+U8 raw enc RTF 0.384 (~0.361 normal-est), boundary mean 486.5 / p95 596.2 / max normal 660 ms; ~+0.15 RTF; same single ORT session.",
+   "accuracy_impact": "Committed/final untouched; dim only; U8 collapse guard clears dim before U24 continues.",
+   "feasibility": "already available as opt-in provisional config; no further work",
+   "strict_zero_accuracy_loss": "YES for committed/final text (non-committed display)"
+  },
+  {
+   "strategy": "T1_tentative_M8_all",
+   "family": "tentative bright (revisable) - single stream",
+   "description": "Promote every nonempty M8 feed chunk to bright-revisable; U24 replaces each chunk 1.28 s later.",
+   "commit_latency_gain_s": "Intrinsic 1.28 s earlier per promoted chunk vs U24 chunk c (A=24 window 3.20 s vs A=8 1.92 s). Measured 2-stream wall lead p50 1.07 s / mean 1.04 s. Coverage main6 53/54 chunks (98.1%), 472/472 feed tokens; all10 86/87 (98.9%), 723/723 (100.0%). Avg over all main6 feed chunks 1.26 s (intrinsic); first-text earlier on 5/6 clips (test-clean:0, test-clean:1746, test-clean:873, test-other:1469, tv:0).",
+   "token_error_or_revision_rate_vs_U24": "Revisions at U24 arrival: 64/86 chunks token-level (74.4%), 63/86 chunks word-level (73.3%); same-position token match vs U24 362/723 = 50.1% (mismatch 49.9%); token edits at verification 109 (15.1% of promoted tokens), word edits 91; early-snapshot word edits vs verified base 408.",
+   "compute_cost": "U24+M8 (~0.348 RTF; no third stream); boundary p95 ~0.57 s normal",
+   "accuracy_impact": "If tokens were frozen/immutable ('commit'): WER 7.04% vs U24 2.91% on all10 (+4.13 pp); main6 8.76% vs 3.28% (+5.47 pp), extra4 3.62% vs 2.17% (+1.45 pp); diff vs U24 final 18 word edits. If revisable (tentative tier): final WER = U24 exactly (0.00 pp), but every listed revision is visible churn.",
+   "feasibility": "high (current dual stream; only UI/gating + explicit unverified state)",
+   "strict_zero_accuracy_loss": "NO (immutable) / accuracy-neutral only as revisable unverified tier"
+  },
+  {
+   "strategy": "T2_tentative_U8_all",
+   "family": "tentative bright (revisable) - single stream",
+   "description": "Promote every nonempty U8 feed chunk to bright-revisable; U24 replaces each chunk 1.28 s later.",
+   "commit_latency_gain_s": "Intrinsic 1.28 s earlier per promoted chunk vs U24 chunk c (A=24 window 3.20 s vs A=8 1.92 s). Measured 2-stream wall lead p50 1.07 s / mean 1.04 s. Coverage main6 54/54 chunks (100.0%), 473/472 feed tokens; all10 84/87 (96.6%), 701/723 (97.0%). Avg over all main6 feed chunks 1.28 s (intrinsic); first-text earlier on 6/6 clips (test-clean:0, test-clean:1746, test-clean:873, test-other:0, test-other:1469, tv:0).",
+   "token_error_or_revision_rate_vs_U24": "Revisions at U24 arrival: 73/84 chunks token-level (86.9%), 69/84 chunks word-level (82.1%); same-position token match vs U24 267/701 = 38.1% (mismatch 61.9%); token edits at verification 116 (16.5% of promoted tokens), word edits 104; early-snapshot word edits vs verified base 395.",
+   "compute_cost": "U24+U8 (~0.361-0.384 RTF; no third stream); boundary p95 ~0.60 s normal",
+   "accuracy_impact": "If tokens were frozen/immutable ('commit'): WER 3.88% vs U24 2.91% on all10 (+0.97 pp); main6 4.38% vs 3.28% (+1.09 pp), extra4 2.90% vs 2.17% (+0.72 pp); diff vs U24 final 9 word edits. If revisable (tentative tier): final WER = U24 exactly (0.00 pp), but every listed revision is visible churn.",
+   "feasibility": "high (current U8 opt-in + UI unverified state)",
+   "strict_zero_accuracy_loss": "NO (immutable) / accuracy-neutral only as revisable unverified tier"
+  },
+  {
+   "strategy": "A1_exact_chunk",
+   "family": "agreement-gated semi-commit (revisable)",
+   "description": "Promote chunk c iff M8 chunk c == U8 chunk c token-identical (nonempty).",
+   "commit_latency_gain_s": "Intrinsic 1.28 s earlier per promoted chunk vs U24 chunk c (A=24 window 3.20 s vs A=8 1.92 s). Measured 2-stream wall lead p50 1.07 s / mean 1.04 s; realistic 3-stream wall lead ~0.85-0.95 s (second provisional encoder call adds ~0.20 s before gate). Coverage main6 25/54 chunks (46.3%), 200/472 feed tokens; all10 42/87 (48.3%), 333/723 (46.1%). Avg over all main6 feed chunks 0.59 s (intrinsic); first-text earlier on 2/6 clips (test-clean:1746, test-clean:873).",
+   "token_error_or_revision_rate_vs_U24": "Revisions at U24 arrival: 32/42 chunks token-level (76.2%), 32/42 chunks word-level (76.2%); same-position token match vs U24 132/333 = 39.6% (mismatch 60.4%); token edits at verification 43 (12.9% of promoted tokens), word edits 48; early-snapshot word edits vs verified base 201.",
+   "compute_cost": "U24+M8+U8 3 streams: enc RTF ~0.49 (+~0.14 over dual); boundary mean ~0.67 s / p95 ~0.78 s normal (still <1.28 s cadence, ~0.47 s headroom)",
+   "accuracy_impact": "If tokens were frozen/immutable ('commit'): WER 8.01% vs U24 2.91% on all10 (+5.10 pp); main6 7.66% vs 3.28% (+4.38 pp), extra4 8.70% vs 2.17% (+6.52 pp); diff vs U24 final 23 word edits. If revisable (tentative tier): final WER = U24 exactly (0.00 pp), but every listed revision is visible churn.",
+   "feasibility": "medium: second IncrementalTDT state + provisional detector + gating/revision display; one shared ORT session, shared mel/norm",
+   "strict_zero_accuracy_loss": "NO (immutable) / accuracy-neutral only as revisable unverified tier"
+  },
+  {
+   "strategy": "A2_chunk_lcp",
+   "family": "agreement-gated semi-commit (revisable)",
+   "description": "Promote the longest common token prefix of M8/U8 within chunk c.",
+   "commit_latency_gain_s": "Intrinsic 1.28 s earlier per promoted chunk vs U24 chunk c (A=24 window 3.20 s vs A=8 1.92 s). Measured 2-stream wall lead p50 1.07 s / mean 1.04 s; realistic 3-stream wall lead ~0.85-0.95 s (second provisional encoder call adds ~0.20 s before gate). Coverage main6 39/54 chunks (72.2%), 298/472 feed tokens; all10 63/87 (72.4%), 474/723 (65.6%). Avg over all main6 feed chunks 0.92 s (intrinsic); first-text earlier on 4/6 clips (test-clean:1746, test-clean:873, test-other:1469, tv:0).",
+   "token_error_or_revision_rate_vs_U24": "Revisions at U24 arrival: 47/63 chunks token-level (74.6%), 46/63 chunks word-level (73.0%); same-position token match vs U24 227/474 = 47.9% (mismatch 52.1%); token edits at verification 89 (18.8% of promoted tokens), word edits 73; early-snapshot word edits vs verified base 281.",
+   "compute_cost": "same 3-stream cost as A1 (~0.49 enc RTF; boundary ~0.67/0.78 s)",
+   "accuracy_impact": "If tokens were frozen/immutable ('commit'): WER 12.38% vs U24 2.91% on all10 (+9.47 pp); main6 14.23% vs 3.28% (+10.95 pp), extra4 8.70% vs 2.17% (+6.52 pp); diff vs U24 final 41 word edits. If revisable (tentative tier): final WER = U24 exactly (0.00 pp), but every listed revision is visible churn.",
+   "feasibility": "medium; partial chunks worsen boundary artifacts",
+   "strict_zero_accuracy_loss": "NO (immutable) / accuracy-neutral only as revisable unverified tier"
+  },
+  {
+   "strategy": "A3_exact_clean_boundary",
+   "family": "agreement-gated semi-commit (revisable)",
+   "description": "A1 + require the promoted raw to start at a clean word/punctuation boundary vs verified U24 prefix.",
+   "commit_latency_gain_s": "Intrinsic 1.28 s earlier per promoted chunk vs U24 chunk c (A=24 window 3.20 s vs A=8 1.92 s). Measured 2-stream wall lead p50 1.07 s / mean 1.04 s; realistic 3-stream wall lead ~0.85-0.95 s (second provisional encoder call adds ~0.20 s before gate). Coverage main6 16/54 chunks (29.6%), 130/472 feed tokens; all10 27/87 (31.0%), 210/723 (29.0%). Avg over all main6 feed chunks 0.38 s (intrinsic); first-text earlier on 2/6 clips (test-clean:1746, test-clean:873).",
+   "token_error_or_revision_rate_vs_U24": "Revisions at U24 arrival: 21/27 chunks token-level (77.8%), 21/27 chunks word-level (77.8%); same-position token match vs U24 90/210 = 42.9% (mismatch 57.1%); token edits at verification 28 (13.3% of promoted tokens), word edits 28; early-snapshot word edits vs verified base 132.",
+   "compute_cost": "same 3-stream cost (~0.49 RTF)",
+   "accuracy_impact": "If tokens were frozen/immutable ('commit'): WER 7.04% vs U24 2.91% on all10 (+4.13 pp); main6 8.03% vs 3.28% (+4.74 pp), extra4 5.07% vs 2.17% (+2.90 pp); diff vs U24 final 18 word edits. If revisable (tentative tier): final WER = U24 exactly (0.00 pp), but every listed revision is visible churn.",
+   "feasibility": "medium",
+   "strict_zero_accuracy_loss": "NO (immutable) / accuracy-neutral only as revisable unverified tier"
+  },
+  {
+   "strategy": "A4_exact_prev_agree",
+   "family": "agreement-gated semi-commit (revisable)",
+   "description": "A1 + require previous chunk also exact-agreed (2-chunk consensus).",
+   "commit_latency_gain_s": "Intrinsic 1.28 s earlier per promoted chunk vs U24 chunk c (A=24 window 3.20 s vs A=8 1.92 s). Measured 2-stream wall lead p50 1.07 s / mean 1.04 s; realistic 3-stream wall lead ~0.85-0.95 s (second provisional encoder call adds ~0.20 s before gate). Coverage main6 14/54 chunks (25.9%), 112/472 feed tokens; all10 26/87 (29.9%), 204/723 (28.2%). Avg over all main6 feed chunks 0.33 s (intrinsic); first-text earlier on 2/6 clips (test-clean:1746, test-clean:873).",
+   "token_error_or_revision_rate_vs_U24": "Revisions at U24 arrival: 19/26 chunks token-level (73.1%), 19/26 chunks word-level (73.1%); same-position token match vs U24 89/204 = 43.6% (mismatch 56.4%); token edits at verification 24 (11.8% of promoted tokens), word edits 26; early-snapshot word edits vs verified base 122.",
+   "compute_cost": "same 3-stream cost (~0.49 RTF)",
+   "accuracy_impact": "If tokens were frozen/immutable ('commit'): WER 5.10% vs U24 2.91% on all10 (+2.18 pp); main6 5.47% vs 3.28% (+2.19 pp), extra4 4.35% vs 2.17% (+2.17 pp); diff vs U24 final 9 word edits. If revisable (tentative tier): final WER = U24 exactly (0.00 pp), but every listed revision is visible churn.",
+   "feasibility": "medium",
+   "strict_zero_accuracy_loss": "NO (immutable) / accuracy-neutral only as revisable unverified tier"
+  },
+  {
+   "strategy": "A5_exact_clean_prev_agree",
+   "family": "agreement-gated semi-commit (revisable)",
+   "description": "A3 + previous chunk exact-agreed (boundary-clean 2-chunk consensus).",
+   "commit_latency_gain_s": "Intrinsic 1.28 s earlier per promoted chunk vs U24 chunk c (A=24 window 3.20 s vs A=8 1.92 s). Measured 2-stream wall lead p50 1.07 s / mean 1.04 s; realistic 3-stream wall lead ~0.85-0.95 s (second provisional encoder call adds ~0.20 s before gate). Coverage main6 9/54 chunks (16.7%), 76/472 feed tokens; all10 18/87 (20.7%), 139/723 (19.2%). Avg over all main6 feed chunks 0.21 s (intrinsic); first-text earlier on 2/6 clips (test-clean:1746, test-clean:873).",
+   "token_error_or_revision_rate_vs_U24": "Revisions at U24 arrival: 13/18 chunks token-level (72.2%), 13/18 chunks word-level (72.2%); same-position token match vs U24 64/139 = 46.0% (mismatch 54.0%); token edits at verification 17 (12.2% of promoted tokens), word edits 16; early-snapshot word edits vs verified base 83.",
+   "compute_cost": "same 3-stream cost (~0.49 RTF)",
+   "accuracy_impact": "If tokens were frozen/immutable ('commit'): WER 5.10% vs U24 2.91% on all10 (+2.18 pp); main6 5.11% vs 3.28% (+1.82 pp), extra4 5.07% vs 2.17% (+2.90 pp); diff vs U24 final 10 word edits. If revisable (tentative tier): final WER = U24 exactly (0.00 pp), but every listed revision is visible churn.",
+   "feasibility": "medium",
+   "strict_zero_accuracy_loss": "NO (immutable) / accuracy-neutral only as revisable unverified tier"
+  },
+  {
+   "strategy": "A6_lcp_clean_boundary",
+   "family": "agreement-gated semi-commit (revisable)",
+   "description": "A2 + clean boundary at start of promoted prefix.",
+   "commit_latency_gain_s": "Intrinsic 1.28 s earlier per promoted chunk vs U24 chunk c (A=24 window 3.20 s vs A=8 1.92 s). Measured 2-stream wall lead p50 1.07 s / mean 1.04 s; realistic 3-stream wall lead ~0.85-0.95 s (second provisional encoder call adds ~0.20 s before gate). Coverage main6 27/54 chunks (50.0%), 208/472 feed tokens; all10 43/87 (49.4%), 320/723 (44.3%). Avg over all main6 feed chunks 0.64 s (intrinsic); first-text earlier on 4/6 clips (test-clean:1746, test-clean:873, test-other:1469, tv:0).",
+   "token_error_or_revision_rate_vs_U24": "Revisions at U24 arrival: 33/43 chunks token-level (76.7%), 33/43 chunks word-level (76.7%); same-position token match vs U24 161/320 = 50.3% (mismatch 49.7%); token edits at verification 59 (18.4% of promoted tokens), word edits 44; early-snapshot word edits vs verified base 196.",
+   "compute_cost": "same 3-stream cost (~0.49 RTF)",
+   "accuracy_impact": "If tokens were frozen/immutable ('commit'): WER 10.19% vs U24 2.91% on all10 (+7.28 pp); main6 12.04% vs 3.28% (+8.76 pp), extra4 6.52% vs 2.17% (+4.35 pp); diff vs U24 final 31 word edits. If revisable (tentative tier): final WER = U24 exactly (0.00 pp), but every listed revision is visible churn.",
+   "feasibility": "medium",
+   "strict_zero_accuracy_loss": "NO (immutable) / accuracy-neutral only as revisable unverified tier"
+  },
+  {
+   "strategy": "A7_global_prefix_consistent",
+   "family": "pending overlay (non-committing, prefix-consistent)",
+   "description": "Show suffix of cumulative M8/U8 common token prefix beyond verified U24 prefix only while verified U24 equals that prefix; pending extras are dropped/reconciled at every U24 commit (never enter final).",
+   "commit_latency_gain_s": "Intrinsic 1.28 s earlier per promoted chunk vs U24 chunk c (A=24 window 3.20 s vs A=8 1.92 s). Measured 2-stream wall lead p50 1.07 s / mean 1.04 s; realistic 3-stream wall lead ~0.85-0.95 s (second provisional encoder call adds ~0.20 s before gate). Coverage main6 9/54 chunks (16.7%), 65/472 feed tokens; all10 28/87 (32.2%), 198/723 (27.4%). Avg over all main6 feed chunks 0.21 s (intrinsic); first-text earlier on 4/6 clips (test-clean:873, test-clean:1746, test-other:1469, tv:0).",
+   "token_error_or_revision_rate_vs_U24": "Pending-overlay verification churn only (tokens never frozen): 14/28 verification events (50.0%) change the visible line at U24 arrival (token edits 19, word edits 14, early-snapshot word edits 120); distinct tokens exposed ahead of U24 = 198 (198/723 = 27.4%; main6 65/472 = 13.8%); 3/4 of extra exposure is one clip (clean:1308, 68 tokens). No wrong token enters final by construction.",
+   "compute_cost": "same 3-stream cost (~0.49 RTF)",
+   "accuracy_impact": "Final WER = U24 exactly (0.00 pp) by construction, even with no 'revision' step, because pending tokens are display-only and dropped unless U24 commits them: main6 3.28%, all10 2.91%. It is a non-committing pending overlay, not an earlier commit; it still flickers/drops words at 50% of promoted-chunk U24 boundaries.",
+   "feasibility": "medium; stalls permanently once U24 diverges from M8 prefix",
+   "strict_zero_accuracy_loss": "YES for final text (0.00 pp) ONLY as a non-committing pending overlay; NOT an earlier committed token (cannot be frozen per chunk)"
+  },
+  {
+   "strategy": "B1_dual_phase_staggered_A8 (analytic only; not simulated)",
+   "family": "dual-phase staggered chunk streams",
+   "description": "Two Q=16 A=8 streams at phases offset by 8 frames (0.64 s), agreement over overlapping core frames. No saved phase-shifted trace; values below are timing arithmetic, not measured error rates.",
+   "commit_latency_gain_s": "Max 0.64 s earlier than U24 chunk c if agreement is required on all overlapping frames: phase-0 chunk c ready 1.28c+1.92 s; phase-8 chunk covering the second half of chunk c ready 1.28c+2.56 s; U24 chunk c ready 1.28c+3.20 s. After sequential compute (~0.2-0.4 s for the second provisional stream), realistic wall lead is <= ~0.2-0.4 s, less than half of M8/U8 cross-config gating.",
+   "token_error_or_revision_rate_vs_U24": "NOT MEASURED (requires phase-shifted encoder graph/schedule and ORT eval). Expected at least A=8 error levels and boundary re-tokenization; no argument for higher precision than M8 vs U8 (same A=8 lookahead, more correlated).",
+   "compute_cost": "U24 + 2 A=8 streams: same 3-stream cost as A1 (~0.49 enc RTF; boundary ~0.67/0.78 s + offset scheduling).",
+   "accuracy_impact": "No zero-loss guarantee; if immutable, expected WER regression of same order as A1/A2 (A=8 drafts + boundary shifts). Revisable tier would stay U24-exact at the cost of revisions.",
+   "feasibility": "medium-high effort: needs shifted-phase encoding (initial conv/KV state/context from frame offset) and a new ORT validation run; not justified by timing arithmetic",
+   "strict_zero_accuracy_loss": "NO (not a zero-loss guarantee; analytic only)"
+  },
+  {
+   "strategy": "C1_confidence_based_early_emission (TDT joiner margin / p_blank, single-stream chunk gate)",
+   "family": "confidence-based early emission",
+   "description": "All-or-nothing chunk promotion from one A=8 stream (M8 or U8) when every token in the chunk clears a joiner confidence threshold (margin, p_tok or p_blank); also exact-agreement + confidence variants. Measured with per-token softmax from ORT probe (main 6 clips; token streams identical to saved traces).",
+   "commit_latency_gain_s": "Intrinsic 1.28 s per promoted chunk (same A=8 readiness as D1/T1/T2); 2-stream wall lead ~1.07 s p50 / 1.04 s mean measured; coverage collapses with threshold (e.g. M8 margin>=3: 17/87 chunks, 147 tokens; margin>=6: 7/87 chunks, 52 tokens; U8 margin>=3: 22/87, 189; U8 margin>=8: 0).",
+   "token_error_or_revision_rate_vs_U24": "Token confidence is near chance for predicting U24 conflict: M8: margin AUC(same-pos vs U24)=0.530, p_tok AUC=0.529, p_blank AUC=0.548, p50 margin=8.80, p50 p_blank=1.5e-05; U8: margin AUC(same-pos vs U24)=0.484, p_tok AUC=0.481, p_blank AUC=0.516, p50 margin=7.90, p50 p_blank=0.0001. Operating points (chunks/87, tokens, same-pos match, token-rev chunks, word-rev chunks): C_M8_all_margin_ge_3.0: 17/87, 147 tok, 59.9%, 58.8%, 76.5%; C_M8_all_margin_ge_5.0: 11/87, 94 tok, 59.6%, 63.6%, 90.9%; C_U8_all_margin_ge_3.0: 22/87, 189 tok, 40.2%, 81.8%, 81.8%; C_U8_all_margin_ge_5.0: 11/87, 94 tok, 33.0%, 90.9%, 100.0%; C_U8_all_p_tok_ge_0.95: 21/87, 181 tok, 37.6%, 85.7%, 85.7%; C_U8_all_p_blank_le_0.01: 23/87, 204 tok, 44.1%, 73.9%, 78.3%; C_exactAgree_margin_ge_3.0: 11/87, 101 tok, 47.5%, 72.7%, 81.8%; C_exactAgree_p_tok_ge_0.95: 11/87, 101 tok, 47.5%, 72.7%, 81.8%. High-confidence chunks still revise (clean:1746 c04 min margin 8.56, mean 10.32, min p_tok 0.9996: 'wish' vs U24 'w'); TV c04 'This' has low confidence (mean 0.85) but most boundary shifts do not.",
+   "compute_cost": "U24 + one A=8 stream (dual cost ~0.35-0.38 RTF; no third stream); confidence extraction negligible (softmax over existing joiner logits).",
+   "accuracy_impact": "Immutable/frozen WER deltas for operating points: C_M8_all_margin_ge_3.0: immWER 6.20%, dWER +2.92 pp; C_M8_all_margin_ge_5.0: immWER 5.47%, dWER +2.19 pp; C_U8_all_margin_ge_3.0: immWER 7.30%, dWER +4.01 pp; C_U8_all_margin_ge_5.0: immWER 7.66%, dWER +4.38 pp; C_U8_all_p_tok_ge_0.95: immWER 7.30%, dWER +4.01 pp; C_U8_all_p_blank_le_0.01: immWER 8.39%, dWER +5.11 pp; C_exactAgree_margin_ge_3.0: immWER 6.20%, dWER +2.92 pp; C_exactAgree_p_tok_ge_0.95: immWER 6.20%, dWER +2.92 pp. Best-looking delta is M8 margin>=8 (+0.36 pp) on only 15 tokens/2 chunks with 100% word-revision churn; several confidence gates are WORSE than unfiltered U8 (e.g. U8 margin>=3 +4.01 pp vs +1.09 pp). If used as revisable unverified tier, final U24 exact (0.00 pp). Joiner confidence alone does not detect correlated/shared errors or boundary shifts.",
+   "feasibility": "easy to compute confidence (already produced by joiner softmax); NOT recommended as a commit gate; at most a veto for low-confidence chunks inside a revisable tier, with calibration on a larger set",
+   "strict_zero_accuracy_loss": "NO for immutable commit; accuracy-neutral only as revisable tier"
+  },
+  {
+   "strategy": "F1_fallback_only_whole_file (current Auto behavior)",
+   "family": "final refinement (not commit latency)",
+   "description": "Run whole-file single-shot encoder + batch TDT only when U24 collapse detector flags the utterance; emit final_replace.",
+   "commit_latency_gain_s": "0 for mid-stream commits; final replacement arrives after whole-file pass on flagged clips (e.g. +1.52 s on 13.93 s clip, +2.04 s on 21.25 s clip).",
+   "token_error_or_revision_rate_vs_U24": "Runs on 2.1% of 95 speech clips (2 flags); final WER fallback: long40 2.81% (whole 2.32%), known7 2.25% (whole 2.62%), sample60_30 2.95% (whole 2.30%).",
+   "compute_cost": "Extra 0.0026-0.0036 RTF over all audio; zero on unflagged clips; peak +0.096-0.109 x flagged clip duration at Stop.",
+   "accuracy_impact": "Fixes rare collapses only; leaves non-collapse streaming errors (TV 3.66% vs whole 1.22%; sample60_30 2.95% vs 2.30%; long40 2.81% vs 2.32%). Does not change committed path on unflagged clips.",
+   "feasibility": "already implemented (detector + _run_whole_file_fallback + final_replace + structured/exports rebuild); recommended safe default",
+   "strict_zero_accuracy_loss": "YES relative to U24 except flagged clips are replaced by a different (validated stronger) final; per-utterance not universally better"
+  },
+  {
+   "strategy": "F2_Final_pass_always_or_async (optional toggle, whole-file refinement at Stop)",
+   "family": "final refinement (not commit latency)",
+   "description": "Optional 'Final pass' toggle: after Stop, run whole-file single-shot on buffered audio and replace the utterance transcript (sync before final, or async after streaming final) with structure/exports rebuilt; label text_source.",
+   "commit_latency_gain_s": "No mid-stream gain. Sync mode adds ~0.09-0.11 x audio_s at Stop for Libri-class clips (0.5 s for 5 s, 1.0 s for 10 s, 1.5 s for 15 s); current-host probe main6 whole pass 0.18-1.35 s per 2-15 s clip, TV 4.43 s (RTF 0.102); earlier contended task1 TV run 10.57 s (RTF 0.244) is an upper bound. Async mode adds 0 to first-final display and replaces in place ~0.1 x duration later.",
+   "token_error_or_revision_rate_vs_U24": "Whole-file vs U24 paired 90 clips: WER 2.46% vs 2.75% (-0.29 pp); 6 utts better / 2 worse / 82 tie. Clean 60: 2.54% vs 2.63% (CI -0.38..+0.19 pp; 2/1/57); other 30: 2.31% vs 2.97% (CI -1.70..+0.14 pp; 4/1/25). TV 1.22% vs 3.66% (-2.44 pp); Monsoon6 6.38% = 6.38%; main6 probe 0.73% vs 3.28% (-2.55 pp). It replaces the whole utterance, not per-token commits.",
+   "compute_cost": "Always-on extra ~+0.094-0.109 RTF on 90-clip Libri (enc 59.3 s + dec 2.6 s over 626.8 s = ~61.9 s, ~+0.099 RTF); main6 probe 7.23 s / 75.80 s = 0.0954 RTF (TV 4.43 s, 0.102 RTF); earlier contended TV run 10.57 s (0.244 RTF) as upper bound. Fallback-only baseline costs 0.0026-0.0036 RTF. Uses existing in-memory single-shot path; buffered audio ~64 KB/s.",
+   "accuracy_impact": "Average better: 90-clip -0.29 pp (5 fewer edits; CIs include 0), main6 probe -2.55 pp (whole 2/274 edits vs U24 9/274; fixes clean:0 'Concord' and short other:0 'I am from...'), TV -2.44 pp, long40 2.32% vs 4.09%, known7 2.62% vs 13.48%, sample60_30 2.30% vs 2.95%, short16 & synth equal. Not per-utterance monotone: 2/90 Libri clips lose one word, 6/90 gain, 82 tie; strong on TV/long/main6 but not a guarantee.",
+   "feasibility": "high: current server already has final_replace, structured/exports rebuild and _run_whole_file_fallback; needs a public always-refine path + /api/start final_pass option + UI toggle/badge and export generation/version guard",
+   "strict_zero_accuracy_loss": "NO as an unconditional replacement (2/90 Libri clips worse; average improvement only). Best presented as optional 'Final pass' with provenance/undo, not silent zero-loss claim."
+  }
+ ],
+ "supporting_files": [
+  "agreement_metrics.json",
+  "strategies_v1.json",
+  "confidence_results.json",
+  "confidence_summary.json",
+  "confidence_sanity.json",
+  "ort_probe.json",
+  "final_pass.json",
+  "literature_notes.json",
+  "REPORT.md"
+ ]
+}

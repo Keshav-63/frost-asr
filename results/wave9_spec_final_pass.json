@@ -1,0 +1,393 @@
+{
+ "paired_whole_vs_U24": {
+  "test-clean": {
+   "n": 60,
+   "ref_words": 1141,
+   "audio_s": 417.71,
+   "whole_edits": 29,
+   "u24_edits": 30,
+   "whole_wer": 0.025416301489921123,
+   "u24_wer": 0.026292725679228746,
+   "dwer_pp": -0.0876424189307625,
+   "ci95_dwer_pp": [
+    -0.38424591738712777,
+    0.19398642095053345
+   ],
+   "utts_better": 2,
+   "utts_worse": 1,
+   "utts_tie": 57,
+   "better": [
+    {
+     "idx": 172,
+     "n": 52,
+     "whole_edits": 2,
+     "u24_edits": 3,
+     "whole_hyp": "She reflected how near she stood to the crisis which was to determine whether she was to be blest or unhappy for ever and, racked by the intensity of her emotions, she suddenly changed colour her head dropped, and she fell forward in a swoon into the arms of the dismayed",
+     "u24_hyp": "She reflected how near she stood to the crisis which was to determine whether she was to be blessed or unhappy forever, and racked by the intensity of her emotions, she suddenly changed colour. Her head dropped, and she fell forward in a swoon into the arms of the dismayed Estaphania.",
+     "ref": "SHE REFLECTED HOW NEAR SHE STOOD TO THE CRISIS WHICH WAS TO DETERMINE WHETHER SHE WAS TO BE BLESSED OR UNHAPPY FOR EVER AND RACKED BY THE INTENSITY OF HER EMOTIONS SHE SUDDENLY CHANGED COLOUR HER HEAD DROPPED AND SHE FELL FORWARD IN A SWOON INTO THE ARMS OF THE DISMAYED ESTAFANIA"
+    },
+    {
+     "idx": 1720,
+     "n": 45,
+     "whole_edits": 0,
+     "u24_edits": 1,
+     "whole_hyp": "Idle and embittering finally to argue, against his own dispassionate certitude, that the commandment of love bade us not to love our neighbour as ourselves with the same amount and intensity of love, but to love him as ourselves with the same kind of love.",
+     "u24_hyp": "Idle and embittering finally to argue against his own dispassionate certitude that the commandment of love bade us not to love our neighbor as ourselves with the same amount and intensity of love, but to love him as ourselves with the same kind of love.",
+     "ref": "IDLE AND EMBITTERING FINALLY TO ARGUE AGAINST HIS OWN DISPASSIONATE CERTITUDE THAT THE COMMANDMENT OF LOVE BADE US NOT TO LOVE OUR NEIGHBOUR AS OURSELVES WITH THE SAME AMOUNT AND INTENSITY OF LOVE BUT TO LOVE HIM AS OURSELVES WITH THE SAME KIND OF LOVE"
+    }
+   ],
+   "worse": [
+    {
+     "idx": 1376,
+     "n": 19,
+     "whole_edits": 1,
+     "u24_edits": 0,
+     "whole_hyp": "I love thee with the passion put to use And my old griefs, and with my childhood's faith,",
+     "u24_hyp": "I love thee with the passion put to use In my old griefs, and with my childhood's faith,",
+     "ref": "I LOVE THEE WITH THE PASSION PUT TO USE IN MY OLD GRIEFS AND WITH MY CHILDHOOD'S FAITH"
+    }
+   ],
+   "whole_enc_rtf": 0.0896,
+   "whole_e2e_rtf": 0.0935,
+   "whole_audio_s_sum": 417.71,
+   "whole_enc_s": 37.45,
+   "whole_dec_s": 1.63
+  },
+  "test-other": {
+   "n": 30,
+   "ref_words": 607,
+   "audio_s": 209.05,
+   "whole_edits": 14,
+   "u24_edits": 18,
+   "whole_wer": 0.023064250411861616,
+   "u24_wer": 0.029654036243822075,
+   "dwer_pp": -0.6589785831960461,
+   "ci95_dwer_pp": [
+    -1.7013232514177694,
+    0.13736263736263737
+   ],
+   "utts_better": 4,
+   "utts_worse": 1,
+   "utts_tie": 25,
+   "better": [
+    {
+     "idx": 388,
+     "n": 21,
+     "whole_edits": 2,
+     "u24_edits": 3,
+     "whole_hyp": "Then mister Lilburn, waking from his first sleep in a stateroom nearby, thought he would break it up once more.",
+     "u24_hyp": "Then Mr. Lilburn, waking from his first sleep in a stateroom nearby, thought he would break it up once more.",
+     "ref": "THEN MISTER LILBURN WAKING FROM HIS FIRST SLEEP IN A STATEROOM NEAR BY THOUGHT HE WOULD BREAK IT UP ONCE MORE"
+    },
+    {
+     "idx": 582,
+     "n": 19,
+     "whole_edits": 1,
+     "u24_edits": 2,
+     "whole_hyp": "The place by Hermann's side, which Althea had chosen for herself, would then be given up to Arsinoe.",
+     "u24_hyp": "The place by Hermann's side, which Althea had chosen for herself, would then be given up to Arseno.",
+     "ref": "THE PLACE BY HERMON'S SIDE WHICH ALTHEA HAD CHOSEN FOR HERSELF WOULD THEN BE GIVEN UP TO ARSINOE"
+    },
+    {
+     "idx": 679,
+     "n": 37,
+     "whole_edits": 2,
+     "u24_edits": 4,
+     "whole_hyp": "I say, what made my ignomy Whate'er the bitter cup I drain, Far be from me thy land to flee Nor will I bow to those who blame, And for such love would deal me shame.",
+     "u24_hyp": "I say, what made my ignomy? Whatever the bitter cup I drain, far be from me thy land to flee. Nor will I bow to those who blame, And for such love would deal me shame.",
+     "ref": "I SAY WHAT MADE MY IGNOMY WHATE'ER THE BITTER CUP I DRAIN FAR BE FRO ME THAT LAND TO FLEE NOR WILL I BOW TO THOSE WHO BLAME AND FOR SUCH LOVE WOULD DEAL ME SHAME"
+    },
+    {
+     "idx": 2425,
+     "n": 20,
+     "whole_edits": 0,
+     "u24_edits": 1,
+     "whole_hyp": "The captain behaved perfectly well in this critical instant, commanding a dead silence and the closest attention to his orders.",
+     "u24_hyp": "The captain behaved perfectly well in this critical instant, commanding a dead silence in the closest attention to his orders.",
+     "ref": "THE CAPTAIN BEHAVED PERFECTLY WELL IN THIS CRITICAL INSTANT COMMANDING A DEAD SILENCE AND THE CLOSEST ATTENTION TO HIS ORDERS"
+    }
+   ],
+   "worse": [
+    {
+     "idx": 1455,
+     "n": 88,
+     "whole_edits": 4,
+     "u24_edits": 3,
+     "whole_hyp": "Sancho got up with pain enough in his bones, and went after the innkeeper in the dark, and meeting the officer, who was looking to see what had become of his enemy, he said to him, Signor, whoever you are, do us the favor and kindness to give us a little rosemary, oil, salt, and wine, for it is wonted to cure one of our best knights errant on earth, who lies on yonder bed wounded by the hands of the enchanted moor that is in this inn.",
+     "u24_hyp": "Sancho got up with pain enough in his bones and went after the innkeeper in the dark, and meeting the officer, who was looking to see what had become of his enemy, he said to him, Senor, whoever you are, do us the favor and kindness to give us a little rosemary, oil, salt, and white, for it is wanted to cure one of our best knights-errant on earth, who lies on yonder bed, wounded by the hands of the enchanted moor that is in this inn.",
+     "ref": "SANCHO GOT UP WITH PAIN ENOUGH IN HIS BONES AND WENT AFTER THE INNKEEPER IN THE DARK AND MEETING THE OFFICER WHO WAS LOOKING TO SEE WHAT HAD BECOME OF HIS ENEMY HE SAID TO HIM SENOR WHOEVER YOU ARE DO US THE FAVOUR AND KINDNESS TO GIVE US A LITTLE ROSEMARY OIL SALT AND WINE FOR IT IS WANTED TO CURE ONE OF THE BEST KNIGHTS ERRANT ON EARTH WHO LIES ON YONDER BED WOUNDED BY THE HANDS OF THE ENCHANTED MOOR THAT IS IN THIS INN"
+    }
+   ],
+   "whole_enc_rtf": 0.1045,
+   "whole_e2e_rtf": 0.1092,
+   "whole_audio_s_sum": 209.05,
+   "whole_enc_s": 21.85,
+   "whole_dec_s": 0.98
+  },
+  "all90": {
+   "n": 90,
+   "ref_words": 1748,
+   "whole_wer": 0.02459954233409611,
+   "u24_wer": 0.02745995423340961,
+   "dwer_pp": -0.28604118993135014,
+   "utts_better": 6,
+   "utts_worse": 2,
+   "utts_tie": 82,
+   "audio_s": 626.76
+  }
+ },
+ "tv_monsoon_whole_vs_U24": {
+  "tv": {
+   "whole": {
+    "n": 1,
+    "wer": 0.0122,
+    "cer": 0.0113,
+    "audio_s": 43.37,
+    "enc_s": 10.328,
+    "dec_s": 0.243,
+    "enc_rtf": 0.2381,
+    "end2end_rtf": 0.2437
+   },
+   "u24": {
+    "n": 1,
+    "wer": 0.0366,
+    "cer": 0.01,
+    "audio_s": 43.37,
+    "enc_s": 15.64,
+    "dec_s": 0.29,
+    "wall_s": 17.02,
+    "enc_rtf": 0.3606,
+    "end2end_rtf": 0.3673,
+    "total_wall_rtf": 0.3923,
+    "frames": 543,
+    "n_chunks": 34,
+    "chunk_s_mean_ms": 460.0,
+    "chunk_s_p50_ms": 443.7,
+    "chunk_s_p95_ms": 676.3,
+    "chunk_s_max_ms": 794.8,
+    "n_tokens": 318,
+    "n_joins": 348,
+    "norm_s_mean_per_utt_ms": 0.0,
+    "parity_first_utt": {
+     "incremental_equals_batch": true,
+     "batch_joins": 348
+    }
+   },
+   "dwer_pp": -2.44
+  },
+  "monsoon6": {
+   "whole": {
+    "n": 6,
+    "wer": 0.0638,
+    "cer": 0.0243,
+    "audio_s": 36.84,
+    "enc_s": 4.48,
+    "dec_s": 0.134,
+    "enc_rtf": 0.1216,
+    "end2end_rtf": 0.1252
+   },
+   "u24": {
+    "n": 6,
+    "wer": 0.0638,
+    "cer": 0.0243,
+    "audio_s": 36.84,
+    "enc_s": 9.31,
+    "dec_s": 0.15,
+    "wall_s": 9.67,
+    "enc_rtf": 0.2527,
+    "end2end_rtf": 0.2567,
+    "total_wall_rtf": 0.2624,
+    "frames": 464,
+    "n_chunks": 32,
+    "chunk_s_mean_ms": 290.9,
+    "chunk_s_p50_ms": 302.6,
+    "chunk_s_p95_ms": 429.8,
+    "chunk_s_max_ms": 535.1,
+    "n_tokens": 166,
+    "n_joins": 228,
+    "norm_s_mean_per_utt_ms": 0.0,
+    "parity_first_utt": {
+     "incremental_equals_batch": true,
+     "batch_joins": 13
+    }
+   },
+   "dwer_pp": 0.0
+  }
+ },
+ "harden_groups": {
+  "long_out_40": {
+   "n": 40,
+   "audio_s": 588.52,
+   "n_flagged": 1,
+   "WER_stream": 0.0409,
+   "WER_whole": 0.0232,
+   "WER_fallback": 0.0281,
+   "fallback_extra_s": 1.52,
+   "extra_RTF_over_all_audio": 0.0026
+  },
+  "known_7": {
+   "n": 7,
+   "audio_s": 104.32,
+   "n_flagged": 1,
+   "WER_stream": 0.1348,
+   "WER_whole": 0.0262,
+   "WER_fallback": 0.0225,
+   "fallback_extra_s": 2.04,
+   "extra_RTF_over_all_audio": 0.0195
+  },
+  "sample60_30": {
+   "n": 30,
+   "audio_s": 212.92,
+   "n_flagged": 0,
+   "WER_stream": 0.0295,
+   "WER_whole": 0.023,
+   "WER_fallback": 0.0295,
+   "fallback_extra_s": 0,
+   "extra_RTF_over_all_audio": 0.0
+  },
+  "short_16": {
+   "n": 16,
+   "audio_s": 54.26,
+   "n_flagged": 0,
+   "WER_stream": 0.0576,
+   "WER_whole": 0.0576,
+   "WER_fallback": 0.0576,
+   "fallback_extra_s": 0,
+   "extra_RTF_over_all_audio": 0.0
+  },
+  "synth_speech_2": {
+   "n": 2,
+   "audio_s": 36.45,
+   "n_flagged": 0,
+   "WER_stream": 0.0116,
+   "WER_whole": 0.0116,
+   "WER_fallback": 0.0116,
+   "fallback_extra_s": 0,
+   "extra_RTF_over_all_audio": 0.0
+  }
+ },
+ "probe_main6": {
+  "rows": [
+   {
+    "clip": "test-clean:0",
+    "audio_s": 3.505,
+    "total_s": 0.25784240000211867,
+    "enc_s": 0.22885569999925792,
+    "mel_s": 0.006222500000149012,
+    "dec_s": 0.022764200002711732,
+    "rtf": 0.0735641654784932,
+    "enc_rtf": 0.06529406562033037,
+    "u24_wer_vs_ref": 0.125,
+    "whole_wer_vs_ref": 0.0,
+    "word_edits_vs_u24": 1,
+    "u24_words": 8,
+    "whole_text": "Concord returned to its place amidst the tents.",
+    "u24_text": "Concorde returned to its place amidst the tents."
+   },
+   {
+    "clip": "test-clean:873",
+    "audio_s": 3.91,
+    "total_s": 0.2996022999941488,
+    "enc_s": 0.25776679999398766,
+    "mel_s": 0.006885599999804981,
+    "dec_s": 0.03494990000035614,
+    "rtf": 0.07662462915451375,
+    "enc_rtf": 0.0659250127861861,
+    "u24_wer_vs_ref": 0.0,
+    "whole_wer_vs_ref": 0.0,
+    "word_edits_vs_u24": 0,
+    "u24_words": 18,
+    "whole_text": "Ambrose met me at the bottom of the stairs, and showed me the way to the supper room.",
+    "u24_text": "Ambrose met me at the bottom of the stairs and showed me the way to the supper room."
+   },
+   {
+    "clip": "test-clean:1746",
+    "audio_s": 7.915,
+    "total_s": 0.7201876999970409,
+    "enc_s": 0.6550434000018868,
+    "mel_s": 0.017821199995523784,
+    "dec_s": 0.04732309999963036,
+    "rtf": 0.0909902337330437,
+    "enc_rtf": 0.08275974731546264,
+    "u24_wer_vs_ref": 0.0,
+    "whole_wer_vs_ref": 0.0,
+    "word_edits_vs_u24": 0,
+    "u24_words": 25,
+    "whole_text": "If ever he was impelled to cast sin from him and to repent, the impulse that moved him was the wish to be her knight.",
+    "u24_text": "If ever he was impelled to cast sin from him and to repent, the impulse that moved him was the wish to be her knight."
+   },
+   {
+    "clip": "test-other:0",
+    "audio_s": 2.095,
+    "total_s": 0.17977780000364874,
+    "enc_s": 0.16218110000045272,
+    "mel_s": 0.0034662000034586526,
+    "dec_s": 0.014130499999737367,
+    "rtf": 0.08581279236451013,
+    "enc_rtf": 0.07741341288804425,
+    "u24_wer_vs_ref": 0.2222222222222222,
+    "whole_wer_vs_ref": 0.0,
+    "word_edits_vs_u24": 2,
+    "u24_words": 8,
+    "whole_text": "I am from the cutter lying off the coast.",
+    "u24_text": "or from the cutter lying off the coast."
+   },
+   {
+    "clip": "test-other:1469",
+    "audio_s": 15.005,
+    "total_s": 1.3456128000034369,
+    "enc_s": 1.2040097000062815,
+    "mel_s": 0.02784059999976307,
+    "dec_s": 0.1137624999973923,
+    "rtf": 0.0896776274577432,
+    "enc_rtf": 0.08024056647825935,
+    "u24_wer_vs_ref": 0.0,
+    "whole_wer_vs_ref": 0.0,
+    "word_edits_vs_u24": 0,
+    "u24_words": 50,
+    "whole_text": "The Pacific crayfish, however, serves every purpose, and while many contend that its meat is not so delicate in flavor as that of its Eastern cousin, the Californian will as strenuously insist that it is better but, of course, something must always be allowed for the patriotism of the Californian.",
+    "u24_text": "The Pacific crayfish, however, serves every purpose, and while many contend that its meat is not so delicate in flavor as that of its eastern cousin, the Californian will as strenuously insist that it is better, but of course something must always be allowed for the patriotism of the Californian."
+   },
+   {
+    "clip": "tv:0",
+    "audio_s": 43.374875,
+    "total_s": 4.4308025000063935,
+    "enc_s": 4.012174400006188,
+    "mel_s": 0.08495330000005197,
+    "dec_s": 0.3336748000001535,
+    "rtf": 0.10215136066689283,
+    "enc_rtf": 0.09249996455335463,
+    "u24_wer_vs_ref": 0.036585365853658534,
+    "whole_wer_vs_ref": 0.012195121951219513,
+    "word_edits_vs_u24": 6,
+    "u24_words": 159,
+    "whole_text": "This one brand is finally fixing the biggest TV problem we all face. The lag. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast Media Tech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast, clicks just to the moment you press the buttons. If you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that.",
+    "u24_text": "This one brand is finally fixing the biggest TV problem we all face. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast. Clicks register the moment you press the buttons. If you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that."
+   }
+  ],
+  "totals": {
+   "audio_s": 75.80487500000001,
+   "total_s": 7.2338255000067875,
+   "enc_s": 6.520031100008055,
+   "mel_s": 0.14718939999875147,
+   "dec_s": 0.5666049999999814,
+   "u24_edits": 0,
+   "whole_edits": 0,
+   "u24_wer_ref": 0.0,
+   "whole_wer_ref": 0.0,
+   "ref_words": 0
+  }
+ },
+ "cost_model": {
+  "always_on_extra_rtf_libri": "0.0935-0.1092 e2e (whole single-shot, 90 clips 60+30); adds ~0.09-0.11 x audio_s at Stop",
+  "tv_observed": "task1 whole manual e2e RTF 0.2437 on 43.37 s TV (10.6 s); 43.37 s x 0.10 = 4.34 s optimistic, x 0.244 = 10.57 s observed",
+  "examples_seconds": {
+   "5s clip at 0.10 RTF": 0.5,
+   "10s clip at 0.10 RTF": 1.0,
+   "15s clip at 0.10 RTF": 1.5,
+   "43.37s TV at 0.10 RTF": 4.34,
+   "43.37s TV at 0.244 RTF (observed task1)": 10.57
+  },
+  "fallback_only_extra_rtf": "0.0026-0.0036 over all audio (95 clips); 0.0195 on failure-enriched known-7"
+ }
+}

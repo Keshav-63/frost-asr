@@ -1,0 +1,1403 @@
+{
+ "main": {
+  "per_clip": {
+   "test-clean:0": {
+    "dur": 3.505,
+    "feed_chunks": 2,
+    "all_chunks": 3,
+    "feed_tokens": {
+     "M8": 13,
+     "U8": 14,
+     "U24": 14,
+     "M8_full": 18,
+     "U8_full": 19,
+     "U24_full": 19
+    },
+    "frame_agreement": {
+     "both_blank": 14,
+     "tok_in_M": 13,
+     "tok_in_U": 14,
+     "tok_same_at_same_frame_pos": 8,
+     "one_blank": 9,
+     "both_emit_diff": 1,
+     "same_exact_nonblank": 8,
+     "core_frames": 32
+    },
+    "seq_agreement": {
+     "M8_vs_U8": {
+      "tokA": 13,
+      "tokB": 14,
+      "seq_align_ratio": 0.7857,
+      "seq_matched": 11,
+      "word_seq_wer": 0.1429
+     },
+     "M8_vs_U24": {
+      "tokA": 13,
+      "tokB": 14,
+      "seq_align_ratio": 0.7857,
+      "seq_matched": 11,
+      "word_seq_wer": 0.5
+     },
+     "U8_vs_U24": {
+      "tokA": 14,
+      "tokB": 14,
+      "seq_align_ratio": 1.0,
+      "seq_matched": 14,
+      "word_seq_wer": 0.3333
+     }
+    },
+    "chunk_feed": {
+     "n": 2,
+     "exact_M8_eq_U8": 1,
+     "nonempty_both": 2,
+     "blank_both": 0,
+     "lcp_tokens_sum": 8,
+     "lcp_mean": 4,
+     "lcp_median": 4.0,
+     "lcp_zero_chunks": 1,
+     "exact_full_incl_tail": 2,
+     "detail": [
+      {
+       "chunk": 0,
+       "nM": 5,
+       "nU": 6,
+       "nC": 5,
+       "lcp": 0,
+       "exact": false,
+       "lcp_frac": 0.0
+      },
+      {
+       "chunk": 1,
+       "nM": 8,
+       "nU": 8,
+       "nC": 9,
+       "lcp": 8,
+       "exact": true,
+       "lcp_frac": 1.0
+      }
+     ]
+    },
+    "global_lcp_trajectory": [
+     0,
+     0
+    ],
+    "global_lcp_final": 0,
+    "text": {
+     "M8_feed": "Record re turned to its place amid",
+     "U8_feed": "Concorde re turned to its place amid",
+     "U24_full": "Concorde returned to its place amidst the tents."
+    }
+   },
+   "test-clean:873": {
+    "dur": 3.91,
+    "feed_chunks": 2,
+    "all_chunks": 4,
+    "feed_tokens": {
+     "M8": 22,
+     "U8": 22,
+     "U24": 22,
+     "M8_full": 31,
+     "U8_full": 31,
+     "U24_full": 31
+    },
+    "frame_agreement": {
+     "both_blank": 10,
+     "tok_in_M": 22,
+     "tok_in_U": 22,
+     "tok_same_at_same_frame_pos": 17,
+     "same_exact_nonblank": 15,
+     "one_blank": 4,
+     "both_emit_diff": 3,
+     "core_frames": 32
+    },
+    "seq_agreement": {
+     "M8_vs_U8": {
+      "tokA": 22,
+      "tokB": 22,
+      "seq_align_ratio": 1.0,
+      "seq_matched": 22,
+      "word_seq_wer": 0.0
+     },
+     "M8_vs_U24": {
+      "tokA": 22,
+      "tokB": 22,
+      "seq_align_ratio": 1.0,
+      "seq_matched": 22,
+      "word_seq_wer": 0.0
+     },
+     "U8_vs_U24": {
+      "tokA": 22,
+      "tokB": 22,
+      "seq_align_ratio": 1.0,
+      "seq_matched": 22,
+      "word_seq_wer": 0.0
+     }
+    },
+    "chunk_feed": {
+     "n": 2,
+     "exact_M8_eq_U8": 2,
+     "nonempty_both": 2,
+     "blank_both": 0,
+     "lcp_tokens_sum": 22,
+     "lcp_mean": 11,
+     "lcp_median": 11.0,
+     "lcp_zero_chunks": 0,
+     "exact_full_incl_tail": 4,
+     "detail": [
+      {
+       "chunk": 0,
+       "nM": 8,
+       "nU": 8,
+       "nC": 7,
+       "lcp": 8,
+       "exact": true,
+       "lcp_frac": 1.0
+      },
+      {
+       "chunk": 1,
+       "nM": 14,
+       "nU": 14,
+       "nC": 15,
+       "lcp": 14,
+       "exact": true,
+       "lcp_frac": 1.0
+      }
+     ]
+    },
+    "global_lcp_trajectory": [
+     8,
+     22
+    ],
+    "global_lcp_final": 22,
+    "text": {
+     "M8_feed": "Ambrose met me at the bottom of the stairs and showed me",
+     "U8_feed": "Ambrose met me at the bottom of the stairs and showed me",
+     "U24_full": "Ambrose met me at the bottom of the stairs and showed me the way to the supper room."
+    }
+   },
+   "test-clean:1746": {
+    "dur": 7.915,
+    "feed_chunks": 5,
+    "all_chunks": 7,
+    "feed_tokens": {
+     "M8": 33,
+     "U8": 33,
+     "U24": 32,
+     "M8_full": 39,
+     "U8_full": 39,
+     "U24_full": 39
+    },
+    "frame_agreement": {
+     "both_blank": 44,
+     "tok_in_M": 33,
+     "tok_in_U": 33,
+     "tok_same_at_same_frame_pos": 30,
+     "same_exact_nonblank": 30,
+     "one_blank": 6,
+     "core_frames": 80
+    },
+    "seq_agreement": {
+     "M8_vs_U8": {
+      "tokA": 33,
+      "tokB": 33,
+      "seq_align_ratio": 1.0,
+      "seq_matched": 33,
+      "word_seq_wer": 0.0952
+     },
+     "M8_vs_U24": {
+      "tokA": 33,
+      "tokB": 32,
+      "seq_align_ratio": 0.9697,
+      "seq_matched": 32,
+      "word_seq_wer": 0.1304
+     },
+     "U8_vs_U24": {
+      "tokA": 33,
+      "tokB": 32,
+      "seq_align_ratio": 0.9697,
+      "seq_matched": 32,
+      "word_seq_wer": 0.2174
+     }
+    },
+    "chunk_feed": {
+     "n": 5,
+     "exact_M8_eq_U8": 3,
+     "nonempty_both": 5,
+     "blank_both": 0,
+     "lcp_tokens_sum": 27,
+     "lcp_mean": 5.4,
+     "lcp_median": 5,
+     "lcp_zero_chunks": 1,
+     "exact_full_incl_tail": 5,
+     "detail": [
+      {
+       "chunk": 0,
+       "nM": 5,
+       "nU": 5,
+       "nC": 5,
+       "lcp": 5,
+       "exact": true,
+       "lcp_frac": 1.0
+      },
+      {
+       "chunk": 1,
+       "nM": 9,
+       "nU": 9,
+       "nC": 8,
+       "lcp": 9,
+       "exact": true,
+       "lcp_frac": 1.0
+      },
+      {
+       "chunk": 2,
+       "nM": 5,
+       "nU": 6,
+       "nC": 6,
+       "lcp": 5,
+       "exact": false,
+       "lcp_frac": 0.8333333333333334
+      },
+      {
+       "chunk": 3,
+       "nM": 6,
+       "nU": 5,
+       "nC": 6,
+       "lcp": 0,
+       "exact": false,
+       "lcp_frac": 0.0
+      },
+      {
+       "chunk": 4,
+       "nM": 8,
+       "nU": 8,
+       "nC": 7,
+       "lcp": 8,
+       "exact": true,
+       "lcp_frac": 1.0
+      }
+     ]
+    },
+    "global_lcp_trajectory": [
+     5,
+     14,
+     19,
+     25,
+     33
+    ],
+    "global_lcp_final": 33,
+    "text": {
+     "M8_feed": "If ever he was impelled to cast sin from him and to rep ent, the impulse that moved him was the wish",
+     "U8_feed": "If ever he was impelled to cast sin from him and to repent , the impulse that moved him was the wish",
+     "U24_full": "If ever he was impelled to cast sin from him and to repent, the impulse that moved him was the wish to be her knight."
+    }
+   },
+   "test-other:0": {
+    "dur": 2.095,
+    "feed_chunks": 1,
+    "all_chunks": 2,
+    "feed_tokens": {
+     "M8": 0,
+     "U8": 9,
+     "U24": 8,
+     "M8_full": 0,
+     "U8_full": 15,
+     "U24_full": 14
+    },
+    "frame_agreement": {
+     "both_blank": 8,
+     "tok_in_M": 0,
+     "tok_in_U": 9,
+     "tok_same_at_same_frame_pos": 0,
+     "one_blank": 8,
+     "core_frames": 16
+    },
+    "seq_agreement": {
+     "M8_vs_U8": {
+      "tokA": 0,
+      "tokB": 9,
+      "seq_align_ratio": 0.0,
+      "seq_matched": 0,
+      "word_seq_wer": 1.0
+     },
+     "M8_vs_U24": {
+      "tokA": 0,
+      "tokB": 8,
+      "seq_align_ratio": 0.0,
+      "seq_matched": 0,
+      "word_seq_wer": 1.0
+     },
+     "U8_vs_U24": {
+      "tokA": 9,
+      "tokB": 8,
+      "seq_align_ratio": 0.6667,
+      "seq_matched": 6,
+      "word_seq_wer": 0.2
+     }
+    },
+    "chunk_feed": {
+     "n": 1,
+     "exact_M8_eq_U8": 0,
+     "nonempty_both": 0,
+     "blank_both": 0,
+     "lcp_tokens_sum": 0,
+     "lcp_mean": 0,
+     "lcp_median": 0,
+     "lcp_zero_chunks": 1,
+     "exact_full_incl_tail": 0,
+     "detail": [
+      {
+       "chunk": 0,
+       "nM": 0,
+       "nU": 9,
+       "nC": 8,
+       "lcp": 0,
+       "exact": false,
+       "lcp_frac": 0.0
+      }
+     ]
+    },
+    "global_lcp_trajectory": [
+     0
+    ],
+    "global_lcp_final": 0,
+    "text": {
+     "M8_feed": "",
+     "U8_feed": "From the cutter ly",
+     "U24_full": "or from the cutter lying off the coast."
+    }
+   },
+   "test-other:1469": {
+    "dur": 15.005,
+    "feed_chunks": 11,
+    "all_chunks": 12,
+    "feed_tokens": {
+     "M8": 99,
+     "U8": 93,
+     "U24": 95,
+     "M8_full": 104,
+     "U8_full": 98,
+     "U24_full": 101
+    },
+    "frame_agreement": {
+     "both_blank": 62,
+     "tok_in_M": 99,
+     "tok_in_U": 93,
+     "tok_same_at_same_frame_pos": 69,
+     "one_blank": 38,
+     "same_exact_nonblank": 68,
+     "both_emit_diff": 8,
+     "core_frames": 176
+    },
+    "seq_agreement": {
+     "M8_vs_U8": {
+      "tokA": 99,
+      "tokB": 93,
+      "seq_align_ratio": 0.8889,
+      "seq_matched": 88,
+      "word_seq_wer": 0.0577
+     },
+     "M8_vs_U24": {
+      "tokA": 99,
+      "tokB": 95,
+      "seq_align_ratio": 0.899,
+      "seq_matched": 89,
+      "word_seq_wer": 0.1667
+     },
+     "U8_vs_U24": {
+      "tokA": 93,
+      "tokB": 95,
+      "seq_align_ratio": 0.9684,
+      "seq_matched": 92,
+      "word_seq_wer": 0.1667
+     }
+    },
+    "chunk_feed": {
+     "n": 11,
+     "exact_M8_eq_U8": 5,
+     "nonempty_both": 11,
+     "blank_both": 0,
+     "lcp_tokens_sum": 56,
+     "lcp_mean": 5.091,
+     "lcp_median": 6,
+     "lcp_zero_chunks": 4,
+     "exact_full_incl_tail": 6,
+     "detail": [
+      {
+       "chunk": 0,
+       "nM": 9,
+       "nU": 8,
+       "nC": 8,
+       "lcp": 4,
+       "exact": false,
+       "lcp_frac": 0.4444444444444444
+      },
+      {
+       "chunk": 1,
+       "nM": 11,
+       "nU": 9,
+       "nC": 10,
+       "lcp": 0,
+       "exact": false,
+       "lcp_frac": 0.0
+      },
+      {
+       "chunk": 2,
+       "nM": 9,
+       "nU": 8,
+       "nC": 9,
+       "lcp": 0,
+       "exact": false,
+       "lcp_frac": 0.0
+      },
+      {
+       "chunk": 3,
+       "nM": 8,
+       "nU": 8,
+       "nC": 8,
+       "lcp": 8,
+       "exact": true,
+       "lcp_frac": 1.0
+      },
+      {
+       "chunk": 4,
+       "nM": 9,
+       "nU": 9,
+       "nC": 10,
+       "lcp": 9,
+       "exact": true,
+       "lcp_frac": 1.0
+      },
+      {
+       "chunk": 5,
+       "nM": 11,
+       "nU": 12,
+       "nC": 11,
+       "lcp": 11,
+       "exact": false,
+       "lcp_frac": 0.9166666666666666
+      },
+      {
+       "chunk": 6,
+       "nM": 11,
+       "nU": 10,
+       "nC": 10,
+       "lcp": 0,
+       "exact": false,
+       "lcp_frac": 0.0
+      },
+      {
+       "chunk": 7,
+       "nM": 6,
+       "nU": 6,
+       "nC": 7,
+       "lcp": 6,
+       "exact": true,
+       "lcp_frac": 1.0
+      },
+      {
+       "chunk": 8,
+       "nM": 7,
+       "nU": 5,
+       "nC": 4,
+       "lcp": 0,
+       "exact": false,
+       "lcp_frac": 0.0
+      },
+      {
+       "chunk": 9,
+       "nM": 8,
+       "nU": 8,
+       "nC": 8,
+       "lcp": 8,
+       "exact": true,
+       "lcp_frac": 1.0
+      },
+      {
+       "chunk": 10,
+       "nM": 10,
+       "nU": 10,
+       "nC": 10,
+       "lcp": 10,
+       "exact": true,
+       "lcp_frac": 1.0
+      }
+     ]
+    },
+    "global_lcp_trajectory": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
+    "global_lcp_final": 4,
+    "text": {
+     "M8_feed": "The Pacific Crayfish , however, serves every purpose . And while many contend that its meat is not so delic ate in flavor as that of its eastern cousin, the Cal ifornia will as strenuously insist that it is better . But, of course, some must always be allowed for the patriotism of the Cal",
+     "U8_feed": "The Pacific crayfish however serves every purpose and while many contend that its meat is not so delic ate in flavor as that of its eastern cousin, the Calif ornian will as strenuously insist that it is better , but of course something must always be allowed for the patriotism of the Cal",
+     "U24_full": "The Pacific crayfish, however, serves every purpose, and while many contend that its meat is not so delicate in flavor as that of its eastern cousin, the Californian will as strenuously insist that it is better, but of course something must always be allowed for the patriotism of the Californian."
+    }
+   },
+   "tv:0": {
+    "dur": 43.37488,
+    "feed_chunks": 33,
+    "all_chunks": 34,
+    "feed_tokens": {
+     "M8": 305,
+     "U8": 302,
+     "U24": 303,
+     "M8_full": 312,
+     "U8_full": 309,
+     "U24_full": 310
+    },
+    "frame_agreement": {
+     "one_blank": 83,
+     "tok_in_M": 305,
+     "tok_in_U": 302,
+     "tok_same_at_same_frame_pos": 233,
+     "both_blank": 194,
+     "same_exact_nonblank": 223,
+     "both_emit_diff": 28,
+     "core_frames": 528
+    },
+    "seq_agreement": {
+     "M8_vs_U8": {
+      "tokA": 305,
+      "tokB": 302,
+      "seq_align_ratio": 0.9279,
+      "seq_matched": 283,
+      "word_seq_wer": 0.0893
+     },
+     "M8_vs_U24": {
+      "tokA": 305,
+      "tokB": 303,
+      "seq_align_ratio": 0.9311,
+      "seq_matched": 284,
+      "word_seq_wer": 0.1084
+     },
+     "U8_vs_U24": {
+      "tokA": 302,
+      "tokB": 303,
+      "seq_align_ratio": 0.9604,
+      "seq_matched": 291,
+      "word_seq_wer": 0.1024
+     }
+    },
+    "chunk_feed": {
+     "n": 33,
+     "exact_M8_eq_U8": 14,
+     "nonempty_both": 33,
+     "blank_both": 0,
+     "lcp_tokens_sum": 185,
+     "lcp_mean": 5.606,
+     "lcp_median": 6,
+     "lcp_zero_chunks": 8,
+     "exact_full_incl_tail": 15,
+     "detail": [
+      {
+       "chunk": 0,
+       "nM": 8,
+       "nU": 8,
+       "nC": 7,
+       "lcp": 6,
+       "exact": false,
+       "lcp_frac": 0.75
+      },
+      {
+       "chunk": 1,
+       "nM": 9,
+       "nU": 8,
+       "nC": 9,
+       "lcp": 0,
+       "exact": false,
+       "lcp_frac": 0.0
+      },
+      {
+       "chunk": 2,
+       "nM": 5,
+       "nU": 5,
+       "nC": 4,
+       "lcp": 5,
+       "exact": true,
+       "lcp_frac": 1.0
+      },
+      {
+       "chunk": 3,
+       "nM": 2,
+       "nU": 2,
+       "nC": 3,
+       "lcp": 2,
+       "exact": true,
+       "lcp_frac": 1.0
+      },
+      {
+       "chunk": 4,
+       "nM": 1,
+       "nU": 1,
+       "nC": 0,
+       "lcp": 1,
+       "exact": true,
+       "lcp_frac": 1.0
+      },
+      {
+       "chunk": 5,
+       "nM": 10,
+       "nU": 11,
+       "nC": 11,
+       "lcp": 10,
+       "exact": false,
+       "lcp_frac": 0.9090909090909091
+      },
+      {
+       "chunk": 6,
+       "nM": 15,
+       "nU": 11,
+       "nC": 12,
+       "lcp": 0,
+       "exact": false,
+       "lcp_frac": 0.0
+      },
+      {
+       "chunk": 7,
+       "nM": 8,
+       "nU": 9,
+       "nC": 8,
+       "lcp": 6,
+       "exact": false,
+       "lcp_frac": 0.6666666666666666
+      },
+      {
+       "chunk": 8,
+       "nM": 13,
+       "nU": 12,
+       "nC": 12,
+       "lcp": 0,
+       "exact": false,
+       "lcp_frac": 0.0
+      },
+      {
+       "chunk": 9,
+       "nM": 12,
+       "nU": 12,
+       "nC": 13,
+       "lcp": 1,
+       "exact": false,
+       "lcp_frac": 0.08333333333333333
+      },
+      {
+       "chunk": 10,
+       "nM": 13,
+       "nU": 14,
+       "nC": 12,
+       "lcp": 11,
+       "exact": false,
+       "lcp_frac": 0.7857142857142857
+      },
+      {
+       "chunk": 11,
+       "nM": 10,
+       "nU": 10,
+       "nC": 11,
+       "lcp": 10,
+       "exact": true,
+       "lcp_frac": 1.0
+      },
+      {
+       "chunk": 12,
+       "nM": 10,
+       "nU": 10,
+       "nC": 10,
+       "lcp": 10,
+       "exact": true,
+       "lcp_frac": 1.0
+      },
+      {
+       "chunk": 13,
+       "nM": 7,
+       "nU": 7,
+       "nC": 7,
+       "lcp": 7,
+       "exact": true,
+       "lcp_frac": 1.0
+      },
+      {
+       "chunk": 14,
+       "nM": 5,
+       "nU": 5,
+       "nC": 5,
+       "lcp": 5,
+       "exact": true,
+       "lcp_frac": 1.0
+      },
+      {
+       "chunk": 15,
+       "nM": 9,
+       "nU": 10,
+       "nC": 9,
+       "lcp": 9,
+       "exact": false,
+       "lcp_frac": 0.9
+      },
+      {
+       "chunk": 16,
+       "nM": 10,
+       "nU": 9,
+       "nC": 10,
+       "lcp": 0,
+       "exact": false,
+       "lcp_frac": 0.0
+      },
+      {
+       "chunk": 17,
+       "nM": 8,
+       "nU": 9,
+       "nC": 8,
+       "lcp": 8,
+       "exact": false,
+       "lcp_frac": 0.8888888888888888
+      },
+      {
+       "chunk": 18,
+       "nM": 8,
+       "nU": 7,
+       "nC": 8,
+       "lcp": 0,
+       "exact": false,
+       "lcp_frac": 0.0
+      },
+      {
+       "chunk": 19,
+       "nM": 9,
+       "nU": 9,
+       "nC": 9,
+       "lcp": 9,
+       "exact": true,
+       "lcp_frac": 1.0
+      },
+      {
+       "chunk": 20,
+       "nM": 10,
+       "nU": 11,
+       "nC": 11,
+       "lcp": 3,
+       "exact": false,
+       "lcp_frac": 0.2727272727272727
+      },
+      {
+       "chunk": 21,
+       "nM": 8,
+       "nU": 8,
+       "nC": 8,
+       "lcp": 8,
+       "exact": true,
+       "lcp_frac": 1.0
+      },
+      {
+       "chunk": 22,
+       "nM": 11,
+       "nU": 10,
+       "nC": 11,
+       "lcp": 4,
+       "exact": false,
+       "lcp_frac": 0.36363636363636365
+      },
+      {
+       "chunk": 23,
+       "nM": 12,
+       "nU": 11,
+       "nC": 12,
+       "lcp": 11,
+       "exact": false,
+       "lcp_frac": 0.9166666666666666
+      },
+      {
+       "chunk": 24,
+       "nM": 11,
+       "nU": 13,
+       "nC": 12,
+       "lcp": 0,
+       "exact": false,
+       "lcp_frac": 0.0
+      },
+      {
+       "chunk": 25,
+       "nM": 9,
+       "nU": 8,
+       "nC": 8,
+       "lcp": 0,
+       "exact": false,
+       "lcp_frac": 0.0
+      },
+      {
+       "chunk": 26,
+       "nM": 9,
+       "nU": 9,
+       "nC": 9,
+       "lcp": 9,
+       "exact": true,
+       "lcp_frac": 1.0
+      },
+      {
+       "chunk": 27,
+       "nM": 10,
+       "nU": 10,
+       "nC": 10,
+       "lcp": 10,
+       "exact": true,
+       "lcp_frac": 1.0
+      },
+      {
+       "chunk": 28,
+       "nM": 10,
+       "nU": 10,
+       "nC": 10,
+       "lcp": 10,
+       "exact": true,
+       "lcp_frac": 1.0
+      },
+      {
+       "chunk": 29,
+       "nM": 12,
+       "nU": 12,
+       "nC": 13,
+       "lcp": 12,
+       "exact": true,
+       "lcp_frac": 1.0
+      },
+      {
+       "chunk": 30,
+       "nM": 9,
+       "nU": 10,
+       "nC": 9,
+       "lcp": 9,
+       "exact": false,
+       "lcp_frac": 0.9
+      },
+      {
+       "chunk": 31,
+       "nM": 13,
+       "nU": 12,
+       "nC": 13,
+       "lcp": 0,
+       "exact": false,
+       "lcp_frac": 0.0
+      },
+      {
+       "chunk": 32,
+       "nM": 9,
+       "nU": 9,
+       "nC": 9,
+       "lcp": 9,
+       "exact": true,
+       "lcp_frac": 1.0
+      }
+     ]
+    },
+    "global_lcp_trajectory": [
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
+    "global_lcp_final": 6,
+    "text": {
+     "M8_feed": "This one brand is fine ly fixing the biggest T V problem we all f ace. This is called the Lumio Vision Nine. It's a sixty five inch mini LED T V with fifty watt loudspeak ers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish U Is and it just takes forever to open an app or even se arch for something. And this happens with not just afford able TVs, but even the exp ensive ones. But this is supposed to fix just that . So this has got 3GB RAM of past 64G B DDR4 storage and a fast MediaTech P entonic 700 chipset and numbers aside. This literally does not lag at all. The app s open crazy fast. Clicks register the mom ent you press the buttons. If you've ever used an Apple TV , this comes very close to that . You know what? Drop your biggest T V problems and I'll tell you",
+     "U8_feed": "This one brand is finally fixing the biggest T V problem we all f ace. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeak ers, but that's not the crazy part. I'm sure you'll agree, most of the TVs have sluggish U Is and it just takes forever to open an app or even se arch for something. And this happens with not just affordable TVs, but even the exp ensive ones. But this is supp osed to fix just that . So this has got 3GB RAM, a past 64G B DDR4 storage and a fast media tech p entonic 700 chipset and numbers aside. This literally does not lag at all. The app s open crazy fast. Clicks register the mom ent you press the buttons. If you've ever used an Apple TV , this comes very close to that. You know what? Drop your biggest T V problems and I'll tell you",
+     "U24_full": "This one brand is finally fixing the biggest TV problem we all face. This is called the Lumio Vision 9. It's a 65 inch mini LED TV with 50 watt loudspeakers. But that's not the crazy part. I'm sure you'll agree most of the TVs have sluggish UIs and it just takes forever to open an app or even search for something. And this happens with not just affordable TVs, but even the expensive ones. But this is supposed to fix just that. So this has got 3GB RAM, a fast 64GB DDR4 storage and a fast MediaTech Pentonic 700 chipset. And numbers aside, this literally does not lag at all. The apps open crazy fast. Clicks register the moment you press the buttons. If you've ever used an Apple TV, this comes very close to that. You know what? Drop your biggest TV problems and I'll tell you if this fixes that."
+    }
+   }
+  },
+  "aggregate": {
+   "n_clips": 6,
+   "feed_chunks": 54,
+   "all_chunks": 62,
+   "feed_tokens": {
+    "M8": 472,
+    "U8": 473,
+    "U24": 474,
+    "M8_full": 504,
+    "U8_full": 511,
+    "U24_full": 514
+   },
+   "chunk_exact_M8_eq_U8": 25,
+   "chunk_exact_frac": 0.463,
+   "chunk_lcp_tokens": 298,
+   "chunk_lcp_zero": 15,
+   "global_lcp_final_by_clip": {
+    "test-clean:0": 0,
+    "test-clean:873": 22,
+    "test-clean:1746": 33,
+    "test-other:0": 0,
+    "test-other:1469": 4,
+    "tv:0": 6
+   },
+   "global_lcp_final_sum": 65,
+   "frame_pooled": {
+    "both_blank": 332,
+    "both_emit_diff": 40,
+    "core_frames": 864,
+    "one_blank": 148,
+    "same_exact_nonblank": 344,
+    "tok_in_M": 472,
+    "tok_in_U": 473,
+    "tok_same_at_same_frame_pos": 357
+   },
+   "M8_vs_U8": {
+    "tokA": 472,
+    "tokB": 473,
+    "seq_matched": 437,
+    "seq_align_ratio_pooled": 0.9239,
+    "macro_ratio": 0.7671
+   },
+   "M8_vs_U24": {
+    "tokA": 472,
+    "tokB": 474,
+    "seq_matched": 438,
+    "seq_align_ratio_pooled": 0.9241,
+    "macro_ratio": 0.7642
+   },
+   "U8_vs_U24": {
+    "tokA": 473,
+    "tokB": 474,
+    "seq_matched": 457,
+    "seq_align_ratio_pooled": 0.9641,
+    "macro_ratio": 0.9275
+   }
+  }
+ },
+ "extra_long": {
+  "test-clean:436": {
+   "dur": 8.865,
+   "feed_chunks": 6,
+   "all_chunks": 7,
+   "feed_tokens": {
+    "M8": 46,
+    "U8": 47,
+    "U24": 47
+   },
+   "exact_chunks": 1,
+   "lcp_tokens": 24,
+   "global_lcp_final": 11,
+   "global_lcp_trajectory": [
+    5,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "U8_collapse": false,
+   "U8_alert": null,
+   "chunk_detail": [
+    {
+     "chunk": 0,
+     "nM": 5,
+     "nU": 6,
+     "nC": 6,
+     "lcp": 5,
+     "exact": false
+    },
+    {
+     "chunk": 1,
+     "nM": 8,
+     "nU": 7,
+     "nC": 7,
+     "lcp": 0,
+     "exact": false
+    },
+    {
+     "chunk": 2,
+     "nM": 7,
+     "nU": 8,
+     "nC": 7,
+     "lcp": 0,
+     "exact": false
+    },
+    {
+     "chunk": 3,
+     "nM": 12,
+     "nU": 12,
+     "nC": 12,
+     "lcp": 12,
+     "exact": true
+    },
+    {
+     "chunk": 4,
+     "nM": 7,
+     "nU": 8,
+     "nC": 8,
+     "lcp": 7,
+     "exact": false
+    },
+    {
+     "chunk": 5,
+     "nM": 7,
+     "nU": 6,
+     "nC": 7,
+     "lcp": 0,
+     "exact": false
+    }
+   ],
+   "text": {
+    "M8": "She perceived the young man, she rose, like a woman surprised in the midst of ideas she was desirous of concealing from herself.",
+    "U8": "She perceived the young man. She rose, like a woman surprised in the midst of ideas she was desirous of concealing from herself.",
+    "U24": "When she perceived the young man, she rose, like a woman surprised in the midst of ideas she was desirous of concealing from herself."
+   }
+  },
+  "test-clean:1308": {
+   "dur": 13.72,
+   "feed_chunks": 10,
+   "all_chunks": 11,
+   "feed_tokens": {
+    "M8": 68,
+    "U8": 68,
+    "U24": 68
+   },
+   "exact_chunks": 4,
+   "lcp_tokens": 42,
+   "global_lcp_final": 68,
+   "global_lcp_trajectory": [
+    7,
+    13,
+    19,
+    28,
+    34,
+    40,
+    45,
+    55,
+    61,
+    68
+   ],
+   "U8_collapse": false,
+   "U8_alert": null,
+   "chunk_detail": [
+    {
+     "chunk": 0,
+     "nM": 7,
+     "nU": 7,
+     "nC": 6,
+     "lcp": 7,
+     "exact": true
+    },
+    {
+     "chunk": 1,
+     "nM": 6,
+     "nU": 6,
+     "nC": 6,
+     "lcp": 6,
+     "exact": true
+    },
+    {
+     "chunk": 2,
+     "nM": 6,
+     "nU": 7,
+     "nC": 7,
+     "lcp": 6,
+     "exact": false
+    },
+    {
+     "chunk": 3,
+     "nM": 9,
+     "nU": 8,
+     "nC": 8,
+     "lcp": 0,
+     "exact": false
+    },
+    {
+     "chunk": 4,
+     "nM": 6,
+     "nU": 6,
+     "nC": 7,
+     "lcp": 6,
+     "exact": true
+    },
+    {
+     "chunk": 5,
+     "nM": 6,
+     "nU": 6,
+     "nC": 6,
+     "lcp": 6,
+     "exact": true
+    },
+    {
+     "chunk": 6,
+     "nM": 5,
+     "nU": 6,
+     "nC": 5,
+     "lcp": 5,
+     "exact": false
+    },
+    {
+     "chunk": 7,
+     "nM": 10,
+     "nU": 9,
+     "nC": 9,
+     "lcp": 0,
+     "exact": false
+    },
+    {
+     "chunk": 8,
+     "nM": 6,
+     "nU": 7,
+     "nC": 7,
+     "lcp": 6,
+     "exact": false
+    },
+    {
+     "chunk": 9,
+     "nM": 7,
+     "nU": 6,
+     "nC": 7,
+     "lcp": 0,
+     "exact": false
+    }
+   ],
+   "text": {
+    "M8": "The child had a native grace which does not invariably coexist with faultless beauty. Its attire, however simple, always impressed the beholder as if it were the very garb that precisely became it best.",
+    "U8": "The child had a native grace which does not invariably coexist with faultless beauty. Its attire, however simple, always impressed the beholder as if it were the very garb that precisely became it best.",
+    "U24": "The child had a native grace which does not invariably coexist with faultless beauty. Its attire, however simple, always impressed the beholder as if it were the very garb that precisely became it best."
+   }
+  },
+  "test-clean:1744": {
+   "dur": 12.445,
+   "feed_chunks": 9,
+   "all_chunks": 10,
+   "feed_tokens": {
+    "M8": 69,
+    "U8": 46,
+    "U24": 69
+   },
+   "exact_chunks": 5,
+   "lcp_tokens": 45,
+   "global_lcp_final": 24,
+   "global_lcp_trajectory": [
+    7,
+    16,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24
+   ],
+   "U8_collapse": true,
+   "U8_alert": {
+    "chunk": 5,
+    "audio_end_s": 7.68,
+    "reason": "zero_run_2",
+    "tokens_cumulative": 31,
+    "speech_sec": 7.68
+   },
+   "chunk_detail": [
+    {
+     "chunk": 0,
+     "nM": 7,
+     "nU": 7,
+     "nC": 6,
+     "lcp": 7,
+     "exact": true
+    },
+    {
+     "chunk": 1,
+     "nM": 9,
+     "nU": 9,
+     "nC": 10,
+     "lcp": 9,
+     "exact": true
+    },
+    {
+     "chunk": 2,
+     "nM": 9,
+     "nU": 9,
+     "nC": 8,
+     "lcp": 8,
+     "exact": false
+    },
+    {
+     "chunk": 3,
+     "nM": 6,
+     "nU": 6,
+     "nC": 6,
+     "lcp": 6,
+     "exact": true
+    },
+    {
+     "chunk": 4,
+     "nM": 5,
+     "nU": 0,
+     "nC": 5,
+     "lcp": 0,
+     "exact": false
+    },
+    {
+     "chunk": 5,
+     "nM": 10,
+     "nU": 0,
+     "nC": 10,
+     "lcp": 0,
+     "exact": false
+    },
+    {
+     "chunk": 6,
+     "nM": 8,
+     "nU": 0,
+     "nC": 9,
+     "lcp": 0,
+     "exact": false
+    },
+    {
+     "chunk": 7,
+     "nM": 8,
+     "nU": 8,
+     "nC": 7,
+     "lcp": 8,
+     "exact": true
+    },
+    {
+     "chunk": 8,
+     "nM": 7,
+     "nU": 7,
+     "nC": 8,
+     "lcp": 7,
+     "exact": true
+    }
+   ],
+   "text": {
+    "M8": "On Saturday mornings when the sodality met in the chapel to resite the little office, his place was a cushioned kneeling desk at the right of the altar from which he led his wing of boys through the responses.",
+    "U8": "On Saturday mornings when the sodality met in the chapel to recite the little office, from which he led his wing of boys through the responses.",
+    "U24": "On Saturday mornings when the sodality met in the chapel to recite the little office, his place was a cushioned kneeling desk at the right of the altar from which he led his wing of boys through the responses."
+   }
+  },
+  "test-other:1468": {
+   "dur": 11.28,
+   "feed_chunks": 8,
+   "all_chunks": 9,
+   "feed_tokens": {
+    "M8": 68,
+    "U8": 67,
+    "U24": 67
+   },
+   "exact_chunks": 7,
+   "lcp_tokens": 65,
+   "global_lcp_final": 36,
+   "global_lcp_trajectory": [
+    3,
+    11,
+    20,
+    30,
+    36,
+    36,
+    36,
+    36
+   ],
+   "U8_collapse": false,
+   "U8_alert": null,
+   "chunk_detail": [
+    {
+     "chunk": 0,
+     "nM": 3,
+     "nU": 3,
+     "nC": 3,
+     "lcp": 3,
+     "exact": true
+    },
+    {
+     "chunk": 1,
+     "nM": 8,
+     "nU": 8,
+     "nC": 8,
+     "lcp": 8,
+     "exact": true
+    },
+    {
+     "chunk": 2,
+     "nM": 9,
+     "nU": 9,
+     "nC": 8,
+     "lcp": 9,
+     "exact": true
+    },
+    {
+     "chunk": 3,
+     "nM": 10,
+     "nU": 10,
+     "nC": 10,
+     "lcp": 10,
+     "exact": true
+    },
+    {
+     "chunk": 4,
+     "nM": 9,
+     "nU": 8,
+     "nC": 8,
+     "lcp": 6,
+     "exact": false
+    },
+    {
+     "chunk": 5,
+     "nM": 9,
+     "nU": 9,
+     "nC": 10,
+     "lcp": 9,
+     "exact": true
+    },
+    {
+     "chunk": 6,
+     "nM": 11,
+     "nU": 11,
+     "nC": 10,
+     "lcp": 11,
+     "exact": true
+    },
+    {
+     "chunk": 7,
+     "nM": 9,
+     "nU": 9,
+     "nC": 10,
+     "lcp": 9,
+     "exact": true
+    }
+   ],
+   "text": {
+    "M8": "This question and answer might well go into the primary of information for those who come to San Francisco from the east. For what is called a lobster in San Francisco is not a lobster at all, but a crayfish.",
+    "U8": "This question and answer might well go into the primary of information for those who come to San Francisco from the east for what is called a lobster in San Francisco is not a lobster at all, but a crayfish.",
+    "U24": "This question and answer might well go into the primary of information for those who come to San Francisco from the east for what is called a lobster in San Francisco is not a lobster at all, but a crayfish."
+   }
+  }
+ }
+}

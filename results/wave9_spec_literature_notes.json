@@ -1,0 +1,100 @@
+{
+  "search_date": "2026-12-18",
+  "scope": "Targeted web search on LocalAgreement / stable-prefix streaming, hypothesis revision, speculative decoding, early emission, confidence and risk control.",
+  "references": [
+    {
+      "id": "liu2020localagreement",
+      "title": "Low-Latency Sequence-to-Sequence Speech Recognition and Translation by Partial Hypothesis Selection",
+      "authors": "Danni Liu, Gerasimos Spanakis, Jan Niehues",
+      "venue": "Interspeech 2020",
+      "url": "https://arxiv.org/abs/2005.11185",
+      "key_point": "Introduces the LocalAgreement streaming policy: generate hypotheses over growing input prefixes and commit the longest common prefix shared by consecutive hypotheses. On How2, reduces latency by 83% to 0.8 s at a cost of 1% absolute WER (6% relative) vs offline; translated speech loses 2.4 BLEU (5% relative).",
+      "relevance": "Canonical agreement-gated commit. It averages hypotheses over growing prefixes (re-decoding), so 'committed' prefixes are usually stable but the method trades accuracy and does not give a zero-error guarantee. It is not a two-fixed-lag-stream scheme on one shared causal-state encoder."
+    },
+    {
+      "id": "machacek2023whisperstreaming",
+      "title": "Turning Whisper into Real-Time Transcription System",
+      "authors": "Dominik Macháček, Raj Dabre, Ondřej Bojar",
+      "venue": "IJCNLP-AACL 2023 System Demonstrations",
+      "url": "https://arxiv.org/abs/2307.14743",
+      "key_point": "Whisper-Streaming applies LocalAgreement-n with self-adaptive latency; confirms LocalAgreement-2 was the most effective policy in the CUNI-KIT IWSLT 2022 comparison. Achieves ~3.3 s latency on unsegmented long-form speech; partial outputs are revised until confirmed.",
+      "relevance": "Shows agreement gating is practical for offline/re-decoding models, but relies on re-running/growing windows and display-level revision; it does not make provisional tokens immutable or lossless."
+    },
+    {
+      "id": "polak2022cuni",
+      "title": "CUNI-KIT System for Simultaneous Speech Translation Task at IWSLT 2022",
+      "authors": "Peter Polák, Ngoc-Quan Pham, Tuan-Nam Nguyen, Danni Liu, Carlos Mullov, Jan Niehues, Ondřej Bojar, Alexander Waibel",
+      "venue": "IWSLT 2022",
+      "url": "https://arxiv.org/abs/2204.06028",
+      "key_point": "Empirically compares inference-time simultaneous policies; reports LocalAgreement as the strongest among the tested policies.",
+      "relevance": "Independent evidence that n=2 consecutive-hypothesis agreement is a good latency/quality heuristic, but still a heuristic without formal exactness."
+    },
+    {
+      "id": "shangguan2020stability",
+      "title": "Analyzing the Quality and Stability of a Streaming End-to-End On-Device Speech Recognizer",
+      "authors": "Yuan Shangguan, Kate Knister, Yanzhang He, Ian McGraw, Françoise Beaufays",
+      "venue": "Interspeech 2020",
+      "url": "https://arxiv.org/abs/2006.01416",
+      "key_point": "Defines word- and segment-level instability metrics for streaming ASR; partial results are revised before finalization, and training choices that improve WER can worsen stability. Calls for explicit stability/UX treatment.",
+      "relevance": "Supports measuring revision/churn separately from final WER. Our simulations add chunk-level token/word revision rates and immutable-vs-revisable accuracy deltas against a fixed committed stream."
+    },
+    {
+      "id": "leviathan2023speculative",
+      "title": "Fast Inference from Transformers via Speculative Decoding",
+      "authors": "Yaniv Leviathan, Matan Kalman, Yossi Matias",
+      "venue": "ICML 2023 (Oral)",
+      "url": "https://arxiv.org/abs/2211.17192",
+      "key_point": "A cheap draft proposes several tokens and the target model verifies them in parallel, giving 2-3x speedup with unchanged output distribution. Exactness depends on verification being cheaper than / concurrent with drafting.",
+      "relevance": "Strong contrast for our setting: U24 verifies the M8/U8 draft 1.28 s later in wall-clock, so early promotion is not lossless speculation. Waiting for the exact verifier eliminates the latency gain; promoting before verification is a tentative/risk trade-off."
+    },
+    {
+      "id": "lu2026eagleasr",
+      "title": "Lossless Inference Acceleration for ASR via EAGLE-Style Speculative Decoding",
+      "authors": "Wenhuan Lu, Sen Zhang, Xianghu Yue, Yiming Chen, Dingding Yao, Jianguo Wei, Haizhou Li",
+      "venue": "arXiv:2610.13506 (v2, 17 Dec 2026)",
+      "url": "https://arxiv.org/abs/2610.13506",
+      "key_point": "Speech-Draft lightweight autoregressive draft module plus target-verified speculative decoding for ASR, strictly preserving lossless output while accelerating decoding.",
+      "relevance": "Shows lossless speculative ASR is an active 2026 research direction, but it accelerates token generation within the same verification step; it does not commit draft tokens earlier in audio/commit lag than the target model."
+    },
+    {
+      "id": "lin2026x2streaming",
+      "title": "X2Streaming-ASR: wait when uncertain, emit when ready for streaming ASR",
+      "authors": "Zhiwei Lin, Kaiqi Fu, Rime Wen, Zehan Liu, Shawn Qin, Roy Gan, Hao Wang",
+      "venue": "arXiv:2609.08672 (v4, 12 Oct 2026)",
+      "url": "https://arxiv.org/abs/2609.08672",
+      "key_point": "Learns when and what to commit under a single-pass hard-commit constraint using trajectories and group-relative rewards; reports 32-109 ms Chinese / 12-85 ms English forced-aligned endpoint commit latency with accuracy comparable to existing systems.",
+      "relevance": "Shows low commit latency with hard commits is achievable by training a commit policy / model. It is a training-based solution, not a frozen-model post-hoc agreement gate; hard-commit means revisions are not allowed, so its commit decisions are learned to be safe rather than verified later."
+    },
+    {
+      "id": "huang2026confucius",
+      "title": "Confucius4-R2T2: A Stable-Prefix Streaming ASR Model for Real Real-Time Transcription",
+      "authors": "Daniel Huang, Qi He, Shaoxiong Duan, Yingjie Li, Qiao Cheng, Yitao Duan",
+      "venue": "arXiv:2611.06043 (4 Nov 2026)",
+      "url": "https://arxiv.org/abs/2611.06043",
+      "key_point": "Post-trains Qwen3-ASR-1.7B on 1,500 h with Longest Stable Prefix (LSP) labels; proves monotonicity/consistency with full-audio output and never modifies earlier output; targets machine consumers for which a revision costs wasted work.",
+      "relevance": "Represents the model-level way to get immutable stable prefixes: train the model/policy for stability. Our frozen Parakeet U24 cannot be given that guarantee post hoc without retraining; agreement between two cheap lookahead variants is not the same as LSP consistency with U24."
+    },
+    {
+      "id": "angelopoulos2022crc",
+      "title": "Conformal Risk Control",
+      "authors": "Anastasios N. Angelopoulos, Stephen Bates, Adam Fisch, Lihua Lei, Tal Schuster",
+      "venue": "arXiv:2208.02814 (v4, 13 Jun 2025)",
+      "url": "https://arxiv.org/abs/2208.02814",
+      "key_point": "Extends conformal prediction to control the expected value of any monotone loss (finite-sample, distributional assumptions, calibration set), generalizing coverage guarantees tight to O(1/n).",
+      "relevance": "The principled route if the product wants bounded, measured risk (e.g., expected revision rate <= alpha) for a 'fast text' tier. It cannot deliver zero error or zero single-utterance loss, and needs representative calibration data."
+    }
+  ],
+  "synthesis": {
+    "what_exists": [
+      "LocalAgreement / stable-prefix policies that commit common prefixes of hypotheses from growing prefixes (typically offline attention models re-decoded or re-run; Whisper-Streaming uses LocalAgreement-2 and revises unconfirmed tails).",
+      "Model/training-level stable streaming: trained commit policies (X2Streaming-ASR), LSP post-training (Confucius4-R2T2), trained drafters with target-verified lossless speculative decoding (EAGLE-ASR, SpecASR).",
+      "Stability metrics and UX warnings (Shangguan et al. 2020) and conformal risk control for bounded-error decision rules."
+    ],
+    "what_we_did_not_find": [
+      "No direct study of cross-config agreement between two fixed-lag causal-state streams (masked vs visible lookahead keys, same Q=16 frame grid) sharing one frozen encoder/ORT session and differing only by attention mask.",
+      "No direct measurement of agreement-gated 'semi-commit' against a fixed-lag exact reference stream (U24) at token/frame/word level, including boundary-shift revisions and immutable-vs-revisable WER deltas.",
+      "No direct treatment of an optional always-on whole-file 'Final pass' as a second verification stage on top of streaming, with structural view/exports versioned to the final source."
+    ],
+    "novel_angle": "Cross-config dual-stream agreement on a single frozen encoder session is a cheap, training-free confidence signal, but our measurement shows it is not a safe commit gate: 46.3% chunk agreement at A=8 buys ~1.28 s intrinsic lead (realistic 3-stream wall lead ~0.9 s) while 72% of exact-agree chunks still change at U24 verification and immutable WER rises from 3.28% to 7.66% (main 6). The honest product use is a distinct, revisable 'fast text' tier (between dim provisional and exact committed), plus optional whole-file final refinement at Stop."
+  }
+}
