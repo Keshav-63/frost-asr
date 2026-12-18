@@ -1,0 +1,74 @@
+{
+  "schema": "wave9_novel_probes/v1",
+  "generated": "2026-12-18",
+  "environment": {
+    "heavy_ort_run": false,
+    "reason": "Host RAM was tight (~0.81 GB free of 7.8 GB, ~4.7 GB disk free at probe time; heavy ORT encoder build/session requires ~1+ GB). All probes use saved float activations, saved per-file DQL stats, and saved eval/probe traces with NumPy only.",
+    "repo_edits": false,
+    "scripts_dir": "C:/Users/Keshav suthar/AppData/Local/Temp/opencode/wave9_novel"
+  },
+  "probe_A_hidden_extrapolation": {
+    "files": ["probe_hidden_extrap.py", "probe_hidden_mean.py", "probe_hidden_stats.py", "probe_hidden_extrap.json", "probe_hidden_mean_vs_var.json", "probe_hidden_stats.out.txt"],
+    "data": {
+      "layer_activations": "convsub/acts.npz real clip48 (24 layers x xin/where/conv_out, T=48, D=1024)",
+      "final_arrays": "kvcache_all pre_encode_T80_640mel.npy (T=80, D=1024) and whole_R0_T80_640mel.npy / orig_out_T80_640mel.npy (T=80, D=1024)"
+    },
+    "setup": "Predict future frames t+h from past frames using (a) zero-pad baseline, (b) persistence, (c) damped linear velocity (best rho in {0,.3,.5,.7,.85,.95,1}, m=1/4), (d) PCA(r=16/24)+ridge VAR(p=4) fit in-sample (oracle) or on first 65% of clip and scored out-of-sample on remaining frames; also static channel-mean predictor (training mean). Block h=1..4 corresponds to depthwise conv right taps.",
+    "key_results": {
+      "block_h1_4_MSE_ratio_vs_zero_pad": {
+        "xin": {"persistence": 1.199, "best_damped": 1.199, "var_r24_heldout": 0.820, "static_mean_heldout": 0.731},
+        "where_GLU_conv_input": {"persistence": 1.094, "best_damped": 1.094, "var_r24_heldout": 0.732, "static_mean_heldout": 0.637},
+        "conv_out": {"persistence": 1.154, "best_damped": 1.154, "var_r24_heldout": 0.810, "static_mean_heldout": 0.709}
+      },
+      "block_h1_4_MSE_ratio_var_heldout_vs_static_mean": {"xin": 0.989, "where": 1.001, "conv_out": 1.101},
+      "layer_range_static_mean_vs_zero": {"xin": [0.607, 0.799], "where": [0.498, 0.793], "conv_out": [0.002, 0.936]},
+      "in_sample_oracle_var_vs_zero": {"xin": 0.063, "where": 0.067, "conv_out": 0.091, "note": "layer-0 examples; heavy overfit with ~30-40 train frames, not out-of-sample evidence"},
+      "clip80_h1_4_16_checks": {
+        "pre_encode": {"h1_var24held_vs_static_mean": 1.407, "h1_pers_vs_zero": 0.619, "h4_var24held_vs_static_mean": 1.389, "h16_var24held_vs_static_mean": 2.119},
+        "whole_R0_output": {"h1_var24held_vs_pers": 1.194, "h1_var24held_vs_static_mean": 0.954, "h4_var24held_vs_static_mean": 1.089, "h16_var24held_vs_static_mean": 1.059, "h1_pers_vs_zero": 0.745, "h4_pers_vs_zero": 1.534},
+        "orig_output": {"h1_var24held_vs_static_mean": 1.089, "h4_var24held_vs_static_mean": 1.218, "h16_var24held_vs_static_mean": 1.046}
+      },
+      "adjacent_frame_cos": {"xin_mean_range": "0.42-0.78 (mean ~0.52, deepest layers higher)", "where_mean_range": "0.46-0.74", "conv_out_mean": "mix ~0.32-0.80 except layers 1,22,23 ~0.96-0.997", "pre_encode80_lag1": 0.685, "orig80_lag1": 0.660}
+    },
+    "conclusion": "Naive online linear extrapolation of frame-specific hidden states is falsified out-of-sample: damped velocity degenerates to persistence, which is worse than zero-padding on layer activations; PCA-VAR held-out barely beats static channel mean (0.99-1.10x) and is worse on final-output/pre_encode arrays. The only salvageable cheap signal is static channel-mean prediction, which beats zero-pad by 26-37% MSE on missing conv right taps (=> idea I04 mean-extrapolated conv halo). In-sample VAR can fit almost perfectly (low-rank smoothness) but requires learned nonlinear/contextual predictors (CUSIDE/FaT-style training, idea I09) rather than training-free extrapolation."
+  },
+  "probe_B_dql_online_calibration": {
+    "files": ["probe_dql_online.py", "probe_dql_online.json", "probe_dql_online.out.txt"],
+    "data": "dql_static/perfile_stats.npz: min/max of 223 DynamicQuantizeLinear node inputs over 19 files (1 TV 43.4 s, 6 Monsoon, 6 Libri clean, 6 Libri other); node names from dql_static/calib_tv.json.",
+    "schemes": {
+      "oracle_self_per_file_static": {"n_nodes": 223, "clipping_fraction": 0.0, "width_overhead_bits": 0.0, "extra_quant_noise_var_ratio": 0.0},
+      "pooled_all_files_static": {"mean_median_bits_lost_vs_self": 0.322, "mean_frac_nodes_gt_1bit_lost": 0.061, "mean_frac_nodes_gt_2bit_lost": 0.017, "clipping_fraction": 0.0, "mean_extra_quant_noise_var_ratio": 10.651, "mean_median_snr_loss_db": 1.941},
+      "leave_one_file_out_pooled": {"mean_median_bits_lost_vs_self": 0.322, "mean_frac_nodes_clipped": 0.082, "max_frac_nodes_clipped_any_file": 0.291, "TV_frac_nodes_clipped": 0.291, "TV_mean_clip_excess_frac_of_self_range": 0.017, "mean_extra_quant_noise_var_ratio": 10.648},
+      "leave_one_out_q10_90": {"mean_median_bits_lost_vs_self": 0.197, "mean_frac_nodes_clipped": 0.203, "TV_frac_nodes_clipped": 0.529, "TV_mean_clip_excess_frac_of_self_range": 0.042},
+      "leave_one_out_q25_75": {"mean_median_bits_lost_vs_self": 0.105, "mean_frac_nodes_clipped": 0.385, "max_frac_nodes_clipped_any_file": 0.726, "TV_frac_nodes_clipped": 0.73}
+    },
+    "node_variability": {"median_max_over_median_range": 1.227, "frac_nodes_max_over_median_gt_2": 0.0359, "frac_nodes_max_over_median_gt_5": 0.00448, "top_outlier": {"name": "/layers.1/conv/activation/Mul_output_0_QuantizeLinear", "median_range": 0.844, "max_range": 41.4, "max_over_median": 49.0}, "next": [["/layers.1/feed_forward2/activation/Mul_output_0_QuantizeLinear", 3.6], ["/pre_encode/conv/Mul_9_output_0_QuantizeLinear", 2.8], ["/layers.21/conv/activation/Mul_output_0_QuantizeLinear", 2.7]]},
+    "conclusion": "Pooled/static calibration is not range-safe across domains: any static range chosen from other files clips 29.1% of TV nodes (LOO pooled) or 53% (q10-90), while pooled union inflates step on outlier nodes (top node 49x; mean extra noise variance proxy ~10.7x, median SNR loss ~1.94 dB). Per-utterance static ranges (oracle) eliminate both clipping and width overhead; a causal running-envelope DQL controller (init from clean prior; monotone lo/hi update/headroom/freeze) is a concrete way to approach oracle per-file static behavior without cross-domain clipping. Static-TV DQL already lowered streaming TV WER 3.66->2.44% but Monsoon rose 6.38->7.45% in prior reports, exactly the transfer failure a per-utterance controller should avoid."
+  },
+  "probe_C_collapse_alert_and_adaptive_headroom": {
+    "files": ["probe_collapse_adaptive.py", "probe_collapse_adaptive.json", "probe_collapse_adaptive.out.txt"],
+    "data": "stateful_harden/probe_long.json (71 items with rows: 40 out-of-set long + 7 known + 16 short + 8 synthetic) + probe_sample.json (30 clips) = 101 items with per-chunk rows; 2 collapses (1790, 1455), 91 good speech, 8 nonspeech (synthetic silence/noise; counted separately from 91 good speech). Plus latency_sweep/libri90_results.json U24 vs Q16_A20/Q16_A22 chunk/token outputs.",
+    "alert_rules": {
+      "Z_K2_current": {"TP": 2, "FN": 0, "FP_speech": 0, "FP_speech_n": 91, "FP_nonspeech": 0, "lat_chunks_after_first_zero": [1, 1], "alerts": {"test-clean_long:1790": {"flag_chunk": 6, "audio_end_s": 8.96, "first_zero_chunk": 5}, "known:1455": {"flag_chunk": 8, "audio_end_s": 11.52, "first_zero_chunk": 7}}},
+      "Z1_provisional_tailcancel": {"TP": 2, "FN": 0, "FP_speech": 0, "FP_speech_n": 91, "FP_nonspeech": 0, "lat_chunks_after_first_zero": [0, 0], "alerts": {"test-clean_long:1790": {"flag_chunk": 5, "audio_end_s": 7.68}, "known:1455": {"flag_chunk": 7, "audio_end_s": 10.24}}},
+      "Z1_provisional_plus_finish_rate": {"TP": 2, "FN": 0, "FP_speech": 0, "FP_nonspeech": 0, "alerts": {"test-clean_long:1790": {"flag_chunk": 5, "audio_end_s": 7.68}, "known:1455": {"flag_chunk": 7, "audio_end_s": 10.24}}},
+      "onset_precursor_rules": {"TP": 2, "FP_speech_range": [18, 38], "FP_nonspeech": 2, "examples": ["tok<=2,p_blank>=0.5,drop<=0.5: 38/91 FP", "tok<=2,p_blank>=0.6: 22/91 FP", "tok<=1,p_blank>=0.6: 19/91 FP", "tok<=2,p_blank>=0.7,drop<=0.4: 18/91 FP"], "note": "good-clip final tail chunks and pauses mimic onset; 42 low-token drop chunks in good clips (37 final, 5 non-final)"}
+    },
+    "collapse_onset_stats": {
+      "test-clean_long:1790": {"first_zero_chunk": 5, "onset_chunk": 4, "onset_audio_end_s": 6.4, "tokens": 2, "prior_median_tokens": 8, "p_blank": 0.7179, "prior_mean_p_blank": 0.0487, "delta_p_blank": 0.669, "margin": 1.534, "frame_norm": 1.493, "prior_frame_norm": 2.535, "raw_mel_max": -10.99, "cos_mean_vs_whole": 0.354, "max_cos_mean_prior": 0.936},
+      "known:1455": {"first_zero_chunk": 7, "onset_chunk": 6, "onset_audio_end_s": 8.96, "tokens": 1, "prior_median_tokens": 7, "p_blank": 0.8227, "prior_mean_p_blank": 0.1019, "delta_p_blank": 0.721, "margin": 5.040, "frame_norm": 1.766, "prior_frame_norm": 2.344, "raw_mel_max": 0.04, "cos_mean_vs_whole": 0.677, "max_cos_mean_prior": 0.945}
+    },
+    "adaptive_lookahead_headroom_libri90": {
+      "Q16_A20_vs_U24": {"total_chunks": 536, "diff_chunks_union_ntok_piece_frame": 179, "diff_chunks_fraction": 0.334, "diff_ntok_chunks": 45, "diff_piece_chunks": 50, "diff_piece_fraction": 0.093, "diff_frame_chunks": 177, "diff_utts_union/piece/ntok/frame/hyp": [65, 25, 23, 65, 18], "n_utts": 90, "identical_piece_chunks_fraction": 0.907},
+      "Q16_A22_vs_U24": {"total_chunks": 536, "diff_chunks_union": 141, "diff_ntok_chunks": 33, "diff_piece_chunks": 40, "diff_frame_chunks": 136, "diff_utts_piece": 23, "diff_utts_hyp": 17},
+      "note": "Q12_A24 / Q8_A24 have different chunk grids so chunk-level comparison not comparable; 18/90 whole hypothesis diffs for A20 matches LATENCY_SWEEP_REPORT."
+    },
+    "conclusion": "Tail-cancelled Z1 alert is strictly better than Z_K2 on the probe traces: same 2/2 TP and 0/91 speech + 0/8 nonspeech FP, with alert 1.28 s earlier (at first zero-token speech-active chunk rather than second). Onset precursor rules cannot replace it (18-38/91 FP). For adaptive lookahead, 90.7% of Libri90 chunks have identical token pieces between A20 and U24 (9.3% piece-diff chunks; 18/90 hypothesis diffs), so a reliable hard-chunk trigger has real headroom to preserve U24 accuracy at A20 latency/compute; whether a cheap post-A20 joiner-confidence trigger finds those 9.3% with high precision remains untested."
+  },
+  "limitations": [
+    "No ORT/WER probe was run due host RAM (~0.81 GB free); all WER statements about proposed changes are targets/hypotheses based on existing saved reports, not new measurements.",
+    "Probe A uses one 48-frame clip for layer activations and one 80-frame clip for final/pre_encode arrays; online linear predictor trained/tested within clip (first 65% train, remaining frames test). Results should be confirmed across more clips, especially for mean-halo direction.",
+    "Probe B has min/max ranges only, no per-value histograms; clipping penalty is measured as range excess, and extra noise variance proxy is a range-width ratio, not actual WER.",
+    "Probe C uses 2 collapse positives and 91 good speech + 8 synthetic nonspeech clips (with rows); tail-cancel assumption needs full 673+595 out-of-set long pool validation. Chunk-level piece differences include tokenization/boundary shifts; whole-hyp diffs are the accuracy-relevant 18/90 for A20."
+  ]
+}
