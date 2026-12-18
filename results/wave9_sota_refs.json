@@ -1,0 +1,736 @@
+[
+  {
+    "id": "R01",
+    "cite": "Noroozi et al., NVIDIA, 2023/2024",
+    "title": "Stateful Conformer with Cache-based Inference for Streaming Automatic Speech Recognition",
+    "year": 2024,
+    "venue": "arXiv:2312.17279v3 (Dec 2023, v3 May 2024)",
+    "url": "https://arxiv.org/abs/2312.17279",
+    "key_numbers": [
+      "Cache-aware FastConformer-Hybrid ~114M: chunk-aware lookahead beats regular lookahead at equal latency (hybrid RNNT LS test-other 9.5 / 9.0 / 7.8 / 7.5 / 7.3 / 6.3 % at 0/40/240/520/680/1360 ms vs regular RNNT 9.5 / 7.6 / 7.1 % at 0/680/1360 ms)",
+      "Multi-lookahead RNNT: LS test-other 6.2 / 5.5 / 5.2 % at 40/240/520 ms (single-lookahead 6.4 / 5.9 / 5.4 %)",
+      "Multi-domain RNNT (AMI, SPGISpeech, Earnings22, GigaSpeech, TEDLIUM, MCV, VoxPopuli, averaged): 12.1 / 11.3 / 10.6 % avg at 40/240/520 ms; buffered 2000 ms RNNT 15.0 % avg",
+      "Caching removes overlap recomputation; training uses limited left/right context so streaming == offline prediction by construction"
+    ],
+    "tags": ["cache-aware streaming", "FastConformer", "chunk-limited attention", "lookahead", "NeMo"]
+  },
+  {
+    "id": "R02",
+    "cite": "NVIDIA, HF model card",
+    "title": "nvidia/stt_en_fastconformer_hybrid_large_streaming_multi",
+    "year": 2024,
+    "venue": "Hugging Face model card",
+    "url": "https://huggingface.co/nvidia/stt_en_fastconformer_hybrid_large_streaming_multi",
+    "key_numbers": [
+      "114M cache-aware FastConformer-Hybrid, multi-lookahead [70,13],[70,6],[70,1],[70,0] = 1040/480/80/0 ms worst latency (average = half)",
+      "RNNT LS test-other: 5.4 (1040 ms), 5.7 (480 ms), 6.4 (80 ms), 7.0 (0 ms)",
+      "CTC LS test-other: 6.2 / 6.7 / 7.8 / 8.4"
+    ],
+    "tags": ["cache-aware streaming", "benchmark", "LibriSpeech"]
+  },
+  {
+    "id": "R03",
+    "cite": "NVIDIA, 2026",
+    "title": "nvidia/nemotron-speech-streaming-en-0.6b",
+    "year": 2026,
+    "venue": "Hugging Face model card (created 2025-12-17; releases Jan/Mar 2026)",
+    "url": "https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b",
+    "key_numbers": [
+      "Cache-aware FastConformer-RNNT, 24 encoder layers, 0.6B params, 530k h training data; caches all self-attention and conv layers; frames non-overlapping",
+      "att_context_size [70,13]/[70,6]/[70,1]/[70,0] = chunk 1.12/0.56/0.16/0.08 s (right context 1.04/0.48/0.08/0 s)",
+      "HF Open ASR Leaderboard 8-set WER, chunk 1.12 s: avg 6.93 (AMI 11.73, Earnings22 12.52, GigaSpeech 9.66, LS-clean 2.32, LS-other 4.84, SPGI 2.97, TEDLIUM 3.50, VoxPopuli 7.91)",
+      "chunk 0.56 s: avg 7.07 (LS 2.46/5.07); chunk 0.16 s: avg 7.67 (LS 2.56/5.57); chunk 0.08 s: avg 8.43 (LS 2.80/6.01)"
+    ],
+    "tags": ["native streaming", "cache-aware", "FastConformer", "RNNT", "OASR leaderboard", "SOTA 0.6B"]
+  },
+  {
+    "id": "R04",
+    "cite": "NVIDIA, 2026",
+    "title": "nvidia/nemotron-3.5-asr-streaming-0.6b",
+    "year": 2026,
+    "venue": "Hugging Face model card (created 2026-05-15)",
+    "url": "https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b",
+    "key_numbers": [
+      "FastConformer-CacheAware-RNNT with language-ID prompt conditioning, 24 layers, 0.6B params, 40 languages, based on nemotron-speech-streaming-en-0.6b",
+      "FLEURS 17-locale average (LangID): 10.38 / 10.00 / 9.49 / 9.12 / 8.84 % at 80/160/320/560/1120 ms chunk; auto-detect 11.14 / 10.67 / 10.05 / 9.63 / 9.21",
+      "English FLEURS (LangID): 9.43 / 8.88 / 8.27 / 7.99 / 7.91 at 80..1120 ms",
+      "~17x more concurrent streams than Parakeet RNNT 1.1B at 80 ms, 6x at 1120 ms (single H100)"
+    ],
+    "tags": ["multilingual", "cache-aware streaming", "RNNT", "FLEURS"]
+  },
+  {
+    "id": "R05",
+    "cite": "NVIDIA, 2026",
+    "title": "nvidia/parakeet-unified-en-0.6b",
+    "year": 2026,
+    "venue": "Hugging Face model card (created 2026-04-07)",
+    "url": "https://huggingface.co/nvidia/parakeet-unified-en-0.6b",
+    "key_numbers": [
+      "Unified offline + streaming 0.6B RNNT; chunked streaming via chunked self-attention masks; left context 5.6 s default; latency defined as chunk + right context",
+      "Offline OASR 8-set avg 5.91 (AMI 10.14, E22 11.16, GigaSpeech 10.05, LS-clean 1.63, LS-other 3.11, SPGI 2.04, TEDLIUM 3.39, VoxPopuli 5.77)",
+      "Streaming at 1.12 s latency (chunk 0.56 + right 0.56): avg 6.29 (AMI 10.67, E22 11.69, GigaSpeech 10.39, LS-clean 1.78, LS-other 3.54, SPGI 2.32, TEDLIUM 3.63, VoxPopuli 6.26)",
+      "Recommended latency tiers: 2.08 s (1.04+1.04), 1.12 s (0.56+0.56), 0.56 s (0.16+0.40), 0.32 s (0.08+0.24), 0.24 s (0.08+0.16), 0.16 s (0.08+0.08)"
+    ],
+    "tags": ["unified streaming/offline", "chunk-limited attention", "SOTA 0.6B", "OASR leaderboard"]
+  },
+  {
+    "id": "R06",
+    "cite": "Andrusenko et al., NVIDIA, 2026",
+    "title": "Reducing the Offline-Streaming Gap for Unified ASR Transducer with Consistency Regularization",
+    "year": 2026,
+    "venue": "arXiv:2604.19079 (Apr 2026)",
+    "url": "https://arxiv.org/abs/2604.19079",
+    "key_numbers": [
+      "Unified RNNT with chunk-limited attention + right context, dynamic chunked convolutions, and mode-consistency regularization (MCR-RNNT, Triton)",
+      "OASR 8-set avg, XL (~600M, 240k h): Parakeet-TDT-0.6b-v2 offline 6.04 -> streaming 7.99 (2.08 s), 22.83 (1.12 s), 69.55 (0.56 s), 95.12 (0.40 s), 97.32 (0.32 s), 99.10 (0.24 s), 99.47 (0.16 s)",
+      "Nemotron-Speech-Streaming-En-0.6b: 7.05 offline; 7.51 (2.08 s), 7.08 (1.12 s), 7.22 (0.56 s), 7.78 (0.32 s), 8.18 (0.24 s), 7.92 (0.16 s)",
+      "Unified DM + MCR-RNNT 0.6B balanced: 5.91 offline; 6.14 (2.08 s), 6.29 (1.12 s), 6.52 (0.56 s), 6.70 (0.40 s), 6.92 (0.32 s), 7.35 (0.24 s), 8.44 (0.16 s)",
+      "Unified DM + MCR-RNNT 0.6B larger right context: 5.76 offline; 5.97 (2.08 s), 6.14 (1.12 s), 6.44 (0.56 s), 6.96 (0.40 s), 7.72 (0.32 s), 9.51 (0.24 s), 12.73 (0.16 s)",
+      "L-size (~128M) MCR-RNNT: 6.63 offline; 7.09 (1.12 s), 7.47 (0.56 s), 7.83 (0.40 s), 8.24 (0.32 s), 9.04 (0.24 s), 10.51 (0.16 s); L-size offline-trained baseline collapses (49.46 at 0.32 s, 94.05 at 0.16 s)"
+    ],
+    "tags": ["unified streaming/offline", "MCR-RNNT", "offline-streaming gap", "latency sweep", "OASR leaderboard", "key baseline"]
+  },
+  {
+    "id": "R07",
+    "cite": "NVIDIA, 2025",
+    "title": "nvidia/parakeet-tdt-0.6b-v2",
+    "year": 2025,
+    "venue": "Hugging Face model card / README model-index (released 2025-05-01)",
+    "url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2",
+    "key_numbers": [
+      "Frozen offline base model used by Frost: FastConformer-TDT 0.6B, full attention, RTFx 3380 (batch 128)",
+      "Offline OASR 8-set avg 6.05: AMI 11.16, Earnings22 11.15, GigaSpeech 9.74, LS-clean 1.69, LS-other 3.19, SPGI 2.17, TEDLIUM 3.38, VoxPopuli 5.95"
+    ],
+    "tags": ["offline", "Parakeet", "TDT", "base model"]
+  },
+  {
+    "id": "R08",
+    "cite": "NVIDIA, 2025/2026",
+    "title": "nvidia/parakeet_realtime_eou_120m-v1 and nvidia/multitalker-parakeet-streaming-0.6b-v1",
+    "year": 2026,
+    "venue": "Hugging Face model cards",
+    "url": "https://huggingface.co/nvidia/parakeet_realtime_eou_120m-v1 ; https://huggingface.co/nvidia/multitalker-parakeet-streaming-0.6b-v1",
+    "key_numbers": [
+      "Parakeet Realtime EOU 120M (created 2025-10-10): streaming FastConformer with end-of-utterance prediction for voice agents",
+      "Multitalker Parakeet Streaming 0.6B v1 (2026): cache-aware streaming multi-speaker (role-attributed) ASR"
+    ],
+    "tags": ["streaming family", "NVIDIA", "EOU", "multi-talker"]
+  },
+  {
+    "id": "R09",
+    "cite": "NVIDIA, 2026",
+    "title": "NeMo-Speech.cpp: lightweight native C++ runtime (ggml) for Nemotron Speech family",
+    "year": 2026,
+    "venue": "GitHub README",
+    "url": "https://github.com/NVIDIA/NeMo-Speech.cpp",
+    "key_numbers": [
+      "Nemotron Speech Streaming 0.6B (Q8_0), 160 ms chunks: RTX 4090 2.3 ms/chunk, 67x real time; CPU 27 ms/chunk, 6x real time (~RTF 0.17)",
+      "Supports Nemotron 3.5 ASR Streaming 0.6B, Nemotron Speech Streaming 0.6B, Parakeet TDT 0.6B v3, Parakeet CTC 1.1B"
+    ],
+    "tags": ["CPU inference", "runtime", "RTF", "competitor baseline"]
+  },
+  {
+    "id": "R10",
+    "cite": "Zeghidour et al., Kyutai, 2025",
+    "title": "Streaming Sequence-to-Sequence Learning with Delayed Streams Modeling",
+    "year": 2025,
+    "venue": "arXiv:2509.08753 (Sep 2025)",
+    "url": "https://arxiv.org/abs/2509.08753",
+    "key_numbers": [
+      "DSM: time-aligned audio/text streams, delay tau bounds lookahead, decoder-only LM; delay conditioning at inference",
+      "OASR 8-set streaming @2.5 s delay: DSM-ASR avg 6.4 (AMI 12.2, Earnings22 11.0, GigaSpeech 9.8, LS-clean 1.7, LS-other 4.3, SPGI 2.0, TEDLIUM 3.4, VoxPopuli 6.8)",
+      "Buffered/block streaming Parakeet-TDT-v2 (official scripts, 2.5 s delay): avg 7.0 (LS-clean 3.3, LS-other 4.7); Parakeet offline 6.1",
+      "Offline reference table: Canary-Qwen-2.5B 5.6 avg, Canary-Flash 6.4, Parakeet-TDT-v2 6.1, Whisper large-v3 7.5"
+    ],
+    "tags": ["DSM", "streaming LLM", "buffered Parakeet baseline", "delay"]
+  },
+  {
+    "id": "R11",
+    "cite": "Mistral AI, 2026",
+    "title": "Voxtral Realtime",
+    "year": 2026,
+    "venue": "arXiv:2602.11298v3 (Feb 2026)",
+    "url": "https://arxiv.org/abs/2602.11298",
+    "key_numbers": [
+      "Natively streaming ASR: 4.4B params (970M causal encoder, 32 layers, sliding window 750; 3.4B decoder, 26 layers), DSM + Ada RMS-Norm delay conditioning, 13 languages, Apache 2.0",
+      "Mistral 10-set avg (LS-c, LS-o, GS, VP, SB, CH, CV, SPGI, TED, E22): 240 ms 9.95; 480 ms 8.47 (LS-c 2.08, LS-o 5.54); 960 ms 7.94 (1.96/4.59); 2400 ms 7.72",
+      "Offline references on same 10-set: Whisper 8.39, Voxtral Mini Transcribe V2 7.27, GPT-4o mini Transcribe 7.93, Scribe v2 Realtime 7.33",
+      "Streaming references: DSM 1B En-Fr @500 ms 12.26; DSM 2.6B En @2500 ms 8.11; Nemotron Streaming @560 ms 9.59, @1120 ms 9.41 (Mistral harness)",
+      "FLEURS 13-language avg: 10.80 (240 ms), 8.72 (480 ms), 7.70 (960 ms), 6.73 (2400 ms)"
+    ],
+    "tags": ["streaming LLM", "DSM", "Voxtral", "SOTA streaming", "delay"]
+  },
+  {
+    "id": "R12",
+    "cite": "Zheng, UIUC, 2026",
+    "title": "Look Less, Hear Better: Jointly Rewarded GRPO for Streaming ASR",
+    "year": 2026,
+    "venue": "arXiv:2609.18333 (Sep 2026)",
+    "url": "https://arxiv.org/abs/2609.18333",
+    "key_numbers": [
+      "AWED = aligned word emission delay relative to acoustic end of each word (metric for streaming ASR); structural delay tau is a poor proxy for user-perceived latency",
+      "Voxtral Realtime base vs GRPO post-trained (single tau=6): WER 80 ms 12.67 -> 8.76; 240 ms 9.57 -> 8.18; 480 ms 8.31 -> 7.84; 960 ms 7.77 -> 7.66",
+      "AWED p50/p90/p95: 80 ms 0.74/0.89/0.95 s; 480 ms 1.04/1.18/1.26 s; base at 480 ms p50 1.17 s",
+      "Demonstrates same nominal delay has very different measured emission delay (0.77 s median at tau=1 frame / 80 ms)"
+    ],
+    "tags": ["latency metric", "AWED", "RL post-training", "Voxtral Realtime"]
+  },
+  {
+    "id": "R13",
+    "cite": "Takagi et al., 2026",
+    "title": "Factorized Delayed Streams Modeling for LLM-based Streaming ASR",
+    "year": 2026,
+    "venue": "arXiv:2610.04333 (Oct 2026)",
+    "url": "https://arxiv.org/abs/2610.04333",
+    "key_numbers": [
+      "F-DSM separates wait probability (<p>) from LLM vocab softmax; skip large-vocab softmax on wait steps; removes <w> token",
+      "LibriSpeech test-clean/test-other: 3.66 / 8.68 (DSM w/ <w> 3.86 / 9.17; w/o <w> 3.83 / 9.38); CSJ CER avg 6.45 (DSM 7.27)",
+      "Reduces GPU memory and gives small inference speedup"
+    ],
+    "tags": ["DSM", "streaming LLM", "efficiency"]
+  },
+  {
+    "id": "R14",
+    "cite": "Huang et al., NetEase Youdao, 2026",
+    "title": "Confucius4-R2T2: A Stable-Prefix Streaming ASR Model for Real Real-Time Transcription",
+    "year": 2026,
+    "venue": "arXiv:2611.06043 (Nov 2026)",
+    "url": "https://arxiv.org/abs/2611.06043",
+    "key_numbers": [
+      "Post-trains Qwen3-ASR-1.7B with Longest Stable Prefix (LSP) supervision: output never revised; 1,500 h Chinese+English; frozen audio encoder/projector",
+      "160 ms latency (U=1): LS-clean 1.91, LS-other 4.12, AMI 10.07, Giga-clean 8.81, VoxPopuli 2.29, Earnings22 7.61, TED-LIUM 2.46, EN-RealSI 7.33",
+      "Base Qwen3-ASR-1.7B offline: LS-clean 1.62, LS-other 3.39, AMI 9.18, Giga-clean 8.60, VoxPopuli 3.12, Earnings22 6.26, TED-LIUM 2.26, EN-RealSI 6.84",
+      "Base at 160 ms collapses: LS-clean 18.37, LS-other 25.74, AMI 24.79, Earnings22 29.72; base at 2 s (U=5): 1.67 / 3.54 / 9.25 / 6.68",
+      "Same-table streaming at 160-200 ms: Nemotron3.5 (200 ms) LS-c 4.70 / LS-o 9.86 / AMI 24.19 / E22 35.08; Voxtral Realtime (160 ms) 3.71 / 8.27 / 18.11 / 17.22; WhisperRT (160 ms) 3.86 / 9.64; X-ASR 2.12 / 4.55 / 10.40 / 9.06"
+    ],
+    "tags": ["stable prefix", "Qwen3-ASR", "low latency 160 ms", "post-training", "SOTA 2026"]
+  },
+  {
+    "id": "R15",
+    "cite": "Jia et al., 2026",
+    "title": "Alignment-Path Distillation from Non-streaming ASR-LLMs for Streaming Speech Recognition",
+    "year": 2026,
+    "venue": "arXiv:2609.20121 (Sep 2026)",
+    "url": "https://arxiv.org/abs/2609.20121",
+    "key_numbers": [
+      "Extracts monotonic alignment paths from a non-streaming ASR-LLM teacher's soft text-audio attention to build interleaved streaming training sequences; adds logit and hidden-state distillation"
+    ],
+    "tags": ["distillation", "streaming LLM", "alignment"]
+  },
+  {
+    "id": "R16",
+    "cite": "Wan et al., 2026",
+    "title": "Streaming Speech Recognition with Decoder-Only Large Language Models and Latency Optimization",
+    "year": 2026,
+    "venue": "arXiv:2601.22779 (Jan 2026)",
+    "url": "https://arxiv.org/abs/2601.22779",
+    "key_numbers": [
+      "Read/write policy network + MoChA segmentation to trigger LLM decoding on buffered segments; minimal-latency training objective"
+    ],
+    "tags": ["streaming LLM", "MoChA", "read/write policy"]
+  },
+  {
+    "id": "R17",
+    "cite": "2026",
+    "title": "Uni-ASR: Unified LLM-Based Architecture for Non-Streaming and Streaming Automatic Speech Recognition",
+    "year": 2026,
+    "venue": "arXiv:2603.11123 (Mar 2026)",
+    "url": "https://arxiv.org/abs/2603.11123",
+    "key_numbers": ["Joint non-streaming/streaming training with context-aware training and co-designed fallback decoding strategy"],
+    "tags": ["unified", "streaming LLM"]
+  },
+  {
+    "id": "R18",
+    "cite": "2024",
+    "title": "Efficient Streaming LLM for Speech Recognition (SpeechLLM-XL)",
+    "year": 2024,
+    "venue": "arXiv:2410.03752 (Oct 2024)",
+    "url": "https://arxiv.org/abs/2410.03752",
+    "key_numbers": ["Chunked limited attention for decoder-only speech LLM; linear scaling for long-form streaming audio"],
+    "tags": ["chunked limited attention", "streaming LLM"]
+  },
+  {
+    "id": "R19",
+    "cite": "Jia, Tamm, Van hamme (KU Leuven), 2026",
+    "title": "Selective Lookahead for Attention-Based Streaming ASR",
+    "year": 2026,
+    "venue": "arXiv:2609.37611 (Sep 2026)",
+    "url": "https://arxiv.org/abs/2609.37611",
+    "key_numbers": [
+      "Bounded-lookahead chunk encoder: one age-selection rule shared by self-attention and depthwise conv caps future receptive field at constant chunks; dynamic future-chunk decoding with per-token trigger (commit or wait and re-decode)",
+      "Full LibriSpeech test-clean (hybrid CTC/attention trained on LS): 6.5 % WER at median emission latency 306 ms vs 860 ms for one-chunk static lookahead (p90 2.8 s); static R=1 6.7 %; dynamic RTF 0.60 vs static 0.51-0.40",
+      "Out-of-domain: LibriAdapt-US 16.3 vs R=1 16.7 at 426 vs 890 ms median; TED-LIUM 22.0 vs 22.9 at 506 vs 894 ms; WSJCAM0 26.0 at 574 ms; Common Voice 38.3 vs 37.5 (no WER gain, latency still lower)",
+      "Latency = per-word emission delay measured against MFA word ends"
+    ],
+    "tags": ["selective lookahead", "dynamic deferral", "latency-accuracy frontier", "novel trigger"]
+  },
+  {
+    "id": "R20",
+    "cite": "Strimel et al., Amazon, ICML 2023",
+    "title": "Lookahead When It Matters: Adaptive Non-causal Transformers for Streaming Neural Transducers (ANCAT)",
+    "year": 2023,
+    "venue": "ICML 2023 poster",
+    "url": "https://openreview.net/forum?id=NHfj50Wiry",
+    "key_numbers": ["Dynamically chooses when and how much future context to use inside the stream; comparable accuracy to non-causal configs with much lower latency, closing gap to causal"],
+    "tags": ["adaptive lookahead", "transducer", "latency"]
+  },
+  {
+    "id": "R21",
+    "cite": "Mahendrakar, 2026",
+    "title": "Earlybird: Predictive Streaming Speech Recognition in 29M Parameters",
+    "year": 2026,
+    "venue": "arXiv:2611.14421 (Nov 2026)",
+    "url": "https://arxiv.org/abs/2611.14421",
+    "key_numbers": [
+      "29M streaming recognizer (16.8 MB at 4 bit) trained on audio cut at random points to predict due words plus next-two-word guesses",
+      "LibriSpeech test-clean: median word predicted correctly 90 ms before speaker finishes it (vs +90 to +400 ms for Moonshine Tiny, Whistle, Whisper base); 69 % words correct before they end vs 3-25 %",
+      "OASR 8-set mean WER 11.4 full precision / 12.6 4-bit (LS-clean 3.4/3.7) - latency-focused, not accuracy SOTA"
+    ],
+    "tags": ["predictive streaming", "early emission", "edge"]
+  },
+  {
+    "id": "R22",
+    "cite": "Tsunoo et al., Sony / CMU, 2025",
+    "title": "Spiralformer: Low Latency Encoder for Streaming Speech Recognition with Circular Layer Skipping and Early Exiting",
+    "year": 2025,
+    "venue": "arXiv:2510.00982 (Oct 2025)",
+    "url": "https://arxiv.org/abs/2510.00982",
+    "key_numbers": [
+      "Circular layer dropping + early exiting for small-shift block processing; 21.6 % reduction in averaged token emission delay on LibriSpeech, 7.0 % on CSJ at similar compute and WER",
+      "LibriSpeech hybrid CTC: baseline {16,16,8} 3.9/9.7 WER, RTF 0.07, SWD P50/P90 610/741 ms; Spiralformer S3 (30,2,8) p=2 50 % layers: 3.6/9.1, RTF 0.20, 462/522 ms; S2 25 % layers: 4.0/10.0, RTF 0.20, 389/449 ms"
+    ],
+    "tags": ["layer skipping", "early exit", "emission delay", "efficient encoder"]
+  },
+  {
+    "id": "R23",
+    "cite": "2025",
+    "title": "Splitformer: An improved early-exit architecture for automatic speech recognition on edge devices",
+    "year": 2025,
+    "venue": "arXiv:2506.18035 (Jun 2025)",
+    "url": "https://arxiv.org/abs/2506.18035",
+    "key_numbers": ["Early-exit branches with up/down-sampling for resource-aware on-device ASR"],
+    "tags": ["early exit", "edge"]
+  },
+  {
+    "id": "R24",
+    "cite": "Dkhissi et al., Orange / LIUM, 2026",
+    "title": "Do we really need Self-Attention for Streaming Automatic Speech Recognition?",
+    "year": 2026,
+    "venue": "arXiv:2601.19960 (Jan 2026)",
+    "url": "https://arxiv.org/abs/2601.19960",
+    "key_numbers": [
+      "Replacing self-attention with deformable convolution or removing it entirely in a streaming conformer",
+      "Baseline 81.3M vs soft 67.6M (-16.8 %) vs hard 65.5M (-19.4 %): LS test-clean [3.98;4.47] / [3.90;4.35] / [4.06;4.53] at 160 ms, 640 ms ~3.5-4.0, 1280 ms ~3.5; LS test-other [10.59;11.49] / [10.62;11.43] / [10.78;11.64] at 160 ms"
+    ],
+    "tags": ["self-attention removal", "efficiency", "streaming conformer"]
+  },
+  {
+    "id": "R25",
+    "cite": "Li et al., 2025",
+    "title": "Delayed-KD: Delayed Knowledge Distillation based CTC for Low-Latency Streaming ASR",
+    "year": 2025,
+    "venue": "arXiv:2505.22069 (May 2025)",
+    "url": "https://arxiv.org/abs/2505.22069",
+    "key_numbers": ["Temporal Alignment Buffer aligns streaming CTC posteriors with a non-streaming teacher at a relative delay; 5.42 % CER on AISHELL-1 at 40 ms latency"],
+    "tags": ["knowledge distillation", "CTC", "low latency"]
+  },
+  {
+    "id": "R26",
+    "cite": "2023",
+    "title": "Dynamic Chunk Convolution for Unified Streaming and Non-Streaming Conformer ASR",
+    "year": 2023,
+    "venue": "arXiv:2304.09325 (Apr 2023)",
+    "url": "https://arxiv.org/abs/2304.09325",
+    "key_numbers": ["Dynamic chunk-based convolution replacing causal convolution to close unified streaming/non-streaming gap"],
+    "tags": ["dynamic chunk", "unified", "convolution"]
+  },
+  {
+    "id": "R27",
+    "cite": "Sharma et al., Uniphore / Idiap, 2025",
+    "title": "Unifying Streaming and Non-streaming Zipformer-based ASR",
+    "year": 2025,
+    "venue": "arXiv:2506.14434 (Jun 2025)",
+    "url": "https://arxiv.org/abs/2506.14434",
+    "key_numbers": [
+      "Dynamic right-context via chunked attention masking in Zipformer; right context is more effective in multi-scale Zipformer",
+      "LibriSpeech streaming Zipformer trained with RC-0-64-128-256: RC=0 4.43/9.50; RC=32 2.80/7.10; RC=64 2.74/6.89; RC=96 2.58/6.85; RC=128 2.46/6.70; RC=256 2.43/6.55; non-streaming 2.38/5.72 (LS-clean/other)",
+      "Baseline Zipformer (no RC training): RC=0 3.33/8.90; RC=32 2.97/7.90; RC=64 2.90/7.66; RC=128 2.83/7.36; RC=256 2.81/7.36",
+      "Right-context frames ~0.32 s per 32 frames at decode (decode-chunk units); shows diminishing returns beyond RC ~64-128"
+    ],
+    "tags": ["Zipformer", "right context", "chunked attention", "streaming"]
+  },
+  {
+    "id": "R28",
+    "cite": "Zhang et al., 2023",
+    "title": "Zipformer: A faster and better encoder for automatic speech recognition",
+    "year": 2023,
+    "venue": "arXiv:2310.11230 (Oct 2023)",
+    "url": "https://arxiv.org/abs/2310.11230",
+    "key_numbers": ["U-Net-like multi-rate encoder, reorganized blocks, BiasNorm, SwooshL/SwooshR, multi-scale attention; faster and better than Conformer"],
+    "tags": ["Zipformer", "encoder architecture"]
+  },
+  {
+    "id": "R29",
+    "cite": "k2-fsa/icefall",
+    "title": "icefall LibriSpeech RESULTS.md - pruned_transducer_stateless7_streaming (Zipformer streaming) and streaming_multi",
+    "year": 2023,
+    "venue": "GitHub RESULTS.md",
+    "url": "https://github.com/k2-fsa/icefall/blob/master/egs/librispeech/ASR/RESULTS.md",
+    "key_numbers": [
+      "Streaming Zipformer 70.4M (LibriSpeech 960 h): 320 ms chunk greedy 3.15/8.09, modified beam 3.11/7.93; 640 ms chunk greedy 2.97/7.50, modified beam 2.94/7.36 (LS test-clean/other)",
+      "Streaming Zipformer multi (LibriSpeech + GigaSpeech): 320 ms greedy 2.43/6.00; 640 ms greedy 2.26/5.58"
+    ],
+    "tags": ["Zipformer", "streaming", "LibriSpeech", "icefall"]
+  },
+  {
+    "id": "R30",
+    "cite": "Boumedine, 2026",
+    "title": "Streaming Speech Recognition on a Microcontroller: a 65.7M-Parameter Transducer in 2 and 4 Bits on the ESP32-P4",
+    "year": 2026,
+    "venue": "arXiv:2610.38739 (Oct 2026)",
+    "url": "https://arxiv.org/html/2610.38739",
+    "key_numbers": [
+      "Kroko 65.7M streaming Zipformer2 transducer (Banafo; int8 ONNX for sherpa-onnx), 1.28 s chunk, beam 4: released LS test-clean 3.94 / test-other 9.17; FLEURS-en 13.68; CommonVoice 18.47",
+      "Training-free 2/4-bit GPTQ + Hadamard weights (71 MB -> 26.65 MB): LS 4.34 / 10.26, FLEURS 15.95, CV 19.56",
+      "0.90 s compute per 1.28 s chunk on 2x400 MHz RISC-V with PIE SIMD (no NPU); a word becomes final about 2 s after it is spoken"
+    ],
+    "tags": ["Zipformer2", "streaming", "edge", "quantization"]
+  },
+  {
+    "id": "R31",
+    "cite": "Chen et al., VoxNexus, 2026",
+    "title": "VoxNexus-ASR-v1: Compact On-Device Streaming Speech Recognition",
+    "year": 2026,
+    "venue": "arXiv:2612.14803 (Dec 2026)",
+    "url": "https://arxiv.org/abs/2612.14803",
+    "key_numbers": [
+      "VoxNexus-ASR-en-24M-v1 (streaming Zipformer RNNT, 24M, 26 MB int8): OASR v1.19.1 nine-set default avg 9.41 streaming at 0.96 s (9.00 on 7 public sets); offline 8.38 (8.03 public)",
+      "OASR v1.19.1 (2026-12-15) has 85 live models incl. 58 open-weight; nine-set default average includes private scripted/conversational splits"
+    ],
+    "tags": ["Zipformer", "small model", "OASR leaderboard", "on-device"]
+  },
+  {
+    "id": "R32",
+    "cite": "Wang et al., 2024",
+    "title": "Simul-Whisper: Attention-Guided Streaming Whisper with Truncation Detection",
+    "year": 2024,
+    "venue": "arXiv:2406.10052 (Interspeech 2024)",
+    "url": "https://arxiv.org/abs/2406.10052",
+    "key_numbers": [
+      "Whisper large-v2: non-streaming LS-clean 3.79 / test-other 7.38; LocalAgreement 7.91 / 11.47; Simul-Whisper 3.89 / 8.89; average latency (DAL) 2.34 s",
+      "Whisper medium: non-streaming 3.80 / 8.50; LocalAgreement 14.61 / 16.24; Simul-Whisper 3.90 / 8.12; DAL 1.46 s"
+    ],
+    "tags": ["Whisper", "streaming", "AlignAtt", "no fine-tuning"]
+  },
+  {
+    "id": "R33",
+    "cite": "Machacek et al., 2023",
+    "title": "Turning Whisper into Real-Time Transcription System (Whisper-Streaming)",
+    "year": 2023,
+    "venue": "arXiv:2307.14743 (IJCNLP-AACL 2023 demo)",
+    "url": "https://arxiv.org/abs/2307.14743",
+    "key_numbers": ["LocalAgreement policy with self-adaptive latency; ~3.3 s latency on unsegmented long-form transcription"],
+    "tags": ["Whisper", "LocalAgreement", "streaming"]
+  },
+  {
+    "id": "R34",
+    "cite": "Machacek & Polak, Charles University, 2025",
+    "title": "Simultaneous Translation with Offline Speech and LLM Models in CUNI Submission to IWSLT 2025 (SimulStreaming)",
+    "year": 2025,
+    "venue": "arXiv:2506.17077 / IWSLT 2025",
+    "url": "https://arxiv.org/abs/2506.17077 ; https://github.com/ufal/SimulStreaming",
+    "key_numbers": ["SimulStreaming merges Simul-Whisper AlignAtt policy with Whisper-Streaming interface; Whisper large-v3 backbone; ~5x faster than WhisperStreaming; SOTA in IWSLT 2025 simultaneous ST shared task"],
+    "tags": ["Whisper", "AlignAtt", "simultaneous", "SOTA 2025"]
+  },
+  {
+    "id": "R35",
+    "cite": "Shangguan et al., Google, 2021",
+    "title": "Dissecting User-Perceived Latency of On-Device E2E Speech Recognition",
+    "year": 2021,
+    "venue": "arXiv:2104.02207 (Interspeech 2021)",
+    "url": "https://arxiv.org/abs/2104.02207",
+    "key_numbers": ["Decomposes user-perceived latency: token emission latency, endpointing, compute/queueing; algorithmic latency alone inadequate; joint ASR + endpointing with alignment regularization"],
+    "tags": ["latency metrics", "user-perceived latency", "endpointing"]
+  },
+  {
+    "id": "R36",
+    "cite": "2021",
+    "title": "StableEmit: Selection Probability Discount for Reducing Emission Latency of Streaming Monotonic Attention ASR",
+    "year": 2021,
+    "venue": "arXiv:2107.00635",
+    "url": "https://arxiv.org/abs/2107.00635",
+    "key_numbers": ["Emission-latency regularization for streaming monotonic attention ASR"],
+    "tags": ["emission latency", "monotonic attention"]
+  },
+  {
+    "id": "R37",
+    "cite": "2023",
+    "title": "BAT: Boundary aware transducer for memory-efficient and low-latency ASR",
+    "year": 2023,
+    "venue": "arXiv:2305.11571 (Interspeech 2023)",
+    "url": "https://arxiv.org/abs/2305.11571",
+    "key_numbers": ["Boundary-aware transducer lattice pruning for lower emission latency and memory"],
+    "tags": ["transducer", "emission latency"]
+  },
+  {
+    "id": "R38",
+    "cite": "2026",
+    "title": "asr_eval: Algorithms and tools for multi-reference and streaming speech recognition evaluation",
+    "year": 2026,
+    "venue": "arXiv:2601.20992 (Jan 2026)",
+    "url": "https://arxiv.org/abs/2601.20992",
+    "key_numbers": ["Multi-reference alignment and streaming ASR evaluation tools; uniform wrappers for offline and streaming models"],
+    "tags": ["evaluation", "streaming metrics"]
+  },
+  {
+    "id": "R39",
+    "cite": "Mansoor et al., heylemon.ai, 2026",
+    "title": "Beyond Word Error Rate: A Failure Taxonomy of Streaming Dictation ASR",
+    "year": 2026,
+    "venue": "arXiv:2611.16919 (Nov 2026)",
+    "url": "https://arxiv.org/abs/2611.16919",
+    "key_numbers": [
+      "106 scripted English dictations streamed to 11 ASR systems; errors classified as recognition, output formatting, language handling, audio dropped before model",
+      "Median wait from end of audio to final text 313-760 ms for commercial systems; systems with similar WER fail differently"
+    ],
+    "tags": ["evaluation", "dictation", "failure taxonomy", "latency"]
+  },
+  {
+    "id": "R40",
+    "cite": "Srivastav et al., HF, 2025",
+    "title": "Open ASR Leaderboard: Towards Reproducible and Transparent Multilingual and Long-Form Speech Recognition Evaluation",
+    "year": 2025,
+    "venue": "arXiv:2510.06961 ; leaderboard space v1.19.1 (2026-12-15)",
+    "url": "https://arxiv.org/abs/2510.06961 ; https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+    "key_numbers": [
+      "Standardized WER and RTFx across models/toolkits; 86 systems, 12 datasets in paper version",
+      "Leaderboard changed default English average Nov 2026: LS Clean/Other removed from default; nine-set default incl. AMI-Cleaned, Earnings22-Cleaned-AA-chunked, Gigaspeech-Cleaned, SPGISpeech, URGENT24, Voice Arena Monsoon, Voxpopuli-AA-Cleaned, private scripted/conversational"
+    ],
+    "tags": ["benchmark", "OASR leaderboard", "RTFx"]
+  },
+  {
+    "id": "R41",
+    "cite": "Zhang et al., 2026",
+    "title": "Whisper-MLA: Reducing GPU Memory Consumption of ASR Models based on MHA2MLA Conversion",
+    "year": 2026,
+    "venue": "arXiv:2603.00563 (Feb 2026)",
+    "url": "https://arxiv.org/abs/2603.00563",
+    "key_numbers": [
+      "MHA -> Multi-Head Latent Attention conversion for Whisper; best placement is decoder self-attention only",
+      "KV cache reduction 81.25-87.5 %; LibriSpeech avg WER 11.12-16.82 vs 10.95 finetuned baseline (DSO uniform 81.25 % reduction: 11.12)"
+    ],
+    "tags": ["KV cache compression", "MLA", "ASR memory"]
+  },
+  {
+    "id": "R42",
+    "cite": "2025",
+    "title": "Multi-head Temporal Latent Attention (MTLA)",
+    "year": 2025,
+    "venue": "arXiv:2505.13544 (May 2025)",
+    "url": "https://arxiv.org/abs/2505.13544",
+    "key_numbers": ["Latent KV compression plus temporal merging; 5.3x speedup and 8.3x lower GPU memory on En-De speech translation with maintained quality"],
+    "tags": ["KV cache compression", "attention", "efficiency"]
+  },
+  {
+    "id": "R43",
+    "cite": "2026",
+    "title": "VoxZip: Semantic-Anchored Temporal KV Cache Compression for Long-Context Audio Inference",
+    "year": 2026,
+    "venue": "arXiv:2608.08569 (Aug 2026)",
+    "url": "https://arxiv.org/abs/2608.08569",
+    "key_numbers": ["Train-free two-stage KV compression for speech LLMs anchored on ASR transcripts"],
+    "tags": ["KV cache compression", "speech LLM"]
+  },
+  {
+    "id": "R44",
+    "cite": "2026",
+    "title": "C3: Speech-Guided KV Retrieval for Long-Context SpeechLLM Inference",
+    "year": 2026,
+    "venue": "arXiv:2611.00333 (Oct 2026)",
+    "url": "https://arxiv.org/abs/2611.00333",
+    "key_numbers": ["Query-dependent KV retrieval for speech LLMs; analyses audio attention structure and retrieval drift"],
+    "tags": ["KV cache", "retrieval", "speech LLM"]
+  },
+  {
+    "id": "R45",
+    "cite": "2026",
+    "title": "Acoustic-to-Text KV Compression for Full-Duplex Speech Models",
+    "year": 2026,
+    "venue": "arXiv:2609.31224 (Sep 2026)",
+    "url": "https://arxiv.org/abs/2609.31224",
+    "key_numbers": ["Evict old acoustic KV states, keep transcript side-channel + recent acoustic context using listening-time slack"],
+    "tags": ["KV cache compression", "full-duplex"]
+  },
+  {
+    "id": "R46",
+    "cite": "2026",
+    "title": "Lossless Inference Acceleration for ASR via EAGLE-Style Speculative Decoding (EAGLE-ASR)",
+    "year": 2026,
+    "venue": "arXiv:2610.13506 (Oct 2026)",
+    "url": "https://arxiv.org/abs/2610.13506",
+    "key_numbers": ["EAGLE-style speculation for autoregressive Transformer/Conformer ASR; lossless acceleration"],
+    "tags": ["speculative decoding", "ASR acceleration"]
+  },
+  {
+    "id": "R47",
+    "cite": "2026",
+    "title": "Acoustic Progress Propagation for Long-Horizon Speculative Decoding in ASR",
+    "year": 2026,
+    "venue": "arXiv:2609.33245 (Sep 2026)",
+    "url": "https://arxiv.org/abs/2609.33245",
+    "key_numbers": ["Lossless 1.657x / 1.227x end-to-end speedup over target-only AR decoding for Qwen3-ASR-0.6B / 1.7B; progress-aware drafter"],
+    "tags": ["speculative decoding", "LLM-ASR"]
+  },
+  {
+    "id": "R48",
+    "cite": "2025",
+    "title": "SpecASR: Accelerating LLM-based Automatic Speech Recognition via Speculative Decoding",
+    "year": 2025,
+    "venue": "arXiv:2507.18181 (Jul 2025)",
+    "url": "https://arxiv.org/abs/2507.18181",
+    "key_numbers": ["ASR-specialized speculative decoding for LLM-based ASR"],
+    "tags": ["speculative decoding", "LLM-ASR"]
+  },
+  {
+    "id": "R49",
+    "cite": "2024",
+    "title": "Continual Test-time Adaptation for End-to-end Speech Recognition on Noisy Speech (DSUTA)",
+    "year": 2024,
+    "venue": "arXiv:2406.11064 (Jun 2024)",
+    "url": "https://arxiv.org/abs/2406.11064",
+    "key_numbers": ["Fast-slow TTA framework + entropy-minimization continual TTA (DSUTA) with dynamic reset; improves noisy OOD ASR under domain shifts"],
+    "tags": ["test-time adaptation", "noisy speech"]
+  },
+  {
+    "id": "R50",
+    "cite": "2024",
+    "title": "Examining Test-Time Adaptation for Personalized Child Speech Recognition",
+    "year": 2024,
+    "venue": "arXiv:2409.13095 (Sep 2024)",
+    "url": "https://arxiv.org/abs/2409.13095",
+    "key_numbers": ["SUTA and SGEM-style TTA improve off-the-shelf and fine-tuned ASR on child speech; requires per-speaker adaptation"],
+    "tags": ["test-time adaptation", "child speech"]
+  },
+  {
+    "id": "R51",
+    "cite": "2025",
+    "title": "SLM-TTA: A Framework for Test-Time Adaptation of Generative Spoken Language Models",
+    "year": 2025,
+    "venue": "arXiv:2512.24739 (Dec 2025)",
+    "url": "https://arxiv.org/abs/2512.24739",
+    "key_numbers": ["Updates a small subset of parameters during inference for acoustic-shift robustness"],
+    "tags": ["test-time adaptation", "spoken LM"]
+  },
+  {
+    "id": "R52",
+    "cite": "2026",
+    "title": "StreamHear: Domain-Adapted Pseudo-Labeling for Semi-Supervised Streaming Speech Recognition",
+    "year": 2026,
+    "venue": "arXiv:2608.13717 (Aug 2026)",
+    "url": "https://arxiv.org/abs/2608.13717",
+    "key_numbers": ["Offline teacher pseudo-labels + prior-regularized DP realignment to adapt a streaming student on domain-shifted audio"],
+    "tags": ["domain adaptation", "streaming", "pseudo-labeling"]
+  },
+  {
+    "id": "R53",
+    "cite": "2026",
+    "title": "Typhoon ASR Streaming: Steerable Low-Latency Thai Speech Recognition with Real-Time Shallow Fusion",
+    "year": 2026,
+    "venue": "arXiv:2609.14991 (Sep 2026)",
+    "url": "https://arxiv.org/abs/2609.14991",
+    "key_numbers": ["Shows an offline Thai model collapses as a true stream; restores streaming by converting to cache-aware encoder or adapting a natively streaming one; adds shallow fusion"],
+    "tags": ["offline-to-streaming conversion", "cache-aware", "shallow fusion"]
+  },
+  {
+    "id": "R54",
+    "cite": "Banfic, Microsoft, 2026",
+    "title": "Data Scale, Not Latency, Shapes Cross-Lingual Encoder Transfer in Streaming ASR",
+    "year": 2026,
+    "venue": "arXiv:2606.24169 (Jun 2026)",
+    "url": "https://arxiv.org/abs/2606.24169",
+    "key_numbers": [
+      "0.6B cache-aware FastConformer transducer, 8 European languages, 100-2500 h, three streaming tiers (160 ms: chunk 2 frames, right 1; 560 ms: 7/6; 1120 ms: 14/13; left 70 frames) plus offline",
+      "Multilingual init advantage is data-limited (falling +4.21 pp at 100 h to +0.20 pp at 2500 h) and approximately stable across streaming tiers",
+      "4-bit weight-only encoder quantization at 560 ms tier: ~3x smaller encoder, ~+0.5 pp avg FLEURS WER"
+    ],
+    "tags": ["cache-aware", "multilingual", "quantization", "latency tiers"]
+  },
+  {
+    "id": "R55",
+    "cite": "2026",
+    "title": "Chunkwise Aligners for Streaming Speech Recognition",
+    "year": 2026,
+    "venue": "arXiv:2605.11422 (May 2026)",
+    "url": "https://arxiv.org/abs/2605.11422",
+    "key_numbers": ["Chunkwise Aligner: aligns labels to leftmost frames of each chunk, learned end-of-chunk probability; matches Transducer accuracy offline and streaming with cheaper training/decoding"],
+    "tags": ["streaming decoder", "aligner", "transducer alternative"]
+  },
+  {
+    "id": "R56",
+    "cite": "2026",
+    "title": "E-Gaborformer: a Strictly Causal Speech Recognizer with Gabor-Dictionary Convolutions and Delta-Rule Memory",
+    "year": 2026,
+    "venue": "arXiv:2611.08092 (Nov 2026)",
+    "url": "https://arxiv.org/abs/2611.08092",
+    "key_numbers": ["Gated DeltaNet-2 + sliding-window attention (3:1) causal encoder; constant streaming state ~19 MB per call vs >1 GB for causal attention encoder after 10 min"],
+    "tags": ["causal encoder", "constant memory", "efficiency"]
+  },
+  {
+    "id": "R57",
+    "cite": "2026",
+    "title": "TC-BiMamba: Trans-Chunk bidirectionally within BiMamba for unified streaming and non-streaming ASR",
+    "year": 2026,
+    "venue": "arXiv:2602.11546 (Feb 2026)",
+    "url": "https://arxiv.org/abs/2602.11546",
+    "key_numbers": ["Dynamic chunk-size training for BiMamba with trans-chunk mechanism; unified streaming/offline"],
+    "tags": ["Mamba", "unified", "dynamic chunk"]
+  },
+  {
+    "id": "R58",
+    "cite": "2026",
+    "title": "Adaptive Synchronous Text Stream Refinement via Monotonic Latency-Aware Training",
+    "year": 2026,
+    "venue": "arXiv:2612.05245 (Dec 2026)",
+    "url": "https://arxiv.org/abs/2612.05245",
+    "key_numbers": ["Monotonic latency-aware refinement of streaming text streams (formatting, casing, typos) without fixed wait-k schedules"],
+    "tags": ["streaming post-processing", "latency"]
+  },
+  {
+    "id": "R59",
+    "cite": "NVIDIA, 2025/2026",
+    "title": "NeMo docs: Featured Models / Cache-aware Streaming Conformer; Parakeet; Canary",
+    "year": 2026,
+    "venue": "NVIDIA NeMo documentation",
+    "url": "https://docs.nvidia.com/nemo/speech/3.0.0/asr/featured_models.html",
+    "key_numbers": ["Streaming modes: fully causal, regular look-ahead, chunk-aware look-ahead (recommended); multiple look-aheads; FastConformer is ~2.4x faster than Conformer; Canary chunked/streaming inference supported"],
+    "tags": ["documentation", "NeMo", "cache-aware"]
+  },
+  {
+    "id": "R60",
+    "cite": "NVIDIA, 2025",
+    "title": "Canary-1B-v2 & Parakeet-TDT-0.6B-v3: Efficient and High-Performance Models for Multilingual ASR and AST",
+    "year": 2025,
+    "venue": "arXiv:2509.14128 (Sep 2025)",
+    "url": "https://arxiv.org/abs/2509.14128",
+    "key_numbers": ["Open multilingual offline models (Canary-1B-v2, Parakeet-TDT-0.6B-v3) with HF leaderboard comparison and RTF"],
+    "tags": ["offline SOTA", "multilingual", "Parakeet"]
+  },
+  {
+    "id": "R61",
+    "cite": "Frost ASR project docs (internal)",
+    "title": "Frost measured evidence: COMBINED_STREAMING_SWEEP_REPORT.md, STATEFUL_VALIDATION_REPORT.md, LATENCY_SWEEP_REPORT.md, GRAPH_OPT_INTEGRATION_REPORT.md, PROVISIONAL_DISPLAY_REPORT.md",
+    "year": 2026,
+    "venue": "frost-asr/docs (repo, read-only for this survey)",
+    "url": "C:/Users/Keshav suthar/Desktop/frost-asr/docs/",
+    "key_numbers": [
+      "U24 (Q=16, A=24, L=W=128): LS 60+30 2.63/3.13 (clean/other); 180-clip stored 2.46/3.31; TV 3.66; Monsoon6 6.38; enc RTF 0.1716 (2 CPU threads, 0.1799 e2e); token window lag p50/p95 2.32/3.04 s; first-token 3.46 s continuous / 4.10 s burst",
+      "U16: 3.77/3.29 (60+30), 5.75/3.88 (180-clip fresh; 2 truncated clean clips), TV 6.10, Monsoon6 7.45; lag 1.76/2.40 s; first-token 2.80 s",
+      "Q16A20: 2.89/3.95; Q16A22: 2.63/3.30 (new collapse known:1533); Q12A24: 2.89/3.79; Q8A24: 2.80/3.79, RTF 0.428, lag 2.09/2.49",
+      "Whole-file baselines: libri 60+30 2.45/2.80 (sherpa direct) or 2.54/2.31 (matched harness); 180-clip 2.59/3.12; TV 0.00-1.22; Monsoon6 6.38",
+      "Long-clip collapses on 27-clip set: U24 2/27 (known:1455, test-clean_long:1790); Q16A20 1/27 (0 new, rescues 1790); Q8A24 3 new collapses",
+      "Graph opts (linpos_cache, dw_exact, nomask): bit-exact, steady chunk 346 -> 224 ms, enc RTF -32.6 %, KV cache 25.17 MB (W=128), Python KV copy ~6-10 ms/chunk, TDT decode ~4.8 ms/chunk",
+      "Provisional dual stream (U24 committed + M8 display): first visual text 2.17 s vs 3.56 s; visual lag p50/p95 1.73/2.35 s vs 2.77/3.52 s; +0.139 enc RTF; M8 prov WER 10.58 %, U8 3.65 % (1/10 collapse)"
+    ],
+    "tags": ["Frost", "measured baseline", "internal"]
+  }
+]
