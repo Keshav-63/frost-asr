@@ -1,0 +1,147 @@
+{
+ "meta": {
+  "wave": 11,
+  "agent": "wave11_extcomp",
+  "date": "2026-12-19",
+  "role": "usable external components / cross-model research integration for Frost (temp-only, no repo edits)",
+  "host": "Intel i3-1115G4 2C/4T, 8 GB RAM, Windows 11, onnxruntime 1.22.0, sherpa-onnx 2.0.4, Python 3.11; shared host with other wave-11 agents; heavy ORT lock held by other agents during most of this session",
+  "normalizer": "frost.wer (NFKC, lowercase, punct stripped, marks kept, no number normalization)"
+ },
+ "rows": [
+  {
+   "component": "Frost U24 committed (reference)",
+   "source_size_license": "local models-native/parakeet06b-v2 (622 MB enc int8; total 637.6 MB); CC-BY-4.0 (nvidia/parakeet-tdt-0.6b-v2)",
+   "role": "committed streaming engine (unchanged)",
+   "measured_impact": "Libri 60+30 2.63/3.13 WER; Libri90 stream 2.803 -> whole refine 2.460; TV 3.66 -> 1.22; Monsoon6 6.38; enc RTF 0.156-0.172; lag p50/p95 2.25/3.05 s; RSS 2.0-2.36 GB",
+   "feasibility": "shipped; unchanged by wave-11",
+   "integration_contract": "none (baseline)",
+   "verdict": "KEEP as committed path (wave-11 found no committed-output improvement without extra compute/risk; see p110 router for cheaper final pass)"
+  },
+  {
+   "component": "Parakeet-Realtime-EOU-120M-v1 int8 ONNX (imbcmdth, 194 MB) + EOU/VAD turn-end state machine",
+   "source_size_license": "HF imbcmdth/parakeet-realtime-eou-120m-onnx, 194.0 MB int8, sha256 7dbdf3e4.., vocab sha 8fe6871f..; NVIDIA Open Model License (LICENSE+NOTICE in repo)",
+   "role": "auxiliary: latency-first dim display stream + turn-end/EOU signal (display/turn-taking only, NOT committed text)",
+   "measured_impact": "wave10: dim WER Libri90 5.78, TV 20.73, Monsoon6 9.57, 6-clip 14.23; RTF 0.16-0.20 incl tail; 24-25 ms/chunk (160 ms); RSS 314/388 MB (t1); first visual 0.73 s TV / 0.86 s 6-clip; paced lag p50/p95 0.20/0.27 s. wave11 replay (111 clips): EOU-only: 6 clips without any endpoint (all Monsoon cut fragments; eou_trailing 14/20), 2 early cuts (<dur-0.5 s: libri-clean:774, monsoon20:18), lat p50 0.445 / p95 1.085 s. + silence guard 0.16 s + confirmation hold 0.16 s: rejects 2/3 mid-EOUs (libri-clean:1591 speech_active, libri-clean:774 speech_resumed_during_confirm), early cuts 1/111; lat p50 0.605. Full policy (guard+confirm+TEN VAD backstop 0.8 s): 0/111 clips without endpoint, early cuts 6/111 (1 EOU pause [monsoon20:18] + 5 VAD silence), lat after clip end p50 0.485 / p90 0.655 / p95 0.685 / max 0.818 s; 68 EOU-confirmed + 49 VAD-backstop turn ends. Per-set early: libri-clean 0/60, libri-other 3/30, tv 0/1, monsoon20 3/20.",
+   "feasibility": "tested (wave10 model bench + wave11 replay of saved traces; no co-loaded U24+EOU run yet)",
+   "integration_contract": "Separate 1-thread ORT session (160 ms chunks, 8-state feedback, 1 s zero tail; threads=1; RSS +~314-388 MB; ~25 ms/chunk; 0.9 s load). TurnEndpointTracker(hop_s=0.016, vad_thr=0.5, guard_silence_s=0.16, confirm_s=0.16, backstop_s=0.8, guard_mode=\"silence\") -> EndpointEvent(turn_end/eou_rejected/turn_start). Persist raw audio; never truncate on EOU/backstop; EOU/backstop only schedules turn finalize/refine. License: vendor LICENSE+NOTICE, pin sha256. For dim display: replace whole dim tail per refresh, drop on U24 commit, style distinctly.",
+   "verdict": "INTEGRATE (optional module, P0/P1): turn-end + dim provider; committed text untouched; add UI provenance label"
+  },
+  {
+   "component": "TEN VAD (ten-vad.onnx 0.315 MB)",
+   "source_size_license": "HF TEN-framework/ten-vad src/onnx_model/ten-vad.onnx 315,449 B (0.32 MB); pip ten-vad 1.0.6.10 (bundled DLL 0.5 MB); Apache-2.0 + additional conditions (no deployment competing with Agora offerings / enabling third parties to develop apps)",
+   "role": "auxiliary VAD: EOU/VAD backstop, segmentation, final-pass windowing aid",
+   "measured_impact": "RTF 0.023 (unoptimized per-frame Python loop, 831 s audio + 2 s padded tail/clip, shared host); RAM +~6 MB. Silence fraction: libri-clean 15.2%, other 20.2%, TV 2.4%, monsoon20 18.0%; TV = 1 speech segment of 43.2 s (no >=0.25 s silence). VAD-only endpoint (G=0.8 s): pre-end silence fires 6/116 clips (libri-clean 0/60, other 3/30, TV 0/1, monsoon 3/20); endpoint lat after clip end p50 0.509 / p95 0.825 s. G=0.6: 16/116 clips (0 TV). Backstop in combined policy: p50 0.485 / p95 0.685 s; 0 clips without endpoint.",
+   "feasibility": "tested (frame probs + replay)",
+   "integration_contract": "0.32 MB ONNX via sherpa-onnx VadModelConfig.ten_vad (hop 256 = 16 ms) or PyPI ten-vad DLL; threshold 0.5, backstop 0.8 s; per-frame prob array feeds TurnEndpointTracker.feed_vad. Legal review of Agora additional conditions required before shipping.",
+   "verdict": "USE as VAD backstop (best measured precision on pauses, TV-safe) if license cleared; otherwise Silero with tuning"
+  },
+  {
+   "component": "Silero VAD v5 (local)",
+   "source_size_license": "local models-native/silero_vad_v5.onnx 2.21 MB; MIT; already used by frost/vad_engine.py via sherpa-onnx (Indic route)",
+   "role": "auxiliary VAD: EOU guard, clean-speech segmentation; backstop only with tuning",
+   "measured_impact": "RTF 0.012 (Python loop, 831 s + padded tail); RAM +~6 MB. Silence fraction: libri-clean 20.3%, other 24.7%, TV 22.2%, monsoon 22.1%; TV split into 5 segments (segs 4.38-6.66 s = 2.27 s labelled silence inside TV!). VAD-only G=0.8: pre-end fires 15/116 clips (libri-clean 4/60, other 4/30, TV 1/1, monsoon 6/20), lat p50 0.505 / p95 0.792 s. As guard at EOU time with zero-padded tails: all 105 trailing/near-end EOUs pass (tsil_ready>=0.16 or pmean320<0.5); rejects libri-clean:1591 during speech. Combined full policy early cuts 15/111 vs 6/111 for TEN VAD.",
+   "feasibility": "tested (local, no download; already dependency via sherpa-onnx)",
+   "integration_contract": "Use ONNX (input[1,512], state[2,1,128], sr=16000) hop 32 ms or sherpa-onnx VoiceActivityDetector; guard_mode=\"silence\" guard_silence_s=0.16, prob thr 0.5. If used as backstop, raise backstop_s to ~1.0-1.2 s or domain-tune threshold/guard for noise/music (TV misclassification).",
+   "verdict": "USE for EOU guard (MIT, already local); do not use as raw 0.8 s backstop on noisy/TV audio"
+  },
+  {
+   "component": "Smart-Turn v3.2 (pipecat) CPU ONNX 8.68 MB",
+   "source_size_license": "HF pipecat-ai/smart-turn-v3 smart-turn-v3.2-cpu.onnx 8.68 MB (8M params, Whisper-tiny encoder); BSD-2-Clause; also onnx-community/smart-turn-v3-ONNX int8 8.58 MB",
+   "role": "auxiliary: semantic turn-completion classifier on VAD pauses (voice-agent endpointing)",
+   "measured_impact": "Feasibility probe only (own Whisper 80-mel numpy frontend; 17 windows): 55-76 ms/call (2 threads, contended) for 8 s mel [1,80,800]. Outputs plausible probabilities: clip ends libri-clean:0 0.989, libri-clean:43 0.214 (ref is comma-ending), libri-other:0 0.949, libri-other:1469 0.855, TV 0.960, monsoon20:0 0.765, monsoon20:9 0.007; pause points: libri-clean:774 @2.08 s 0.980 (sentence boundary - agrees with EOU, would not prevent 774 split), libri-clean:1591 @0.8 s 0.597, monsoon20:18 @1.28 s 0.878; random 50% mid points 0.490/0.588/0.982/0.008/0.015/0.006.",
+   "feasibility": "probe-tested ONNX I/O + latency; official-feature parity (transformers WhisperFeatureExtractor) not verified; no full-set benchmark or turn-taking labels",
+   "integration_contract": "Run only at VAD pause candidates (not every tick): take last 8 s ending at pause, zero-pad front to 8 s, Whisper log-mel 80x800, ORT 1-2 threads, threshold ~0.5. ~60 ms/call adds to turn-end latency; could replace/augment EOU confirmation on pauses. Needs official feature-extractor parity + larger labeled validation before shipping.",
+   "verdict": "WATCH / P1 (promising BSD-2 semantic turn filter; cheap, but not yet validated head-to-head vs EOU guard+confirm)"
+  },
+  {
+   "component": "parakeet110 whole-file as final-pass uncertainty router (local)",
+   "source_size_license": "local models-native/parakeet110/model.int8.onnx 125.6 MB; CC-BY-4.0 (nvidia/parakeet-tdt_ctc-110m)",
+   "role": "auxiliary: gate/route which utterances/segments get the whole-file Parakeet-TDT-0.6B refine pass; confidence badge hint (display-only)",
+   "measured_impact": "Libri90 (90 utts, 1748 words; stored wave9 hypotheses, no ORT in wave11): U24 stream 2.803% -> always refine 2.460% (7 help, 2 hurt utts). p110-vs-U24 streaming normalized word edit rate: AUC 0.898 for refine-helps (beats duration 0.811), AUC 0.742 for stream-wrong, spearman 0.462 with stream edits. Router: tau=0.05 refines 26/90 (29%) -> 2.460% (equal always-refine); tau 0.03-0.08 -> 2.460% at 38-22% refine compute; top-25% (22 utts) -> 2.403%. TV: stream 3.66 vs whole 1.22; disagreement rate 0.182 >> tau -> refine selected. Kroko disagreement: AUC helps 0.709, tau>0.02 49/90 -> 2.460%; EOU disagreement: AUC helps 0.835, tau>0.05 30/90 -> 2.460%. Consensus/medoid across models does not beat U24 alone: medoid(u24s+kroko+p110+eou) 2.689%, +u24w 2.632%, r5 oracle 1.602%; u24s+p110 2.918%.",
+   "feasibility": "offline-validated on stored transcripts (Libri90 + TV single clip); needs Libri180/OASR validation and segment-level long-form wiring",
+   "integration_contract": "At stop: run p110 OfflineRecognizer whole-file (RTF 0.033-0.045, RSS 183 MB; lazy session, run sequentially after streaming; do not co-load with U24 if RAM <0.3 GB free). rate = norm_word_edit_distance(p110, u24_stream)/max(1,#u24 words); if rate > tau (default 0.05) run existing whole-file refine for that utterance/segment; else keep U24 stream. Long-form: use word timestamps (U24 token t_s + p110 word timestamps) with word_level_mismatch_spans() to re-refine only mismatch windows. UI may show uncertainty=min(1, rate/0.25) as a display-only hint; never edit committed text directly.",
+   "verdict": "INTEGRATE (P0/P1, optional Auto final-pass router): equal accuracy to always-refine at ~29% refine compute; +TV/wall validation needed"
+  },
+  {
+   "component": "parakeet110 tail-window dim draft + LocalAgreement-2 stable prefix",
+   "source_size_license": "local parakeet110 125.6 MB, CC-BY-4.0; technique: LocalAgreement-2 (Whisper-Streaming style) applied to draft refreshes",
+   "role": "auxiliary: no-download fallback dim provider; LA-2 stabilizes dim tail at fast refresh",
+   "measured_impact": "wave9: cad 1.28 s ctx 0.8 -> first dim 1.34 s, frontier lag 0.35/0.62 s, +0.087-0.103 RTF, 97-110 ms/window; tail-snapshot churn 37-41% (boundary artifacts). wave11 LA-2 on stored drafts (6 clips): cad 0.64 s raw retractions 174-183 per 1000 word-showings; LA-2 commits 368-370 stable words with 6-10 later contradictions (1.6-2.7%). cad 1.28 s raw churn only 8-27 per 1000 showings (LA-2 adds no benefit).",
+   "feasibility": "tested (event-time sim + replay of stored drafts)",
+   "integration_contract": "If fast dim refresh (0.64 s) is used: show LCP(prev_draft, cur_draft) words as normal dim and the tail as lighter ghost; keep committed U24 authoritative. At 1.28 s cadence use raw tail replace only.",
+   "verdict": "OPTIONAL dim fallback; LA-2 holdback only for fast refresh"
+  },
+  {
+   "component": "Moonshine Streaming Tiny (official moonshine-voice 0.1.6 runtime)",
+   "source_size_license": "download.moonshine.ai/model/tiny-streaming-en/quantized_26_11_02: 45.4 MB total (encoder.ort 7.68 MB, decoder_kv.ort 32.75 MB, adapter 1.32, cross_kv 1.29, frontend 2.12, tokenizer 0.25); MIT; runtime wheel moonshine-voice 0.1.6 (win_amd64 16.6 MB, bundles moonshine.dll + onnxruntime.dll); deps numpy/sounddevice/requests/tqdm/filelock/platformdirs/google-crc32c",
+   "role": "candidate dim provider / streaming ASR (tested, rejected)",
+   "measured_impact": "Tested 0.5 s manual refresh, 100 ms feeds, 1 s zero tail (wave11): Libri90 (90 utts, 626.8 s) 6.22 clean / 16.15 other / 9.67 combined (WER), CER 2.42/8.36/4.42; sixclips 21.53 (Libri5 14.54, TV 26.22), Monsoon20 20.68, Monsoon6 28.72. proc RTF libri90 0.281 (clean 0.227 / other 0.388; contended), TV 1.145: per-pass ms grows with clip length (mean 561, p95 1982, max 4478 ms) = O(T^2) tensor growth in official runtime. First text feed p50 1.0 s (TV 0.5 s); load 0.42 s; RSS 169 -> peak 309 MB. Output cased/punctuated.",
+   "feasibility": "tested then rejected (models deleted; JSON mv_tiny_cad0.5.json kept)",
+   "integration_contract": "None recommended. Re-run requires pip install --target moonshine-voice==0.1.6 + model download (~50 s at ~1 MB/s).",
+   "verdict": "REJECT for dim/final: worse WER than EOU/Kroko on our domains and TV RTF >1 from O(T^2) growth"
+  },
+  {
+   "component": "Moonshine Streaming Small (official moonshine-voice 0.1.6 runtime)",
+   "source_size_license": "download.moonshine.ai/model/small-streaming-en/quantized_26_11_02: 142.8 MB total (encoder.ort 44.15 MB, decoder_kv.ort 82.04 MB, adapter 2.87, cross_kv 5.36, frontend 7.80, tokenizer 0.25); MIT; same wheel",
+   "role": "candidate dim provider / quick mode (tested, rejected)",
+   "measured_impact": "Tested 0.5 s refresh on sixclips (75.8 s): WER 11.68 (Libri5 5.46, TV 15.85; clean 0.00, other 10.17), CER 6.92. proc RTF 1.516 (Libri5) / 1.366 (TV) / 1.430 overall; pass ms mean 671, p50 535, p95 1532, max 7615; first text feed p50 1.0 s (TV 0.5 s); load 1.40 s; RSS 286 -> peak 429 MB.",
+   "feasibility": "tested then rejected (model deleted; JSON mv_small_six_cad0.5.json kept)",
+   "integration_contract": "None for live dim (3-4x slower than needed). If a batch/offline use existed, local p110 offline (RTF 0.033-0.045, sixclips 12.04) dominates it on speed and is comparable on WER.",
+   "verdict": "REJECT live dim; dominated by p110 offline as quick mode"
+  },
+  {
+   "component": "Moonshine Streaming Medium (264.9 MB, MIT)",
+   "source_size_license": "download.moonshine.ai/model/medium-streaming-en/quantized_26_11_02: encoder 94.7 + decoder 147.1 + kv/kv 11.6/3.65 + frontend 11.9 + tok 0.25 = 264.9 MB; MIT",
+   "role": "survey (not tested)",
+   "measured_impact": "Not run (RAM/time budget; same official runtime family as Small which measured RTF 1.43-1.52 with O(T^2) pass growth on this 2-core laptop; card OASR avg 6.65 vs Small 7.84 / Tiny 12.01). Published LS 2.08/5.00.",
+   "feasibility": "download feasible (<300 MB) but expected CPU-infeasible for live dim on i3-1115G4 2 threads",
+   "integration_contract": "Only worth testing on GPU/edge NPU or with anira fixed-size graphs; not on this laptop.",
+   "verdict": "REJECT / no role on this hardware"
+  },
+  {
+   "component": "Earlybird-29M (predictive streaming ASR, Nov 2026)",
+   "source_size_license": "HF sahilmahendrakar/Earlybird-29M: 16.8 MB 4-bit (Moonshine Tiny fine-tune, 19k vocab), MIT; loader earlybird.py requires torch + transformers>=5 (not installed)",
+   "role": "survey: ultra-low-latency dim/voice-agent candidate + technique (random-cut training, calibrated word confidence, guesses)",
+   "measured_impact": "Not tested: no torch/transformers on laptop (install + RAM/disk risk); published: LS-c 3.7 (4-bit) / 3.4 fp, OASR mean 12.6, median word latency -90 ms on audiobooks, runs ~2x real-time per 80 ms step on 1 Xeon thread (39 ms mean, p95 64 ms). No ONNX/GGUF export found.",
+   "feasibility": "infeasible locally today (runtime deps); watch for ONNX/GGUF export",
+   "integration_contract": "If ONNX appears: 80 ms chunks, full re-decode per step (O(T^2) decoder growth risk), word confidences for calibrated dim styling. Not committed-text material (WER too high).",
+   "verdict": "WATCH only"
+  },
+  {
+   "component": "Smart-Turn / TEN Turn Detection / semantic EOU models (survey)",
+   "source_size_license": "TEN-framework/TEN_Turn_Detection (Apache-2.0, safetensors ~15 GB LLM - infeasible); Smart-Turn v3/v3.2 8.68-32 MB ONNX BSD-2 (probe-tested above)",
+   "role": "survey: semantic turn detection for voice-agent endpointing",
+   "measured_impact": "TEN Turn Detection infeasible (15 GB). Smart-Turn probe above.",
+   "feasibility": "Smart-Turn feasible & probed; TEN turn detection infeasible",
+   "integration_contract": "See Smart-Turn row.",
+   "verdict": "Smart-Turn WATCH/P1; TEN Turn Detection REJECT (size)"
+  },
+  {
+   "component": "Punctuation/casing/ITN models (sherpa OnlinePunctuation 7.5 MB etc.)",
+   "source_size_license": "sherpa-onnx OnlinePunctuation 7.5 MB; other ITN libs (nemo_text_processing needs pynini/Linux; frost/view/itn.py already local)",
+   "role": "auxiliary post-processing (display only)",
+   "measured_impact": "Prior wave (docs/FORMATTING_VIEW_REPORT.md): native Parakeet PnC best; OnlinePunctuation rewrites 28/158 TV words and 31/154 mic words (capitalizes Inch/Watt, lowercases TVs/UIs, moves commas) -> rejected for committed text. wave11 did not re-test; EOU dim output is lowercase/unpunctuated - punctuation model could only be cosmetic dim styling, adds latency and risk of word changes.",
+   "feasibility": "rejected previously; optional display-only not tested",
+   "integration_contract": "Do not apply to committed text. If dim readability is a problem, consider display-only punctuation on EOU dim tokens only (never exported); not recommended without A/B UX test.",
+   "verdict": "REJECT for committed text; SKIP for dim (style dim text distinctly instead)"
+  },
+  {
+   "component": "GTCRN speech denoiser (gtcrn_simple.onnx 0.54 MB)",
+   "source_size_license": "HF andrelgomes/gtcrn-stream or bitsydarel/gtcrn-onnx gtcrn_simple.onnx 0.54 MB (MIT per andrelgomes); also in sherpa-onnx",
+   "role": "survey: noisy-input front-end / robustness",
+   "measured_impact": "Not retested in wave11 (prior wave rejected on shipped session; disk/time budget used on higher-priority candidates). Same-family silence-skip VAD front-end experiment (silence_skip_exp, mic_laptop) saved ~50% encoder time but cost 3.05% WER vs full -> accuracy risk for committed path.",
+   "feasibility": "tiny & feasible to probe later; no new evidence of gain",
+   "integration_contract": "Only consider an opt-in \"noisy input\" preprocessing mode (display/final-pass side); must be validated on noisy eval audio before touching committed path.",
+   "verdict": "NO CHANGE (prior rejection stands; low priority)"
+  },
+  {
+   "component": "Nemotron-Speech-Streaming-0.6B / Parakeet-Unified-en-0.6B / Kyutai / Qwen3-ASR",
+   "source_size_license": "wave9/10 survey: GGUF (transcribe.cpp) or .nemo / CoreML / MLX exports; 600 MB - multi-GB; no ONNX runnable here; licenses NVIDIA OML / CC-BY / Apache",
+   "role": "survey: stronger streaming ASR alternatives",
+   "measured_impact": "Not runnable on this laptop (size/disk/RAM/no transcribe.cpp binary); prior VM: Nemotron int8 RTF 26-32 on 1-core VM; Parakeet-Unified 0.6B has no ONNX (GGUF only). Smart-Turn/v3 probe shows small ONNX exists only for turn detection.",
+   "feasibility": "infeasible locally (disk 3.0 GB free, 8 GB RAM, no GPU)",
+   "integration_contract": "None now; revisit on GPU/edge box if a small ONNX export appears.",
+   "verdict": "REJECT locally (survey only)"
+  }
+ ]
+}
