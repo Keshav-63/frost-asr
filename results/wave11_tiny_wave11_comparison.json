@@ -1,0 +1,1475 @@
+{
+ "ours": {
+  "pred_A24": {
+   "clean": {
+    "wer": 2.366,
+    "cer": 0.863,
+    "exact": 31,
+    "n": 60,
+    "word_edits_vs_u24": 12,
+    "tokens": 2326,
+    "tokens_u24": 2335,
+    "rtf": 0.1644,
+    "chunk_p50": 172.7,
+    "chunk_p95": 277.3
+   },
+   "other": {
+    "wer": 3.624,
+    "cer": 1.345,
+    "exact": 10,
+    "n": 30,
+    "word_edits_vs_u24": 6,
+    "tokens": 1125,
+    "tokens_u24": 1131,
+    "rtf": 0.1409,
+    "chunk_p50": 173.9,
+    "chunk_p95": 229.6
+   },
+   "overall_90_wer": 2.803,
+   "overall_90_cer": 1.025,
+   "exact_total": 41,
+   "edits_total": 18,
+   "key_utts": {
+    "test-clean:172": {
+     "wer": 1.92,
+     "u24_wer": 5.77,
+     "edits": 2,
+     "tok": 111,
+     "tok_u24": 111,
+     "hyp": "She reflected how near she stood to the crisis which was to determine whether she was to be blessed or unhappy for ever, and racked by the intensity of her emotions, she suddenly changed colour, her head dropped, and she fell forward in a swoon into the arms of the dismayed Estaphania."
+    },
+    "test-clean:559": {
+     "wer": 11.11,
+     "u24_wer": 0.0,
+     "edits": 2,
+     "tok": 45,
+     "tok_u24": 44,
+     "hyp": "This reality begins to explain the dark power and otherworldly fascination of 20,000 leagues under the seas."
+    },
+    "test-clean:688": {
+     "wer": 25.0,
+     "u24_wer": 50.0,
+     "edits": 3,
+     "tok": 24,
+     "tok_u24": 23,
+     "hyp": "Lady Larksburgh starts suddenly and turns toward him."
+    },
+    "test-clean:1849": {
+     "wer": 6.98,
+     "u24_wer": 9.3,
+     "edits": 5,
+     "tok": 84,
+     "tok_u24": 83,
+     "hyp": "In december eighteen eighty eight, mister WJ Jencks read an interesting paper before the American Institute of Electrical Engineers on the six years of practical experience had up to that time with the meter, then more generally in use than any other,"
+    },
+    "test-other:582": {
+     "wer": 10.53,
+     "u24_wer": 10.53,
+     "edits": 1,
+     "tok": 38,
+     "tok_u24": 38,
+     "hyp": "The place by Hermond's side, which Althea had chosen for herself, would then be given up to Arseno."
+    },
+    "test-other:776": {
+     "wer": 5.88,
+     "u24_wer": 0.0,
+     "edits": 1,
+     "tok": 28,
+     "tok_u24": 30,
+     "hyp": "But tell me, should you wish your sons to be like Mr Huntingdon or even like yourself?"
+    },
+    "test-other:1455": {
+     "wer": 5.68,
+     "u24_wer": 3.41,
+     "edits": 2,
+     "tok": 156,
+     "tok_u24": 156,
+     "hyp": "Sancho got up with pain enough in his bones and went after the innkeeper in the dark, in meeting the officer, who was looking to see what had become of his enemy, he said to him, Signor, whoever you are, do us the favor and kindness to give us a little rosemary, oil, salt, and white, for it is wanted to cure one of our best knights errant on earth, who lies on yonder bed, wounded by the hands of the enchanted moor that is in this inn."
+    },
+    "test-other:1552": {
+     "wer": 4.17,
+     "u24_wer": 4.17,
+     "edits": 1,
+     "tok": 46,
+     "tok_u24": 46,
+     "hyp": "But Sigurd waited till half of him had crawled over the pit, and then he thrust the sword Graeme right into his very heart."
+    },
+    "test-other:2813": {
+     "wer": 4.35,
+     "u24_wer": 4.35,
+     "edits": 1,
+     "tok": 43,
+     "tok_u24": 44,
+     "hyp": "The case of Lord Montnoris, of all those which were collected with so much industry, is the most flagrant and the least excusable,"
+    }
+   },
+   "long": {
+    "raw_wer": 2.34,
+    "collapsed": 0,
+    "new": 0,
+    "new_keys": [],
+    "collapsed_keys": [],
+    "exact": 5,
+    "word_edits_vs_u24": 60,
+    "noncoll25_wer": 2.428,
+    "noncoll25_u24_wer": 2.428,
+    "rtf": 0.1618,
+    "chunk_p50": 200.8,
+    "u1455": {
+     "tok": 105,
+     "wer": 2.04
+    },
+    "u1790": {
+     "tok": 73,
+     "wer": 0.0
+    },
+    "changed": {
+     "known:258": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "known:567": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "known:1008": {
+      "wer": 2.33,
+      "u24_wer": 2.33,
+      "edits": 0
+     },
+     "known:1455": {
+      "wer": 2.04,
+      "u24_wer": 63.27,
+      "edits": 31
+     },
+     "known:1533": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "known:1701": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:1": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:130": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:245": {
+      "wer": 6.67,
+      "u24_wer": 10.0,
+      "edits": 1
+     },
+     "test-clean_long:319": {
+      "wer": 5.56,
+      "u24_wer": 5.56,
+      "edits": 1
+     },
+     "test-clean_long:464": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:550": {
+      "wer": 2.99,
+      "u24_wer": 2.99,
+      "edits": 0
+     },
+     "test-clean_long:1286": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:1705": {
+      "wer": 3.28,
+      "u24_wer": 0.0,
+      "edits": 2
+     },
+     "test-clean_long:1790": {
+      "wer": 0.0,
+      "u24_wer": 65.62,
+      "edits": 21
+     },
+     "test-other_long:173": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-other_long:284": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-other_long:354": {
+      "wer": 5.0,
+      "u24_wer": 10.0,
+      "edits": 2
+     },
+     "test-other_long:509": {
+      "wer": 2.08,
+      "u24_wer": 2.08,
+      "edits": 0
+     },
+     "test-other_long:1406": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-other_long:1586": {
+      "wer": 3.7,
+      "u24_wer": 3.7,
+      "edits": 1
+     },
+     "test-other_long:2285": {
+      "wer": 6.9,
+      "u24_wer": 10.34,
+      "edits": 1
+     }
+    }
+   },
+   "tvmon": {
+    "tv": {
+     "wer": 2.439,
+     "cer": 0.877,
+     "exact": 0,
+     "edits": 2,
+     "diffs": [
+      [
+       "tv:0",
+       2.44,
+       "This one brand is finally fixing the biggest TV problem we all face. The lag. This is called the Lumio Vision 9. It's a "
+      ]
+     ],
+     "p50": 226.4
+    },
+    "monsoon": {
+     "wer": 7.447,
+     "cer": 2.637,
+     "exact": 1,
+     "edits": 1,
+     "diffs": [
+      [
+       "monsoon6:1",
+       9.8,
+       "Uh because I love everything uh while doing gardening. It's a it is a pleasant place where I sit and think about the peo"
+      ],
+      [
+       "monsoon6:4",
+       15.38,
+       "So yes, definitely food trucks are always more better options than restaurants."
+      ]
+     ],
+     "p50": 173.6
+    }
+   }
+  },
+  "blend_A24_50": {
+   "clean": {
+    "wer": 2.366,
+    "cer": 0.863,
+    "exact": 22,
+    "n": 60,
+    "word_edits_vs_u24": 12,
+    "tokens": 2318,
+    "tokens_u24": 2335,
+    "rtf": 0.138,
+    "chunk_p50": 164.9,
+    "chunk_p95": 238.3
+   },
+   "other": {
+    "wer": 3.624,
+    "cer": 1.345,
+    "exact": 7,
+    "n": 30,
+    "word_edits_vs_u24": 4,
+    "tokens": 1121,
+    "tokens_u24": 1131,
+    "rtf": 0.1457,
+    "chunk_p50": 177.7,
+    "chunk_p95": 254.2
+   },
+   "overall_90_wer": 2.803,
+   "overall_90_cer": 1.025,
+   "exact_total": 29,
+   "edits_total": 16,
+   "key_utts": {
+    "test-clean:172": {
+     "wer": 1.92,
+     "u24_wer": 5.77,
+     "edits": 2,
+     "tok": 112,
+     "tok_u24": 111,
+     "hyp": "She reflected how near she stood to the crisis which was to determine whether she was to be blessed or unhappy for ever, and racked by the intensity of her emotions, she suddenly changed colour. Her head dropped, and she fell forward in a swoon into the arms of the dismayed Estaphania."
+    },
+    "test-clean:559": {
+     "wer": 11.11,
+     "u24_wer": 0.0,
+     "edits": 2,
+     "tok": 45,
+     "tok_u24": 44,
+     "hyp": "This reality begins to explain the dark power and otherworldly fascination of 20,000 leagues under the seas."
+    },
+    "test-clean:688": {
+     "wer": 25.0,
+     "u24_wer": 50.0,
+     "edits": 3,
+     "tok": 23,
+     "tok_u24": 23,
+     "hyp": "Lady Larksburgh starts suddenly and turns toward him"
+    },
+    "test-clean:1849": {
+     "wer": 6.98,
+     "u24_wer": 9.3,
+     "edits": 5,
+     "tok": 84,
+     "tok_u24": 83,
+     "hyp": "In december eighteen eighty eight, mister WJ Jencks read an interesting paper before the American Institute of Electrical Engineers on the six years of practical experience had up to that time with the meter, then more generally in use than any other,"
+    },
+    "test-other:0": {
+     "wer": 11.11,
+     "u24_wer": 0.0,
+     "edits": 1,
+     "tok": 16,
+     "tok_u24": 15,
+     "hyp": "I'm from the cutter lying off the coast,"
+    },
+    "test-other:776": {
+     "wer": 5.88,
+     "u24_wer": 0.0,
+     "edits": 1,
+     "tok": 28,
+     "tok_u24": 30,
+     "hyp": "But tell me, should you wish your sons to be like Mr Huntingdon or even like yourself?"
+    },
+    "test-other:1455": {
+     "wer": 4.55,
+     "u24_wer": 3.41,
+     "edits": 1,
+     "tok": 156,
+     "tok_u24": 156,
+     "hyp": "Sancho got up with pain enough in his bones and went after the innkeeper in the dark, in meeting the officer, who was looking to see what had become of his enemy, he said to him, Senor, whoever you are, do us the favor and kindness to give us a little rosemary, oil, salt, and white, for it is wanted to cure one of our best knights errant on earth, who lies on yonder bed, wounded by the hands of the enchanted moor that is in this inn."
+    },
+    "test-other:2813": {
+     "wer": 4.35,
+     "u24_wer": 4.35,
+     "edits": 1,
+     "tok": 43,
+     "tok_u24": 44,
+     "hyp": "The case of Lord Montnoris of all those which were collected with so much industry, is the most flagrant, and the least excusable,"
+    }
+   },
+   "long": {
+    "raw_wer": 2.52,
+    "collapsed": 0,
+    "new": 0,
+    "new_keys": [],
+    "collapsed_keys": [],
+    "exact": 3,
+    "word_edits_vs_u24": 62,
+    "noncoll25_wer": 2.614,
+    "noncoll25_u24_wer": 2.614,
+    "rtf": 0.1553,
+    "chunk_p50": 193.8,
+    "u1455": {
+     "tok": 106,
+     "wer": 2.04
+    },
+    "u1790": {
+     "tok": 72,
+     "wer": 0.0
+    },
+    "changed": {
+     "known:258": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "known:567": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "known:1008": {
+      "wer": 2.33,
+      "u24_wer": 2.33,
+      "edits": 0
+     },
+     "known:1455": {
+      "wer": 2.04,
+      "u24_wer": 63.27,
+      "edits": 31
+     },
+     "known:1533": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "known:1701": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:1": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:130": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:245": {
+      "wer": 6.67,
+      "u24_wer": 10.0,
+      "edits": 1
+     },
+     "test-clean_long:319": {
+      "wer": 5.56,
+      "u24_wer": 5.56,
+      "edits": 1
+     },
+     "test-clean_long:464": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:686": {
+      "wer": 1.89,
+      "u24_wer": 1.89,
+      "edits": 0
+     },
+     "test-clean_long:1286": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:1705": {
+      "wer": 3.28,
+      "u24_wer": 0.0,
+      "edits": 2
+     },
+     "test-clean_long:1790": {
+      "wer": 0.0,
+      "u24_wer": 65.62,
+      "edits": 21
+     },
+     "test-other_long:173": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-other_long:284": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-other_long:354": {
+      "wer": 5.0,
+      "u24_wer": 10.0,
+      "edits": 2
+     },
+     "test-other_long:509": {
+      "wer": 2.08,
+      "u24_wer": 2.08,
+      "edits": 0
+     },
+     "test-other_long:595": {
+      "wer": 6.67,
+      "u24_wer": 2.22,
+      "edits": 2
+     },
+     "test-other_long:678": {
+      "wer": 5.13,
+      "u24_wer": 5.13,
+      "edits": 0
+     },
+     "test-other_long:1406": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-other_long:1586": {
+      "wer": 3.7,
+      "u24_wer": 3.7,
+      "edits": 1
+     },
+     "test-other_long:2285": {
+      "wer": 6.9,
+      "u24_wer": 10.34,
+      "edits": 1
+     }
+    }
+   },
+   "tvmon": {
+    "tv": {
+     "wer": 2.439,
+     "cer": 0.877,
+     "exact": 0,
+     "edits": 2,
+     "diffs": [
+      [
+       "tv:0",
+       2.44,
+       "This one brand is finally fixing the biggest TV problem we all face. The lag. This is called the Lumio Vision 9. It's a "
+      ]
+     ],
+     "p50": 182.2
+    },
+    "monsoon": {
+     "wer": 7.447,
+     "cer": 2.637,
+     "exact": 0,
+     "edits": 1,
+     "diffs": [
+      [
+       "monsoon6:1",
+       9.8,
+       "Uh because I love everything uh while doing gardening. It's a it is a pleasant place where I sit and think about the peo"
+      ],
+      [
+       "monsoon6:4",
+       15.38,
+       "So yes, definitely food trucks are always more better options than restaurants."
+      ]
+     ],
+     "p50": 176.6
+    }
+   }
+  },
+  "pred_A20": {
+   "clean": {
+    "wer": 2.542,
+    "cer": 1.278,
+    "exact": 28,
+    "n": 60,
+    "word_edits_vs_u24": 8,
+    "tokens": 2321,
+    "tokens_u24": 2335,
+    "rtf": 0.1335,
+    "chunk_p50": 158.3,
+    "chunk_p95": 219.6
+   },
+   "other": {
+    "wer": 3.624,
+    "cer": 1.41,
+    "exact": 14,
+    "n": 30,
+    "word_edits_vs_u24": 6,
+    "tokens": 1123,
+    "tokens_u24": 1131,
+    "rtf": 0.1844,
+    "chunk_p50": 204.8,
+    "chunk_p95": 346.0
+   },
+   "overall_90_wer": 2.918,
+   "overall_90_cer": 1.322,
+   "exact_total": 42,
+   "edits_total": 14,
+   "key_utts": {
+    "test-clean:172": {
+     "wer": 1.92,
+     "u24_wer": 5.77,
+     "edits": 2,
+     "tok": 111,
+     "tok_u24": 111,
+     "hyp": "She reflected how near she stood to the crisis which was to determine whether she was to be blessed or unhappy for ever, and racked by the intensity of her emotions, she suddenly changed colour, her head dropped, and she fell forward in a swoon into the arms of the dismayed Estaphania."
+    },
+    "test-clean:559": {
+     "wer": 11.11,
+     "u24_wer": 0.0,
+     "edits": 2,
+     "tok": 45,
+     "tok_u24": 44,
+     "hyp": "This reality begins to explain the dark power and otherworldly fascination of 20,000 leagues under the seas."
+    },
+    "test-clean:688": {
+     "wer": 25.0,
+     "u24_wer": 50.0,
+     "edits": 3,
+     "tok": 24,
+     "tok_u24": 23,
+     "hyp": "Lady Larksburgh starts suddenly and turns toward him."
+    },
+    "test-clean:1935": {
+     "wer": 7.69,
+     "u24_wer": 0.0,
+     "edits": 1,
+     "tok": 27,
+     "tok_u24": 30,
+     "hyp": "You speak like an educated person, said, wonderingly. Where is your home?"
+    },
+    "test-other:582": {
+     "wer": 5.26,
+     "u24_wer": 10.53,
+     "edits": 1,
+     "tok": 37,
+     "tok_u24": 38,
+     "hyp": "The place by Hermon's side, which Althea had chosen for herself, would then be given up to Arseno."
+    },
+    "test-other:776": {
+     "wer": 5.88,
+     "u24_wer": 0.0,
+     "edits": 1,
+     "tok": 28,
+     "tok_u24": 30,
+     "hyp": "But tell me, should you wish your sons to be like Mr Huntingdon or even like yourself?"
+    },
+    "test-other:1455": {
+     "wer": 6.82,
+     "u24_wer": 3.41,
+     "edits": 3,
+     "tok": 158,
+     "tok_u24": 156,
+     "hyp": "Sancho got up with pain enough in his bones, and went after the innkeeper in the dark, in meeting the officer, who was looking to see what had become of his enemy, he said to him, Signor, whoever you are, do us the favor and kindness to give us a little rosemary, oil, salt, and white, for it is wontered to cure one of our best knights errant on earth, who lies on yonder bed, wounded by the hands of the enchanted moor that is in this inn."
+    },
+    "test-other:2813": {
+     "wer": 4.35,
+     "u24_wer": 4.35,
+     "edits": 1,
+     "tok": 42,
+     "tok_u24": 44,
+     "hyp": "The case of Lord Montnoris, of all those which were collected with so much industry, is the most flagrant and the least excusable"
+    }
+   },
+   "long": {
+    "raw_wer": 2.43,
+    "collapsed": 0,
+    "new": 0,
+    "new_keys": [],
+    "collapsed_keys": [],
+    "exact": 5,
+    "word_edits_vs_u24": 61,
+    "noncoll25_wer": 2.521,
+    "noncoll25_u24_wer": 2.521,
+    "rtf": 0.1715,
+    "chunk_p50": 190.7,
+    "u1455": {
+     "tok": 105,
+     "wer": 2.04
+    },
+    "u1790": {
+     "tok": 73,
+     "wer": 0.0
+    },
+    "changed": {
+     "known:258": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "known:567": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "known:1008": {
+      "wer": 2.33,
+      "u24_wer": 2.33,
+      "edits": 0
+     },
+     "known:1455": {
+      "wer": 2.04,
+      "u24_wer": 63.27,
+      "edits": 31
+     },
+     "known:1533": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "known:1701": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:1": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:130": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:245": {
+      "wer": 6.67,
+      "u24_wer": 10.0,
+      "edits": 1
+     },
+     "test-clean_long:319": {
+      "wer": 5.56,
+      "u24_wer": 5.56,
+      "edits": 1
+     },
+     "test-clean_long:550": {
+      "wer": 2.99,
+      "u24_wer": 2.99,
+      "edits": 0
+     },
+     "test-clean_long:1286": {
+      "wer": 1.92,
+      "u24_wer": 0.0,
+      "edits": 1
+     },
+     "test-clean_long:1705": {
+      "wer": 3.28,
+      "u24_wer": 0.0,
+      "edits": 2
+     },
+     "test-clean_long:1790": {
+      "wer": 0.0,
+      "u24_wer": 65.62,
+      "edits": 21
+     },
+     "test-other_long:173": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-other_long:284": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-other_long:354": {
+      "wer": 5.0,
+      "u24_wer": 10.0,
+      "edits": 2
+     },
+     "test-other_long:509": {
+      "wer": 2.08,
+      "u24_wer": 2.08,
+      "edits": 0
+     },
+     "test-other_long:678": {
+      "wer": 5.13,
+      "u24_wer": 5.13,
+      "edits": 0
+     },
+     "test-other_long:1406": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-other_long:1586": {
+      "wer": 3.7,
+      "u24_wer": 3.7,
+      "edits": 1
+     },
+     "test-other_long:2285": {
+      "wer": 6.9,
+      "u24_wer": 10.34,
+      "edits": 1
+     }
+    }
+   },
+   "tvmon": {
+    "tv": {
+     "wer": 3.659,
+     "cer": 1.003,
+     "exact": 0,
+     "edits": 0,
+     "diffs": [
+      [
+       "tv:0",
+       3.66,
+       "This one brand is finally fixing the biggest T V problem we all face. The lag. This is called the Lumio Vision 9. It's a"
+      ]
+     ],
+     "p50": 176.8
+    },
+    "monsoon": {
+     "wer": 6.383,
+     "cer": 2.434,
+     "exact": 1,
+     "edits": 0,
+     "diffs": [
+      [
+       "monsoon6:1",
+       9.8,
+       "Uh because I love everything uh while doing gardening. It's a it is a pleasant place where I sit and think about the peo"
+      ],
+      [
+       "monsoon6:4",
+       7.69,
+       "So yes, definitely food trucks are always more better option than restaurants"
+      ]
+     ],
+     "p50": 186.6
+    }
+   }
+  },
+  "blend_A20_50": {
+   "clean": {
+    "wer": 2.454,
+    "cer": 1.195,
+    "exact": 21,
+    "n": 60,
+    "word_edits_vs_u24": 7,
+    "tokens": 2313,
+    "tokens_u24": 2335,
+    "rtf": 0.1348,
+    "chunk_p50": 158.5,
+    "chunk_p95": 221.7
+   },
+   "other": {
+    "wer": 3.624,
+    "cer": 1.312,
+    "exact": 7,
+    "n": 30,
+    "word_edits_vs_u24": 5,
+    "tokens": 1120,
+    "tokens_u24": 1131,
+    "rtf": 0.1323,
+    "chunk_p50": 163.5,
+    "chunk_p95": 220.0
+   },
+   "overall_90_wer": 2.86,
+   "overall_90_cer": 1.234,
+   "exact_total": 28,
+   "edits_total": 12,
+   "key_utts": {
+    "test-clean:172": {
+     "wer": 1.92,
+     "u24_wer": 5.77,
+     "edits": 2,
+     "tok": 111,
+     "tok_u24": 111,
+     "hyp": "She reflected how near she stood to the crisis which was to determine whether she was to be blessed or unhappy for ever, and racked by the intensity of her emotions, she suddenly changed colour, her head dropped, and she fell forward in a swoon into the arms of the dismayed Estaphania."
+    },
+    "test-clean:559": {
+     "wer": 11.11,
+     "u24_wer": 0.0,
+     "edits": 2,
+     "tok": 45,
+     "tok_u24": 44,
+     "hyp": "This reality begins to explain the dark power and otherworldly fascination of 20,000 leagues under the seas."
+    },
+    "test-clean:688": {
+     "wer": 25.0,
+     "u24_wer": 50.0,
+     "edits": 3,
+     "tok": 23,
+     "tok_u24": 23,
+     "hyp": "Lady Larksburgh starts suddenly and turns toward him"
+    },
+    "test-other:0": {
+     "wer": 11.11,
+     "u24_wer": 0.0,
+     "edits": 1,
+     "tok": 16,
+     "tok_u24": 15,
+     "hyp": "I'm from the cutter lying off the coast,"
+    },
+    "test-other:582": {
+     "wer": 5.26,
+     "u24_wer": 10.53,
+     "edits": 1,
+     "tok": 36,
+     "tok_u24": 38,
+     "hyp": "The place by Hermon's side, which Althea had chosen for herself, would then be given up to Arseno"
+    },
+    "test-other:776": {
+     "wer": 5.88,
+     "u24_wer": 0.0,
+     "edits": 1,
+     "tok": 28,
+     "tok_u24": 30,
+     "hyp": "But tell me, should you wish your sons to be like Mr Huntingdon or even like yourself?"
+    },
+    "test-other:1455": {
+     "wer": 5.68,
+     "u24_wer": 3.41,
+     "edits": 2,
+     "tok": 159,
+     "tok_u24": 156,
+     "hyp": "Sancho got up with pain enough in his bones, and went after the innkeeper in the dark, and meeting the officer, who was looking to see what had become of his enemy, he said to him, Senhor, whoever you are, do us the favor and kindness to give us a little rosemary, oil, salt, and white, for it is wontered to cure one of our best knights errant on earth, who lies on yonder bed, wounded by the hands of the enchanted moor that is in this inn."
+    }
+   },
+   "long": {
+    "raw_wer": 2.43,
+    "collapsed": 0,
+    "new": 0,
+    "new_keys": [],
+    "collapsed_keys": [],
+    "exact": 3,
+    "word_edits_vs_u24": 61,
+    "noncoll25_wer": 2.521,
+    "noncoll25_u24_wer": 2.521,
+    "rtf": 0.1506,
+    "chunk_p50": 189.4,
+    "u1455": {
+     "tok": 104,
+     "wer": 2.04
+    },
+    "u1790": {
+     "tok": 73,
+     "wer": 0.0
+    },
+    "changed": {
+     "known:258": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "known:567": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "known:1008": {
+      "wer": 2.33,
+      "u24_wer": 2.33,
+      "edits": 0
+     },
+     "known:1029": {
+      "wer": 16.67,
+      "u24_wer": 16.67,
+      "edits": 0
+     },
+     "known:1455": {
+      "wer": 2.04,
+      "u24_wer": 63.27,
+      "edits": 31
+     },
+     "known:1533": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "known:1701": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:1": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:130": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:245": {
+      "wer": 6.67,
+      "u24_wer": 10.0,
+      "edits": 1
+     },
+     "test-clean_long:319": {
+      "wer": 5.56,
+      "u24_wer": 5.56,
+      "edits": 1
+     },
+     "test-clean_long:464": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:686": {
+      "wer": 1.89,
+      "u24_wer": 1.89,
+      "edits": 0
+     },
+     "test-clean_long:1286": {
+      "wer": 1.92,
+      "u24_wer": 0.0,
+      "edits": 1
+     },
+     "test-clean_long:1705": {
+      "wer": 3.28,
+      "u24_wer": 0.0,
+      "edits": 2
+     },
+     "test-clean_long:1790": {
+      "wer": 0.0,
+      "u24_wer": 65.62,
+      "edits": 21
+     },
+     "test-other_long:173": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-other_long:284": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-other_long:354": {
+      "wer": 5.0,
+      "u24_wer": 10.0,
+      "edits": 2
+     },
+     "test-other_long:509": {
+      "wer": 2.08,
+      "u24_wer": 2.08,
+      "edits": 0
+     },
+     "test-other_long:678": {
+      "wer": 5.13,
+      "u24_wer": 5.13,
+      "edits": 0
+     },
+     "test-other_long:1406": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-other_long:1586": {
+      "wer": 3.7,
+      "u24_wer": 3.7,
+      "edits": 1
+     },
+     "test-other_long:2285": {
+      "wer": 6.9,
+      "u24_wer": 10.34,
+      "edits": 1
+     }
+    }
+   },
+   "tvmon": {
+    "tv": {
+     "wer": 2.439,
+     "cer": 0.877,
+     "exact": 0,
+     "edits": 2,
+     "diffs": [
+      [
+       "tv:0",
+       2.44,
+       "This one brand is finally fixing the biggest TV problem we all face. The lag. This is called the Lumio Vision 9. It's a "
+      ]
+     ],
+     "p50": 174.2
+    },
+    "monsoon": {
+     "wer": 7.447,
+     "cer": 2.84,
+     "exact": 1,
+     "edits": 1,
+     "diffs": [
+      [
+       "monsoon6:1",
+       9.8,
+       "Uh because I love everything uh while doing gardening. It's a it is a pleasant place where I sit and think about the peo"
+      ],
+      [
+       "monsoon6:3",
+       11.11,
+       "They have a multiple product of the same catalog"
+      ],
+      [
+       "monsoon6:4",
+       7.69,
+       "So yes, definitely food trucks are always more better option than restaurants."
+      ]
+     ],
+     "p50": 166.3
+    }
+   }
+  },
+  "halo_A20_tailgate": {
+   "clean": {
+    "wer": 2.279,
+    "cer": 0.963,
+    "exact": 40,
+    "n": 60,
+    "word_edits_vs_u24": 5,
+    "tokens": 2323,
+    "tokens_u24": 2335,
+    "rtf": 0.1346,
+    "chunk_p50": 159.7,
+    "chunk_p95": 223.4
+   },
+   "other": {
+    "wer": 3.46,
+    "cer": 1.312,
+    "exact": 21,
+    "n": 30,
+    "word_edits_vs_u24": 5,
+    "tokens": 1131,
+    "tokens_u24": 1131,
+    "rtf": 0.133,
+    "chunk_p50": 162.3,
+    "chunk_p95": 216.3
+   },
+   "overall_90_wer": 2.689,
+   "overall_90_cer": 1.08,
+   "exact_total": 61,
+   "edits_total": 10,
+   "key_utts": {
+    "test-clean:172": {
+     "wer": 1.92,
+     "u24_wer": 5.77,
+     "edits": 2,
+     "tok": 111,
+     "tok_u24": 111,
+     "hyp": "She reflected how near she stood to the crisis which was to determine whether she was to be blessed or unhappy for ever, and racked by the intensity of her emotions, she suddenly changed colour, her head dropped, and she fell forward in a swoon into the arms of the dismayed Estaphania."
+    },
+    "test-clean:688": {
+     "wer": 25.0,
+     "u24_wer": 50.0,
+     "edits": 3,
+     "tok": 24,
+     "tok_u24": 23,
+     "hyp": "Lady Larksburgh starts suddenly and turns toward him."
+    },
+    "test-other:582": {
+     "wer": 5.26,
+     "u24_wer": 10.53,
+     "edits": 1,
+     "tok": 37,
+     "tok_u24": 38,
+     "hyp": "The place by Hermon's side, which Althea had chosen for herself, would then be given up to Arseno."
+    },
+    "test-other:776": {
+     "wer": 5.88,
+     "u24_wer": 0.0,
+     "edits": 1,
+     "tok": 29,
+     "tok_u24": 30,
+     "hyp": "But tell me, should you wish your sons to be like Mr Huntingdon, or even like yourself?"
+    },
+    "test-other:1455": {
+     "wer": 5.68,
+     "u24_wer": 3.41,
+     "edits": 2,
+     "tok": 159,
+     "tok_u24": 156,
+     "hyp": "Sancho got up with pain enough in his bones, and went after the innkeeper in the dark, and meeting the officer, who was looking to see what had become of his enemy, he said to him, Senhor, whoever you are, do us the favor and kindness to give us a little rosemary, oil, salt, and white, for it is wontered to cure one of our best knights errant on earth, who lies on yonder bed, wounded by the hands of the enchanted moor that is in this inn."
+    },
+    "test-other:2813": {
+     "wer": 4.35,
+     "u24_wer": 4.35,
+     "edits": 1,
+     "tok": 41,
+     "tok_u24": 44,
+     "hyp": "The case of Lord Montnoris of all those which were collected with so much industry is the most flagrant and the least excusable."
+    }
+   },
+   "long": {
+    "raw_wer": 2.43,
+    "collapsed": 0,
+    "new": 0,
+    "new_keys": [],
+    "collapsed_keys": [],
+    "exact": 9,
+    "word_edits_vs_u24": 59,
+    "noncoll25_wer": 2.521,
+    "noncoll25_u24_wer": 2.521,
+    "rtf": 0.1979,
+    "chunk_p50": 207.2,
+    "u1455": {
+     "tok": 105,
+     "wer": 2.04
+    },
+    "u1790": {
+     "tok": 74,
+     "wer": 0.0
+    },
+    "changed": {
+     "known:258": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "known:567": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "known:1008": {
+      "wer": 2.33,
+      "u24_wer": 2.33,
+      "edits": 0
+     },
+     "known:1455": {
+      "wer": 2.04,
+      "u24_wer": 63.27,
+      "edits": 31
+     },
+     "known:1701": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:1": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:130": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:245": {
+      "wer": 6.67,
+      "u24_wer": 10.0,
+      "edits": 1
+     },
+     "test-clean_long:319": {
+      "wer": 5.56,
+      "u24_wer": 5.56,
+      "edits": 1
+     },
+     "test-clean_long:1286": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-clean_long:1705": {
+      "wer": 3.28,
+      "u24_wer": 0.0,
+      "edits": 2
+     },
+     "test-clean_long:1790": {
+      "wer": 0.0,
+      "u24_wer": 65.62,
+      "edits": 21
+     },
+     "test-other_long:173": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-other_long:284": {
+      "wer": 0.0,
+      "u24_wer": 0.0,
+      "edits": 0
+     },
+     "test-other_long:354": {
+      "wer": 5.0,
+      "u24_wer": 10.0,
+      "edits": 2
+     },
+     "test-other_long:595": {
+      "wer": 2.22,
+      "u24_wer": 2.22,
+      "edits": 0
+     },
+     "test-other_long:678": {
+      "wer": 5.13,
+      "u24_wer": 5.13,
+      "edits": 0
+     },
+     "test-other_long:1586": {
+      "wer": 3.7,
+      "u24_wer": 3.7,
+      "edits": 1
+     }
+    }
+   },
+   "tvmon": {
+    "tv": {
+     "wer": 2.439,
+     "cer": 0.877,
+     "exact": 0,
+     "edits": 2,
+     "diffs": [
+      [
+       "tv:0",
+       2.44,
+       "This one brand is finally fixing the biggest TV problem we all face. The lag. This is called the Lumio Vision 9. It's a "
+      ]
+     ],
+     "p50": 331.0
+    },
+    "monsoon": {
+     "wer": 6.383,
+     "cer": 2.434,
+     "exact": 6,
+     "edits": 0,
+     "diffs": [
+      [
+       "monsoon6:1",
+       9.8,
+       "Uh because I love everything uh while doing gardening. It's a it is a pleasant place where I sit and think about the peo"
+      ],
+      [
+       "monsoon6:4",
+       7.69,
+       "So yes, definitely food trucks are always more better option than restaurants."
+      ]
+     ],
+     "p50": 299.0
+    }
+   }
+  }
+ },
+ "stored_wave10": {
+  "ctrl_U24": {
+   "wer_clean": 2.63,
+   "wer_other": 3.13,
+   "cer_clean": 1.1,
+   "cer_other": 1.08,
+   "exact_u24_total": 90,
+   "diff_utts_total": 0,
+   "word_edits_total": 0,
+   "tokens_clean": 2335,
+   "tokens_other": 1131,
+   "tokens_u24_clean": 2335,
+   "tokens_u24_other": 1131,
+   "long_raw_wer": 6.94,
+   "long_collapsed": 2,
+   "long_new_collapse": 0,
+   "long_exact_u24_clips": 27,
+   "long_word_edits": null,
+   "overall_wer_est": null,
+   "overall_90_wer": 2.803,
+   "overall_90_cer": 1.091,
+   "clean_word_edits": 0,
+   "other_word_edits": 0,
+   "u1455": {
+    "tok": 39,
+    "wer": 63.27
+   },
+   "u1790": {
+    "tok": 32,
+    "wer": 65.62
+   },
+   "noncoll25_wer": 2.614
+  },
+  "halo_A24": {
+   "wer_clean": 2.63,
+   "wer_other": 3.62,
+   "cer_clean": 1.06,
+   "cer_other": 1.41,
+   "exact_u24_total": 25,
+   "diff_utts_total": 65,
+   "word_edits_total": 22,
+   "tokens_clean": 2306,
+   "tokens_other": 1122,
+   "tokens_u24_clean": 2335,
+   "tokens_u24_other": 1131,
+   "long_raw_wer": 2.43,
+   "long_collapsed": 0,
+   "long_new_collapse": 0,
+   "long_exact_u24_clips": 0,
+   "long_word_edits": null,
+   "overall_wer_est": null,
+   "overall_90_wer": 2.975,
+   "overall_90_cer": 1.179,
+   "clean_word_edits": 16,
+   "other_word_edits": 6,
+   "u1455": {
+    "tok": 106,
+    "wer": 2.04
+   },
+   "u1790": {
+    "tok": 72,
+    "wer": 0.0
+   },
+   "noncoll25_wer": 2.521
+  },
+  "halo_A22": {
+   "wer_clean": 2.19,
+   "wer_other": 3.62,
+   "cer_clean": 0.86,
+   "cer_other": 1.34,
+   "exact_u24_total": 27,
+   "diff_utts_total": 63,
+   "word_edits_total": 18,
+   "tokens_clean": 2315,
+   "tokens_other": 1121,
+   "tokens_u24_clean": 2335,
+   "tokens_u24_other": 1131,
+   "long_raw_wer": 2.26,
+   "long_collapsed": 0,
+   "long_new_collapse": 0,
+   "long_exact_u24_clips": 2,
+   "long_word_edits": null,
+   "overall_wer_est": null,
+   "overall_90_wer": 2.689,
+   "overall_90_cer": 1.025,
+   "clean_word_edits": 11,
+   "other_word_edits": 7,
+   "u1455": {
+    "tok": 104,
+    "wer": 2.04
+   },
+   "u1790": {
+    "tok": 72,
+    "wer": 0.0
+   },
+   "noncoll25_wer": 2.334
+  },
+  "halo_A20": {
+   "wer_clean": 2.45,
+   "wer_other": 3.62,
+   "cer_clean": 1.21,
+   "cer_other": 1.31,
+   "exact_u24_total": 22,
+   "diff_utts_total": 68,
+   "word_edits_total": 15,
+   "tokens_clean": 2305,
+   "tokens_other": 1116,
+   "tokens_u24_clean": 2335,
+   "tokens_u24_other": 1131,
+   "long_raw_wer": 2.34,
+   "long_collapsed": 0,
+   "long_new_collapse": 0,
+   "long_exact_u24_clips": 1,
+   "long_word_edits": null,
+   "overall_wer_est": null,
+   "overall_90_wer": 2.86,
+   "overall_90_cer": 1.245,
+   "clean_word_edits": 8,
+   "other_word_edits": 7,
+   "u1455": {
+    "tok": 104,
+    "wer": 2.04
+   },
+   "u1790": {
+    "tok": 72,
+    "wer": 0.0
+   },
+   "noncoll25_wer": 2.428
+  },
+  "halo_A16": {
+   "wer_clean": 2.54,
+   "wer_other": 4.28,
+   "cer_clean": 1.01,
+   "cer_other": 1.8,
+   "exact_u24_total": 18,
+   "diff_utts_total": 72,
+   "word_edits_total": 24,
+   "tokens_clean": 2298,
+   "tokens_other": 1118,
+   "tokens_u24_clean": 2335,
+   "tokens_u24_other": 1131,
+   "long_raw_wer": 2.34,
+   "long_collapsed": 0,
+   "long_new_collapse": 0,
+   "long_exact_u24_clips": 3,
+   "long_word_edits": null,
+   "overall_wer_est": null,
+   "overall_90_wer": 3.146,
+   "overall_90_cer": 1.278,
+   "clean_word_edits": 14,
+   "other_word_edits": 10,
+   "u1455": {
+    "tok": 104,
+    "wer": 2.04
+   },
+   "u1790": {
+    "tok": 72,
+    "wer": 0.0
+   },
+   "noncoll25_wer": 2.428
+  }
+ }
+}
