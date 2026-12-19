@@ -1,0 +1,1018 @@
+[
+  {
+    "id": "W01",
+    "kind": "paper",
+    "arxiv_id": "2604.19079",
+    "title": "Reducing the Offline-Streaming Gap for Unified ASR Transducer with Consistency Regularization",
+    "authors": "Andrusenko, Bataev, Grigoryan, Tadevosyan, Lavrukhin, Ginsburg (NVIDIA)",
+    "date": "2026-04-21",
+    "url": "https://arxiv.org/abs/2604.19079",
+    "local_cache": "src/arxiv_2604.19079.txt",
+    "key_points": [
+      "Unified FastConformer-RNNT (RNNT) trained offline+streaming with shared params (L 128M; XL 0.6B/240k h Granary).",
+      "Streaming mask [L,C,R]: L=70, C in {1,2,7,13}, R in {0,1,2,3,5,7,13,26} frames @80 ms; Dynamic Chunk Convolution (DCConv) in every block.",
+      "MCR-RNNT: symmetric KL between full offline/streaming joint logits (Triton kernel, recompute in backward); best KLD weight 0.3, offline weight 0.5.",
+      "L-128M ablations (OASR avg offline/1.12s/0.56s/0.32s): offline baseline 6.47/8.21/13.56/49.46; streaming baseline 7.75/8.02/8.36/11.47; SM 6.66/7.46/7.98/10.96; DM 6.69/7.48/8.12/12.48; DM+MCR 6.63/7.09/7.47/8.24.",
+      "0.6B balanced: offline 5.91; 2.08s 6.14; 1.12s 6.29; 0.56s 6.52; 0.40s 6.70; 0.32s 6.92; 0.24s 7.35; 0.16s 8.44; 0.08s 15.63. Larger-right variant: 5.76/5.97/6.14/6.44/6.96/7.72/9.51/12.73.",
+      "Fig.2: at fixed latency budget (chunk+right) larger right context / smaller chunk gives lower WER; CR-CTC auxiliary consistency degraded streaming RNNT.",
+      "Inference is buffered (left context recomputed per chunk); cache-passing left as future work."
+    ],
+    "used_for": [
+      "Section 1.1 Parakeet-Unified mechanics",
+      "R2/R7/R11 grounding",
+      "benchmark rows"
+    ]
+  },
+  {
+    "id": "W02",
+    "kind": "paper",
+    "arxiv_id": "2602.12241",
+    "title": "Moonshine v2: Ergodic Streaming Encoder ASR for Latency-Critical Speech Applications",
+    "authors": "Kudlur, King, Wang, Warden (Moonshine AI)",
+    "date": "2026-02-12",
+    "url": "https://arxiv.org/abs/2602.12241",
+    "local_cache": "src/hf_moonshine_med_README.md (card) + paper via you-extract",
+    "key_points": [
+      "50 Hz frontend (80-sample frames, per-frame CMVN, asinh, two causal stride-2 convs); encoder has NO positional embeddings (ergodic) + sliding-window self-attention; adapter adds learned positional embedding; causal Transformer decoder with RoPE + cross-attention.",
+      "Per-layer windows (w_left,w_right): (16,4) for first two and last two layers, (16,0) for all intermediate layers -> 80 ms lookahead in lookahead layers; finalized state at t needs sum_l w_right = 4x4 = 16 frames = 320 ms future (the holdback bound).",
+      "Provisional vs finalized encoder states: decode from provisional suffix for live display, overwrite as finalized.",
+      "Sizes (paper Table 1, enc/dec layers, enc dim): Tiny 33.6M 6/6 320; Small 123.4M 10/10 620; Medium 244.9M 14/14 768. OASR avg WER 12.01 / 7.84 / 6.65; LS-c/LS-o: 4.49/12.09, 2.49/6.78, 2.08/5.00.",
+      "Fixed TTFT at 1 s audio (M3): 13.5 / 65.1 / 129.8 ms. Trained ~300k h, 400k steps, Schedule-Free lr 2e-3."
+    ],
+    "used_for": [
+      "Section 1.4 Moonshine holdback",
+      "R11/R1 conceptual grounding"
+    ]
+  },
+  {
+    "id": "W03",
+    "kind": "paper",
+    "arxiv_id": "2611.06043",
+    "title": "Confucius4-R2T2: A Stable-Prefix Streaming ASR Model for Real Real-Time Transcription",
+    "authors": "NetEase Youdao (Confucius4 team)",
+    "date": "2026-11-04",
+    "url": "https://arxiv.org/abs/2611.06043",
+    "local_cache": "src/arxiv_2611.06043.txt",
+    "key_points": [
+      "Post-trained from Qwen3-ASR-1.7B; audio encoder + projector FROZEN and bidirectional within an 8 s attention window; only LM decoder trained (LSP supervision + Wait token + RL).",
+      "Longest Stable Prefix (LSP): longest earlier model output that is a prefix of the full-audio output; model-admissible, monotone; Wait token separates timing from content.",
+      "Streaming inference: chunk 160 ms (6.25 updates/s); active 8 s window re-encoded each update, completed 8 s windows cached; one completed window retained (16 s context), eviction every 8 s; decoder KV reused for prompt head + completed windows; retained committed text re-prefilled.",
+      "Wait-terminated decoding (pre-fill only when next action is Wait); pre-fill verification of the K-token revisable suffix = speculative verification with previous suffix as draft.",
+      "Provisional-token budget K: decoder may use provisional suffix, only released text enters committed history; committed text never revised."
+    ],
+    "used_for": [
+      "Section 1.6 R2T2 mechanics",
+      "R4 (verification/wait budget)",
+      "two-stream contract argument"
+    ]
+  },
+  {
+    "id": "W04",
+    "kind": "paper",
+    "arxiv_id": "2611.14421",
+    "title": "Earlybird: Predictive Streaming Speech Recognition in 29M Parameters",
+    "authors": "Sahil Mahendrakar",
+    "date": "2026-11-10",
+    "url": "https://arxiv.org/abs/2611.14421",
+    "local_cache": "src/arxiv_2611.14421.txt",
+    "key_points": [
+      "Starts from Moonshine streaming Tiny (held back ~300 ms); vocabulary cut to 19,007 -> 29M params; 4-bit QAT 16.8 MB (17.6 MB with tokenizer).",
+      "Trains on utterances cut at random 80 ms steps; target = every word 'due' by then (end - 300 ms lead or minimum heard audio) + EOT + next two words as guess; monotone targets (never take back).",
+      "3 frames computed from silence appended after heard audio lets model finish words (median word latency moved); KD only where teacher top-1 matches label; confidence = product of token probabilities; ECE 3.7-5.5.",
+      "LS test-clean: median word predicted correctly 90 ms BEFORE speaker finishes; 69% of words predicted before end vs 3-25% for released streaming models."
+    ],
+    "used_for": [
+      "Section 1.4/2.3 predictive streaming; holdback removal",
+      "R2 conceptual sibling"
+    ]
+  },
+  {
+    "id": "W05",
+    "kind": "paper",
+    "arxiv_id": "2611.20064",
+    "title": "Decode Early, Verify Late: Streaming Offline Speech Recognizers Without Accuracy Loss",
+    "authors": "Doyeob (Toby) Kim (Nari Labs)",
+    "date": "2026-11-15",
+    "url": "https://arxiv.org/abs/2611.20064",
+    "local_cache": "src/arxiv_2611.20064.txt",
+    "key_points": [
+      "Training-free: keep partials as drafts, verify latest draft against complete audio in one forward pass at turn end; final equals greedy offline output under stated exactness conditions.",
+      "95-100% of finals byte-identical to offline across five recognizers; WER within 0.13 pts; single-stream time-to-final 1.5-7.3x faster; Qwen3-ASR-1.7B finals median 22-26 ms after turn end up to 64 streams on A100.",
+      "Requires deterministic front end, greedy decoding, restorable decoder state, recompute cached reps if new audio changes them."
+    ],
+    "used_for": [
+      "Section 3 training-free verify-late; relation to Frost final pass"
+    ]
+  },
+  {
+    "id": "W06",
+    "kind": "paper",
+    "arxiv_id": "2609.37611",
+    "title": "Selective Lookahead for Attention-Based Streaming ASR",
+    "authors": "KU Leuven authors (see paper)",
+    "date": "2026-09-29",
+    "url": "https://arxiv.org/abs/2609.37611",
+    "local_cache": "src/arxiv_2609.37611.txt",
+    "key_points": [
+      "Bounded-lookahead chunk encoder: asymmetric age-versioned mask; current chunk reads self, past chunks (final version) and future chunks only in age-0 (causal) version, so future receptive field is capped at a constant #chunks independent of depth; one age-selection rule shared by self-attention and depthwise conv.",
+      "Sections stacked as age versions; streaming re-encodes each chunk as future chunks arrive (causal pass then final pass, KV cached).",
+      "Dynamic future-chunk decoding: per-token trigger commits or waits and re-decodes under richer context; learned trigger general, confidence threshold fallback; wait budget bounds deferral tail.",
+      "Full LS test-clean: matches best static-lookahead WER at median latency 306 ms vs 860 ms (per wave-9 reading; delay measured vs MFA word ends); B=1: +0.3 pp WER, p90 964 ms. Latency gains hold on TED-LIUM3/WSJCAM0/LibriAdapt; CommonVoice trigger defers more without WER gain."
+    ],
+    "used_for": [
+      "Section 3.2 age-versioned bounded lookahead",
+      "R4 trigger/wait budget",
+      "R11 mask experiment"
+    ]
+  },
+  {
+    "id": "W07",
+    "kind": "paper",
+    "arxiv_id": "2506.14434",
+    "title": "Unifying Streaming and Non-streaming Zipformer-based ASR",
+    "authors": "Sharma et al.",
+    "date": "2025-06-17",
+    "url": "https://arxiv.org/abs/2506.14434",
+    "local_cache": "src/arxiv_2506.14434.txt",
+    "key_points": [
+      "Zipformer with chunked attention mask + variable number of right-context frames sampled per mini-batch during training; inference picks right-context count without retraining.",
+      "Right context frames are extra beyond the chunk; WER improves monotonically as RC grows, approaching non-streaming (wave-9 table: RC=0 4.43/9.50 -> RC=32 2.80/7.10 -> RC=256 2.43/6.55 -> non-streaming 2.38/5.72)."
+    ],
+    "used_for": [
+      "Section 1.7 Zipformer DRC; right-context scaling"
+    ]
+  },
+  {
+    "id": "W08",
+    "kind": "paper",
+    "arxiv_id": "2312.17279",
+    "title": "Stateful Conformer with Cache-Based Inference for Streaming Automatic Speech Recognition",
+    "authors": "Noroozi, Majumdar, Kumar, Balam, Ginsburg (NVIDIA)",
+    "date": "2023-12-27",
+    "url": "https://arxiv.org/abs/2312.17279",
+    "local_cache": "src/arxiv_2312.17279.txt",
+    "key_points": [
+      "Cache-aware streaming FastConformer: caches self-attention activations (grows to left-context size, extras dropped) and depthwise-conv activations (last k-1 steps); zero recomputation.",
+      "Chunk-aware look-ahead: chunks overlap? no - stride = chunk without overlap; regular look-ahead uses overlap stride and drops cache.",
+      "Multi-lookahead model [70,{13,6,1,0}] and single-lookahead models; foundation for NeMo cache-aware models."
+    ],
+    "used_for": [
+      "Section 1.2 cache-aware FastConformer math"
+    ]
+  },
+  {
+    "id": "W09",
+    "kind": "paper",
+    "arxiv_id": "2602.11298",
+    "title": "Voxtral Realtime",
+    "authors": "Mistral AI",
+    "date": "2026-02-11",
+    "url": "https://arxiv.org/abs/2602.11298",
+    "local_cache": "src/arxiv_2602.11298.txt",
+    "key_points": [
+      "4.4B DSM-family (970M causal encoder + 3.4B decoder); delay conditioning via Ada RMS-Norm; causal sliding-window audio encoder (window 750); structural delay tau 0.24-2.4 s.",
+      "Mistral 10-set avg: 9.95 @240 ms, 8.47 @480 ms, 7.94 @960 ms, 7.72 @2400 ms; offline Whisper 8.39."
+    ],
+    "used_for": [
+      "Section 1.5 delay-shift contrast to Frost"
+    ]
+  },
+  {
+    "id": "W10",
+    "kind": "paper",
+    "arxiv_id": "2508.12301",
+    "title": "WhisperRT -- Turning Whisper into a Causal Streaming Model (CarelessWhisper)",
+    "authors": "Krichli, Raj, Keshet",
+    "date": "2025-08-17 (v2 2026-04-05)",
+    "url": "https://arxiv.org/abs/2508.12301",
+    "local_cache": "src/arxiv_2508.12301.txt",
+    "key_points": [
+      "Chunk mask on encoder self-attention (max context M, chunk size c, larger first chunk c0); masked encoder output for first frames invariant to future; LoRA fine-tune of encoder self-attention + decoder self/cross attention.",
+      "Training targets from forced alignment; random chunk-size masking during fine-tune generalizes across chunk sizes.",
+      "Encoder KV cache + decoder cross-attention KV cache; decoder self-attention KV caching complicated by distribution drift; streaming inference emits token only when distribution concentrated enough (EOT until acoustic evidence)."
+    ],
+    "used_for": [
+      "Section 3.1 causalization via LoRA/causal mask; KV cache policy"
+    ]
+  },
+  {
+    "id": "W11",
+    "kind": "paper",
+    "arxiv_id": "2407.10255",
+    "title": "CUSIDE-T: Chunking, Simulating Future and Decoding for Transducer based Streaming ASR",
+    "authors": "Zhao, Li, Yu, Ou",
+    "date": "2024-07-14",
+    "url": "https://arxiv.org/abs/2407.10255",
+    "local_cache": "src/arxiv_2407.10255.txt",
+    "key_points": [
+      "SimuNet (GRU + feed-forward) recursively simulates future context frames from history; simulated right context spliced to current chunk instead of waiting for real future; L1 loss vs real frames.",
+      "Multi-objective training: streaming RNNT loss + non-streaming RNNT loss + simulation loss; external LM shallow fusion; transducers (RNN-T) on AISHELL-1 / WenetSpeech beat U2++ at equal latency."
+    ],
+    "used_for": [
+      "R2 CUSIDE-Frost SimuNet design"
+    ]
+  },
+  {
+    "id": "W12",
+    "kind": "paper",
+    "arxiv_id": "2203.16758",
+    "title": "CUSIDE: Chunking, Simulating Future Context and Decoding for Streaming ASR",
+    "authors": "An, Zheng, Ou, Xiang, Ding, Wan",
+    "date": "2022-03-31",
+    "url": "https://arxiv.org/abs/2203.16758",
+    "local_cache": "src/arxiv_2203.16758.txt",
+    "key_points": [
+      "Simulation module = lightweight simulation encoder (GRU) + predictor (FF) recursively simulates future contextual frames from history only; jointly trained with ASR model using self-supervised loss; simulated frames replace real right context.",
+      "Weight sharing + joint training with full-context model; chunk-size jitter and stochastic future context."
+    ],
+    "used_for": [
+      "R2 grounding"
+    ]
+  },
+  {
+    "id": "W13",
+    "kind": "paper",
+    "arxiv_id": "2502.15158",
+    "title": "Improving Streaming Speech Recognition With Time-Shifted Contextual Attention And Dynamic Right Context Masking",
+    "authors": "Khanh Le, Duc Chau",
+    "date": "2025-02-21",
+    "url": "https://arxiv.org/abs/2502.15158",
+    "local_cache": "src/arxiv_2502.15158.txt",
+    "key_points": [
+      "TSCA: cache previous chunk frames + current chunk; shift attention window so trailing frames of previous chunk receive in-context future information from current chunk; re-decode revised tail frames.",
+      "10-13.9% relative WER reduction on LibriSpeech; smaller chunk + left shift (e.g., 640 ms + 320 ms) beats a larger chunk (960 ms) at equivalent compute; plus dynamic right context masking and low-latency pipeline design."
+    ],
+    "used_for": [
+      "Section 3.1 prior art: overlap-save/re-decode tail = Frost U24 core mechanism"
+    ]
+  },
+  {
+    "id": "W14",
+    "kind": "paper",
+    "arxiv_id": "2509.07301",
+    "title": "Causal Attention with Lookahead Keys (CASTLE)",
+    "authors": "Quanquan Gu et al.",
+    "date": "2025-09-09",
+    "url": "https://arxiv.org/abs/2509.07301",
+    "local_cache": "src/arxiv_2509.07301.txt",
+    "key_points": [
+      "Keys of earlier positions are continually updated as context unfolds ('lookahead keys') while strictly preserving autoregressive property; queries stay causal.",
+      "Mathematical equivalence avoids materializing lookahead keys per position, enabling parallel training; LM perplexity/downstream gains across scales."
+    ],
+    "used_for": [
+      "Section 3.2 conceptual framing of refreshed lookahead keys vs Frost fixed-age keys"
+    ]
+  },
+  {
+    "id": "W15",
+    "kind": "paper",
+    "arxiv_id": "2608.22101",
+    "title": "Beyond Fresh Starts: Stateful Inference for Streaming ASR in Conversational Voice Agents",
+    "authors": "Chattopadhyay, Erdmann, Ostendorf",
+    "date": "2026-08-22",
+    "url": "https://arxiv.org/abs/2608.22101",
+    "local_cache": "src/arxiv_2608.22101.txt",
+    "key_points": [
+      "Four state strategies across turns: Fresh Start (reset), Continuous State (stream through silence), State Carry-over (reuse end-of-turn state as next turn start, bypassing silences), State Rollback (carry over; roll back to last substantial-turn state if previous turn < threshold tokens to drop backchannels).",
+      "Nemotron-streaming-0.6B @0.16 s latency, 5.6 s left ctx: Switchboard overall FS 10.90 / CS 11.40 / SC 10.85 / RB 10.62; First Word FS 32.50 / CS 34.40 / SC 31.69 / RB 29.46; CallHome overall 13.82/14.29/13.86/13.52, First Word 32.28/32.61/32.36/27.85.",
+      "fastconformer-114m: CallHome overall 15.43 (FS) -> 13.83 (RB); Switchboard 11.97 -> 10.26 (SC) / 10.20 (RB). Average 15-21% relative WER reduction at utterance onsets for best method."
+    ],
+    "used_for": [
+      "R3 cross-turn KV state carry-over/rollback"
+    ]
+  },
+  {
+    "id": "W16",
+    "kind": "paper",
+    "arxiv_id": "2610.08358",
+    "title": "Test-Time Adaptation of Quantized ViTs via Single-Pass Quantizer-Aligned Recalibration (QuAR)",
+    "authors": "see paper",
+    "date": "2026-10-06",
+    "url": "https://arxiv.org/abs/2610.08358",
+    "local_cache": "src/arxiv_2610.08358.txt",
+    "key_points": [
+      "Backprop-free, single-pass TTA for quantized ViTs: per-channel affine map on activations entering frozen quantizers, aligning running target moments to source calibration moments.",
+      "Formula (Eq.1): x' = mu_s + clamp(sigma_s/sigma_t, r_max)*(x - mu_t); convex blend (1-lam)x + lam x'; lam=0.5 at inputs of quantized qkv/proj/fc1/fc2 in last 4 blocks (local), lam=1 at classifier head input (global); running target moments estimated from stream; variance ratio clamped.",
+      "Recalibration implemented as forward pre-hook (no extra forward); local partial, global full; covers continual/non-i.i.d. streams."
+    ],
+    "used_for": [
+      "R5 QuAR-style DQL moment alignment (adapted from ViTs to Frost DQL)"
+    ]
+  },
+  {
+    "id": "W17",
+    "kind": "paper",
+    "arxiv_id": "2412.09899",
+    "title": "TTAQ: Towards Stable Post-training Quantization in Continuous Domain Adaptation",
+    "authors": "Xiao, Li, Yang, Mei, Gu",
+    "date": "2024-12-13",
+    "url": "https://arxiv.org/abs/2412.09899",
+    "local_cache": "src/arxiv_2412.09899.txt",
+    "key_points": [
+      "PTQ under continuous domain shift: perturbation error mitigation, perturbation consistency reconstruction, adaptive balanced loss (classification/detection; needs model optimization at test time)."
+    ],
+    "used_for": [
+      "Section 3.3 TTA-quantization survey (verdict: not directly deployable in ORT runner)"
+    ]
+  },
+  {
+    "id": "W18",
+    "kind": "paper",
+    "arxiv_id": "2506.07078",
+    "title": "E-BATS: Efficient Backpropagation-Free Test-Time Adaptation for Speech Foundation Models",
+    "authors": "see paper (Monash et al.)",
+    "date": "2025-06-08 (v3)",
+    "url": "https://arxiv.org/abs/2506.07078",
+    "local_cache": "src/arxiv_2506.07078.txt",
+    "key_points": [
+      "Backprop-free TTA: lightweight prompt adaptation optimized with CMA-ES; entropy minimization excluding blank token; utterance-level latent embedding alignment + adaptive confidence tokenwise alignment; T-EMA across utterances with reset strategy; evaluated on Whisper/SSL ASR under noise/domain shift."
+    ],
+    "used_for": [
+      "Section 3.3 TTA survey (black-box input/prompt CMA-ES; not chosen for Frost)"
+    ]
+  },
+  {
+    "id": "W19",
+    "kind": "paper",
+    "arxiv_id": "2504.14915",
+    "title": "StableQuant: Layer Adaptive Post-Training Quantization for Speech Foundation Models",
+    "authors": "Hong, Han, Chung, Kang (Yonsei)",
+    "date": "2025-04-21",
+    "url": "https://arxiv.org/abs/2504.14915",
+    "local_cache": "src/arxiv_2504.14915.txt",
+    "key_points": [
+      "Layer-adaptive PTQ range: analyzes scale distributions + overall performance to choose per-layer quantization ranges for speech foundation models; calibration-time (not streaming)."
+    ],
+    "used_for": [
+      "Section 3.3 quantization survey (calibration-time; low direct transfer)"
+    ]
+  },
+  {
+    "id": "W20",
+    "kind": "paper",
+    "arxiv_id": "2506.00185",
+    "title": "Pushing the Limits of Beam Search Decoding for Transducer-based ASR models",
+    "authors": "Grigoryan, Bataev, Andrusenko, Xu, Lavrukhin, Ginsburg (NVIDIA)",
+    "date": "2025-05-30",
+    "url": "https://arxiv.org/abs/2506.00185",
+    "local_cache": "src/arxiv_2506.00185.txt",
+    "key_points": [
+      "Batched beam search for RNN-T and TDT (ALSD++, AES++): tree-based BatchedBeamHyps structure, audio- and beam-level batching, novel blank scoring for shallow fusion with LM, CUDA graphs.",
+      "Narrows beam-vs-greedy speed gap to 10-20% system-wide; 14-30% relative WER improvement over greedy; up to 11% better shallow fusion over prior implementations; open source."
+    ],
+    "used_for": [
+      "R7 stop-time TDT beam search / shallow fusion"
+    ]
+  },
+  {
+    "id": "W21",
+    "kind": "paper",
+    "arxiv_id": "2604.14493",
+    "title": "Pushing the Limits of On-Device Streaming ASR: A Compact, High-Accuracy English Model for Low-Latency Inference",
+    "authors": "Microsoft CoreAI (Banfic et al.)",
+    "date": "2026-04-16 (v2)",
+    "url": "https://arxiv.org/abs/2604.14493",
+    "local_cache": "src/arxiv_2604.14493.txt",
+    "key_points": [
+      "50+ configs across Whisper, Nemotron, Parakeet TDT-0.6B-v3, Canary, Conformer Transducer, Qwen3-ASR on CPU; recommends Nemotron-0.6B ONNX int4 k-quant at (7,10,7) = 0.56 s delay + 5.6 s history.",
+      "Chunked Parakeet TDT-0.6B-v3 best 9.22% avg WER vs 6.32% batch at 2.4 s chunk (18 context configs).",
+      "Nemotron configs avg WER: batch 7.07; (70,2,70) 7.10; (14,2,14) 7.46; (7,10,7) 7.28 @0.56 s; (7,2,7) 8.51 @0.56 s; (2,35,2) 8.04 @0.16 s; (1,70,1) 8.91 @0.08 s.",
+      "ONNX Runtime pipeline: 3-graph decomposition (encoder/decoder/joiner), zero-copy in-place rolling cache updates, native mel with ring-buffer pre-encode cache, greedy RNNT state machine; fuse MHA kernel.",
+      "Quantization: 2.47 GB -> 0.67 GB int4 k-quant, full-eval avg 8.20% vs FP32 8.03%; int8 1.28 GB 8.01%; ConvInteger/MatMulInteger variant 10.14% (reject). Effective latency grows vs algorithmic delay as chunk shrinks (fixed per-invocation overhead)."
+    ],
+    "used_for": [
+      "Section 1.3 Nemotron tuning",
+      "R10 zero-copy KV ring",
+      "landscape/benchmark"
+    ]
+  },
+  {
+    "id": "W22",
+    "kind": "paper",
+    "arxiv_id": "2609.04225",
+    "title": "The Trade-off Was in the Labels: Causal Supervision for Turn-Aware Streaming ASR",
+    "authors": "see paper",
+    "date": "2026-07-12",
+    "url": "https://arxiv.org/abs/2609.04225",
+    "local_cache": "src/arxiv_2609.04225.txt",
+    "key_points": [
+      "Clairvoyant labels leak future turn boundaries; causal supervision principle for end-of-turn detection, dictation, context biasing in one streaming model; streaming replay benchmark behind energy gate; oscillation diagnosis by intervention; checklist."
+    ],
+    "used_for": [
+      "R8 EOU gating/supervision caveat"
+    ]
+  },
+  {
+    "id": "W23",
+    "kind": "paper",
+    "arxiv_id": "2609.35791",
+    "title": "FD-VAD: Semantic Endpoint Detection for Streaming Full-Duplex Speech",
+    "authors": "Mathur, Manocha",
+    "date": "2026-09-16",
+    "url": "https://arxiv.org/abs/2609.35791",
+    "local_cache": "src/arxiv_2609.35791.txt",
+    "key_points": [
+      "ASR-free semantic endpointer: bounded causal audio windows -> Continue/Stop decisions using frozen speech encoder + lightweight modality adapter + parameter-efficiently adapted LM; last-chunk training objective for streaming; confidence-gated endpoint commitment (interrupt vs delay); boundary-focused hard negatives; highest EOT recall among qualifying systems on TurnBench dev zero-shot."
+    ],
+    "used_for": [
+      "R12 semantic endpointing companion"
+    ]
+  },
+  {
+    "id": "W24",
+    "kind": "paper",
+    "arxiv_id": "2505.24229",
+    "title": "Dynamic Context-Aware Streaming Pretrained Language Model For Inverse Text Normalization",
+    "authors": "Pham, Chau et al.",
+    "date": "2025-05-30",
+    "url": "https://arxiv.org/abs/2505.24229",
+    "local_cache": "src/arxiv_2505.24229.txt",
+    "key_points": [
+      "Streaming ITN with pretrained LM + weighted FST; dynamic context-aware multihead attention enabling adaptive chunk size and right-context integration at train/inference; accuracy comparable to non-streaming ITN with low latency (Vietnamese data)."
+    ],
+    "used_for": [
+      "R9 streaming ITN"
+    ]
+  },
+  {
+    "id": "W25",
+    "kind": "paper",
+    "arxiv_id": "2610.19492",
+    "title": "Towards Efficient Simultaneous Inverse Text Normalization with Pretrained Text-to-Text Language Model and Read-Tag-Write Policy",
+    "authors": "Le, Pham, Tran, Nguyen, Le",
+    "date": "2026-10-14",
+    "url": "https://arxiv.org/abs/2610.19492",
+    "local_cache": "src/arxiv_2610.19492.txt",
+    "key_points": [
+      "End-to-end streaming ITN: streaming encoder with joint tagger + autoregressive decoder; Read-Tag-Write policy; inference optimization via Copy-Paste strategy and KV caching; prefix-based training augmentation; look-ahead, truncation-probability and real-world evaluations."
+    ],
+    "used_for": [
+      "R9 streaming ITN design options"
+    ]
+  },
+  {
+    "id": "W26",
+    "kind": "paper",
+    "arxiv_id": "2606.23961",
+    "title": "Forget Without Compromise: Nexus Sampling for Streaming KV-Cache Eviction Under Fixed Budgets",
+    "authors": "Duong, Le, Xie, Shrivastava, Xu",
+    "date": "2026-06-22",
+    "url": "https://arxiv.org/abs/2606.23961",
+    "local_cache": "src/arxiv_2606.23961.txt",
+    "key_points": [
+      "LLM long-context KV eviction: nexus scoring + weighted reservoir block selection under fixed budgets; theoretical guarantees; not ASR-specific."
+    ],
+    "used_for": [
+      "Section 3.4 KV eviction survey (verdict: Frost KV bounded 25 MB -> not applicable)"
+    ]
+  },
+  {
+    "id": "W27",
+    "kind": "paper",
+    "arxiv_id": "2609.31224",
+    "title": "Acoustic-to-Text KV Compression for Full-Duplex Speech Models",
+    "authors": "Lee, Kim, Lee, Shim",
+    "date": "2026-09-25",
+    "url": "https://arxiv.org/abs/2609.31224",
+    "local_cache": "src/arxiv_2609.31224.txt",
+    "key_points": [
+      "Full-duplex speech LMs accumulate acoustic KV; transcription side channel (LoRA) converts speech into compact textual memory within listening-time slack; evict old acoustic states keeping transcripts + recent acoustic context; behavior distillation."
+    ],
+    "used_for": [
+      "Section 3.4 KV compression survey (not applicable to Frost)"
+    ]
+  },
+  {
+    "id": "W28",
+    "kind": "paper",
+    "arxiv_id": null,
+    "title": "BACON: Boundary-Aware Convolution for Streaming Conformer Models",
+    "authors": "Xu, Dhawan, Gao, Balam (NVIDIA)",
+    "date": "2026 (Interspeech 2026)",
+    "url": "https://www.isca-archive.org/interspeech_2026/xu26o_interspeech.html",
+    "local_cache": "(abstract via you-extract)",
+    "key_points": [
+      "Drop-in replacement for causal conv in chunk-based Conformers: within a chunk all frames are available, so conv kernel may look ahead up to the chunk boundary; split depthwise conv channels into causal group + boundary-aware bidirectional group; wider effective receptive field at same parameter count; gains on single/multi-speaker ASR and STT."
+    ],
+    "used_for": [
+      "Section 3.2 conv-boundary context"
+    ]
+  },
+  {
+    "id": "W29",
+    "kind": "hf_card",
+    "hf_repo": "nvidia/parakeet-unified-en-0.6b",
+    "title": "Parakeet-Unified-en-0.6b model card",
+    "authors": "NVIDIA",
+    "date": "2026-04-07 (card); sha fe53cd88; lastModified 2026-06-09",
+    "url": "https://huggingface.co/nvidia/parakeet-unified-en-0.6b",
+    "license": "NVIDIA Open Model License",
+    "local_cache": "src/hf_parakeet_unified_README.md",
+    "key_points": [
+      "Unified-FastConformer-RNNT 24 layers, 600M, 250k h; streaming latency = chunk + right from 2.08 s down to 0.16 s in 80 ms steps; left context 5.6 s default.",
+      "Recommended (L,C,R): 2.08 s=1.04+1.04; 1.12 s=0.56+0.56; 0.56 s=0.16+0.40; 0.40 s=0.08+0.32; 0.32 s=0.08+0.24; 0.24 s=0.08+0.16; 0.16 s=0.08+0.08.",
+      "OASR avg table: offline 5.91; 2.08 s 6.14; 1.12 s 6.29; 0.56 s 6.52; 0.40 s 6.70; 0.32 s 6.92; 0.24 s 7.35; 0.16 s 8.44; 0.08 s 15.63; Parakeet-TDT-0.6B-v2 streaming-mode row 6.04/7.99/22.83/69.55/95.12; Nemotron row 6.92/7.46/6.92/7.09/9.52/7.64/8.01/7.84/8.70.",
+      "Inference pipeline supports only buffered streaming (left context recomputed each chunk); PnC built-in; file parakeet-unified-en-0.6b.nemo 2474.1 MB; safetensors none."
+    ],
+    "used_for": [
+      "Section 1.1",
+      "R6/R4"
+    ]
+  },
+  {
+    "id": "W30",
+    "kind": "hf_repo",
+    "hf_repo": "handy-computer/parakeet-unified-en-0.6b-gguf",
+    "title": "Parakeet-Unified-en-0.6b GGUF (transcribe.cpp)",
+    "authors": "handy-computer community",
+    "date": "2026-10-16 (sha 843b1b17)",
+    "url": "https://huggingface.co/handy-computer/parakeet-unified-en-0.6b-gguf",
+    "license": "NVIDIA Open Model License (inherited)",
+    "local_cache": "src/tcpp/docs__models__parakeet-unified-en-0.6b.md",
+    "key_points": [
+      "GGUF sizes: F32 2473.3 MB, F16 1239.1 MB, Q8_0 731.4 MB, Q6_K 602.2 MB, Q5_K_M 540.8 MB, Q4_K_M 477.3 MB; downloads 2,155,910; likes 19.",
+      "Offline whole-clip compute (mel+encode+decode) transcribe.cpp: Ryzen 7 PRO 4750U CPU Q8_0: 712 ms for 11.0 s (15.45x RT), 2.84 s for 35.3 s (12.46x RT); M4 Max CPU 285 ms/979 ms (~33-38x). These are NOT per-chunk streaming latencies.",
+      "LibriSpeech test-clean full offline WER: F32/F16 1.59, Q8_0 1.60, Q6_K 1.61, Q5_K_M 1.58, Q4_K_M 1.62."
+    ],
+    "used_for": [
+      "Section 1.1/1.9 landscape; R6"
+    ]
+  },
+  {
+    "id": "W31",
+    "kind": "code_repo",
+    "hf_repo": "handy-computer/transcribe.cpp",
+    "title": "transcribe.cpp — ggml speech-to-text inference for 16+ model families",
+    "authors": "handy-computer",
+    "date": "created 2026-04-07; pushed 2026-12-07; v0.6.0",
+    "url": "https://github.com/handy-computer/transcribe.cpp",
+    "license": "MIT (runtime); model weights inherit upstream licenses",
+    "local_cache": "src/tcpp/README.md; src/tcpp/docs__models__parakeet-unified-en-0.6b.md",
+    "key_points": [
+      "2,316 stars, 208 forks (2026-12-19 API); supports Parakeet unified streaming, Nemotron streaming, multitalker-parakeet streaming, etc.",
+      "Parakeet-Unified buffered streaming: per-chunk sliding [left|chunk|right] PCM window with chunked_limited_with_rc 3-tuple mask + RNNT-state-carrying greedy decoder; variable-stride: step 0 consumes chunk+right, steady-state consumes chunk, final folds trailing right + ragged tail (is_last); appends R frames of silence at finalize.",
+      "Streaming WER LS test-clean-512 (cpp F32 vs NeMo REF): (70,1,0) 80 ms 5.76 vs 5.57; (70,1,1) 160 ms 1.90; (70,2,2) 320 ms 1.64; (70,2,4) 480 ms 1.55 vs 1.54; (70,7,7) 1.12 s 1.40 vs 1.42; (70,13,13) 2.08 s 1.44. Zero-lookahead row collapses in both; (70,7,7) matches 2.08 s accuracy at 1.12 s latency on this subset."
+    ],
+    "used_for": [
+      "Section 1.1/1.9; R4/R6; landscape"
+    ]
+  },
+  {
+    "id": "W32",
+    "kind": "code_doc",
+    "hf_repo": "handy-computer/transcribe.cpp",
+    "title": "transcribe.cpp doc: nemotron-speech-streaming-en-0.6b",
+    "authors": "handy-computer",
+    "date": "2026-12",
+    "url": "https://github.com/handy-computer/transcribe.cpp/blob/main/docs/models/nemotron-speech-streaming-en-0.6b.md",
+    "local_cache": "src/tcpp/docs__models__nemotron-speech-streaming-en-0.6b.md",
+    "key_points": [
+      "Cache-aware streaming mode: encoder runs incrementally over fixed chunks carrying constant-memory caches. Full LS test-clean streaming WER at R=13: F16 2.29%, Q8_0 2.31% (matches offline 2.31% and NeMo reference 2.31%).",
+      "Ryzen 7 PRO 4750U CPU Q8_0 whole-clip compute: 743 ms (11.0 s, 14.81x), 2.86 s (35.3 s, 12.33x)."
+    ],
+    "used_for": [
+      "Section 1.3; R6"
+    ]
+  },
+  {
+    "id": "W33",
+    "kind": "hf_repo",
+    "hf_repo": "handy-computer/nemotron-speech-streaming-en-0.6b-gguf",
+    "title": "Nemotron-speech-streaming-en-0.6b GGUF (transcribe.cpp)",
+    "authors": "handy-computer community",
+    "date": "2026-10-16",
+    "url": "https://huggingface.co/handy-computer/nemotron-speech-streaming-en-0.6b-gguf",
+    "license": "NVIDIA Open Model License",
+    "local_cache": null,
+    "key_points": [
+      "GGUF sizes: Q8_0 729.7 MB, Q4_K_M 475.4 MB, Q6_K 600.4 MB; LS test-clean offline F32 2.31, Q8_0 2.31, Q4_K_M 2.38; FLEURS-en Q8_0 6.43."
+    ],
+    "used_for": [
+      "Section 1.3 landscape"
+    ]
+  },
+  {
+    "id": "W34",
+    "kind": "hf_card",
+    "hf_repo": "nvidia/parakeet_realtime_eou_120m-v1",
+    "title": "Parakeet-Realtime-EOU-120m-v1 model card",
+    "authors": "NVIDIA",
+    "date": "2025-10-10 (sha a7e2b462; lastModified 2025-12-03)",
+    "url": "https://huggingface.co/nvidia/parakeet_realtime_eou_120m-v1",
+    "license": "NVIDIA Open Model License",
+    "local_cache": "src/hf_eou120_README.md",
+    "key_points": [
+      "Cache-aware streaming FastConformer-RNNT, 17 encoder layers, att context [70,1], 120M, English lowercase no punctuation; emits <EOU> token; 80-160 ms latency.",
+      "160 ms streaming OASR avg 9.30: AMI 15.62, Earnings22 15.76, GigaSpeech 13.31, LS-clean 3.61, LS-other 7.79, SPGI 3.79, TEDLIUM 5.48, VoxPopuli 9.07.",
+      "EOU latency (TTS + 3 s silence): p50 160 ms, p90 280 ms, p95 320 ms; .nemo 460 MB; NeMo 2.5.3+."
+    ],
+    "used_for": [
+      "Section 1.2; R8/R12; dim provider"
+    ]
+  },
+  {
+    "id": "W35",
+    "kind": "hf_repo_doc",
+    "hf_repo": "imbcmdth/parakeet-realtime-eou-120m-onnx",
+    "title": "Parakeet-Realtime-EOU int8 ONNX streaming contract (STREAMING.md)",
+    "authors": "imbcmdth (community export)",
+    "date": "2026-10-25",
+    "url": "https://huggingface.co/imbcmdth/parakeet-realtime-eou-120m-onnx/blob/main/STREAMING.md",
+    "license": "NVIDIA Open Model License (inherited; LICENSE+NOTICE+export scripts in repo)",
+    "local_cache": "src/imbcmdth_STREAMING.md",
+    "key_points": [
+      "One run = 2560 samples (160 ms): audio [2560] + audio_cache [160] + mel_cache [1,128,9] + cache_last_channel [1,17,70,512] + cache_last_time [1,17,512,8] + cache_last_channel_len [1] + pred_h/pred_c [1,640] + last_token [1] (blank 1026).",
+      "Per run: 25 mel frames (9 cached + 16 new) -> 8x causal subsampling drops first 2 outputs -> 2 frames; cache_last_channel_len grows by 2 per run up to 70; max 10 tokens per frame (20 per run); int8 graph 194 MB; EOU/EOB trigger reset=1 inside graph (all states reset to initial).",
+      "int8 ONNX in one graph = mel frontend + streaming encoder + RNNT greedy + EOU reset; int8 10.4 ms median/run on Ryzen 9 9950X with 1 thread (7.8% of one core at real time); set intra_op_num_threads=1 for int8 (avoid ORT thread-pool spin)."
+    ],
+    "used_for": [
+      "Section 1.2 exact cache math; R8"
+    ]
+  },
+  {
+    "id": "W36",
+    "kind": "code",
+    "title": "NVIDIA NeMo conformer_encoder.py (cache-aware masks, setup_streaming_params, cache handling)",
+    "authors": "NVIDIA NeMo",
+    "date": "main branch accessed 2026-12-19",
+    "url": "https://github.com/NVIDIA-NeMo/NeMo/blob/main/nemo/collections/asr/modules/conformer_encoder.py",
+    "local_cache": "src/nemo/nemo__collections__asr__modules__conformer_encoder.py",
+    "key_points": [
+      "att_context_style 'regular': att_mask triu(-L)/tril(R); lookahead_steps=R*n_layers+conv_right*n_layers; cache_drop_size=lookahead_steps; last_channel_cache_size=L (or max_context).",
+      "att_context_style 'chunked_limited': chunk_size=R+1; left_chunks_num=L//chunk_size; masks chunk pairs with 0 <= q_chunk-k_chunk <= left_chunks_num; lookahead_steps=R; cache_drop_size=0; last_channel_cache_size=L; requires L % (R+1) == 0.",
+      "att_context_style 'chunked_limited_with_rc': [L,C,R]; window_start=chunk_start-L; window_end=chunk_start+C-1+R; lookahead_steps=R*n_layers+conv_right*n_layers (per setup code); cache_drop_size=0.",
+      "Cache: max_audio_length = cache_len + new frames; cache_keep_size = max_audio_length - cache_drop_size; new cache = last last_channel_cache_size frames; chunk_size (mel) = sampling_frames*(1+lookahead_steps); valid_out_len = shift_size//subsampling_factor; drop_extra_pre_encoded from pre_encode cache size.",
+      "Unified model code requirements: streaming att_context_style must be chunked_limited with pairs [left, chunk-1] and right>=0; offline view adds full attention [-1,-1]; preprocessor normalize must be NA."
+    ],
+    "used_for": [
+      "Section 1.2 formulas",
+      "R1/R4/R11"
+    ]
+  },
+  {
+    "id": "W37",
+    "kind": "code",
+    "title": "NVIDIA NeMo unified_rnnt_bpe_models.py (Unified RNNT training/inference, MCR loss wiring)",
+    "authors": "NVIDIA NeMo",
+    "date": "main branch accessed 2026-12-19",
+    "url": "https://github.com/NVIDIA-NeMo/NeMo/blob/main/nemo/collections/asr/models/unified_rnnt_bpe_models.py",
+    "local_cache": "src/nemo/nemo__collections__asr__models__unified_rnnt_bpe_models.py",
+    "key_points": [
+      "Modes: streaming (chunked_limited sampled per batch) vs offline (full bidirectional); streaming view gets NO feature normalization; offline view applies per_utterance per_feature/all_features normalization inside the model; preprocessor normalize must be NA.",
+      "Unified config: mode streaming|offline|dual|hybrid; offline_loss_weight alpha (dual loss = (1-alpha)*streaming + alpha*offline; the file text describes hybrid as same expected gradient); consistency_loss_weight beta, consistency_teacher symmetric|offline|streaming, consistency_after_step, share_spec_augment, val_chunk_sizes.",
+      "Dual mode stacks teacher/student encoder outputs into one 2B batch for joint+loss; consistency loss implemented in nemo.collections.asr.parts.turbo_transducer.rnnt_consistency."
+    ],
+    "used_for": [
+      "Section 1.1 implementation facts"
+    ]
+  },
+  {
+    "id": "W38",
+    "kind": "code_config",
+    "title": "NVIDIA NeMo EOU streaming FastConformer YAML (fastconformer_transducer_bpe_streaming_large.yaml)",
+    "authors": "NVIDIA NeMo",
+    "date": "main branch accessed 2026-12-19",
+    "url": "https://github.com/NVIDIA-NeMo/NeMo/blob/main/examples/asr/conf/asr_eou/fastconformer_transducer_bpe_streaming_large.yaml",
+    "local_cache": "src/nemo/examples__asr__conf__asr_eou__fastconformer_transducer_bpe_streaming_large.yaml",
+    "key_points": [
+      "17 layers, d_model 512, dw_striding subsampling x8 (channels 256), conv_kernel_size 9, n_heads 8; normalize: NA; att_context_size [70, 1]; att_context_style chunked_limited; comment gives multi-lookahead example [[70,13],[70,6],[70,1],[70,0]] with probs.",
+      "Random pre/post padding up to 6 s, max total duration 40 s; ignore_eob_label true; FastEmit optional."
+    ],
+    "used_for": [
+      "Section 1.2"
+    ]
+  },
+  {
+    "id": "W39",
+    "kind": "code",
+    "title": "NVIDIA NeMo asr_eou_models.py (EOU model, EOU/EOB token handling, metrics)",
+    "authors": "NVIDIA NeMo",
+    "date": "main branch accessed 2026-12-19",
+    "url": "https://github.com/NVIDIA-NeMo/NeMo/blob/main/nemo/collections/asr/models/asr_eou_models.py",
+    "local_cache": "src/nemo/nemo__collections__asr__models__asr_eou_models.py",
+    "key_points": [
+      "EncDecRNNTBPEEOUModel with eou_token/eob_token; EOU metrics computed from frame labels (latency, early cutoff, missing); EOU output from hypotheses tokens/probs."
+    ],
+    "used_for": [
+      "Section 1.2"
+    ]
+  },
+  {
+    "id": "W40",
+    "kind": "hf_card",
+    "hf_repo": "nvidia/nemotron-speech-streaming-en-0.6b",
+    "title": "Nemotron-Speech-Streaming-en-0.6b card + config.json + processor_config.json",
+    "authors": "NVIDIA",
+    "date": "2026-01-05; updated 2026-03-12; lastModified 2026-08-05 (sha ebe59e5a)",
+    "url": "https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b",
+    "license": "NVIDIA Open Model License",
+    "local_cache": "src/hf_nemotron_stream_README.md; src/hf_nemotron_config.json; src/hf_nemotron_processor_config.json",
+    "key_points": [
+      "Cache-aware FastConformer-RNNT 24 encoder layers (hidden 1024, 8 heads, conv kernel 9, subsampling x8, 128 mel), 2-layer LSTM predictor (hidden 640), vocab 1025, blank 1024; 618,084,865 params (safetensors); model.safetensors 2472.4 MB; .nemo 2473.0 MB; q8_0.gguf 699.9 MB.",
+      "config: sliding_window 71 (=70 left + self), default_num_lookahead_tokens 13, supported [13,6,1,0]. Latency [70,0] chunk 1 = 0.08 s; [70,1] chunk 2 = 0.16 s; [70,6] chunk 7 = 0.56 s; [70,13] chunk 14 = 1.12 s; chunk size = current frame + right context; non-overlapping chunks.",
+      "HF transformers >=5.13.0 native support (NemotronAsrStreamingForRNNT, processor.set_num_lookahead_tokens); trained on 530k h; June 2026 multilingual Nemotron 3.5 streaming 0.6B released."
+    ],
+    "used_for": [
+      "Section 1.3"
+    ]
+  },
+  {
+    "id": "W41",
+    "kind": "code",
+    "title": "Hugging Face Transformers: nemotron_asr_streaming modeling/processing",
+    "authors": "Hugging Face",
+    "date": "main branch accessed 2026-12-19",
+    "url": "https://github.com/huggingface/transformers/tree/main/src/transformers/models/nemotron_asr_streaming",
+    "local_cache": "src/hfcode/src__transformers__models__nemotron_asr_streaming__modeling_nemotron_asr_streaming.py; ...processing...; ...feature_extraction...",
+    "key_points": [
+      "_resolve_attn_context: left_context = sliding_window - 1 = 70, right = num_lookahead_tokens; mask = chunked_limited_mask_function(left_ctx, right_ctx) with chunk_size = right+1, left_context_chunks = left_ctx // chunk_size; KV cache DynamicCache built from sliding_window; conv cache padding layers for subsampling Conv2d + conformer depthwise Conv1d; relative positional encoding spans cached+current keys.",
+      "Processor: streaming_latency_ms = (num_lookahead_tokens + 1) * 80; first chunk mel frames = 1 + 8*lookahead (center=True), later chunks = 8*(lookahead+1) (center=False) for frame-for-frame full-utterance STFT equivalence."
+    ],
+    "used_for": [
+      "Section 1.3 exact latent formulas"
+    ]
+  },
+  {
+    "id": "W42",
+    "kind": "hf_card",
+    "hf_repo": "usefulsensors/moonshine-streaming-medium",
+    "title": "Moonshine Streaming model cards + configs (medium/small/tiny; also moonshine-ai org)",
+    "authors": "Useful Sensors / Moonshine AI",
+    "date": "2026-02-10/11 (medium sha 57b84363)",
+    "url": "https://huggingface.co/usefulsensors/moonshine-streaming-medium",
+    "license": "MIT",
+    "local_cache": "src/hf_moonshine_med_README.md; src/hf_moonshine_med_config.json; small/tiny configs",
+    "key_points": [
+      "HF params/files: tiny 44,054,720 (176.2 MB), small 140,135,224 (560.6 MB), medium 265,898,112 (1063.6 MB); MIT; card: encoder/decoder layers 6/6 (320), 10/10 (620/512), 14/14 (768/640).",
+      "config sliding_windows per layer (medium 14 layers): [16,4],[16,4],[16,0] x10,[16,4],[16,4]; frame_ms 5.0; encoder hidden 768, 10 heads, head_dim 64, 14 layers; decoder hidden 640, 14 layers, 10 heads, SwiGLU, RoPE partial_rotary 0.5; vocab 32768.",
+      "OASR avg: tiny 12.01, small 7.84, medium 6.65; LS-c/LS-o: 4.49/12.09, 2.49/6.78, 2.08/5.00; TTFT at 1 s: 13.5/65.1/129.8 ms (M3).",
+      "HF Transformers path does not yet implement fully efficient streaming (uses FA sliding window)."
+    ],
+    "used_for": [
+      "Section 1.4"
+    ]
+  },
+  {
+    "id": "W43",
+    "kind": "code",
+    "title": "Moonshine v2 reference runtime: core/moonshine-streaming-model.cpp/.h (holdback mechanism)",
+    "authors": "Moonshine AI",
+    "date": "main branch accessed 2026-12-19",
+    "url": "https://github.com/moonshine-ai/moonshine-v2/blob/main/core/moonshine-streaming-model.cpp",
+    "local_cache": "src/moonshine/core__moonshine-streaming-model.cpp; .h; core__transcriber.cpp; test-assets tiny streaming_config.json",
+    "key_points": [
+      "Config: total_lookahead = 16 encoder frames (tiny streaming_config.json); frame_len 80 samples (5 ms); depth = encoder layers.",
+      "encode(): stable_count = is_final ? total_features : max(0, total_features - total_lookahead); new_frames = stable_count - encoder_frames_emitted; if <=0 skip.",
+      "Sliding-window recompute: left_context_frames = 16 * depth; window_start = max(0, encoder_frames_emitted - left_context_frames); window_size = total_features - window_start; encoder runs on accumulated_features[window_start:]; emits only newly stable frames through adapter (adds positional offset) into memory.",
+      "Decoder: reset and re-decoded from BOS each update over accumulated memory (cross-KV recomputed) with optional speculative-token verification (decode_full)."
+    ],
+    "used_for": [
+      "Section 1.4 holdback math",
+      "R1/R11"
+    ]
+  },
+  {
+    "id": "W44",
+    "kind": "code",
+    "title": "Hugging Face Transformers: moonshine_streaming modeling",
+    "authors": "Hugging Face",
+    "date": "main branch accessed 2026-12-19",
+    "url": "https://github.com/huggingface/transformers/blob/main/src/transformers/models/moonshine_streaming/modeling_moonshine_streaming.py",
+    "local_cache": "src/hfcode/src__transformers__models__moonshine_streaming__modeling_moonshine_streaming.py",
+    "key_points": [
+      "Encoder attention is non-causal with per-layer sliding windows (left,right inclusive bounds via tuple(w-1,0)); no positional embeddings in encoder; frame CMVN + asinh compression; two causal Conv1d; adapter adds positional + dim projection; decoder causal with RoPE + cross-attention."
+    ],
+    "used_for": [
+      "Section 1.4"
+    ]
+  },
+  {
+    "id": "W45",
+    "kind": "hf_card",
+    "hf_repo": "kyutai/stt-2.6b-en",
+    "title": "Kyutai STT 2.6B-en model card + config.json",
+    "authors": "Kyutai",
+    "date": "2025-06-06 (sha a07aec56; lastModified 2025-06-26)",
+    "url": "https://huggingface.co/kyutai/stt-2.6b-en",
+    "license": "CC-BY-4.0",
+    "local_cache": "src/hf_kyutai_26b_README.md; src/hf_kyutai_26b_config.json",
+    "key_points": [
+      "Decoder-only Transformer over frozen Mimi audio tokens (12.5 Hz, 32 tokens/frame; mimi weights 384.6 MB) + text tokens; text stream shifted vs audio by stt_config.audio_delay_seconds = 2.5 s, audio_silence_prefix_seconds = 1.0 s.",
+      "config: 48 layers, dim 2048, 32 heads, context 375 (~30 s), causal true, RoPE, RMSNorm, vocab 4000; model.safetensors 5234.3 MB (2.617B params BF16); CC-BY-4.0; robust to 2 h audio; timestamps = frame offset - delay.",
+      "Training: 2.5M h pseudo-labeled (whisper-timestamped) pretrain + 24k h finetune + long-form finetune; 48 H100."
+    ],
+    "used_for": [
+      "Section 1.5"
+    ]
+  },
+  {
+    "id": "W46",
+    "kind": "hf_card",
+    "hf_repo": "kyutai/stt-1b-en_fr",
+    "title": "Kyutai STT 1B-en_fr model card + config.json",
+    "authors": "Kyutai",
+    "date": "2025-11-18 (sha 1c34c6b4)",
+    "url": "https://huggingface.co/kyutai/stt-1b-en_fr",
+    "license": "CC-BY-4.0",
+    "local_cache": "src/hf_kyutai_1b_README.md; src/hf_kyutai_1b_config.json",
+    "key_points": [
+      "English/French; ~0.99B params (1.978 GB safetensors); 16 layers, dim 2048, 16 heads, context 750 (~60 s), causal; delay 0.5 s, silence prefix 0.0 s; adds semantic VAD head (zero-delay endpointing); CC-BY-4.0."
+    ],
+    "used_for": [
+      "Section 1.5"
+    ]
+  },
+  {
+    "id": "W47",
+    "kind": "hf_card",
+    "hf_repo": "netease-youdao/Confucius4-R2T2",
+    "title": "Confucius4-R2T2 model card/config (HF)",
+    "authors": "NetEase Youdao",
+    "date": "2026-11-06 (sha d07b4a59)",
+    "url": "https://huggingface.co/netease-youdao/Confucius4-R2T2",
+    "license": "NetEase Model Use License Agreement (code Apache-2.0)",
+    "local_cache": "src/hf_confucius_README.md; src/hf_confucius_config.json",
+    "key_points": [
+      "2,038,052,480 params (safetensors), 4.08 GB; Qwen3-ASR-1.7B based (qwen3_asr); license other (NetEase Model Use License); vLLM/transformers support; streaming stable-prefix."
+    ],
+    "used_for": [
+      "Section 1.6"
+    ]
+  },
+  {
+    "id": "W48",
+    "kind": "hf_card",
+    "hf_repo": "sahilmahendrakar/Earlybird-29M",
+    "title": "Earlybird-29M model card",
+    "authors": "Sahil Mahendrakar",
+    "date": "2026-11-11 (sha b24d6bd6)",
+    "url": "https://huggingface.co/sahilmahendrakar/Earlybird-29M",
+    "license": "MIT",
+    "local_cache": "(API+README head)",
+    "key_points": [
+      "earlybird.safetensors 16.8 MB; 4-bit; based on moonshine-ai/moonshine-streaming-tiny; predicts words before speaker finishes; MIT; write-up sahilmahendrakar.com/writings/earlybird; code github.com/sahilmahendrakar/earlybird."
+    ],
+    "used_for": [
+      "Section 1.4 / 2.3"
+    ]
+  },
+  {
+    "id": "W49",
+    "kind": "hf_card",
+    "hf_repo": "nvidia/parakeet-tdt-0.6b-v2",
+    "title": "Parakeet-TDT-0.6B-v2 model card (Frost base)",
+    "authors": "NVIDIA",
+    "date": "2025",
+    "url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2",
+    "license": "CC-BY-4.0",
+    "local_cache": "src/hf_parakeet_v2_README.md",
+    "key_points": [
+      "Offline ASR baseline of Frost: OASR 8-set avg 6.05; LS-c 1.69 / LS-o 3.19 (per wave-9); no cache-aware streaming config exists."
+    ],
+    "used_for": [
+      "baseline reference"
+    ]
+  },
+  {
+    "id": "W50",
+    "kind": "hf_card",
+    "hf_repo": "nvidia/multitalker-parakeet-streaming-0.6b-v1",
+    "title": "Multitalker-Parakeet-Streaming-0.6b-v1 card (context)",
+    "authors": "NVIDIA",
+    "date": "2026",
+    "url": "https://huggingface.co/nvidia/multitalker-parakeet-streaming-0.6b-v1",
+    "license": "NVIDIA Open Model License",
+    "local_cache": null,
+    "key_points": [
+      "Streaming multi-speaker Parakeet family; GGUF via handy-computer (Q4_K_M 617 MB, Q8_0 873 MB; LS test-clean 2.18 offline q8_0). Single-speaker Frost engine -> context only."
+    ],
+    "used_for": [
+      "landscape context"
+    ]
+  },
+  {
+    "id": "W51",
+    "kind": "local_doc",
+    "title": "Frost Wave-9 SOTA & Literature Survey (avoid repetition; prior art baseline)",
+    "authors": "Frost wave-9 research subagent",
+    "date": "2026-12-18",
+    "url": "C:/Users/Keshav suthar/Desktop/frost-asr/docs/WAVE9_SOTA_REPORT.md",
+    "local_cache": null,
+    "key_points": [
+      "61-source survey; Frost U24 baseline; ideas I1-I8; definitions of token lag vs lookahead vs AWED; OASR comparability warnings."
+    ],
+    "used_for": [
+      "prior-art boundary for wave-11 novelty claims"
+    ]
+  },
+  {
+    "id": "W52",
+    "kind": "local_doc",
+    "title": "Frost Wave-9 Synthesis (headline numbers, roadmap, caveats)",
+    "authors": "Frost wave-9 swarm",
+    "date": "2026-12-19",
+    "url": "C:/Users/Keshav suthar/Desktop/frost-asr/docs/WAVE9_SYNTHESIS.md",
+    "local_cache": null,
+    "key_points": [
+      "U24: Q16/A24/L128/W128, Libri 60+30 2.63/3.13, 180 2.46/3.31, TV 3.66, Monsoon6 6.38, enc RTF 0.172, lag 2.25/3.05 s, first token ~3.41 s; collapse 2/27 long; M8 provisional; ROU-EOU untested (wave 9) -> tested wave 10."
+    ],
+    "used_for": [
+      "Frost baseline facts"
+    ]
+  },
+  {
+    "id": "W53",
+    "kind": "local_doc",
+    "title": "Frost Wave-10 P1 Halo Research (mean-halo, halo-pyramid, per-layer mask proxies)",
+    "authors": "Frost wave-10 halo subagent",
+    "date": "2026-12-19",
+    "url": "C:/Users/Keshav suthar/Desktop/frost-asr/docs/WAVE10_HALO_REPORT.md",
+    "local_cache": null,
+    "key_points": [
+      "Mean-halo right pad: eliminates all long-27 collapses at A16-A24; A20+mean halo Libri clean/other 2.45/3.62 (zero-pad A20 2.89/3.95; U24 2.63/3.13), 0/27 collapses, raw long WER 2.34%; costs +0.49 pp other at A24, trailing punctuation drift.",
+      "Halo-pyramid shrinking windows (cone0/cone8) fail catastrophically (53/58%, 5.9/8.9%).",
+      "Per-layer mask proxies: m_e8_lfull +0.33 pp other + 1 new collapse; m_e8cut_lfull +0.49 pp other; m_e8_l24r worse; radius-mask schedules rescue both U24 collapses (suggesting perturbation stabilizes greedy TDT).",
+      "Recommended next prototype: Q16 A20 + window-mean halo; tail-gating halo on final chunk to fix punctuation drift."
+    ],
+    "used_for": [
+      "R1 AR-halo, R11, R13; falsified list"
+    ]
+  },
+  {
+    "id": "W54",
+    "kind": "local_doc",
+    "title": "Frost Wave-10 Realtime-EOU-120M ONNX trained-streaming test",
+    "authors": "Frost wave-10 EOU subagent",
+    "date": "2026-12-19",
+    "url": "C:/Users/Keshav suthar/Desktop/frost-asr/docs/WAVE10_REALTIME_EOU_REPORT.md",
+    "local_cache": null,
+    "key_points": [
+      "Tested imbcmdth int8 ONNX (194 MB single graph) on 116 clips: 60+30 clean 3.86/other 9.39 (all 5.78); TV 20.73; Monsoon6 9.57; Monsoon20 12.46; quiet enc RTF ~0.16-0.20 incl 1 s tail; chunk median 24-25 ms; RSS 314-402 MB.",
+      "160 ms chunks, intrinsic 0.16 s lag, paced wall 0.20/0.27-0.29 s, first visual 0.73 s TV / 0.86 s sixclips; 3 premature EOUs / 116, 1 omission, 6/20 Monsoon20 no trailing EOU in 1 s tail.",
+      "Role: dim latency-first candidate + soft EOU signal; NOT committed."
+    ],
+    "used_for": [
+      "R6/R8; landscape"
+    ]
+  },
+  {
+    "id": "W55",
+    "kind": "local_doc",
+    "title": "Frost Wave-10 P0 Integration Report (graph opts, IOBinding, Z1, final pass, UI)",
+    "authors": "Frost wave-10 integration",
+    "date": "2026-12-19",
+    "url": "C:/Users/Keshav suthar/Desktop/frost-asr/docs/WAVE10_INTEGRATION_REPORT.md",
+    "local_cache": null,
+    "key_points": [
+      "Default graph_opts = linpos_cache, linpos_pt, dw_exact, nomask, pre_nomask (5007 nodes; 5151 mask-capable); IOBinding preallocated double-buffered outputs bit-identical; Z1 tail-cancel collapse alert; final pass Off/Auto/Always (auto: collapse-flagged or audio>=6 s); provisional selector M8/U8/Off."
+    ],
+    "used_for": [
+      "R10/R13/R1 integration assumptions"
+    ]
+  },
+  {
+    "id": "W56",
+    "kind": "local_doc",
+    "title": "Frost Static DQL calibration report (223 DynamicQuantizeLinear nodes)",
+    "authors": "Frost earlier experiments",
+    "date": "2026-12",
+    "url": "C:/Users/Keshav suthar/Desktop/frost-asr/docs/STATIC_DQL_REPORT.md",
+    "local_cache": null,
+    "key_points": [
+      "encoder.int8.onnx has 223 DynamicQuantizeLinear nodes; patching to QuantizeLinear(scale,zp const) works; static-TV DQL lowered TV 3.66->2.44 but raised Monsoon 6.38->7.45; pooled calibration range-unsafe (wave-9 novel: LOO pooled clips 29.1% of TV nodes, q10-90 53%, 49x spread on /layers.1/conv/activation/Mul)."
+    ],
+    "used_for": [
+      "R5 QuAR-DQL grounding"
+    ]
+  },
+  {
+    "id": "W57",
+    "kind": "local_doc",
+    "title": "Frost Global Ranking External Assessment (user-provided)",
+    "authors": "external chat assessments imported by user",
+    "date": "2026-12-19",
+    "url": "C:/Users/Keshav suthar/Desktop/frost-asr/docs/GLOBAL_RANKING_EXTERNAL_ASSESSMENT.md",
+    "local_cache": null,
+    "key_points": [
+      "Gaps: latency (2.25-3.05 s lag), memory/startup (2.36 GB RSS, 6.5-8 s), collapse rate 2/27, benchmark credibility (full LS + OASR + Whisper normalizer); CPU efficiency is genuine strength."
+    ],
+    "used_for": [
+      "ranking criteria for ideas"
+    ]
+  },
+  {
+    "id": "W58",
+    "kind": "local_doc",
+    "title": "Frost KV cache spec (layer-0 surgery, rel-pos, DQL per-tensor detail)",
+    "authors": "Frost earlier experiments",
+    "date": "2026-12",
+    "url": "C:/Users/Keshav suthar/Desktop/frost-asr/docs/KV_CACHE_SPEC.md",
+    "local_cache": null,
+    "key_points": [
+      "H=8 heads, D=128, d_model=1024; past_key [B,8,128,T_past] K^T layout; attn_mask bool [B,1,T_new,T_total]; rel-pos Slice length 2*T_total-1; DynamicQuantizeLinear is per-tensor; chunked int8 DQL per-chunk scale drift 0.2-0.4% peak vs fixed-scale 0.0."
+    ],
+    "used_for": [
+      "R1/R5/R10 math grounding"
+    ]
+  }
+]
