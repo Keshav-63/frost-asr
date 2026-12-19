@@ -1,0 +1,3506 @@
+{
+ "generated": "2026-12-19 15:50:18",
+ "scope": "wave11_kv temp-only: KV/state compression + memory/startup optimization",
+ "memory_breakdown": {
+  "steady_trace_rss_mb": 2475.3,
+  "steady_trace_peak_wset_mb": 3816.3,
+  "known_sum_mb": 2399.8,
+  "residual_mb": 75.5,
+  "steady_components": [
+   {
+    "item": "Python + libraries + ORT runtime baseline (start)",
+    "mb": 48.4,
+    "note": "fresh process before model"
+   },
+   {
+    "item": "Main patched ONNX ORT session (after create_ort_session; incl. runtime + retained bytes heap)",
+    "mb": 1894.0,
+    "note": "stage RSS after session create; private 2465.7 MB"
+   },
+   {
+    "item": "LinPos prefix ORT session (incremental)",
+    "mb": 93.8,
+    "note": "prefix model 66.1 MB = 25 MB weights + 41 MB pos buffer + ORT overhead"
+   },
+   {
+    "item": "TDT decoder + joiner ORT sessions (incremental)",
+    "mb": 18.5,
+    "note": "decoder 7.26 MB + joiner 1.74 MB on disk"
+   },
+   {
+    "item": "LinPosCache populated (9 pinned + 2 tail entries; trace)",
+    "mb": 240.0,
+    "note": "pinned 183.1 MB + tails 56.9 MB (T=153,137)"
+   },
+   {
+    "item": "IOBinding preallocated output buffers (default 2 keys x 2 slots)",
+    "mb": 128.3,
+    "note": "keys (40,168)=33.59 MB x2 slots + (25,153)=30.6 MB x2 slots"
+   },
+   {
+    "item": "Python fp32 KV past state (24 layers, W=128)",
+    "mb": 25.17,
+    "note": "K 12.58 MB + V 12.58 MB"
+   },
+   {
+    "item": "Streaming ORT arena growth + Python temporaries/feeds (residual)",
+    "mb": 75.5,
+    "note": "residual to measured steady RSS; includes arena high-water and Python copies"
+   }
+  ],
+  "stage_trace": [
+   {
+    "tag": "start",
+    "t_s": 0.0,
+    "rss_mb": 48.4,
+    "private_mb": 138.0,
+    "peak_wset_mb": 48.4,
+    "avail_mb": 3424.6
+   },
+   {
+    "tag": "after _build_patched_model_ex",
+    "t_s": 4.02,
+    "rss_mb": 2642.7,
+    "private_mb": 2736.9,
+    "peak_wset_mb": 2645.6,
+    "avail_mb": 1813.6,
+    "stage_s": 4.02
+   },
+   {
+    "tag": "after SerializeToString",
+    "t_s": 4.88,
+    "rss_mb": 3229.8,
+    "private_mb": 3325.1,
+    "peak_wset_mb": 3816.3,
+    "avail_mb": 1211.6,
+    "stage_s": 0.86,
+    "bytes_mb": 586.5
+   },
+   {
+    "tag": "after del ModelProto",
+    "t_s": 5.04,
+    "rss_mb": 707.6,
+    "private_mb": 798.0,
+    "peak_wset_mb": 3816.3,
+    "avail_mb": 3748.1,
+    "stage_s": 0.16
+   },
+   {
+    "tag": "after onnx.checker(bytes)",
+    "t_s": 5.33,
+    "rss_mb": 718.2,
+    "private_mb": 809.0,
+    "peak_wset_mb": 3816.3,
+    "avail_mb": 3703.6,
+    "stage_s": 0.28
+   },
+   {
+    "tag": "after create_ort_session",
+    "t_s": 7.47,
+    "rss_mb": 1894.0,
+    "private_mb": 2465.7,
+    "peak_wset_mb": 3816.3,
+    "avail_mb": 2528.2,
+    "stage_s": 2.14
+   },
+   {
+    "tag": "after del bytes",
+    "t_s": 7.48,
+    "rss_mb": 1894.0,
+    "private_mb": 2465.7,
+    "peak_wset_mb": 3816.3,
+    "avail_mb": 2526.9,
+    "stage_s": 0.01
+   },
+   {
+    "tag": "after prefix model build",
+    "t_s": 7.6,
+    "rss_mb": 1960.2,
+    "private_mb": 2532.2,
+    "peak_wset_mb": 3816.3,
+    "avail_mb": 2444.8,
+    "stage_s": 0.12
+   },
+   {
+    "tag": "after prefix serialize",
+    "t_s": 7.67,
+    "rss_mb": 1959.9,
+    "private_mb": 2531.8,
+    "peak_wset_mb": 3816.3,
+    "avail_mb": 2442.0,
+    "stage_s": 0.05
+   },
+   {
+    "tag": "after del linpos params",
+    "t_s": 7.68,
+    "rss_mb": 1892.6,
+    "private_mb": 2464.4,
+    "peak_wset_mb": 3816.3,
+    "avail_mb": 2507.4
+   },
+   {
+    "tag": "after LinPosCache init (prefix session)",
+    "t_s": 7.78,
+    "rss_mb": 1986.4,
+    "private_mb": 2591.8,
+    "peak_wset_mb": 3816.3,
+    "avail_mb": 2476.9,
+    "stage_s": 0.09
+   },
+   {
+    "tag": "after del prefix bytes",
+    "t_s": 7.78,
+    "rss_mb": 1986.4,
+    "private_mb": 2591.8,
+    "peak_wset_mb": 3816.3,
+    "avail_mb": 2477.0
+   },
+   {
+    "tag": "after TDTDecoder load",
+    "t_s": 7.82,
+    "rss_mb": 2004.9,
+    "private_mb": 2619.9,
+    "peak_wset_mb": 3816.3,
+    "avail_mb": 2453.9
+   },
+   {
+    "tag": "after encoder init (no run)",
+    "t_s": 7.82,
+    "rss_mb": 2004.9,
+    "private_mb": 2619.9,
+    "peak_wset_mb": 3816.3,
+    "avail_mb": 2453.9,
+    "iobind": {
+     "n_keys": 0,
+     "keys": [],
+     "n_slots": 0,
+     "bytes_mb": 0.0
+    },
+    "cache_mb": 0.0
+   },
+   {
+    "tag": "after streaming 1008x2 (no decode)",
+    "t_s": 13.85,
+    "rss_mb": 2475.3,
+    "private_mb": 3347.2,
+    "peak_wset_mb": 3816.3,
+    "avail_mb": 1893.9,
+    "iobind": {
+     "n_keys": 2,
+     "keys": [
+      [
+       40,
+       168
+      ],
+      [
+       25,
+       153
+      ]
+     ],
+     "n_slots": 4,
+     "bytes_mb": 128.3
+    },
+    "cache_mb": 240.0,
+    "cache_stats": {
+     "hits": 13,
+     "misses": 11,
+     "evictions": 0,
+     "pinned": [
+      40,
+      56,
+      72,
+      88,
+      104,
+      120,
+      136,
+      152,
+      168
+     ],
+     "tail": [
+      153,
+      137
+     ],
+     "entries": 11,
+     "cache_mb": 240.0,
+     "pin_base": 40,
+     "pin_mod": 16,
+     "max_tail_entries": 2,
+     "pretranspose": true
+    }
+   }
+  ],
+  "startup_variants": {
+   "in_memory_check": {
+    "mode": "startup_check",
+    "total_s": 8.14,
+    "after_build": {
+     "tag": "after build",
+     "t_s": 8.14,
+     "rss_mb": 1978.7,
+     "private_mb": 2637.5,
+     "peak_wset_mb": 3538.1,
+     "avail_mb": 2112.8
+    },
+    "get_inputs": 101,
+    "get_outputs": 74,
+    "after_del": {
+     "tag": "after del session",
+     "t_s": 8.3,
+     "rss_mb": 75.8,
+     "private_mb": 165.6,
+     "peak_wset_mb": 3538.1,
+     "avail_mb": 4011.8
+    },
+    "final": {
+     "tag": "final",
+     "t_s": 8.3,
+     "rss_mb": 75.8,
+     "private_mb": 165.6,
+     "peak_wset_mb": 3538.1,
+     "avail_mb": 4011.7
+    }
+   },
+   "in_memory_nocheck": {
+    "mode": "startup_nocheck",
+    "total_s": 7.74,
+    "after_build": {
+     "tag": "after build",
+     "t_s": 7.75,
+     "rss_mb": 1970.0,
+     "private_mb": 2583.8,
+     "peak_wset_mb": 3810.7,
+     "avail_mb": 2134.4
+    },
+    "get_inputs": 101,
+    "get_outputs": 74,
+    "after_del": {
+     "tag": "after del session",
+     "t_s": 7.88,
+     "rss_mb": 70.5,
+     "private_mb": 159.9,
+     "peak_wset_mb": 3810.7,
+     "avail_mb": 4023.3
+    },
+    "final": {
+     "tag": "final",
+     "t_s": 7.88,
+     "rss_mb": 70.5,
+     "private_mb": 159.9,
+     "peak_wset_mb": 3810.7,
+     "avail_mb": 4023.4
+    }
+   },
+   "disk_cache_repo_loader_check": {
+    "mode": "startup_cached",
+    "total_s": 5.29,
+    "after_build": {
+     "tag": "after build",
+     "t_s": 5.3,
+     "rss_mb": 1975.7,
+     "private_mb": 2634.5,
+     "peak_wset_mb": 2079.1,
+     "avail_mb": 1759.0
+    },
+    "get_inputs": 101,
+    "get_outputs": 74,
+    "after_del": {
+     "tag": "after del session",
+     "t_s": 5.47,
+     "rss_mb": 72.4,
+     "private_mb": 153.7,
+     "peak_wset_mb": 2079.1,
+     "avail_mb": 3671.0
+    },
+    "final": {
+     "tag": "final",
+     "t_s": 5.48,
+     "rss_mb": 72.4,
+     "private_mb": 153.7,
+     "peak_wset_mb": 2079.1,
+     "avail_mb": 3671.0
+    }
+   },
+   "disk_cache_repo_loader_nocheck": {
+    "mode": "startup_cached_nc",
+    "total_s": 4.44,
+    "after_build": {
+     "tag": "after build",
+     "t_s": 4.44,
+     "rss_mb": 1975.3,
+     "private_mb": 2624.8,
+     "peak_wset_mb": 2078.8,
+     "avail_mb": 1680.2
+    },
+    "get_inputs": 101,
+    "get_outputs": 74,
+    "after_del": {
+     "tag": "after del session",
+     "t_s": 4.6,
+     "rss_mb": 72.7,
+     "private_mb": 154.3,
+     "peak_wset_mb": 2078.8,
+     "avail_mb": 3590.5
+    },
+    "final": {
+     "tag": "final",
+     "t_s": 4.61,
+     "rss_mb": 72.7,
+     "private_mb": 154.3,
+     "peak_wset_mb": 2078.8,
+     "avail_mb": 3588.3
+    }
+   },
+   "disk_cache_ort_path": {
+    "mode": "startup_path",
+    "stages": {
+     "session_s": 2.79,
+     "load_npz_s": 0.12,
+     "prefix_serialize_s": 0.28,
+     "prefix_bytes_mb": 66.1,
+     "prefix_session_s": 0.13,
+     "prefix_mb": 0.0
+    },
+    "total_s": 3.33,
+    "after_build": {
+     "tag": "after build",
+     "t_s": 3.34,
+     "rss_mb": 1389.2,
+     "private_mb": 2046.9,
+     "peak_wset_mb": 1492.6,
+     "avail_mb": 2246.7
+    },
+    "get_inputs": 101,
+    "get_outputs": 74,
+    "after_del": {
+     "tag": "after del session",
+     "t_s": 3.46,
+     "rss_mb": 242.3,
+     "private_mb": 408.1,
+     "peak_wset_mb": 1492.6,
+     "avail_mb": 3390.1
+    },
+    "final": {
+     "tag": "final",
+     "t_s": 3.48,
+     "rss_mb": 72.7,
+     "private_mb": 153.2,
+     "peak_wset_mb": 1492.6,
+     "avail_mb": 3558.4
+    }
+   },
+   "disk_cache_ort_path_run": {
+    "mode": "path_run",
+    "build": {
+     "total_s": 2.99,
+     "session_s": 2.55,
+     "npz_s": 0.08,
+     "prefix_serialize_s": 0.24,
+     "prefix_session_s": 0.1,
+     "prefix_bytes_mb": 66.1,
+     "rss_mb": 1389.1,
+     "peak_wset_mb": 1492.5
+    },
+    "verify_utt": {
+     "key": "test-clean:0",
+     "exact_u24": true,
+     "wer": 0.0,
+     "n_chunks": 3,
+     "n_tokens": 18,
+     "enc_s": 0.52965
+    },
+    "run": {
+     "n_chunks": 24,
+     "steady_ms": {
+      "n": 14,
+      "mean": 244.3,
+      "median": 231.6,
+      "min": 197.7,
+      "p95": 317.6,
+      "max": 374.2
+     },
+     "all_ms": {
+      "n": 24,
+      "mean": 233.6,
+      "median": 229.6,
+      "min": 121.8,
+      "p95": 288.5,
+      "max": 374.2
+     },
+     "steady_times": [
+      281.9,
+      233.2,
+      217.0,
+      230.1,
+      237.9,
+      219.9,
+      287.2,
+      248.0,
+      229.0,
+      247.1,
+      374.2,
+      214.0,
+      202.5,
+      197.7
+     ],
+     "chunk_T_total": [
+      40,
+      56,
+      72,
+      88,
+      104,
+      120,
+      136,
+      152,
+      168,
+      168,
+      168,
+      168,
+      168,
+      168,
+      168,
+      168,
+      168,
+      168,
+      168,
+      168,
+      168,
+      168,
+      153,
+      137
+     ],
+     "enc_s_total": 5.605
+    },
+    "final": {
+     "tag": "final",
+     "t_s": 9.96,
+     "rss_mb": 79.8,
+     "private_mb": 159.3,
+     "peak_wset_mb": 1869.6,
+     "avail_mb": 2950.1
+    }
+   },
+   "trimmed_prefix_in_memory": {
+    "mode": "startup_trim",
+    "stages": {
+     "bytes_s": 10.11,
+     "session_s": 4.33,
+     "model_bytes_mb": 0,
+     "prefix_serialize_s": 0.38,
+     "prefix_bytes_mb": 29.4,
+     "prefix_session_s": 0.08,
+     "total_s": 14.94
+    },
+    "total_s": 14.94,
+    "after_build": {
+     "tag": "after build",
+     "t_s": 14.94,
+     "rss_mb": 1886.3,
+     "private_mb": 2477.4,
+     "peak_wset_mb": 3150.0,
+     "avail_mb": 2172.5
+    },
+    "get_inputs": 101,
+    "get_outputs": 74,
+    "after_del": {
+     "tag": "after del session",
+     "t_s": 15.1,
+     "rss_mb": 61.7,
+     "private_mb": 157.9,
+     "peak_wset_mb": 3150.0,
+     "avail_mb": 4003.2
+    },
+    "final": {
+     "tag": "final",
+     "t_s": 15.1,
+     "rss_mb": 61.7,
+     "private_mb": 157.9,
+     "peak_wset_mb": 3150.0,
+     "avail_mb": 4003.2
+    }
+   },
+   "build_cache": {
+    "mode": "build_cache",
+    "total_s": 13.88,
+    "after_build": {
+     "tag": "after build_cache",
+     "t_s": 13.89,
+     "rss_mb": 1960.8,
+     "private_mb": 2582.9,
+     "peak_wset_mb": 3305.2,
+     "avail_mb": 1895.6
+    },
+    "files": [
+     {
+      "name": "stateful_encoder_la16_g5bf2c955f2_src652282309_1797237234955680000.linpos.npz",
+      "mb": 66.14
+     },
+     {
+      "name": "stateful_encoder_la16_g5bf2c955f2_src652282309_1797237234955680000.onnx",
+      "mb": 586.54
+     }
+    ],
+    "files_total_mb": 652.68,
+    "after_del": {
+     "tag": "after del",
+     "t_s": 14.15,
+     "rss_mb": 62.2,
+     "private_mb": 158.4,
+     "peak_wset_mb": 3305.2,
+     "avail_mb": 3763.6
+    },
+    "final": {
+     "tag": "final",
+     "t_s": 14.15,
+     "rss_mb": 62.2,
+     "private_mb": 158.4,
+     "peak_wset_mb": 3305.2,
+     "avail_mb": 3763.6
+    }
+   }
+  },
+  "verify_trim_summary": {
+   "all_identical": true,
+   "T_tested": [
+    1,
+    2,
+    13,
+    24,
+    40,
+    56,
+    96,
+    128,
+    136,
+    152,
+    168,
+    256,
+    512
+   ],
+   "full_model_mb": 66.1,
+   "trim_model_mb": 29.4,
+   "pos_buffer_full_mb": 40.96,
+   "pos_buffer_trim_mb": 4.19
+  },
+  "iobinding_iobind2": {
+   "mode": "iobind2",
+   "build_nocheck": {
+    "tag": "after build_encoder_session(check=False)",
+    "t_s": 11.66,
+    "rss_mb": 1963.3,
+    "private_mb": 2637.8,
+    "peak_wset_mb": 2581.3,
+    "avail_mb": 2251.8
+   },
+   "variants": [
+    {
+     "name": "default_2keys_2slots",
+     "run": {
+      "n_chunks": 14,
+      "steady_ms": {
+       "n": 6,
+       "mean": 291.2,
+       "median": 262.1,
+       "min": 196.3,
+       "p95": 440.1,
+       "max": 478.4
+      },
+      "all_ms": {
+       "n": 14,
+       "mean": 240.9,
+       "median": 217.6,
+       "min": 184.1,
+       "p95": 378.9,
+       "max": 478.4
+      },
+      "steady_times": [
+       282.3,
+       241.9,
+       196.3,
+       222.6,
+       325.4,
+       478.4
+      ],
+      "chunk_T_total": [
+       40,
+       56,
+       72,
+       88,
+       104,
+       120,
+       136,
+       152,
+       168,
+       168,
+       168,
+       168,
+       168,
+       168
+      ],
+      "enc_s_total": 3.373
+     },
+     "iobind": {
+      "n_keys": 2,
+      "keys": [
+       [
+        40,
+        152
+       ],
+       [
+        40,
+        168
+       ]
+      ],
+      "n_slots": 4,
+      "bytes_mb": 128.1
+     },
+     "iobind_stats": {
+      "builds": 18,
+      "evictions": 7,
+      "calls": 14,
+      "plain_calls": 0,
+      "fallback": 0,
+      "requested": true,
+      "enabled": true,
+      "active": true,
+      "fallback_reason": null,
+      "max_keys": 2,
+      "keys": [
+       [
+        40,
+        152
+       ],
+       [
+        40,
+        168
+       ]
+      ]
+     },
+     "rss_before_mb": 1966.3,
+     "rss_after_mb": 2337.9,
+     "rss_delta_mb": 371.6
+    },
+    {
+     "name": "one_key_two_slots",
+     "run": {
+      "n_chunks": 14,
+      "steady_ms": {
+       "n": 6,
+       "mean": 189.6,
+       "median": 190.4,
+       "min": 164.9,
+       "p95": 209.2,
+       "max": 212.1
+      },
+      "all_ms": {
+       "n": 14,
+       "mean": 203.7,
+       "median": 189.2,
+       "min": 164.3,
+       "p95": 280.1,
+       "max": 351.7
+      },
+      "steady_times": [
+       212.1,
+       164.9,
+       200.3,
+       189.6,
+       179.3,
+       191.3
+      ],
+      "chunk_T_total": [
+       40,
+       56,
+       72,
+       88,
+       104,
+       120,
+       136,
+       152,
+       168,
+       168,
+       168,
+       168,
+       168,
+       168
+      ],
+      "enc_s_total": 2.851
+     },
+     "iobind": {
+      "n_keys": 1,
+      "keys": [
+       [
+        40,
+        168
+       ]
+      ],
+      "n_slots": 2,
+      "bytes_mb": 67.2
+     },
+     "iobind_stats": {
+      "builds": 18,
+      "evictions": 8,
+      "calls": 14,
+      "plain_calls": 0,
+      "fallback": 0,
+      "requested": true,
+      "enabled": true,
+      "active": true,
+      "fallback_reason": null,
+      "max_keys": 1,
+      "keys": [
+       [
+        40,
+        168
+       ]
+      ]
+     },
+     "rss_before_mb": 2138.5,
+     "rss_after_mb": 2284.2,
+     "rss_delta_mb": 145.7
+    },
+    {
+     "name": "one_key_one_slot",
+     "run": {
+      "n_chunks": 14,
+      "steady_ms": {
+       "n": 6,
+       "mean": 191.6,
+       "median": 193.5,
+       "min": 175.3,
+       "p95": 203.2,
+       "max": 203.9
+      },
+      "all_ms": {
+       "n": 14,
+       "mean": 213.6,
+       "median": 202.6,
+       "min": 165.8,
+       "p95": 284.7,
+       "max": 287.1
+      },
+      "steady_times": [
+       194.9,
+       182.0,
+       201.2,
+       192.1,
+       175.3,
+       203.9
+      ],
+      "chunk_T_total": [
+       40,
+       56,
+       72,
+       88,
+       104,
+       120,
+       136,
+       152,
+       168,
+       168,
+       168,
+       168,
+       168,
+       168
+      ],
+      "enc_s_total": 2.991
+     },
+     "iobind": {
+      "n_keys": 1,
+      "keys": [
+       [
+        40,
+        168
+       ]
+      ],
+      "n_slots": 1,
+      "bytes_mb": 33.6
+     },
+     "iobind_stats": {
+      "builds": 9,
+      "evictions": 8,
+      "calls": 14,
+      "plain_calls": 0,
+      "fallback": 0,
+      "requested": true,
+      "enabled": true,
+      "active": true,
+      "fallback_reason": null,
+      "max_keys": 1,
+      "keys": [
+       [
+        40,
+        168
+       ]
+      ]
+     },
+     "rss_before_mb": 2139.4,
+     "rss_after_mb": 2225.1,
+     "rss_delta_mb": 85.7
+    },
+    {
+     "name": "plain_session_run",
+     "run": {
+      "n_chunks": 14,
+      "steady_ms": {
+       "n": 6,
+       "mean": 411.2,
+       "median": 378.6,
+       "min": 267.7,
+       "p95": 600.4,
+       "max": 652.0
+      },
+      "all_ms": {
+       "n": 14,
+       "mean": 283.2,
+       "median": 224.8,
+       "min": 160.8,
+       "p95": 517.9,
+       "max": 652.0
+      },
+      "steady_times": [
+       445.7,
+       652.0,
+       365.0,
+       392.1,
+       344.5,
+       267.7
+      ],
+      "chunk_T_total": [
+       40,
+       56,
+       72,
+       88,
+       104,
+       120,
+       136,
+       152,
+       168,
+       168,
+       168,
+       168,
+       168,
+       168
+      ],
+      "enc_s_total": 3.965
+     },
+     "iobind": {
+      "n_keys": 0,
+      "keys": [],
+      "n_slots": 0,
+      "bytes_mb": 0.0
+     },
+     "iobind_stats": {
+      "builds": 0,
+      "evictions": 0,
+      "calls": 0,
+      "plain_calls": 14,
+      "fallback": 0,
+      "requested": false,
+      "enabled": false,
+      "active": false,
+      "fallback_reason": null,
+      "max_keys": 2,
+      "keys": []
+     },
+     "rss_before_mb": 2140.3,
+     "rss_after_mb": 2167.0,
+     "rss_delta_mb": 26.7
+    }
+   ],
+   "cache_stats": {
+    "hits": 47,
+    "misses": 9,
+    "evictions": 0,
+    "pinned": [
+     40,
+     56,
+     72,
+     88,
+     104,
+     120,
+     136,
+     152,
+     168
+    ],
+    "tail": [],
+    "entries": 9,
+    "cache_mb": 183.1,
+    "pin_base": 40,
+    "pin_mod": 16,
+    "max_tail_entries": 2,
+    "pretranspose": true
+   },
+   "cache_mb": 183.1,
+   "final": {
+    "tag": "final",
+    "t_s": 25.74,
+    "rss_mb": 67.8,
+    "private_mb": 165.0,
+    "peak_wset_mb": 2581.3,
+    "avail_mb": 3602.6
+   }
+  },
+  "arena_off": {
+   "mode": "arena_off",
+   "build_s": 6.52,
+   "after_build": {
+    "tag": "after build",
+    "t_s": 6.52,
+    "rss_mb": 1437.0,
+    "private_mb": 1596.1,
+    "peak_wset_mb": 3816.2,
+    "avail_mb": 2506.2
+   },
+   "run": {
+    "n_chunks": 24,
+    "steady_ms": {
+     "n": 14,
+     "mean": 305.9,
+     "median": 274.8,
+     "min": 192.6,
+     "p95": 462.7,
+     "max": 561.6
+    },
+    "all_ms": {
+     "n": 24,
+     "mean": 266.0,
+     "median": 232.2,
+     "min": 119.1,
+     "p95": 406.5,
+     "max": 561.6
+    },
+    "steady_times": [
+     256.5,
+     192.6,
+     213.4,
+     219.3,
+     218.5,
+     219.1,
+     236.5,
+     389.6,
+     409.5,
+     561.6,
+     360.4,
+     384.2,
+     328.9,
+     293.1
+    ],
+    "chunk_T_total": [
+     40,
+     56,
+     72,
+     88,
+     104,
+     120,
+     136,
+     152,
+     168,
+     168,
+     168,
+     168,
+     168,
+     168,
+     168,
+     168,
+     168,
+     168,
+     168,
+     168,
+     168,
+     168,
+     153,
+     137
+    ],
+    "enc_s_total": 6.383
+   },
+   "after_run": {
+    "tag": "after run",
+    "t_s": 13.15,
+    "rss_mb": 1879.1,
+    "private_mb": 2253.3,
+    "peak_wset_mb": 3816.2,
+    "avail_mb": 1648.7,
+    "iobind": {
+     "n_keys": 2,
+     "keys": [
+      [
+       40,
+       168
+      ],
+      [
+       25,
+       153
+      ]
+     ],
+     "n_slots": 4,
+     "bytes_mb": 128.3
+    },
+    "cache_mb": 240.0
+   },
+   "final": {
+    "tag": "final",
+    "t_s": 13.31,
+    "rss_mb": 82.5,
+    "private_mb": 167.7,
+    "peak_wset_mb": 3816.2,
+    "avail_mb": 3527.9
+   }
+  },
+  "arena_on_checkfalse": {
+   "mode": "arena_on_checkfalse",
+   "build_s": 7.89,
+   "after_build": {
+    "tag": "after build",
+    "t_s": 7.9,
+    "rss_mb": 1969.4,
+    "private_mb": 2628.4,
+    "peak_wset_mb": 3579.4,
+    "avail_mb": 2074.1
+   },
+   "run": {
+    "n_chunks": 24,
+    "steady_ms": {
+     "n": 14,
+     "mean": 216.6,
+     "median": 223.7,
+     "min": 158.7,
+     "p95": 251.8,
+     "max": 253.4
+    },
+    "all_ms": {
+     "n": 24,
+     "mean": 214.1,
+     "median": 222.8,
+     "min": 112.5,
+     "p95": 255.2,
+     "max": 270.1
+    },
+    "steady_times": [
+     245.6,
+     176.4,
+     158.7,
+     190.8,
+     188.6,
+     253.4,
+     232.4,
+     230.8,
+     251.0,
+     201.5,
+     216.5,
+     239.0,
+     241.7,
+     206.0
+    ],
+    "chunk_T_total": [
+     40,
+     56,
+     72,
+     88,
+     104,
+     120,
+     136,
+     152,
+     168,
+     168,
+     168,
+     168,
+     168,
+     168,
+     168,
+     168,
+     168,
+     168,
+     168,
+     168,
+     168,
+     168,
+     153,
+     137
+    ],
+    "enc_s_total": 5.139
+   },
+   "after_run": {
+    "tag": "after run",
+    "t_s": 13.3,
+    "rss_mb": 2415.8,
+    "private_mb": 3281.8,
+    "peak_wset_mb": 3579.4,
+    "avail_mb": 1421.3,
+    "iobind": {
+     "n_keys": 2,
+     "keys": [
+      [
+       40,
+       168
+      ],
+      [
+       25,
+       153
+      ]
+     ],
+     "n_slots": 4,
+     "bytes_mb": 128.3
+    },
+    "cache_mb": 240.0
+   },
+   "final": {
+    "tag": "final",
+    "t_s": 13.48,
+    "rss_mb": 72.8,
+    "private_mb": 166.1,
+    "peak_wset_mb": 3579.4,
+    "avail_mb": 3765.1
+   }
+  }
+ },
+ "linpos_policy": {
+  "libri90": {
+   "utts": 90,
+   "chunks": 536,
+   "steady_chunks": 33,
+   "utts_reaching_168": 9,
+   "utts_never_168": 81,
+   "utts_reaching_168_frac": 0.1,
+   "policies": {
+    "current: pin ramp 40..168 + tail LRU2": {
+     "chunks": 536,
+     "hits": 423,
+     "misses": 113,
+     "miss_frac": 0.211,
+     "miss_work_units": 20387,
+     "hit_work_units": 68261,
+     "miss_work_frac": 0.23,
+     "pinned": [
+      40,
+      56,
+      72,
+      88,
+      104,
+      120,
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 9,
+     "pinned_mb": 183.1,
+     "tail_lru": 2,
+     "tail_peak": 2,
+     "tail_mb_worst": 65.9,
+     "cache_mb_worst": 249.0,
+     "per_utt_misses_mean": 1.26,
+     "per_utt_misses_max": 10
+    },
+    "pin ramp + tail LRU0 (pinned only)": {
+     "chunks": 536,
+     "hits": 309,
+     "misses": 227,
+     "miss_frac": 0.424,
+     "miss_work_units": 36333,
+     "hit_work_units": 52315,
+     "miss_work_frac": 0.41,
+     "pinned": [
+      40,
+      56,
+      72,
+      88,
+      104,
+      120,
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 9,
+     "pinned_mb": 183.1,
+     "tail_lru": 0,
+     "tail_peak": 0,
+     "tail_mb_worst": 0.0,
+     "cache_mb_worst": 183.1,
+     "per_utt_misses_mean": 2.52,
+     "per_utt_misses_max": 10
+    },
+    "pin ramp + tail LRU1": {
+     "chunks": 536,
+     "hits": 422,
+     "misses": 114,
+     "miss_frac": 0.213,
+     "miss_work_units": 20554,
+     "hit_work_units": 68094,
+     "miss_work_frac": 0.232,
+     "pinned": [
+      40,
+      56,
+      72,
+      88,
+      104,
+      120,
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 9,
+     "pinned_mb": 183.1,
+     "tail_lru": 1,
+     "tail_peak": 1,
+     "tail_mb_worst": 32.9,
+     "cache_mb_worst": 216.1,
+     "per_utt_misses_mean": 1.27,
+     "per_utt_misses_max": 10
+    },
+    "pin ramp + tail LRU4": {
+     "chunks": 536,
+     "hits": 425,
+     "misses": 111,
+     "miss_frac": 0.207,
+     "miss_work_units": 19793,
+     "hit_work_units": 68855,
+     "miss_work_frac": 0.223,
+     "pinned": [
+      40,
+      56,
+      72,
+      88,
+      104,
+      120,
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 9,
+     "pinned_mb": 183.1,
+     "tail_lru": 4,
+     "tail_peak": 4,
+     "tail_mb_worst": 131.7,
+     "cache_mb_worst": 314.9,
+     "per_utt_misses_mean": 1.23,
+     "per_utt_misses_max": 10
+    },
+    "pin steady 168 only + tail LRU2": {
+     "chunks": 536,
+     "hits": 156,
+     "misses": 380,
+     "miss_frac": 0.709,
+     "miss_work_units": 60864,
+     "hit_work_units": 27784,
+     "miss_work_frac": 0.687,
+     "pinned": [
+      168
+     ],
+     "n_pinned": 1,
+     "pinned_mb": 32.9,
+     "tail_lru": 2,
+     "tail_peak": 2,
+     "tail_mb_worst": 65.9,
+     "cache_mb_worst": 98.8,
+     "per_utt_misses_mean": 4.22,
+     "per_utt_misses_max": 11
+    },
+    "pin steady 168 only + tail LRU4": {
+     "chunks": 536,
+     "hits": 202,
+     "misses": 334,
+     "miss_frac": 0.623,
+     "miss_work_units": 56366,
+     "hit_work_units": 32282,
+     "miss_work_frac": 0.636,
+     "pinned": [
+      168
+     ],
+     "n_pinned": 1,
+     "pinned_mb": 32.9,
+     "tail_lru": 4,
+     "tail_peak": 4,
+     "tail_mb_worst": 131.7,
+     "cache_mb_worst": 164.7,
+     "per_utt_misses_mean": 3.71,
+     "per_utt_misses_max": 11
+    },
+    "pin steady 168 only + tail LRU8": {
+     "chunks": 536,
+     "hits": 291,
+     "misses": 245,
+     "miss_frac": 0.457,
+     "miss_work_units": 44959,
+     "hit_work_units": 43689,
+     "miss_work_frac": 0.507,
+     "pinned": [
+      168
+     ],
+     "n_pinned": 1,
+     "pinned_mb": 32.9,
+     "tail_lru": 8,
+     "tail_peak": 8,
+     "tail_mb_worst": 263.5,
+     "cache_mb_worst": 296.4,
+     "per_utt_misses_mean": 2.72,
+     "per_utt_misses_max": 11
+    },
+    "pin {136,152,168} + tail LRU2": {
+     "chunks": 536,
+     "hits": 182,
+     "misses": 354,
+     "miss_frac": 0.66,
+     "miss_work_units": 53498,
+     "hit_work_units": 35150,
+     "miss_work_frac": 0.603,
+     "pinned": [
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 3,
+     "pinned_mb": 89.4,
+     "tail_lru": 2,
+     "tail_peak": 2,
+     "tail_mb_worst": 65.9,
+     "cache_mb_worst": 155.2,
+     "per_utt_misses_mean": 3.93,
+     "per_utt_misses_max": 10
+    },
+    "pin {120,136,152,168} + tail LRU2": {
+     "chunks": 536,
+     "hits": 201,
+     "misses": 335,
+     "miss_frac": 0.625,
+     "miss_work_units": 48957,
+     "hit_work_units": 39691,
+     "miss_work_frac": 0.552,
+     "pinned": [
+      120,
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 4,
+     "pinned_mb": 112.9,
+     "tail_lru": 2,
+     "tail_peak": 2,
+     "tail_mb_worst": 65.9,
+     "cache_mb_worst": 178.7,
+     "per_utt_misses_mean": 3.72,
+     "per_utt_misses_max": 10
+    },
+    "pin {104..168} + tail LRU2": {
+     "chunks": 536,
+     "hits": 223,
+     "misses": 313,
+     "miss_frac": 0.584,
+     "miss_work_units": 44403,
+     "hit_work_units": 44245,
+     "miss_work_frac": 0.501,
+     "pinned": [
+      104,
+      120,
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 5,
+     "pinned_mb": 133.2,
+     "tail_lru": 2,
+     "tail_peak": 2,
+     "tail_mb_worst": 65.9,
+     "cache_mb_worst": 199.1,
+     "per_utt_misses_mean": 3.48,
+     "per_utt_misses_max": 10
+    },
+    "no pin + LRU9 (all ramp)": {
+     "chunks": 536,
+     "hits": 300,
+     "misses": 236,
+     "miss_frac": 0.44,
+     "miss_work_units": 45112,
+     "hit_work_units": 43536,
+     "miss_work_frac": 0.509,
+     "pinned": [],
+     "n_pinned": 0,
+     "pinned_mb": 0.0,
+     "tail_lru": 9,
+     "tail_peak": 9,
+     "tail_mb_worst": 296.4,
+     "cache_mb_worst": 296.4,
+     "per_utt_misses_mean": 2.62,
+     "per_utt_misses_max": 11
+    },
+    "no pin + LRU12": {
+     "chunks": 536,
+     "hits": 366,
+     "misses": 170,
+     "miss_frac": 0.317,
+     "miss_work_units": 33946,
+     "hit_work_units": 54702,
+     "miss_work_frac": 0.383,
+     "pinned": [],
+     "n_pinned": 0,
+     "pinned_mb": 0.0,
+     "tail_lru": 12,
+     "tail_peak": 12,
+     "tail_mb_worst": 395.2,
+     "cache_mb_worst": 395.2,
+     "per_utt_misses_mean": 1.89,
+     "per_utt_misses_max": 11
+    },
+    "no pin + LRU16": {
+     "chunks": 536,
+     "hits": 410,
+     "misses": 126,
+     "miss_frac": 0.235,
+     "miss_work_units": 24324,
+     "hit_work_units": 64324,
+     "miss_work_frac": 0.274,
+     "pinned": [],
+     "n_pinned": 0,
+     "pinned_mb": 0.0,
+     "tail_lru": 16,
+     "tail_peak": 16,
+     "tail_mb_worst": 526.9,
+     "cache_mb_worst": 526.9,
+     "per_utt_misses_mean": 1.4,
+     "per_utt_misses_max": 10
+    },
+    "no cache (compute every chunk)": {
+     "chunks": 536,
+     "hits": 0,
+     "misses": 536,
+     "miss_frac": 1.0,
+     "miss_work_units": 88648,
+     "hit_work_units": 0,
+     "miss_work_frac": 1.0,
+     "pinned": [],
+     "n_pinned": 0,
+     "pinned_mb": 0.0,
+     "tail_lru": 0,
+     "tail_peak": 0,
+     "tail_mb_worst": 0.0,
+     "cache_mb_worst": 0.0,
+     "per_utt_misses_mean": 5.96,
+     "per_utt_misses_max": 18
+    }
+   }
+  },
+  "libri180": {
+   "utts": 180,
+   "chunks": 1030,
+   "steady_chunks": 55,
+   "utts_reaching_168": 17,
+   "utts_never_168": 163,
+   "utts_reaching_168_frac": 0.094,
+   "policies": {
+    "current: pin ramp 40..168 + tail LRU2": {
+     "chunks": 1030,
+     "hits": 828,
+     "misses": 202,
+     "miss_frac": 0.196,
+     "miss_work_units": 35318,
+     "hit_work_units": 130236,
+     "miss_work_frac": 0.213,
+     "pinned": [
+      40,
+      56,
+      72,
+      88,
+      104,
+      120,
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 9,
+     "pinned_mb": 183.1,
+     "tail_lru": 2,
+     "tail_peak": 2,
+     "tail_mb_worst": 65.9,
+     "cache_mb_worst": 249.0,
+     "per_utt_misses_mean": 1.12,
+     "per_utt_misses_max": 8
+    },
+    "pin ramp + tail LRU0 (pinned only)": {
+     "chunks": 1030,
+     "hits": 612,
+     "misses": 418,
+     "miss_frac": 0.406,
+     "miss_work_units": 64886,
+     "hit_work_units": 100668,
+     "miss_work_frac": 0.392,
+     "pinned": [
+      40,
+      56,
+      72,
+      88,
+      104,
+      120,
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 9,
+     "pinned_mb": 183.1,
+     "tail_lru": 0,
+     "tail_peak": 0,
+     "tail_mb_worst": 0.0,
+     "cache_mb_worst": 183.1,
+     "per_utt_misses_mean": 2.32,
+     "per_utt_misses_max": 8
+    },
+    "pin ramp + tail LRU1": {
+     "chunks": 1030,
+     "hits": 828,
+     "misses": 202,
+     "miss_frac": 0.196,
+     "miss_work_units": 35318,
+     "hit_work_units": 130236,
+     "miss_work_frac": 0.213,
+     "pinned": [
+      40,
+      56,
+      72,
+      88,
+      104,
+      120,
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 9,
+     "pinned_mb": 183.1,
+     "tail_lru": 1,
+     "tail_peak": 1,
+     "tail_mb_worst": 32.9,
+     "cache_mb_worst": 216.1,
+     "per_utt_misses_mean": 1.12,
+     "per_utt_misses_max": 8
+    },
+    "pin ramp + tail LRU4": {
+     "chunks": 1030,
+     "hits": 832,
+     "misses": 198,
+     "miss_frac": 0.192,
+     "miss_work_units": 34728,
+     "hit_work_units": 130826,
+     "miss_work_frac": 0.21,
+     "pinned": [
+      40,
+      56,
+      72,
+      88,
+      104,
+      120,
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 9,
+     "pinned_mb": 183.1,
+     "tail_lru": 4,
+     "tail_peak": 4,
+     "tail_mb_worst": 131.7,
+     "cache_mb_worst": 314.9,
+     "per_utt_misses_mean": 1.1,
+     "per_utt_misses_max": 8
+    },
+    "pin steady 168 only + tail LRU2": {
+     "chunks": 1030,
+     "hits": 323,
+     "misses": 707,
+     "miss_frac": 0.686,
+     "miss_work_units": 111263,
+     "hit_work_units": 54291,
+     "miss_work_frac": 0.672,
+     "pinned": [
+      168
+     ],
+     "n_pinned": 1,
+     "pinned_mb": 32.9,
+     "tail_lru": 2,
+     "tail_peak": 2,
+     "tail_mb_worst": 65.9,
+     "cache_mb_worst": 98.8,
+     "per_utt_misses_mean": 3.93,
+     "per_utt_misses_max": 11
+    },
+    "pin steady 168 only + tail LRU4": {
+     "chunks": 1030,
+     "hits": 412,
+     "misses": 618,
+     "miss_frac": 0.6,
+     "miss_work_units": 102462,
+     "hit_work_units": 63092,
+     "miss_work_frac": 0.619,
+     "pinned": [
+      168
+     ],
+     "n_pinned": 1,
+     "pinned_mb": 32.9,
+     "tail_lru": 4,
+     "tail_peak": 4,
+     "tail_mb_worst": 131.7,
+     "cache_mb_worst": 164.7,
+     "per_utt_misses_mean": 3.43,
+     "per_utt_misses_max": 11
+    },
+    "pin steady 168 only + tail LRU8": {
+     "chunks": 1030,
+     "hits": 629,
+     "misses": 401,
+     "miss_frac": 0.389,
+     "miss_work_units": 73277,
+     "hit_work_units": 92277,
+     "miss_work_frac": 0.443,
+     "pinned": [
+      168
+     ],
+     "n_pinned": 1,
+     "pinned_mb": 32.9,
+     "tail_lru": 8,
+     "tail_peak": 8,
+     "tail_mb_worst": 263.5,
+     "cache_mb_worst": 296.4,
+     "per_utt_misses_mean": 2.23,
+     "per_utt_misses_max": 11
+    },
+    "pin {136,152,168} + tail LRU2": {
+     "chunks": 1030,
+     "hits": 365,
+     "misses": 665,
+     "miss_frac": 0.646,
+     "miss_work_units": 99305,
+     "hit_work_units": 66249,
+     "miss_work_frac": 0.6,
+     "pinned": [
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 3,
+     "pinned_mb": 89.4,
+     "tail_lru": 2,
+     "tail_peak": 2,
+     "tail_mb_worst": 65.9,
+     "cache_mb_worst": 155.2,
+     "per_utt_misses_mean": 3.69,
+     "per_utt_misses_max": 11
+    },
+    "pin {120,136,152,168} + tail LRU2": {
+     "chunks": 1030,
+     "hits": 400,
+     "misses": 630,
+     "miss_frac": 0.612,
+     "miss_work_units": 90940,
+     "hit_work_units": 74614,
+     "miss_work_frac": 0.549,
+     "pinned": [
+      120,
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 4,
+     "pinned_mb": 112.9,
+     "tail_lru": 2,
+     "tail_peak": 2,
+     "tail_mb_worst": 65.9,
+     "cache_mb_worst": 178.7,
+     "per_utt_misses_mean": 3.5,
+     "per_utt_misses_max": 11
+    },
+    "pin {104..168} + tail LRU2": {
+     "chunks": 1030,
+     "hits": 450,
+     "misses": 580,
+     "miss_frac": 0.563,
+     "miss_work_units": 80590,
+     "hit_work_units": 84964,
+     "miss_work_frac": 0.487,
+     "pinned": [
+      104,
+      120,
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 5,
+     "pinned_mb": 133.2,
+     "tail_lru": 2,
+     "tail_peak": 2,
+     "tail_mb_worst": 65.9,
+     "cache_mb_worst": 199.1,
+     "per_utt_misses_mean": 3.22,
+     "per_utt_misses_max": 11
+    },
+    "no pin + LRU9 (all ramp)": {
+     "chunks": 1030,
+     "hits": 633,
+     "misses": 397,
+     "miss_frac": 0.385,
+     "miss_work_units": 75451,
+     "hit_work_units": 90103,
+     "miss_work_frac": 0.456,
+     "pinned": [],
+     "n_pinned": 0,
+     "pinned_mb": 0.0,
+     "tail_lru": 9,
+     "tail_peak": 9,
+     "tail_mb_worst": 296.4,
+     "cache_mb_worst": 296.4,
+     "per_utt_misses_mean": 2.21,
+     "per_utt_misses_max": 12
+    },
+    "no pin + LRU12": {
+     "chunks": 1030,
+     "hits": 746,
+     "misses": 284,
+     "miss_frac": 0.276,
+     "miss_work_units": 55782,
+     "hit_work_units": 109772,
+     "miss_work_frac": 0.337,
+     "pinned": [],
+     "n_pinned": 0,
+     "pinned_mb": 0.0,
+     "tail_lru": 12,
+     "tail_peak": 12,
+     "tail_mb_worst": 395.2,
+     "cache_mb_worst": 395.2,
+     "per_utt_misses_mean": 1.58,
+     "per_utt_misses_max": 11
+    },
+    "no pin + LRU16": {
+     "chunks": 1030,
+     "hits": 806,
+     "misses": 224,
+     "miss_frac": 0.217,
+     "miss_work_units": 43072,
+     "hit_work_units": 122482,
+     "miss_work_frac": 0.26,
+     "pinned": [],
+     "n_pinned": 0,
+     "pinned_mb": 0.0,
+     "tail_lru": 16,
+     "tail_peak": 16,
+     "tail_mb_worst": 526.9,
+     "cache_mb_worst": 526.9,
+     "per_utt_misses_mean": 1.24,
+     "per_utt_misses_max": 8
+    },
+    "no cache (compute every chunk)": {
+     "chunks": 1030,
+     "hits": 0,
+     "misses": 1030,
+     "miss_frac": 1.0,
+     "miss_work_units": 165554,
+     "hit_work_units": 0,
+     "miss_work_frac": 1.0,
+     "pinned": [],
+     "n_pinned": 0,
+     "pinned_mb": 0.0,
+     "tail_lru": 0,
+     "tail_peak": 0,
+     "tail_mb_worst": 0.0,
+     "cache_mb_worst": 0.0,
+     "per_utt_misses_mean": 5.72,
+     "per_utt_misses_max": 23
+    }
+   }
+  },
+  "long27": {
+   "utts": 27,
+   "chunks": 341,
+   "steady_chunks": 74,
+   "utts_reaching_168": 19,
+   "utts_never_168": 8,
+   "utts_reaching_168_frac": 0.704,
+   "policies": {
+    "current: pin ramp 40..168 + tail LRU2": {
+     "chunks": 341,
+     "hits": 283,
+     "misses": 58,
+     "miss_frac": 0.17,
+     "miss_work_units": 16138,
+     "hit_work_units": 64527,
+     "miss_work_frac": 0.2,
+     "pinned": [
+      40,
+      56,
+      72,
+      88,
+      104,
+      120,
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 9,
+     "pinned_mb": 183.1,
+     "tail_lru": 2,
+     "tail_peak": 2,
+     "tail_mb_worst": 65.9,
+     "cache_mb_worst": 249.0,
+     "per_utt_misses_mean": 2.15,
+     "per_utt_misses_max": 11
+    },
+    "pin ramp + tail LRU0 (pinned only)": {
+     "chunks": 341,
+     "hits": 273,
+     "misses": 68,
+     "miss_frac": 0.199,
+     "miss_work_units": 18874,
+     "hit_work_units": 61791,
+     "miss_work_frac": 0.234,
+     "pinned": [
+      40,
+      56,
+      72,
+      88,
+      104,
+      120,
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 9,
+     "pinned_mb": 183.1,
+     "tail_lru": 0,
+     "tail_peak": 0,
+     "tail_mb_worst": 0.0,
+     "cache_mb_worst": 183.1,
+     "per_utt_misses_mean": 2.52,
+     "per_utt_misses_max": 11
+    },
+    "pin ramp + tail LRU1": {
+     "chunks": 341,
+     "hits": 280,
+     "misses": 61,
+     "miss_frac": 0.179,
+     "miss_work_units": 17021,
+     "hit_work_units": 63644,
+     "miss_work_frac": 0.211,
+     "pinned": [
+      40,
+      56,
+      72,
+      88,
+      104,
+      120,
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 9,
+     "pinned_mb": 183.1,
+     "tail_lru": 1,
+     "tail_peak": 1,
+     "tail_mb_worst": 32.9,
+     "cache_mb_worst": 216.1,
+     "per_utt_misses_mean": 2.26,
+     "per_utt_misses_max": 11
+    },
+    "pin ramp + tail LRU4": {
+     "chunks": 341,
+     "hits": 283,
+     "misses": 58,
+     "miss_frac": 0.17,
+     "miss_work_units": 16138,
+     "hit_work_units": 64527,
+     "miss_work_frac": 0.2,
+     "pinned": [
+      40,
+      56,
+      72,
+      88,
+      104,
+      120,
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 9,
+     "pinned_mb": 183.1,
+     "tail_lru": 4,
+     "tail_peak": 4,
+     "tail_mb_worst": 131.7,
+     "cache_mb_worst": 314.9,
+     "per_utt_misses_mean": 2.15,
+     "per_utt_misses_max": 11
+    },
+    "pin steady 168 only + tail LRU2": {
+     "chunks": 341,
+     "hits": 82,
+     "misses": 259,
+     "miss_frac": 0.76,
+     "miss_work_units": 53815,
+     "hit_work_units": 26850,
+     "miss_work_frac": 0.667,
+     "pinned": [
+      168
+     ],
+     "n_pinned": 1,
+     "pinned_mb": 32.9,
+     "tail_lru": 2,
+     "tail_peak": 2,
+     "tail_mb_worst": 65.9,
+     "cache_mb_worst": 98.8,
+     "per_utt_misses_mean": 9.59,
+     "per_utt_misses_max": 11
+    },
+    "pin steady 168 only + tail LRU4": {
+     "chunks": 341,
+     "hits": 82,
+     "misses": 259,
+     "miss_frac": 0.76,
+     "miss_work_units": 53815,
+     "hit_work_units": 26850,
+     "miss_work_frac": 0.667,
+     "pinned": [
+      168
+     ],
+     "n_pinned": 1,
+     "pinned_mb": 32.9,
+     "tail_lru": 4,
+     "tail_peak": 4,
+     "tail_mb_worst": 131.7,
+     "cache_mb_worst": 164.7,
+     "per_utt_misses_mean": 9.59,
+     "per_utt_misses_max": 11
+    },
+    "pin steady 168 only + tail LRU8": {
+     "chunks": 341,
+     "hits": 128,
+     "misses": 213,
+     "miss_frac": 0.625,
+     "miss_work_units": 46053,
+     "hit_work_units": 34612,
+     "miss_work_frac": 0.571,
+     "pinned": [
+      168
+     ],
+     "n_pinned": 1,
+     "pinned_mb": 32.9,
+     "tail_lru": 8,
+     "tail_peak": 8,
+     "tail_mb_worst": 263.5,
+     "cache_mb_worst": 296.4,
+     "per_utt_misses_mean": 7.89,
+     "per_utt_misses_max": 11
+    },
+    "pin {136,152,168} + tail LRU2": {
+     "chunks": 341,
+     "hits": 124,
+     "misses": 217,
+     "miss_frac": 0.636,
+     "miss_work_units": 41825,
+     "hit_work_units": 38840,
+     "miss_work_frac": 0.519,
+     "pinned": [
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 3,
+     "pinned_mb": 89.4,
+     "tail_lru": 2,
+     "tail_peak": 2,
+     "tail_mb_worst": 65.9,
+     "cache_mb_worst": 155.2,
+     "per_utt_misses_mean": 8.04,
+     "per_utt_misses_max": 11
+    },
+    "pin {120,136,152,168} + tail LRU2": {
+     "chunks": 341,
+     "hits": 150,
+     "misses": 191,
+     "miss_frac": 0.56,
+     "miss_work_units": 35611,
+     "hit_work_units": 45054,
+     "miss_work_frac": 0.441,
+     "pinned": [
+      120,
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 4,
+     "pinned_mb": 112.9,
+     "tail_lru": 2,
+     "tail_peak": 2,
+     "tail_mb_worst": 65.9,
+     "cache_mb_worst": 178.7,
+     "per_utt_misses_mean": 7.07,
+     "per_utt_misses_max": 11
+    },
+    "pin {104..168} + tail LRU2": {
+     "chunks": 341,
+     "hits": 176,
+     "misses": 165,
+     "miss_frac": 0.484,
+     "miss_work_units": 30229,
+     "hit_work_units": 50436,
+     "miss_work_frac": 0.375,
+     "pinned": [
+      104,
+      120,
+      136,
+      152,
+      168
+     ],
+     "n_pinned": 5,
+     "pinned_mb": 133.2,
+     "tail_lru": 2,
+     "tail_peak": 2,
+     "tail_mb_worst": 65.9,
+     "cache_mb_worst": 199.1,
+     "per_utt_misses_mean": 6.11,
+     "per_utt_misses_max": 11
+    },
+    "no pin + LRU9 (all ramp)": {
+     "chunks": 341,
+     "hits": 110,
+     "misses": 231,
+     "miss_frac": 0.677,
+     "miss_work_units": 52083,
+     "hit_work_units": 28582,
+     "miss_work_frac": 0.646,
+     "pinned": [],
+     "n_pinned": 0,
+     "pinned_mb": 0.0,
+     "tail_lru": 9,
+     "tail_peak": 9,
+     "tail_mb_worst": 296.4,
+     "cache_mb_worst": 296.4,
+     "per_utt_misses_mean": 8.56,
+     "per_utt_misses_max": 12
+    },
+    "no pin + LRU12": {
+     "chunks": 341,
+     "hits": 278,
+     "misses": 63,
+     "miss_frac": 0.185,
+     "miss_work_units": 17685,
+     "hit_work_units": 62980,
+     "miss_work_frac": 0.219,
+     "pinned": [],
+     "n_pinned": 0,
+     "pinned_mb": 0.0,
+     "tail_lru": 12,
+     "tail_peak": 12,
+     "tail_mb_worst": 395.2,
+     "cache_mb_worst": 395.2,
+     "per_utt_misses_mean": 2.33,
+     "per_utt_misses_max": 11
+    },
+    "no pin + LRU16": {
+     "chunks": 341,
+     "hits": 285,
+     "misses": 56,
+     "miss_frac": 0.164,
+     "miss_work_units": 15540,
+     "hit_work_units": 65125,
+     "miss_work_frac": 0.193,
+     "pinned": [],
+     "n_pinned": 0,
+     "pinned_mb": 0.0,
+     "tail_lru": 16,
+     "tail_peak": 16,
+     "tail_mb_worst": 526.9,
+     "cache_mb_worst": 526.9,
+     "per_utt_misses_mean": 2.07,
+     "per_utt_misses_max": 11
+    },
+    "no cache (compute every chunk)": {
+     "chunks": 341,
+     "hits": 0,
+     "misses": 341,
+     "miss_frac": 1.0,
+     "miss_work_units": 80665,
+     "hit_work_units": 0,
+     "miss_work_frac": 1.0,
+     "pinned": [],
+     "n_pinned": 0,
+     "pinned_mb": 0.0,
+     "tail_lru": 0,
+     "tail_peak": 0,
+     "tail_mb_worst": 0.0,
+     "cache_mb_worst": 0.0,
+     "per_utt_misses_mean": 12.63,
+     "per_utt_misses_max": 24
+    }
+   }
+  }
+ },
+ "kv_microbench": {
+  "shape_k": [
+   24,
+   8,
+   128,
+   128
+  ],
+  "shape_v": [
+   24,
+   8,
+   128,
+   128
+  ],
+  "fp32_kv_mb": 25.17,
+  "schemes": {
+   "fp16": {
+    "stored_mb": 12.58,
+    "ratio": 0.5,
+    "roundtrip_ms": 79.0,
+    "key_rel_l2_err": 0.00021,
+    "val_rel_l2_err": 0.00021,
+    "key_max_abs_err": 0.00773,
+    "val_max_abs_err": 0.00385
+   },
+   "bf16": {
+    "stored_mb": 12.58,
+    "ratio": 0.5,
+    "roundtrip_ms": 131.3,
+    "key_rel_l2_err": 0.00166,
+    "val_rel_l2_err": 0.00166,
+    "key_max_abs_err": 0.06216,
+    "val_max_abs_err": 0.03123
+   },
+   "int8_tok": {
+    "stored_mb": 6.49,
+    "ratio": 0.258,
+    "roundtrip_ms": 110.6,
+    "key_rel_l2_err": 0.00647,
+    "val_rel_l2_err": 0.00646,
+    "key_max_abs_err": 0.08736,
+    "val_max_abs_err": 0.04132
+   },
+   "int8_kivi": {
+    "stored_mb": 6.49,
+    "ratio": 0.258,
+    "roundtrip_ms": 109.4,
+    "key_rel_l2_err": 0.00558,
+    "val_rel_l2_err": 0.00646,
+    "key_max_abs_err": 0.0869,
+    "val_max_abs_err": 0.04132
+   },
+   "int8_head": {
+    "stored_mb": 6.29,
+    "ratio": 0.25,
+    "roundtrip_ms": 101.3,
+    "key_rel_l2_err": 0.01218,
+    "val_rel_l2_err": 0.0132,
+    "key_max_abs_err": 0.08801,
+    "val_max_abs_err": 0.04137
+   }
+  },
+  "lowrank": {
+   "16": {
+    "svd_8head_ms": 61.9,
+    "projected_48sets_ms": 2969.0,
+    "one_key_matrix_rel_l2_err_mean": 0.2731,
+    "stored_ratio_at_T128": 0.25
+   },
+   "32": {
+    "svd_8head_ms": 55.3,
+    "projected_48sets_ms": 2652.2,
+    "one_key_matrix_rel_l2_err_mean": 0.1956,
+    "stored_ratio_at_T128": 0.5
+   },
+   "64": {
+    "svd_8head_ms": 55.1,
+    "projected_48sets_ms": 2643.1,
+    "one_key_matrix_rel_l2_err_mean": 0.0865,
+    "stored_ratio_at_T128": 1.0
+   }
+  },
+  "linpos_entry_mb_by_T": {
+   "40": 7.77,
+   "56": 10.91,
+   "72": 14.06,
+   "88": 17.2,
+   "104": 20.35,
+   "120": 23.49,
+   "136": 26.64,
+   "152": 29.79,
+   "168": 32.93
+  },
+  "linpos_pinned_40_168_mb": 183.1,
+  "iobinding_slot_mb_T168": 33.59,
+  "iobinding_slot_mb_T152": 30.44
+ },
+ "verify_trim": {
+  "npz_mb": 66.14,
+  "T_tested": [
+   1,
+   2,
+   13,
+   24,
+   40,
+   56,
+   96,
+   128,
+   136,
+   152,
+   168,
+   256,
+   512
+  ],
+  "all_identical": true,
+  "per_T": {
+   "1": {
+    "identical": true,
+    "max_abs": 0.0,
+    "shape": [
+     1,
+     8,
+     128,
+     1
+    ]
+   },
+   "2": {
+    "identical": true,
+    "max_abs": 0.0,
+    "shape": [
+     1,
+     8,
+     128,
+     3
+    ]
+   },
+   "13": {
+    "identical": true,
+    "max_abs": 0.0,
+    "shape": [
+     1,
+     8,
+     128,
+     25
+    ]
+   },
+   "24": {
+    "identical": true,
+    "max_abs": 0.0,
+    "shape": [
+     1,
+     8,
+     128,
+     47
+    ]
+   },
+   "40": {
+    "identical": true,
+    "max_abs": 0.0,
+    "shape": [
+     1,
+     8,
+     128,
+     79
+    ]
+   },
+   "56": {
+    "identical": true,
+    "max_abs": 0.0,
+    "shape": [
+     1,
+     8,
+     128,
+     111
+    ]
+   },
+   "96": {
+    "identical": true,
+    "max_abs": 0.0,
+    "shape": [
+     1,
+     8,
+     128,
+     191
+    ]
+   },
+   "128": {
+    "identical": true,
+    "max_abs": 0.0,
+    "shape": [
+     1,
+     8,
+     128,
+     255
+    ]
+   },
+   "136": {
+    "identical": true,
+    "max_abs": 0.0,
+    "shape": [
+     1,
+     8,
+     128,
+     271
+    ]
+   },
+   "152": {
+    "identical": true,
+    "max_abs": 0.0,
+    "shape": [
+     1,
+     8,
+     128,
+     303
+    ]
+   },
+   "168": {
+    "identical": true,
+    "max_abs": 0.0,
+    "shape": [
+     1,
+     8,
+     128,
+     335
+    ]
+   },
+   "256": {
+    "identical": true,
+    "max_abs": 0.0,
+    "shape": [
+     1,
+     8,
+     128,
+     511
+    ]
+   },
+   "512": {
+    "identical": true,
+    "max_abs": 0.0,
+    "shape": [
+     1,
+     8,
+     128,
+     1023
+    ]
+   }
+  },
+  "full": {
+   "model_s": 0.22,
+   "session_s": 0.28,
+   "model_bytes_mb": 66.1,
+   "rss_after_mb": 295.9,
+   "rss_delta_mb": 180.9,
+   "run_all_s": 0.47
+  },
+  "trim": {
+   "model_s": 0.21,
+   "session_s": 0.05,
+   "model_bytes_mb": 29.4,
+   "rss_after_mb": 603.4,
+   "rss_delta_mb": 85.4,
+   "run_all_s": 0.46
+  },
+  "pos_buffer_full_mb": 40.96,
+  "pos_buffer_trim_mb": 4.19,
+  "rss_saving_mb": 95.5,
+  "note": "The standalone full-vs-trim delta is confounded by allocator/ORT arena memory not returning after deleting the first session (RSS rose 295.9->518.0 after del full). Structural saving is certain: prefix model 66.1->29.4 MB, pos buffer 41.0->4.2 MB (>=36.8 MB). Separate fresh-process startup RSS: trim 1886.3 vs nocheck 1975.3 MB (noisy window)."
+ },
+ "schemes": [
+  {
+   "name": "W96",
+   "cfg": {
+    "W": 96,
+    "L": 96,
+    "policy": "standard",
+    "scheme": "fp32"
+   },
+   "verdict": "ADOPT-CANDIDATE: L=W=96 (T_total<=136) preserves U24 corpus WER/CER exactly on Libri 60+30 (2.63/1.10 clean, 3.13/1.08 other; 0 word edits, 3 tokenization-only diffs), long-27 raw WER 6.86% (vs 6.94%), same 2 collapses, 0 new, 26/27 exact. Deterministic memory savings: LinPos cache worst 249->174 MB (120.4 pinned + 53.3 tail LRU2), KV past 25.2->18.9 MB, KV output 33.0->26.7 MB/chunk; smaller attention T_total. Update pin_base/mod policy to W+40=136 before integration; chunk-ms gain masked by host drift in 3-config window. Test W80/W88 next.",
+   "libri": {
+    "clean": {
+     "n": 60,
+     "wer": 0.0263,
+     "cer": 0.011,
+     "audio_s": 417.71,
+     "enc_s": 57.58,
+     "dec_s": 2.22,
+     "kv_s": 1.41,
+     "py_s": 1.86,
+     "enc_rtf": 0.1379,
+     "enc_plus_kv_rtf": 0.1412,
+     "n_chunks": 359,
+     "chunk_enc_ms_mean": 160.4,
+     "chunk_enc_ms_p50": 151.0,
+     "chunk_enc_ms_p95": 277.3,
+     "chunk_enc_ms_max": 639.9,
+     "chunk_py_ms_mean": 4.2,
+     "chunk_kv_ms_mean": 3.92,
+     "exact_u24_utts": 60,
+     "diff_u24_utts": 0,
+     "word_edits_vs_u24": 0,
+     "n_tokens": 2335,
+     "n_tokens_u24": 2335
+    },
+    "other": {
+     "n": 30,
+     "wer": 0.0313,
+     "cer": 0.0108,
+     "audio_s": 209.05,
+     "enc_s": 25.57,
+     "dec_s": 0.8,
+     "kv_s": 0.47,
+     "py_s": 0.59,
+     "enc_rtf": 0.1223,
+     "enc_plus_kv_rtf": 0.1245,
+     "n_chunks": 177,
+     "chunk_enc_ms_mean": 144.4,
+     "chunk_enc_ms_p50": 150.9,
+     "chunk_enc_ms_p95": 193.9,
+     "chunk_enc_ms_max": 246.5,
+     "chunk_py_ms_mean": 2.9,
+     "chunk_kv_ms_mean": 2.64,
+     "exact_u24_utts": 27,
+     "diff_u24_utts": 3,
+     "word_edits_vs_u24": 0,
+     "n_tokens": 1132,
+     "n_tokens_u24": 1131
+    },
+    "eval_s": 89.4
+   },
+   "long": {
+    "n": 27,
+    "eval_s": 55.9,
+    "audio_s": 421.7,
+    "enc_s": 52.35,
+    "dec_s": 1.47,
+    "kv_s": 1.14,
+    "enc_rtf": 0.1241,
+    "enc_plus_kv_rtf": 0.1269,
+    "n_chunks": 341,
+    "chunk_enc_ms_mean": 153.5,
+    "chunk_enc_ms_p50": 152.8,
+    "chunk_enc_ms_p95": 189.4,
+    "chunk_kv_ms_mean": 3.35,
+    "n_collapsed": 2,
+    "n_new_collapse": 0,
+    "collapsed_keys": [
+     "known:1455",
+     "test-clean_long:1790"
+    ],
+    "new_collapse_keys": [],
+    "exact_u24_clips": 26,
+    "n_token_diff_clips": 1,
+    "hyp_wer_raw": 0.0686
+   },
+   "cache_stats_after": {
+    "hits": 713,
+    "misses": 182,
+    "evictions": 171,
+    "pinned": [
+     40,
+     56,
+     72,
+     88,
+     104,
+     120,
+     136,
+     152,
+     168
+    ],
+    "tail": [
+     122,
+     106
+    ],
+    "entries": 11,
+    "cache_mb": 227.8,
+    "pin_base": 40,
+    "pin_mod": 16,
+    "max_tail_entries": 2,
+    "pretranspose": true
+   },
+   "cache_compute_ms": {
+    "40": 9.85,
+    "44": 41.36,
+    "24": 30.39,
+    "56": 16.31,
+    "72": 27.47,
+    "88": 44.44,
+    "104": 22.81,
+    "120": 79.04,
+    "136": 57.41,
+    "152": 59.11,
+    "168": 48.22,
+    "153": 58.23,
+    "137": 43.98,
+    "53": 50.73,
+    "49": 15.16,
+    "124": 170.02,
+    "108": 107.28,
+    "66": 12.51,
+    "121": 226.09,
+    "105": 281.27,
+    "132": 134.79,
+    "116": 129.61,
+    "100": 148.92,
+    "87": 44.47,
+    "37": 43.04,
+    "98": 305.84,
+    "25": 12.03,
+    "129": 195.61,
+    "113": 240.8,
+    "97": 243.17,
+    "36": 15.19,
+    "103": 92.28,
+    "64": 44.97,
+    "81": 55.39,
+    "61": 18.02,
+    "28": 29.24,
+    "50": 38.92,
+    "67": 13.14,
+    "89": 21.57,
+    "91": 28.97,
+    "73": 15.24,
+    "27": 27.21,
+    "128": 93.5,
+    "112": 99.0,
+    "127": 130.95,
+    "111": 138.87,
+    "95": 64.98,
+    "101": 113.3,
+    "82": 42.59,
+    "68": 57.99,
+    "52": 15.97,
+    "34": 51.28,
+    "125": 295.81,
+    "109": 351.56,
+    "76": 16.92,
+    "126": 233.58,
+    "110": 260.84,
+    "42": 15.89,
+    "54": 31.46,
+    "63": 68.12,
+    "94": 66.37,
+    "75": 65.43,
+    "90": 41.61,
+    "134": 145.37,
+    "118": 118.8,
+    "102": 117.42,
+    "80": 18.07,
+    "29": 8.61,
+    "84": 198.58,
+    "123": 128.21,
+    "107": 162.25,
+    "78": 24.71,
+    "35": 8.33,
+    "55": 44.69,
+    "45": 27.4,
+    "47": 28.94,
+    "46": 10.13,
+    "43": 9.92,
+    "60": 31.72,
+    "69": 14.04,
+    "32": 8.92,
+    "65": 28.27,
+    "122": 126.55,
+    "106": 107.34,
+    "130": 163.83,
+    "114": 141.1,
+    "133": 108.86,
+    "117": 75.8
+   }
+  },
+  {
+   "name": "sink16_W128",
+   "cfg": {
+    "W": 128,
+    "L": 128,
+    "policy": "sink",
+    "scheme": "fp32",
+    "sink_s": 16
+   },
+   "verdict": "REJECT as standalone: accuracy identical (clean 60/60 exact; other 29/30 exact, 0 word edits, same corpus WER/CER), long-27 raw 6.86%, same 2 collapses, 0 new, 25/27 exact. No compute or memory saving vs W=128 (still 168 T_total, plus 3.1 MB raw sinks), no collapse reduction. Optional later: test sink16_W96.",
+   "libri": {
+    "clean": {
+     "n": 60,
+     "wer": 0.0263,
+     "cer": 0.011,
+     "audio_s": 417.71,
+     "enc_s": 50.26,
+     "dec_s": 1.58,
+     "kv_s": 1.19,
+     "py_s": 1.45,
+     "enc_rtf": 0.1203,
+     "enc_plus_kv_rtf": 0.1232,
+     "n_chunks": 359,
+     "chunk_enc_ms_mean": 140.0,
+     "chunk_enc_ms_p50": 148.2,
+     "chunk_enc_ms_p95": 193.0,
+     "chunk_enc_ms_max": 284.1,
+     "chunk_py_ms_mean": 3.5,
+     "chunk_kv_ms_mean": 3.33,
+     "exact_u24_utts": 60,
+     "diff_u24_utts": 0,
+     "word_edits_vs_u24": 0,
+     "n_tokens": 2335,
+     "n_tokens_u24": 2335
+    },
+    "other": {
+     "n": 30,
+     "wer": 0.0313,
+     "cer": 0.0108,
+     "audio_s": 209.05,
+     "enc_s": 24.05,
+     "dec_s": 0.73,
+     "kv_s": 0.57,
+     "py_s": 0.69,
+     "enc_rtf": 0.1151,
+     "enc_plus_kv_rtf": 0.1178,
+     "n_chunks": 177,
+     "chunk_enc_ms_mean": 135.9,
+     "chunk_enc_ms_p50": 142.2,
+     "chunk_enc_ms_p95": 183.0,
+     "chunk_enc_ms_max": 242.7,
+     "chunk_py_ms_mean": 3.4,
+     "chunk_kv_ms_mean": 3.23,
+     "exact_u24_utts": 29,
+     "diff_u24_utts": 1,
+     "word_edits_vs_u24": 0,
+     "n_tokens": 1130,
+     "n_tokens_u24": 1131
+    },
+    "eval_s": 79.5
+   },
+   "long": {
+    "n": 27,
+    "eval_s": 54.7,
+    "audio_s": 421.7,
+    "enc_s": 50.59,
+    "dec_s": 1.46,
+    "kv_s": 1.72,
+    "enc_rtf": 0.12,
+    "enc_plus_kv_rtf": 0.124,
+    "n_chunks": 341,
+    "chunk_enc_ms_mean": 148.4,
+    "chunk_enc_ms_p50": 149.0,
+    "chunk_enc_ms_p95": 181.5,
+    "chunk_kv_ms_mean": 5.06,
+    "n_collapsed": 2,
+    "n_new_collapse": 0,
+    "collapsed_keys": [
+     "known:1455",
+     "test-clean_long:1790"
+    ],
+    "new_collapse_keys": [],
+    "exact_u24_clips": 25,
+    "n_token_diff_clips": 2,
+    "hyp_wer_raw": 0.0686
+   },
+   "cache_stats_after": {
+    "hits": 1437,
+    "misses": 335,
+    "evictions": 324,
+    "pinned": [
+     40,
+     56,
+     72,
+     88,
+     104,
+     120,
+     136,
+     152,
+     168
+    ],
+    "tail": [
+     154,
+     138
+    ],
+    "entries": 11,
+    "cache_mb": 240.4,
+    "pin_base": 40,
+    "pin_mod": 16,
+    "max_tail_entries": 2,
+    "pretranspose": true
+   },
+   "cache_compute_ms": {
+    "40": 9.85,
+    "44": 81.83,
+    "24": 46.92,
+    "56": 16.31,
+    "72": 27.47,
+    "88": 44.44,
+    "104": 22.81,
+    "120": 79.04,
+    "136": 57.41,
+    "152": 59.11,
+    "168": 48.22,
+    "153": 231.15,
+    "137": 323.33,
+    "53": 60.81,
+    "49": 47.04,
+    "124": 170.02,
+    "108": 107.28,
+    "66": 36.33,
+    "121": 226.09,
+    "105": 347.93,
+    "132": 249.22,
+    "116": 192.76,
+    "100": 219.81,
+    "87": 72.73,
+    "37": 84.84,
+    "98": 423.98,
+    "25": 17.22,
+    "129": 424.95,
+    "113": 240.8,
+    "97": 243.17,
+    "36": 30.75,
+    "103": 174.97,
+    "64": 123.35,
+    "81": 88.0,
+    "61": 57.94,
+    "28": 52.24,
+    "50": 65.91,
+    "67": 40.45,
+    "89": 44.2,
+    "91": 56.58,
+    "73": 27.95,
+    "27": 49.03,
+    "128": 118.07,
+    "112": 99.0,
+    "127": 181.11,
+    "111": 138.87,
+    "95": 131.02,
+    "101": 176.0,
+    "82": 119.16,
+    "68": 142.02,
+    "52": 43.88,
+    "34": 80.28,
+    "125": 334.17,
+    "109": 351.56,
+    "76": 90.5,
+    "126": 277.15,
+    "110": 260.84,
+    "42": 37.49,
+    "54": 53.85,
+    "63": 96.59,
+    "94": 129.65,
+    "75": 96.0,
+    "90": 151.19,
+    "134": 272.28,
+    "118": 118.8,
+    "102": 117.42,
+    "80": 33.15,
+    "29": 14.44,
+    "84": 305.48,
+    "123": 199.25,
+    "107": 226.67,
+    "78": 38.49,
+    "35": 16.47,
+    "55": 62.22,
+    "45": 56.01,
+    "47": 72.84,
+    "46": 74.45,
+    "43": 41.75,
+    "60": 43.63,
+    "69": 30.79,
+    "32": 15.23,
+    "65": 81.6,
+    "122": 126.55,
+    "106": 107.34,
+    "130": 260.85,
+    "114": 141.1,
+    "133": 191.93,
+    "117": 75.8,
+    "156": 175.21,
+    "140": 114.88,
+    "148": 135.05,
+    "145": 182.35,
+    "160": 58.73,
+    "144": 54.14,
+    "161": 83.33,
+    "157": 284.34,
+    "141": 195.99,
+    "150": 134.18,
+    "155": 108.88,
+    "139": 80.89,
+    "142": 140.49,
+    "154": 155.61,
+    "138": 111.18,
+    "162": 153.63,
+    "146": 163.17,
+    "143": 141.29,
+    "165": 113.95,
+    "149": 105.04,
+    "159": 53.92,
+    "158": 169.21,
+    "166": 47.41
+   }
+  },
+  {
+   "name": "fp16",
+   "cfg": {
+    "W": 128,
+    "L": 128,
+    "policy": "standard",
+    "scheme": "fp16"
+   },
+   "verdict": "REJECT: clean same 2.63/1.10 (58/60 exact) but other WER/CER 3.29/1.12 (+0.16/+0.04 pp, 3 word edits); long-27 changes collapse behavior unpredictably: 1790 no longer flagged (86 tok, WER 37.5% vs U24 65.6% - still badly wrong; expected 72 tok/0%), 1455 remains collapsed (39 tok, 63.3%), other-set diffs 5 clips; 22/27 exact. Python codec adds 26.7 ms/chunk Libri90 and 39.2 ms/chunk long-27 (enc+KV RTF 0.109->0.132 clean, 0.110->0.142 long), saving only 12.6 MB past KV (0.5% RSS) and raising in-call memory.",
+   "libri": {
+    "clean": {
+     "n": 60,
+     "wer": 0.0263,
+     "cer": 0.011,
+     "audio_s": 417.71,
+     "enc_s": 45.56,
+     "dec_s": 1.52,
+     "kv_s": 9.58,
+     "py_s": 9.89,
+     "enc_rtf": 0.1091,
+     "enc_plus_kv_rtf": 0.132,
+     "n_chunks": 359,
+     "chunk_enc_ms_mean": 126.9,
+     "chunk_enc_ms_p50": 137.5,
+     "chunk_enc_ms_p95": 171.0,
+     "chunk_enc_ms_max": 201.2,
+     "chunk_py_ms_mean": 27.2,
+     "chunk_kv_ms_mean": 26.67,
+     "exact_u24_utts": 58,
+     "diff_u24_utts": 2,
+     "word_edits_vs_u24": 0,
+     "n_tokens": 2333,
+     "n_tokens_u24": 2335
+    },
+    "other": {
+     "n": 30,
+     "wer": 0.0329,
+     "cer": 0.0112,
+     "audio_s": 209.05,
+     "enc_s": 22.66,
+     "dec_s": 0.71,
+     "kv_s": 4.78,
+     "py_s": 4.94,
+     "enc_rtf": 0.1084,
+     "enc_plus_kv_rtf": 0.1313,
+     "n_chunks": 177,
+     "chunk_enc_ms_mean": 128.0,
+     "chunk_enc_ms_p50": 138.2,
+     "chunk_enc_ms_p95": 165.5,
+     "chunk_enc_ms_max": 200.2,
+     "chunk_py_ms_mean": 27.6,
+     "chunk_kv_ms_mean": 27.02,
+     "exact_u24_utts": 28,
+     "diff_u24_utts": 2,
+     "word_edits_vs_u24": 3,
+     "n_tokens": 1131,
+     "n_tokens_u24": 1131
+    },
+    "eval_s": 85.8
+   },
+   "long": {
+    "n": 27,
+    "eval_s": 62.2,
+    "audio_s": 421.7,
+    "enc_s": 46.43,
+    "dec_s": 1.44,
+    "kv_s": 13.38,
+    "enc_rtf": 0.1101,
+    "enc_plus_kv_rtf": 0.1418,
+    "n_chunks": 341,
+    "chunk_enc_ms_mean": 136.2,
+    "chunk_enc_ms_p50": 137.9,
+    "chunk_enc_ms_p95": 161.8,
+    "chunk_kv_ms_mean": 39.23,
+    "n_collapsed": 1,
+    "n_new_collapse": 0,
+    "collapsed_keys": [
+     "known:1455"
+    ],
+    "new_collapse_keys": [],
+    "exact_u24_clips": 22,
+    "n_token_diff_clips": 4,
+    "hyp_wer_raw": 0.0599
+   },
+   "cache_stats_after": {
+    "hits": 2161,
+    "misses": 488,
+    "evictions": 477,
+    "pinned": [
+     40,
+     56,
+     72,
+     88,
+     104,
+     120,
+     136,
+     152,
+     168
+    ],
+    "tail": [
+     154,
+     138
+    ],
+    "entries": 11,
+    "cache_mb": 240.4,
+    "pin_base": 40,
+    "pin_mod": 16,
+    "max_tail_entries": 2,
+    "pretranspose": true
+   },
+   "cache_compute_ms": {
+    "40": 9.85,
+    "44": 117.61,
+    "24": 77.44,
+    "56": 16.31,
+    "72": 27.47,
+    "88": 44.44,
+    "104": 22.81,
+    "120": 79.04,
+    "136": 57.41,
+    "152": 59.11,
+    "168": 48.22,
+    "153": 313.72,
+    "137": 442.73,
+    "53": 99.83,
+    "49": 61.89,
+    "124": 170.02,
+    "108": 107.28,
+    "66": 60.29,
+    "121": 226.09,
+    "105": 393.27,
+    "132": 292.02,
+    "116": 216.53,
+    "100": 237.02,
+    "87": 106.06,
+    "37": 110.62,
+    "98": 527.97,
+    "25": 24.14,
+    "129": 516.64,
+    "113": 240.8,
+    "97": 243.17,
+    "36": 63.92,
+    "103": 211.25,
+    "64": 154.41,
+    "81": 107.07,
+    "61": 74.89,
+    "28": 98.01,
+    "50": 97.53,
+    "67": 70.04,
+    "89": 81.35,
+    "91": 73.14,
+    "73": 64.04,
+    "27": 89.23,
+    "128": 150.87,
+    "112": 99.0,
+    "127": 203.74,
+    "111": 138.87,
+    "95": 147.62,
+    "101": 204.18,
+    "82": 142.28,
+    "68": 190.47,
+    "52": 55.05,
+    "34": 127.53,
+    "125": 355.27,
+    "109": 351.56,
+    "76": 114.17,
+    "126": 298.24,
+    "110": 260.84,
+    "42": 52.62,
+    "54": 65.28,
+    "63": 118.68,
+    "94": 161.73,
+    "75": 109.48,
+    "90": 229.64,
+    "134": 312.76,
+    "118": 118.8,
+    "102": 117.42,
+    "80": 70.46,
+    "29": 20.14,
+    "84": 343.37,
+    "123": 222.84,
+    "107": 244.46,
+    "78": 59.34,
+    "35": 23.17,
+    "55": 76.87,
+    "45": 70.7,
+    "47": 96.6,
+    "46": 83.9,
+    "43": 73.0,
+    "60": 56.84,
+    "69": 45.25,
+    "32": 21.22,
+    "65": 104.18,
+    "122": 126.55,
+    "106": 107.34,
+    "130": 323.8,
+    "114": 141.1,
+    "133": 240.53,
+    "117": 75.8,
+    "156": 274.65,
+    "140": 182.23,
+    "148": 196.26,
+    "145": 272.35,
+    "160": 85.54,
+    "144": 78.12,
+    "161": 133.9,
+    "157": 415.56,
+    "141": 320.83,
+    "150": 187.1,
+    "155": 160.03,
+    "139": 124.76,
+    "142": 250.2,
+    "154": 241.87,
+    "138": 178.37,
+    "162": 226.5,
+    "146": 227.16,
+    "143": 197.38,
+    "165": 171.83,
+    "149": 150.02,
+    "159": 80.18,
+    "158": 243.86,
+    "166": 72.62
+   }
+  }
+ ],
+ "probes": {},
+ "eval_sources": {
+  "eval_eval1.json": {
+   "threads": 2,
+   "Q": 16,
+   "A": 24,
+   "graph_opts": [
+    "linpos_cache",
+    "linpos_pt",
+    "dw_exact",
+    "nomask",
+    "pre_nomask"
+   ],
+   "runner": "custom kvlib.run_stream_utt (plain sess.run, nx=2, one ORT session, LinPosCache pinned ramp)",
+   "build_session_s": 7.44
+  }
+ },
+ "verdicts": {
+  "W96": "ADOPT-CANDIDATE: L=W=96 (T_total<=136) preserves U24 corpus WER/CER exactly on Libri 60+30 (2.63/1.10 clean, 3.13/1.08 other; 0 word edits, 3 tokenization-only diffs), long-27 raw WER 6.86% (vs 6.94%), same 2 collapses, 0 new, 26/27 exact. Deterministic memory savings: LinPos cache worst 249->174 MB (120.4 pinned + 53.3 tail LRU2), KV past 25.2->18.9 MB, KV output 33.0->26.7 MB/chunk; smaller attention T_total. Update pin_base/mod policy to W+40=136 before integration; chunk-ms gain masked by host drift in 3-config window. Test W80/W88 next.",
+  "sink16_W128": "REJECT as standalone: accuracy identical (clean 60/60 exact; other 29/30 exact, 0 word edits, same corpus WER/CER), long-27 raw 6.86%, same 2 collapses, 0 new, 25/27 exact. No compute or memory saving vs W=128 (still 168 T_total, plus 3.1 MB raw sinks), no collapse reduction. Optional later: test sink16_W96.",
+  "fp16": "REJECT: clean same 2.63/1.10 (58/60 exact) but other WER/CER 3.29/1.12 (+0.16/+0.04 pp, 3 word edits); long-27 changes collapse behavior unpredictably: 1790 no longer flagged (86 tok, WER 37.5% vs U24 65.6% - still badly wrong; expected 72 tok/0%), 1455 remains collapsed (39 tok, 63.3%), other-set diffs 5 clips; 22/27 exact. Python codec adds 26.7 ms/chunk Libri90 and 39.2 ms/chunk long-27 (enc+KV RTF 0.109->0.132 clean, 0.110->0.142 long), saving only 12.6 MB past KV (0.5% RSS) and raising in-call memory.",
+  "W112": "Not evaluated full (lock starvation); lies between W128 and W96; W96 already preserves U24 so W112 is dominated unless W80/W96 follow-up needs fallback.",
+  "W80": "Not evaluated; next step if W96 is adopted (between W64 known idx258 collapse and W96 pass).",
+  "int8_kivi": "Pending full eval; KIVI-style key per-channel / value per-token should beat int8_tok theoretically, but Python codec costs ~109 ms/chunk for <=18.7 MB saving and fp16 already shows slight accuracy drift, so expected reject for single-stream RSS.",
+  "int8_tok_probe": "Probe pending/failed earlier due import bug (fixed); expected worse than int8_kivi on keys.",
+  "int8_head_probe": "Probe pending; expected accuracy loss.",
+  "share_pairs_probe": "Probe pending; expected accuracy loss (past only shared, inconsistent with own current K/V).",
+  "heads4_probe": "Probe pending; expected accuracy loss (past heads 4-7 zeroed).",
+  "lowrank32": "REJECT by math/microbench without full eval: rank-64 saves 0 bytes at W=128; rank-32 saves 12.6 MB but SVD cost ~2.65 s/chunk and reconstruction rel L2 ~0.196."
+ },
+ "recommendations": {
+  "priority_items": [
+   {
+    "id": "P0_disk_cache_path_load",
+    "title": "Persistent patched-ONNX disk cache loaded directly by ORT from path",
+    "zero_accuracy": true,
+    "evidence": [
+     "mem_path.json",
+     "mem_path_run.json",
+     "mem_cached.json",
+     "mem_cached_nc.json",
+     "mem_trace.json"
+    ],
+    "startup_s": {
+     "baseline_in_memory_check": 8.14,
+     "repo_cache_dir_check": 5.29,
+     "repo_cache_dir_nocheck": 4.44,
+     "direct_ort_path": [
+      2.99,
+      3.33
+     ]
+    },
+    "peak_wset_mb": {
+     "baseline_in_memory": [
+      3538,
+      3816
+     ],
+     "repo_cache_dir": 2079,
+     "direct_ort_path_build": 1492.5,
+     "direct_ort_path_stream": 1869.6
+    },
+    "steady_rss_mb": {
+     "trace_default_full_cache_no_tdt": 2475.3,
+     "direct_path_full_cache_no_tdt": 1845.6,
+     "with_tdt_est": 1864.1
+    },
+    "disk_mb": 652.68,
+    "disk_files": {
+     "patched_onnx": 586.54,
+     "linpos_params_npz": 66.14
+    },
+    "verification": "test-clean:0 exact U24 transcript (3 chunks, 18 tokens, WER 0)",
+    "risks": [
+     "first build still peaks 3.5-3.8 GB",
+     "652.7 MB disk footprint (doubles model dir)",
+     "cache key must include graph_opts/src size+mtime/lookahead_q"
+    ],
+    "integration_notes": "On cache hit pass cpath (str path) to ORT InferenceSession instead of cpath.read_bytes(); load linpos npz; build/attach LinPosCache with trimmed prefix model; keep check optional."
+   },
+   {
+    "id": "P0_iobinding_one_key_one_slot",
+    "title": "IOBinding ring 1 key x 1 slot instead of 2 keys x 2 slots",
+    "zero_accuracy": true,
+    "evidence": [
+     "mem_iobind2.json",
+     "mem_iobind.json"
+    ],
+    "buffers_live_mb": {
+     "default_2keys_2slots": 128.3,
+     "1key_2slots": 67.2,
+     "1key_1slot": 33.6,
+     "plain": 0.0
+    },
+    "rss_after_clean_steady_mb": {
+     "default": 2337.9,
+     "1key_2slots": 2284.2,
+     "1key_1slot": 2225.1,
+     "plain": 2167.0
+    },
+    "steady_ms_clean": {
+     "default_contended": 291.2,
+     "1key_2slots": 189.6,
+     "1key_1slot": 191.6
+    },
+    "expected_saving_mb": [
+     95,
+     113
+    ],
+    "cost": "none observed; outputs copied before next call",
+    "integration_notes": "Set io_max_keys=1 and allocate one slot per (E,T_total); _run_chunk already copies frames, conv_state, KV slices before returning."
+   },
+   {
+    "id": "P1_linpos_tail_lru1",
+    "title": "LinPosCache max_tail_entries 2 -> 1",
+    "zero_accuracy": true,
+    "evidence": [
+     "linpos_policy_offline.json"
+    ],
+    "saving_mb_worst": 32.9,
+    "saving_mb_typical": [
+     25,
+     30
+    ],
+    "miss_cost": {
+     "libri90": "113 -> 114 misses",
+     "long27": "58 -> 61 misses",
+     "note": "one-off ~20-30 ms per extra miss"
+    },
+    "integration_notes": "LINPOS_DEFAULT_TAIL_LRU=1 (configurable)."
+   },
+   {
+    "id": "P1_trim_prefix_pos_buffer_1024",
+    "title": "Trim prefix pos buffer 9999 -> 1024 rows centered at row 4999 (T_total<=512)",
+    "zero_accuracy": true,
+    "evidence": [
+     "verify_trim.json",
+     "mem_trim.json"
+    ],
+    "prefix_model_mb": {
+     "full": 66.1,
+     "trimmed": 29.4
+    },
+    "pos_buffer_mb": {
+     "full": 40.96,
+     "trimmed": 4.19
+    },
+    "bit_exact_T_tested": [
+     1,
+     2,
+     13,
+     24,
+     40,
+     56,
+     96,
+     128,
+     136,
+     152,
+     168,
+     256,
+     512
+    ],
+    "all_identical": true,
+    "expected_saving_mb": [
+     37,
+     90
+    ],
+    "integration_notes": "For single_shot T_total>512 lazily build full-buffer prefix session or use 2048/4096 rows."
+   },
+   {
+    "id": "P1_linpos_policy_memory_first",
+    "title": "Pin steady T=168 only (+tail LRU1) or drop linpos_cache graph option",
+    "zero_accuracy": true,
+    "evidence": [
+     "linpos_policy_offline.json",
+     "w_variants_memory.json"
+    ],
+    "saving_mb": {
+     "pin_steady_only": [
+      150,
+      180
+     ],
+     "drop_linpos_cache_net": 270,
+     "arena_off": 537
+    },
+    "cost": {
+     "pin_steady_only": "380/536 misses (vs 113) Libri90, 259/341 (vs 58) long27; ~+4 s total prefix compute (~+0.6-0.9% enc RTF)",
+     "drop_linpos_cache": "+32 ms/steady chunk; ~+6-12% enc time on short sets",
+     "arena_off": "+41% chunk time (216.6 -> 305.9 ms)"
+    }
+   },
+   {
+    "id": "P1_halo_robustness",
+    "title": "Mean-halo right pad A20/A24 (from WAVE10) if robustness prioritized",
+    "zero_accuracy": false,
+    "evidence": [
+     "docs/WAVE10_HALO_REPORT.md",
+     "wave10_halo/results_main.json"
+    ],
+    "results": {
+     "halo_A20": {
+      "libri90_clean_other_wer": [
+       2.45,
+       3.62
+      ],
+      "long27_collapses": 0,
+      "long27_raw_wer": 2.34
+     },
+     "halo_A24": {
+      "libri90_clean_other_wer": [
+       2.63,
+       3.62
+      ],
+      "long27_collapses": 0,
+      "long27_raw_wer": 2.43
+     }
+    },
+    "cost": "+0.49 pp other-set WER vs U24; A20 also reduces E=40->36 (-10% frames)"
+   },
+   {
+    "id": "P2_kv_window_W96_ADOPT",
+    "title": "Adopt W96 (L=W=96) after 180/TV/Monsoon re-check + paired timing",
+    "zero_accuracy": "preserved on Libri 60+30 + long-27",
+    "evidence": [
+     "eval_eval1.json",
+     "w_variants_memory.json",
+     "offline_w96_policy.py output"
+    ],
+    "results": {
+     "libri_clean_wer_cer": [
+      2.63,
+      1.1
+     ],
+     "libri_other_wer_cer": [
+      3.13,
+      1.08
+     ],
+     "word_edits_vs_u24": 0,
+     "exact_utts": "87/90 (3 punctuation/tokenization-only diffs)",
+     "long27_raw_wer": 6.86,
+     "long27_collapses": 2,
+     "long27_new_collapses": 0,
+     "long27_exact": "26/27"
+    },
+    "memory": {
+     "W128": {
+      "linpos_cache_worst_mb": 249.0,
+      "linpos_pinned_mb": 183.1,
+      "kv_past_mb": 25.17,
+      "kv_output_mb_chunk": 33.03
+     },
+     "W96": {
+      "linpos_cache_worst_mb": 173.7,
+      "linpos_pinned_mb": 120.4,
+      "linpos_cache_worst_lru1_mb": 147.1,
+      "kv_past_mb": 18.87,
+      "kv_output_mb_chunk": 26.74
+     },
+     "T_total_max": [
+      168,
+      136
+     ]
+    },
+    "notes": "Update LinPosCache pin policy to cap at T_total=W+40=136; keep tail LRU1 (+1 miss Libri90/+4 long27 vs LRU2). Re-run Libri180/TV/Monsoon6 before default flip; then probe W80/W88 (W64 known fail idx258). Chunk-ms gain unresolved by host drift in 3-config window; expected few ms/chunk. sink16_W128 accuracy-neutral but no benefit (reject standalone); fp16 rejected."
+   },
+   {
+    "id": "P3_reject_python_kv_compression_lowrank_sharing",
+    "title": "Do not pursue Python-side fp16/bf16/int8 KV transfer, per-head SVD low-rank, or past-only layer/head sharing for single-stream RSS",
+    "evidence": [
+     "microbench_kv.json",
+     "eval_eval1.json"
+    ],
+    "reasons": [
+     "KV past is 25.17 MB (1.0% RSS); max saving 12.6-18.7 MB",
+     "fp16 full eval: other WER 3.13->3.29 (+3 edits), 1790 turns into 86-tok repetitive hallucination (37.5% WER) while 1455 stays collapsed, +26.7-39.2 ms/chunk",
+     "Python codec roundtrip 79-131 ms/chunk; in-call memory rises",
+     "SVD low-rank ~2.6 s/chunk, rank 64 saves 0 bytes at W=128",
+     "sharing/head pruning needs retraining/graph rewrite; max theoretical saving 12-25 MB"
+    ]
+   }
+  ],
+  "recommended_stack_zero_accuracy": {
+   "with_disk_cache_path_W128": {
+    "steady_rss_mb": "~1700",
+    "startup_s": "~3.0-3.3",
+    "peak_wset_mb": "~1490 build / ~1870 streaming",
+    "disk_mb": 652.68
+   },
+   "with_disk_cache_path_W96": {
+    "steady_rss_mb": "~1630-1660",
+    "startup_s": "~3.0-3.3",
+    "peak_wset_mb": "~1490 build / ~1870 streaming",
+    "disk_mb": 652.68
+   },
+   "in_memory_no_disk_W128": {
+    "steady_rss_mb": "~2310",
+    "startup_s": "~7.7-8.1",
+    "peak_wset_mb": "~3500-3800"
+   },
+   "in_memory_no_disk_W96": {
+    "steady_rss_mb": "~2270-2300",
+    "startup_s": "~7.7-8.1",
+    "peak_wset_mb": "~3500-3800"
+   },
+   "components": [
+    "W96 L=W=96 + LinPos pin cap 136 (measured accuracy-preserving)",
+    "direct ORT path load of cached ONNX",
+    "IOBinding 1 key x 1 slot",
+    "LinPos tail LRU1",
+    "trimmed 1024-row prefix pos buffer"
+   ]
+  }
+ },
+ "literature_refs": {
+  "note": "Web references consulted 2026-12-19 via You.com search/extract; applicability notes for Frost frozen Parakeet encoder streaming.",
+  "refs": [
+   {
+    "key": "streamingllm",
+    "title": "Efficient Streaming Language Models with Attention Sinks",
+    "authors": "Xiao et al.",
+    "venue": "ICLR 2024",
+    "url": "https://arxiv.org/abs/2309.17453",
+    "idea": "Keep KV of initial tokens (attention sinks) plus recent sliding window; recovers window-attention degradation in streaming LLMs.",
+    "applicability": "Tested as sink16+recent policy (sink+recent cache, W=128/112/96). Encoder is not trained with sinks; relative-position distances for sinks get clamped to slots 0..15 under compaction."
+   },
+   {
+    "key": "h2o",
+    "title": "H2O: Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models",
+    "authors": "Zhang et al.",
+    "venue": "NeurIPS 2023",
+    "url": "https://arxiv.org/abs/2306.14048",
+    "idea": "Accumulate attention scores and evict low-importance KV tokens (heavy hitters) under a budget.",
+    "applicability": "Requires per-key attention mass; current patched graph exposes no attention probabilities. Compacting non-contiguous evicted keys breaks relative-position indices (tables use compact key slots); slot-masking preserves positions but saves no compute/memory."
+   },
+   {
+    "key": "kivi",
+    "title": "KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache",
+    "authors": "Liu et al.",
+    "venue": "ICML 2024",
+    "url": "https://arxiv.org/abs/2402.02750",
+    "idea": "Keys quantized per-channel (over token axis) to handle channel outliers; values per-token.",
+    "applicability": "Adopted as int8_kivi codec (K axis=3 per-channel, V axis=3 per-token) for accuracy evaluation; 8-bit not 2-bit because target is lossless WER."
+   },
+   {
+    "key": "qaq",
+    "title": "QAQ: Quality Adaptive Quantization for LLM KV Cache",
+    "authors": "Dong et al.",
+    "venue": "arXiv 2024",
+    "url": "https://arxiv.org/abs/2403.04643",
+    "idea": "Attention-aware mixed-precision KV quantization with outlier handling.",
+    "applicability": "Would require attention output/importance instrumentation and custom quantized attention compute; not tested beyond fixed int8 codecs."
+   },
+   {
+    "key": "speechkv",
+    "title": "Compress the Cache, Not the Speech Embedding: KV Compression for Efficient Speech LLMs",
+    "authors": "Lu et al.",
+    "venue": "arXiv Jul 2026",
+    "url": "https://arxiv.org/abs/2607.06827",
+    "idea": "Learned pooling of speech-token KV cache inside a speech LLM, trained on 71K h; no loss vs uncompressed on OpenASR/entity tasks.",
+    "applicability": "Not zero-shot applicable to frozen Parakeet encoder; supports that speech KV has temporal redundancy worth learned compression, which would require training/fine-tuning."
+   }
+  ]
+ },
+ "w_variants_memory": {
+  "128": {
+   "T_total_max": 168,
+   "pinned_T": [
+    40,
+    56,
+    72,
+    88,
+    104,
+    120,
+    136,
+    152,
+    168
+   ],
+   "pinned_mb": 183.1,
+   "tail_lru2_mb": 65.9,
+   "tail_lru1_mb": 32.9,
+   "cache_worst_lru2_mb": 249.0,
+   "cache_worst_lru1_mb": 216.1,
+   "kv_past_fp32_mb": 25.17,
+   "kv_output_fp32_mb_per_chunk": 33.03
+  },
+  "112": {
+   "T_total_max": 152,
+   "pinned_T": [
+    40,
+    56,
+    72,
+    88,
+    104,
+    120,
+    136,
+    152
+   ],
+   "pinned_mb": 150.2,
+   "tail_lru2_mb": 59.6,
+   "tail_lru1_mb": 29.8,
+   "cache_worst_lru2_mb": 209.8,
+   "cache_worst_lru1_mb": 180.0,
+   "kv_past_fp32_mb": 22.02,
+   "kv_output_fp32_mb_per_chunk": 29.88
+  },
+  "96": {
+   "T_total_max": 136,
+   "pinned_T": [
+    40,
+    56,
+    72,
+    88,
+    104,
+    120,
+    136
+   ],
+   "pinned_mb": 120.4,
+   "tail_lru2_mb": 53.3,
+   "tail_lru1_mb": 26.6,
+   "cache_worst_lru2_mb": 173.7,
+   "cache_worst_lru1_mb": 147.1,
+   "kv_past_fp32_mb": 18.87,
+   "kv_output_fp32_mb_per_chunk": 26.74
+  },
+  "80": {
+   "T_total_max": 120,
+   "pinned_T": [
+    40,
+    56,
+    72,
+    88,
+    104,
+    120
+   ],
+   "pinned_mb": 93.8,
+   "tail_lru2_mb": 47.0,
+   "tail_lru1_mb": 23.5,
+   "cache_worst_lru2_mb": 140.8,
+   "cache_worst_lru1_mb": 117.3,
+   "kv_past_fp32_mb": 15.73,
+   "kv_output_fp32_mb_per_chunk": 23.59
+  },
+  "64": {
+   "T_total_max": 104,
+   "pinned_T": [
+    40,
+    56,
+    72,
+    88,
+    104
+   ],
+   "pinned_mb": 70.3,
+   "tail_lru2_mb": 40.7,
+   "tail_lru1_mb": 20.3,
+   "cache_worst_lru2_mb": 111.0,
+   "cache_worst_lru1_mb": 90.6,
+   "kv_past_fp32_mb": 12.58,
+   "kv_output_fp32_mb_per_chunk": 20.45
+  }
+ }
+}

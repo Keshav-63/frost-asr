@@ -1,0 +1,172 @@
+{
+ "npz_mb": 66.14,
+ "T_tested": [
+  1,
+  2,
+  13,
+  24,
+  40,
+  56,
+  96,
+  128,
+  136,
+  152,
+  168,
+  256,
+  512
+ ],
+ "all_identical": true,
+ "per_T": {
+  "1": {
+   "identical": true,
+   "max_abs": 0.0,
+   "shape": [
+    1,
+    8,
+    128,
+    1
+   ]
+  },
+  "2": {
+   "identical": true,
+   "max_abs": 0.0,
+   "shape": [
+    1,
+    8,
+    128,
+    3
+   ]
+  },
+  "13": {
+   "identical": true,
+   "max_abs": 0.0,
+   "shape": [
+    1,
+    8,
+    128,
+    25
+   ]
+  },
+  "24": {
+   "identical": true,
+   "max_abs": 0.0,
+   "shape": [
+    1,
+    8,
+    128,
+    47
+   ]
+  },
+  "40": {
+   "identical": true,
+   "max_abs": 0.0,
+   "shape": [
+    1,
+    8,
+    128,
+    79
+   ]
+  },
+  "56": {
+   "identical": true,
+   "max_abs": 0.0,
+   "shape": [
+    1,
+    8,
+    128,
+    111
+   ]
+  },
+  "96": {
+   "identical": true,
+   "max_abs": 0.0,
+   "shape": [
+    1,
+    8,
+    128,
+    191
+   ]
+  },
+  "128": {
+   "identical": true,
+   "max_abs": 0.0,
+   "shape": [
+    1,
+    8,
+    128,
+    255
+   ]
+  },
+  "136": {
+   "identical": true,
+   "max_abs": 0.0,
+   "shape": [
+    1,
+    8,
+    128,
+    271
+   ]
+  },
+  "152": {
+   "identical": true,
+   "max_abs": 0.0,
+   "shape": [
+    1,
+    8,
+    128,
+    303
+   ]
+  },
+  "168": {
+   "identical": true,
+   "max_abs": 0.0,
+   "shape": [
+    1,
+    8,
+    128,
+    335
+   ]
+  },
+  "256": {
+   "identical": true,
+   "max_abs": 0.0,
+   "shape": [
+    1,
+    8,
+    128,
+    511
+   ]
+  },
+  "512": {
+   "identical": true,
+   "max_abs": 0.0,
+   "shape": [
+    1,
+    8,
+    128,
+    1023
+   ]
+  }
+ },
+ "full": {
+  "model_s": 0.22,
+  "session_s": 0.28,
+  "model_bytes_mb": 66.1,
+  "rss_after_mb": 295.9,
+  "rss_delta_mb": 180.9,
+  "run_all_s": 0.47
+ },
+ "trim": {
+  "model_s": 0.21,
+  "session_s": 0.05,
+  "model_bytes_mb": 29.4,
+  "rss_after_mb": 603.4,
+  "rss_delta_mb": 85.4,
+  "run_all_s": 0.46
+ },
+ "pos_buffer_full_mb": 40.96,
+ "pos_buffer_trim_mb": 4.19,
+ "rss_saving_mb": 95.5,
+ "note": "The standalone full-vs-trim delta is confounded by allocator/ORT arena memory not returning after deleting the first session (RSS rose 295.9->518.0 after del full). Structural saving is certain: prefix model 66.1->29.4 MB, pos buffer 41.0->4.2 MB (>=36.8 MB). Separate fresh-process startup RSS: trim 1886.3 vs nocheck 1975.3 MB (noisy window).",
+ "all_identical": true
+}
