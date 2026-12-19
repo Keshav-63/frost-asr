@@ -44,6 +44,42 @@ per-chunk checkpoint: `results/regression/earnings22_aa_v1/chunks.jsonl.gz`.
 | Chunk ms mean / p50 / p95 / max | 164.4 / 166.1 / 208.8 / 833.6 |
 | Fallback chunks / elapsed | **64 / 341 (18.8%)**, 94.6 s |
 
+## Apples-to-apples offline baseline (same frozen Parakeet-TDT-0.6B-v2 int8, same 341 AA chunks)
+
+Script `experiments/earnings22_aa_offline_baseline.py`, results
+`results/earnings22_aa_bench_offline.json`, checkpoint
+`results/regression/earnings22_aa_offline_v1/chunks.jsonl.gz`. Each chunk is decoded
+whole-file (single-shot encoder + batch greedy TDT, utterance mel normalization)
+independently, then concatenated per parent and scored exactly like the streaming run.
+
+| Parent call | Offline per-chunk WER | Streaming effective WER | Streaming pure 1-pass WER | Eff − offline | Pure − offline | Fallback chunks |
+|---|---:|---:|---:|---:|---:|---:|
+| 4468919_trimmed | 6.16% | 7.24% | 6.95% | +1.08 pp | +0.80 pp | 5 |
+| 4471586 | 8.31% | 8.12% | 8.53% | −0.19 pp | +0.23 pp | 12 |
+| 4474955 | 8.20% | 8.84% | 10.18% | +0.64 pp | +1.98 pp | 11 |
+| 4475604 | 2.22% | 2.64% | 5.83% | +0.42 pp | +3.61 pp | 13 |
+| 4482968 | 9.00% | 9.66% | 9.48% | +0.66 pp | +0.48 pp | 8 |
+| 4483046 | 11.53% | 11.98% | 12.43% | +0.45 pp | +0.89 pp | 15 |
+
+| Aggregate | Offline per-chunk | Streaming effective | Streaming pure 1-pass |
+|---|---:|---:|---:|
+| Duration-weighted WER | **7.579%** | 8.061% (+0.48 pp) | 8.885% (+1.31 pp) |
+| Pooled WER (edits / 15,396 words) | 7.573% (1,166) | 8.061% (1,241) | 8.879% (1,367) |
+| Wall time / e2e RTF | 8.0 min / **0.0692** | 17.9 min / 0.1560 | — |
+
+- **Frost streaming does NOT beat its own offline model on this data.** Same manifest,
+  same int8 weights: offline 7.58%, Frost effective 8.06% (+0.48 pp, +75 parent-level
+  edits), pure 1-pass 8.89% (+1.31 pp).
+- **The 11.15% → 7.58% drop is the cleaned references + AA chunking, not our streaming.**
+  11.15% is NVIDIA/OASR offline on the original Earnings22 test references; on AA's
+  cleaned chunked manifest the *same offline model* scores 7.58%.
+- Chunk-level, effective streaming text is word-identical to offline on 158/341 chunks
+  (46.3%); on all 64 fallback chunks the fallback output is exactly the offline chunk
+  decode (0/3,009 chunk-level edits). The whole +0.48 pp gap comes from the 277
+  non-fallback streaming chunks (state-cache/lookahead/running-normalizer effects).
+- `4475604` shows the collapse effect most clearly: pure streaming 5.83% → effective
+  2.64% after 13 fallbacks; offline is 2.22%.
+
 ## Findings / caveats
 
 - **Weighted WER effective 8.06%**, pure 1-pass streaming **8.89%** on the AA-chunked Earn-22
