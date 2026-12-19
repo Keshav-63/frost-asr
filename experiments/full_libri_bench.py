@@ -1,0 +1,355 @@
+#!/usr/bin/env python3
+"""Full LibriSpeech test-clean + test-other streaming benchmark for Frost U24.
+
+Runs the current default Frost stateful streaming engine on every utterance of
+the official LibriSpeech test-clean (2,620) and test-other (2,939) parquet
+splits as *chunked streaming* (StatefulParakeetSession with causal running
+normalisation, incremental TDT, default U24 graph opts, no final pass;
+collapse fallback stays active as in the live default).
+
+Outputs:
+  * resumable per-utterance JSONL checkpoints under --ckpt-dir
+  * summary JSON under --out-json with pooled/macro WER + CER under both
+    Whisper EnglishTextNormalizer (open_asr_leaderboard) and frost.wer
+    normalisers, for the effective output (`text`) and the pure streaming
+    pass (`stream_text`), plus RTF / chunk timing / fallback statistics.
+
+Usage:
+  python experiments/full_libri_bench.py --limit 4 --ckpt-dir .../test_ckpt --out-json .../test.json
+  python experiments/full_libri_bench.py --threads 2
+"""
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+_NORM_ROOT = ROOT / "experiments" / "whisper_normalizer"
+if _NORM_ROOT.exists() and str(_NORM_ROOT) not in sys.path:
+    sys.path.insert(0, str(_NORM_ROOT))
+
+import numpy as np  # noqa: E402
+import pyarrow.parquet as pq  # noqa: E402
+import soundfile as sf  # noqa: E402
+
+from frost.stream.stateful_encoder import StatefulParakeetSession  # noqa: E402
+from frost.wer import _edit_distance, corpus_cer, corpus_wer  # noqa: E402
+
+
+def get_whisper_normalizer():
+    from normalizer.normalizer import EnglishTextNormalizer
+
+    return EnglishTextNormalizer()
+
+
+def libri_dir() -> Path:
+    for cand in (
+        Path(os.environ.get("LOCALAPPDATA", "")) / "Temp" / "opencode" / "librispeech",
+        Path(os.environ.get("TEMP", "")) / "opencode" / "librispeech",
+    ):
+        if (cand / "test.clean.parquet").exists():
+            return cand
+    raise FileNotFoundError("librispeech parquet dir not found (expected Temp/opencode/librispeech)")
+
+
+SPLITS = [
+    ("test-clean", "test.clean.parquet", 2620),
+    ("test-other", "test.other.parquet", 2939),
+]
+
+
+def _load_ckpt(path: Path) -> dict[int, dict]:
+    recs: dict[int, dict] = {}
+    if path.exists():
+        with path.open("r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    r = json.loads(line)
+                except Exception:  # noqa: BLE001 - tolerate truncated tail line
+                    continue
+                recs[int(r["idx"])] = r
+    return recs
+
+
+def _iter_parquet(parquet_path: Path, want_cols):
+    pf = pq.ParquetFile(parquet_path)
+    cols = ["audio", "text"]
+    if "id" in want_cols:
+        cols.append("id")
+    g = 0
+    for batch in pf.iter_batches(batch_size=16, columns=cols):
+        audios = batch.column("audio").to_pylist()
+        texts = batch.column("text").to_pylist()
+        ids = batch.column("id").to_pylist() if "id" in cols else [None] * len(texts)
+        for j in range(len(texts)):
+            yield g + j, ids[j], audios[j], texts[j]
+        g += len(texts)
+
+
+def _decode_audio(raw_audio) -> np.ndarray:
+    raw = raw_audio["bytes"] if isinstance(raw_audio, dict) else raw_audio
+    x, sr = sf.read(io.BytesIO(raw), dtype="float32", always_2d=False)
+    if x.ndim > 1:
+        x = x[:, 0]
+    if int(sr) != 16000:
+        raise ValueError(f"expected 16 kHz audio, got {sr}")
+    return np.ascontiguousarray(x, dtype=np.float32)
+
+
+def _metrics(rows: list[dict], text_field: str, whisper_norm, frost_norm_cache=None) -> dict:
+    """Pooled and macro WER/CER under Whisper and frost.wer normalisers."""
+    n = len(rows)
+    out: dict = {"n_utts": n}
+    # ---- Whisper EnglishTextNormalizer ----
+    tot_wer_edits = tot_words = 0
+    tot_cer_edits = tot_chars = 0
+    per_utt_wer = []
+    empty_hyp = 0
+    empty_ref = 0
+    for r in rows:
+        ref = whisper_norm(r["ref"])
+        hyp = whisper_norm(r.get(text_field) or "")
+        rt, ht = ref.split(), hyp.split()
+        if not rt:
+            empty_ref += 1
+            e = 0 if not ht else len(ht)
+            w = 0
+        else:
+            e = _edit_distance(rt, ht)
+            w = len(rt)
+            per_utt_wer.append(e / w)
+        tot_wer_edits += e
+        tot_words += w
+        if not hyp:
+            empty_hyp += 1
+        rc, hc = list(ref), list(hyp)
+        ce = _edit_distance(rc, hc)
+        tot_cer_edits += ce
+        tot_chars += len(rc)
+    out["whisper_wer"] = {
+        "pooled_wer": (tot_wer_edits / tot_words) if tot_words else None,
+        "pooled_cer": (tot_cer_edits / tot_chars) if tot_chars else None,
+        "edits": tot_wer_edits,
+        "ref_words": tot_words,
+        "cer_edits": tot_cer_edits,
+        "ref_chars": tot_chars,
+        "macro_utt_wer": float(np.mean(per_utt_wer)) if per_utt_wer else None,
+        "n_scored_utt": len(per_utt_wer),
+        "empty_hyp": empty_hyp,
+        "empty_ref": empty_ref,
+    }
+    # ---- frost.wer normaliser ----
+    refs = [r["ref"] for r in rows]
+    hyps = [r.get(text_field) or "" for r in rows]
+    out["frost"] = {
+        "corpus_wer": corpus_wer(refs, hyps),
+        "corpus_cer": corpus_cer(refs, hyps),
+    }
+    return out
+
+
+def _timing_metrics(rows: list[dict]) -> dict:
+    audio = sum(float(r["dur_s"]) for r in rows)
+    wall = sum(float(r["wall_s"]) for r in rows)
+    enc = sum(float(r["enc_s"]) for r in rows)
+    dec = sum(float(r["dec_s"]) for r in rows)
+    chunks = sum(int(r["n_chunks"]) for r in rows)
+    all_ms = [float(v) for r in rows for v in r.get("chunk_ms", [])]
+    arr = np.asarray(all_ms, dtype=np.float64) if all_ms else np.zeros(0)
+    sources: dict[str, int] = {}
+    for r in rows:
+        s = str(r.get("text_source", "streaming"))
+        sources[s] = sources.get(s, 0) + 1
+    return {
+        "n_utts": len(rows),
+        "audio_s": audio,
+        "wall_s": wall,
+        "rtf": (wall / audio) if audio else None,
+        "rtfx": (audio / wall) if wall else None,
+        "enc_s": enc,
+        "dec_s": dec,
+        "enc_rtf": (enc / audio) if audio else None,
+        "dec_rtf": (dec / audio) if audio else None,
+        "n_chunks": chunks,
+        "chunk_ms_mean": float(arr.mean()) if arr.size else None,
+        "chunk_ms_p50": float(np.percentile(arr, 50)) if arr.size else None,
+        "chunk_ms_p95": float(np.percentile(arr, 95)) if arr.size else None,
+        "chunk_ms_max": float(arr.max()) if arr.size else None,
+        "text_source_counts": sources,
+        "fallback_utts": int(sources.get("fallback_whole", 0)),
+        "fallback_elapsed_s": float(sum(float(r.get("fallback_elapsed_s") or 0.0) for r in rows)),
+        "collapse_alert_utts": int(sum(1 for r in rows if r.get("collapse_alert"))),
+        "collapse_cancelled_utts": int(sum(1 for r in rows if r.get("collapse_cancelled"))),
+        "n_tokens": int(sum(int(r.get("n_tokens", 0)) for r in rows)),
+    }
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--libri-dir", default=None)
+    ap.add_argument("--ckpt-dir", default=None)
+    ap.add_argument("--out-json", default=None)
+    ap.add_argument("--threads", type=int, default=2)
+    ap.add_argument("--limit", type=int, default=0, help="limit utterances per split (smoke test only)")
+    ap.add_argument("--splits", default="test-clean,test-other")
+    ap.add_argument("--progress-every", type=int, default=25)
+    args = ap.parse_args(argv)
+
+    libri = Path(args.libri_dir) if args.libri_dir else libri_dir()
+    tmp_root = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "Temp" / "opencode"
+    ckpt_dir = Path(args.ckpt_dir) if args.ckpt_dir else tmp_root / "full_libri_bench_run"
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    out_json = Path(args.out_json) if args.out_json else ROOT / "results" / "libri_full_bench.json"
+    want_splits = [s.strip() for s in args.splits.split(",") if s.strip()]
+
+    whisper_norm = get_whisper_normalizer()
+
+    print(f"[bench] libri_dir={libri} ckpt_dir={ckpt_dir} out_json={out_json} threads={args.threads} splits={want_splits}", flush=True)
+    t_load0 = time.perf_counter()
+    sess = StatefulParakeetSession.from_pretrained(
+        normalizer="running", threads=args.threads, final_pass="off",
+        provisional_enabled=False, structure_enabled=False,
+    )
+    print(f"[bench] model loaded in {time.perf_counter() - t_load0:.2f}s "
+          f"(graph_opts={'+'.join(sess.encoder.graph_opts) or 'reference'} "
+          f"iobinding={sess.encoder.iobinding_stats.get('active')})", flush=True)
+
+    t_all0 = time.perf_counter()
+    total_audio_done = 0.0
+    total_utts_done = 0
+    for split, fname, full_n in SPLITS:
+        if split not in want_splits:
+            continue
+        ckpt_path = ckpt_dir / f"{split}.jsonl"
+        done = _load_ckpt(ckpt_path)
+        n_target = min(full_n, args.limit) if args.limit else full_n
+        print(f"[bench] {split}: {len(done)}/{n_target} in checkpoint; iterating {fname}", flush=True)
+        processed_this = 0
+        with ckpt_path.open("a", encoding="utf-8") as fck:
+            for idx, uid, raw_audio, ref in _iter_parquet(libri / fname, {"id"}):
+                if idx >= n_target:
+                    break
+                if idx in done:
+                    continue
+                x = _decode_audio(raw_audio)
+                sess.reset()
+                t0 = time.perf_counter()
+                res = sess.feed_audio(x)
+                fin = sess.finish()
+                wall = time.perf_counter() - t0
+                chunks = list(res.chunks) + list(fin.chunks)
+                enc_s = float(sum(c.enc_s for c in chunks))
+                dec_s = float(sum(c.dec_s for c in chunks))
+                rec = {
+                    "split": split,
+                    "idx": int(idx),
+                    "id": uid,
+                    "dur_s": float(len(x)) / 16000.0,
+                    "wall_s": float(wall),
+                    "enc_s": enc_s,
+                    "dec_s": dec_s,
+                    "n_chunks": len(chunks),
+                    "chunk_ms": [round(float(c.enc_s * 1000.0), 3) for c in chunks],
+                    "n_tokens": int(len(sess.tokens)),
+                    "ref": ref,
+                    "text": sess.text,
+                    "stream_text": sess.stream_text,
+                    "text_source": sess.text_source,
+                    "collapse_alert": fin.collapse_alert,
+                    "collapse_cancelled": bool(getattr(fin, "collapse_cancelled", False)),
+                    "fallback_elapsed_s": sess.fallback_elapsed_s,
+                }
+                done[int(idx)] = rec
+                fck.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                fck.flush()
+                processed_this += 1
+                total_audio_done += rec["dur_s"]
+                total_utts_done += 1
+                if processed_this % max(1, args.progress_every) == 0:
+                    el = time.perf_counter() - t_all0
+                    rtf = el / total_audio_done if total_audio_done else 0.0
+                    rem_audio = (3600.0 * 5.4 + 3600.0 * 5.1) - total_audio_done
+                    eta_min = (rem_audio * rtf / 60.0) if rtf else 0.0
+                    print(f"[bench] {split} idx={idx} done={len(done)}/{n_target} | total {total_utts_done} utts "
+                          f"{total_audio_done/3600:.2f}h audio | elapsed {el/60:.1f}m | rtf {rtf:.4f} | ETA ~{eta_min:.0f}m",
+                          flush=True)
+
+    # ---------------- aggregate metrics ----------------
+    summary: dict = {
+        "benchmark": "LibriSpeech test-clean+test-other FULL (Frost U24 committed streaming)",
+        "config": {
+            "engine": "StatefulParakeetSession (default U24: Q=16 core, A=24 lookahead, L=128, W=128)",
+            "graph_opts": list(sess.encoder.graph_opts),
+            "normalizer": "running (causal Welford; live default, true streaming)",
+            "final_pass": "off (no whole-file refinement; collapse fallback stays active)",
+            "provisional": False,
+            "structure": False,
+            "threads": args.threads,
+            "precision": "int8 ONNX (Parakeet-TDT-0.6B-v2) + incremental greedy TDT",
+            "hardware": "Intel Core i3-1115G4 (2 cores / 4 threads), 8 GB RAM, no GPU; Windows",
+            "feed_mode": "chunked streaming via StatefulParakeetSession.feed_audio (unpaced, as fast as possible)",
+        },
+        "max_utts_per_split": args.limit or None,
+        "splits": {},
+        "combined": {},
+    }
+    combined_rows: list[dict] = []
+    for split, fname, full_n in SPLITS:
+        if split not in want_splits:
+            continue
+        rows = [rec for rec in _load_ckpt(ckpt_dir / f"{split}.jsonl").values()]
+        rows.sort(key=lambda r: r["idx"])
+        rows = [r for r in rows if (not args.limit) or r["idx"] < args.limit]
+        if not rows:
+            continue
+        combined_rows.extend(rows)
+        entry = {
+            "n_rows_total_in_split": len(rows),
+            "expected_full_n": full_n,
+            "timing": _timing_metrics(rows),
+            "effective_text": _metrics(rows, "text", whisper_norm),
+            "stream_text": _metrics(rows, "stream_text", whisper_norm),
+        }
+        summary["splits"][split] = entry
+        wt = entry["effective_text"]["whisper_wer"]
+        st = entry["effective_text"]["frost"]
+        tm = entry["timing"]
+        print(f"[bench] {split} DONE n={len(rows)}: whisper pooled WER {wt['pooled_wer']*100:.2f}% CER {wt['pooled_cer']*100:.2f}% | "
+              f"frost WER {st['corpus_wer']*100:.2f}% CER {st['corpus_cer']*100:.2f}% | "
+              f"enc RTF {tm['enc_rtf']:.4f} e2e RTF {tm['rtf']:.4f} chunks {tm['n_chunks']} "
+              f"chunk_ms mean {tm['chunk_ms_mean']:.1f} p95 {tm['chunk_ms_p95']:.1f} | fallback {tm['fallback_utts']}", flush=True)
+
+    if combined_rows:
+        summary["combined"] = {
+            "n_rows_total": len(combined_rows),
+            "timing": _timing_metrics(combined_rows),
+            "effective_text": _metrics(combined_rows, "text", whisper_norm),
+            "stream_text": _metrics(combined_rows, "stream_text", whisper_norm),
+        }
+        wt = summary["combined"]["effective_text"]["whisper_wer"]
+        st = summary["combined"]["effective_text"]["frost"]
+        tm = summary["combined"]["timing"]
+        print(f"[bench] COMBINED n={len(combined_rows)}: whisper WER {wt['pooled_wer']*100:.2f}% CER {wt['pooled_cer']*100:.2f}% | "
+              f"frost WER {st['corpus_wer']*100:.2f}% CER {st['corpus_cer']*100:.2f}% | "
+              f"e2e RTF {tm['rtf']:.4f} | total wall {tm['wall_s']/60:.1f} min audio {tm['audio_s']/3600:.2f} h", flush=True)
+
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out_json.with_suffix(out_json.suffix + ".tmp")
+    tmp.write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, out_json)
+    print(f"[bench] wrote {out_json} (elapsed { (time.perf_counter()-t_all0)/60:.1f} min)", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

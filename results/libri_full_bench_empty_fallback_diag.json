@@ -1,0 +1,14 @@
+﻿{
+ "diagnostic": "whole-file fallback applied only to the 48 utterances whose streaming output was empty (running normalizer)",
+ "empty_utts": {"test-clean": 9, "test-other": 39, "total": 48},
+ "empty_ref_words": {"test-clean": 175, "test-other": 594, "total": 769},
+ "fixed": {"test-clean": "9/9", "test-other": "39/39"},
+ "wer_whisper_pooled": {
+  "test-clean": {"baseline_pct": 2.915, "with_empty_fallback_pct": 2.591, "delta_pp": -0.325},
+  "test-other": {"baseline_pct": 6.925, "with_empty_fallback_pct": 5.852, "delta_pp": -1.073},
+  "combined_approx_pct": 4.22
+ },
+ "refine_wall_s": 48.4,
+ "refine_audio_s": 296.06,
+ "note": "diagnostic only; not part of the main committed-streaming run"
+}
