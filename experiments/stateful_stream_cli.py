@@ -42,9 +42,22 @@ Notes
   ``--provisional-config M8|U8``): a second A=8 stream on the same ORT encoder
   session prints dim tail lines ``[prov t=...]`` with its own token grid (never
   commits; committed tokens/final text unchanged).  ``--provisional`` switches
-  the default session graph_opts to ``linpos_cache+dw_exact`` (mask-capable;
-  M8 hides lookahead keys and cannot use the ``nomask`` graph).  Provisional
-  finish is never run and a provisional collapse alert clears/aborts dim only.
+  the default session graph_opts to ``linpos_cache+linpos_pt+dw_exact+pre_nomask``
+  (mask-capable; M8 hides lookahead keys and cannot use the ``nomask`` graph, while
+  ``linpos_pt`` / ``pre_nomask`` are bit-exact transforms independent of the
+  attention mask).  Provisional finish is never run and a provisional collapse
+  alert clears/aborts dim only.
+* Final pass (``--final-pass off|auto|always``, default ``off`` for backward
+  compatibility; the live server/page default is ``auto``): whole-file single-shot
+  refinement at finish using the buffered utterance audio (same code path as the
+  collapse fallback).  ``off`` = no extra refinement (collapse fallback safety is
+  always active); ``auto`` = refine when collapse-flagged OR utterance duration
+  >= 6.0 s; ``always`` = refine every utterance.  Collapse-flagged utterances are
+  refined once by the fallback and never refined again.  Refined results report
+  ``text_source="final_pass_whole"`` (or ``"fallback_whole"``), keep the streaming
+  text in ``stream_text`` / ``provisional_text``, rebuild the structural view and
+  exports from the timed refined tokens, and record ``final_pass`` gate/provenance
+  info in the summary JSON.
 * Optional structural view (``--structure`` / ``--markdown``, default off):
   derives blocks/markdown from committed tokens (``frost/view/structure.py``)
   and prints the markdown + validation summary; ``--export-format``
@@ -75,8 +88,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from frost.stream.stateful_encoder import (  # noqa: E402
-    DEFAULT_CONFIG, DEFAULT_GRAPH_OPTS, DEFAULT_NORMALIZER, DEFAULT_PROVISIONAL_CONFIG, N_MELS,
-    PROVISIONAL_CONFIGS, SAMPLE_RATE, STREAM_CONFIGS, StatefulParakeetSession, get_stream_config,
+    DEFAULT_CONFIG, DEFAULT_FINAL_PASS, DEFAULT_GRAPH_OPTS, DEFAULT_NORMALIZER, DEFAULT_PROVISIONAL_CONFIG,
+    FINAL_PASS_AUTO_MIN_DUR_S, FINAL_PASS_MODES, N_MELS, PROVISIONAL_CONFIGS, SAMPLE_RATE, STREAM_CONFIGS,
+    StatefulParakeetSession, get_stream_config, normalize_final_pass,
 )
 from frost.view.structure import validate_structure  # noqa: E402
 
@@ -165,9 +179,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--export-out", default=None,
                     help="optional output file for --export-format (or directory for 'all'); default prints to stdout")
     ap.add_argument("--graph-opts", default=None,
-                    help="graph_opts for the encoder session (default: linpos_cache+dw_exact+nomask, or "
-                         "linpos_cache+dw_exact when --provisional is enabled because M8 needs attention masks)")
+                    help="graph_opts for the encoder session (default: linpos_cache+linpos_pt+dw_exact+nomask+"
+                         "pre_nomask, or linpos_cache+linpos_pt+dw_exact+pre_nomask when --provisional is enabled "
+                         "because M8 needs attention masks)")
+    ap.add_argument("--final-pass", default=DEFAULT_FINAL_PASS, choices=list(FINAL_PASS_MODES),
+                    help="whole-file single-shot refinement at finish: off (default, streaming only; collapse "
+                         "fallback safety still active), auto (refine when collapse-flagged or audio >= "
+                         f"{FINAL_PASS_AUTO_MIN_DUR_S:g}s), always (refine every utterance)")
     args = ap.parse_args(argv)
+    final_pass_mode = normalize_final_pass(args.final_pass)
     if args.export_format is not None:
         args.structure = True
     if hasattr(sys.stdout, "reconfigure"):
@@ -188,7 +208,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.graph_opts is not None:
         graph_opts = args.graph_opts
     elif args.provisional:
-        graph_opts = "linpos_cache+dw_exact"   # mask-capable: M8 hides lookahead keys; U8 also works here
+        graph_opts = "linpos_cache+linpos_pt+dw_exact+pre_nomask"   # mask-capable: M8 hides lookahead keys; U8 works too
     else:
         graph_opts = DEFAULT_GRAPH_OPTS
 
@@ -199,7 +219,7 @@ def main(argv: list[str] | None = None) -> int:
             cache_dir=args.cache_dir, verbose=args.verbose_build, graph_opts=graph_opts,
             provisional_enabled=bool(args.provisional),
             provisional_config=(args.provisional_config if args.provisional else None),
-            structure_enabled=bool(args.structure))
+            structure_enabled=bool(args.structure), final_pass=final_pass_mode)
     except Exception as e:  # noqa: BLE001
         print(f"error: failed to build/load stateful encoder: {e}", file=sys.stderr)
         return 3
@@ -209,8 +229,10 @@ def main(argv: list[str] | None = None) -> int:
     L_eff = session.encoder.left_cache
     W_eff = session.encoder.cache_window
     print(f"config={cfg.name} Q={cfg.core_q} A={cfg.lookahead} L={L_eff} W={W_eff} norm={args.norm} "
-          f"mode={mode} audio={audio_s:.2f}s samples={len(x)} threads={args.threads} wav={Path(args.wav).name}",
+          f"mode={mode} audio={audio_s:.2f}s samples={len(x)} threads={args.threads} wav={Path(args.wav).name} "
+          f"graph_opts={'+'.join(session.encoder.graph_opts) or 'reference'} iobinding={session.encoder.iobinding_stats['active']}",
           flush=True)
+    print(f"final_pass={final_pass_mode} (auto min duration {FINAL_PASS_AUTO_MIN_DUR_S:g}s)", flush=True)
     if args.provisional:
         pcfg = session.provisional_config
         pactive = "active" if session.provisional_active or session.normalizer.causal else "inactive (non-causal normalizer)"
@@ -294,11 +316,27 @@ def main(argv: list[str] | None = None) -> int:
         fin_res = session.finish()
         handle(fin_res)
         wall_s = time.perf_counter() - t0
-    if fin_res.replaced_provisional:
+    if fin_res.collapse_cancelled:
+        print(f"[collapse] provisional alert cancelled at finish (normal blank tail; no fallback)",
+              flush=True)
+    elif fin_res.collapse_alert is not None:
+        a = fin_res.collapse_alert
+        print(f"[collapse] alert confirmed: chunk={a['chunk']} audio_end={a['audio_end_s']:.2f}s reason={a['reason']} "
+              f"tokens_cumulative={a['tokens_cumulative']} speech_sec={a['speech_sec']:.2f}", flush=True)
+    if fin_res.text_source == "fallback_whole":
         print(f"[fallback] whole-file single-shot fallback replaced the provisional streaming text "
               f"(elapsed {fin_res.fallback_elapsed_s:.2f}s)", flush=True)
         print(f"[fallback] provisional: {fin_res.provisional_text}", flush=True)
         print(f"[fallback] final: {fin_res.text}", flush=True)
+    elif fin_res.text_source == "final_pass_whole":
+        fpinfo = session.final_pass_stats or {}
+        print(f"[final_pass] whole-file single-shot refinement (mode={fpinfo.get('mode')} reason={fpinfo.get('reason')} "
+              f"elapsed={fin_res.fallback_elapsed_s:.2f}s changed={fpinfo.get('changed')})", flush=True)
+        if fin_res.replaced_provisional:
+            print(f"[final_pass] streaming: {fin_res.provisional_text}", flush=True)
+            print(f"[final_pass] final: {fin_res.text}", flush=True)
+        else:
+            print(f"[final_pass] refined text identical to streaming text: {fin_res.text}", flush=True)
 
     # ---- summary -----------------------------------------------------------
     enc_s = float(sum(ch.enc_s for ch in chunks))
@@ -329,16 +367,25 @@ def main(argv: list[str] | None = None) -> int:
         "chunk_n_tokens": chunk_token_counts,
         "chunk_zero_token": [i for i, n in enumerate(chunk_token_counts) if n == 0],
         "collapse_flagged": bool(session.collapse_flagged), "collapse_alert": session.collapse_alert,
+        "collapse_confirmed": bool(session.collapse_confirmed),
+        "collapse_cancelled": bool(session._collapse_cancelled_alert is not None),
+        "collapse_cancelled_alert": session.collapse_cancelled_alert,
         "text_source": session.text_source, "replaced_provisional": bool(session.replaced_provisional),
-        "provisional_text": (session.provisional_text if session.replaced_provisional else None),
+        "stream_text": session.stream_text, "stream_raw": session.stream_raw,
+        "provisional_text": (session.provisional_text if session.text_source != "streaming" else None),
         "fallback_elapsed_s": (round(session.fallback_elapsed_s, 3) if session.fallback_elapsed_s is not None else None),
         "fallback_stats": session.fallback_stats,
-        "fallback_runs": 1 if session.replaced_provisional else 0,
+        "fallback_runs": 1 if session.fallback_stats is not None else 0,
+        "final_pass": session.final_pass_stats,
+        "final_pass_mode": final_pass_mode,
+        "final_pass_applied": bool(session.final_pass_applied),
+        "final_pass_runs": 1 if session.final_pass_applied else 0,
+        "iobinding": session.encoder.iobinding_stats,
         "text": text, "raw": session.raw,
         "tokens": [
             {"index": ev.index, "frame": ev.frame, "token": ev.token, "piece": ev.piece, "t_s": round(ev.t_s, 3),
              "chunk_audio_ready_s": round(ev.chunk_audio_ready_s, 3), "lag_s": round(max(0.0, ev.lag_s), 3),
-             "chunk": ev.chunk, "streaming_only": bool(session.replaced_provisional)} for ev in tokens],
+             "chunk": ev.chunk, "streaming_only": bool(session.text_source != "streaming")} for ev in tokens],
         "chunks": [
             {"chunk": ch.chunk, "T_new": ch.T_new, "core": ch.core, "sub_start": ch.sub_start,
              "emitted_before": ch.emitted_before, "emitted_after": ch.emitted_after, "pos_core": ch.pos_core,
@@ -395,11 +442,15 @@ def main(argv: list[str] | None = None) -> int:
     print("-" * 72)
     print(f"text: {text}")
     print(f"text_source={summary['text_source']} replaced_provisional={summary['replaced_provisional']} "
-          f"collapse_flagged={summary['collapse_flagged']} fallback_elapsed_s={summary['fallback_elapsed_s']}")
-    if summary["replaced_provisional"]:
-        print(f"provisional_text: {summary['provisional_text']}")
+          f"collapse_flagged={summary['collapse_flagged']} fallback_elapsed_s={summary['fallback_elapsed_s']} "
+          f"final_pass={final_pass_mode} final_pass_applied={summary['final_pass_applied']} "
+          f"final_pass_reason={(summary['final_pass'] or {}).get('reason')}")
+    if summary["text_source"] != "streaming":
+        print(f"streaming_text: {session.stream_text}")
     if summary["collapse_alert"] is not None:
         print(f"collapse_alert: {summary['collapse_alert']}")
+    if summary["collapse_cancelled_alert"] is not None:
+        print(f"collapse_cancelled_alert: {summary['collapse_cancelled_alert']}")
     print(f"tokens={len(tokens)} joins={summary['n_joins']} frames={frames}/{summary['frames_expected']} "
           f"mel_frames={mel_frames} chunks={len(chunks)}")
     print(f"chunk_tokens: {chunk_token_counts}")

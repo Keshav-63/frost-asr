@@ -28,18 +28,25 @@ What it does
    (:func:`single_shot_encode`, verified against ``encoder.int8.onnx``).
 
    **Graph-level bit-exact optimizations (``graph_opts``, default
-   :data:`DEFAULT_GRAPH_OPTS` = ``("linpos_cache", "dw_exact", "nomask")``).**
-   The default session keeps the exact same numerical outputs (SHA-256
-   identical on every output) while removing three graph hotspots:
+   :data:`DEFAULT_GRAPH_OPTS` = ``("linpos_cache", "linpos_pt", "dw_exact",
+   "nomask", "pre_nomask")``).**  The default session keeps the exact same
+   numerical outputs (SHA-256 identical on every output) while removing graph
+   hotspots:
 
    * ``linpos_cache`` — the per-layer relative-position projection
      (``/pos_enc`` slice + DQL + 24x ``MatMulInteger`` + Cast + Mul) depends
      only on ``T_total``, not on audio/state.  The 24 outputs become graph
-     inputs ``linear_pos_k [1, 2*T_total-1, 1024]`` supplied from a
-     :class:`LinPosCache` (computed once per ``T_total`` by a tiny prefix ORT
-     session and cached: pinned ramp/steady values + a 2-entry LRU for tail
-     chunks).  Graph becomes **101 inputs / 74 outputs** and drops ~65 MB of
-     weights (pos buffer + 24 projection matrices).
+     inputs ``linear_pos_k`` supplied from a :class:`LinPosCache` (computed once
+     per ``T_total`` by a tiny prefix ORT session and cached: pinned ramp/steady
+     values + a 2-entry LRU for tail chunks).  Graph becomes **101 inputs / 74
+     outputs** and drops ~65 MB of weights (pos buffer + 24 projection
+     matrices).
+   * ``linpos_pt`` — wave-9 exact transform: the cache stores/emits
+     ``linear_pos_k`` pre-transposed as ``[1, 8, 128, T_rel]`` (the prefix model
+     reshapes/transposes once per ``T_total`` on a cache miss) and the 24
+     ``Reshape_3`` + ``Transpose_3`` nodes are dropped from the main graph
+     (5579 -> 5384 nodes, -33 MB/chunk transpose copies, bit-identical; requires
+     ``linpos_cache``).
    * ``dw_exact`` — each layer's depthwise int8 ``ConvInteger(group=1024,
      kernel=9)`` (slow generic path) is rewritten as a float ``Conv`` on the
      dequantized-quantized integer values with integer-float weights, followed
@@ -52,16 +59,31 @@ What it does
      options in ``_frost_graph_opts``; :class:`StatefulParakeetEncoder`
      rejects configurations whose mask could be non-trivial (sliding,
      ``hide_lookahead_keys=True``, or unbounded cache with a finite ``L``) —
-     rebuild the session with ``graph_opts=("linpos_cache", "dw_exact")``
-     (or ``graph_opts=None`` for the unoptimized reference graph) in that
-     case.  ``single_shot_encode`` feeds the cached projection for
-     ``T_total = T_new``.
+     rebuild the session with ``graph_opts=("linpos_cache", "linpos_pt",
+     "dw_exact", "pre_nomask")`` (without ``nomask``; or ``graph_opts=None``
+     for the unoptimized reference graph) in that case.
+   * ``pre_nomask`` — wave-9 exact transform: removes the 8 ``/pre_encode/conv``
+     padding-mask ``Mul`` nodes and their whole mask builder (graph 5384 -> 5007
+     nodes with ``linpos_pt``; pre_encode sub-model 549 -> 136 nodes, ~1.5x
+     faster).  Exact only when ``length == audio_signal width`` (then all mask
+     tensors are all-ones), which holds for every feed this module builds
+     (``_run_chunk`` and ``single_shot_encode``); both raise if it is ever
+     violated.  Independent of ``nomask`` (attention mask): the mask-capable
+     live graph is ``("linpos_cache", "linpos_pt", "dw_exact", "pre_nomask")``.
+     ``single_shot_encode`` feeds the cached projection for ``T_total = T_new``.
 
    Pass ``graph_opts=None`` / ``False`` / ``()`` to any of
    :func:`build_patched_model`, :func:`build_patched_encoder_bytes`,
    :func:`build_encoder_session` or
    :meth:`StatefulParakeetSession.from_pretrained` to get the plain
    77-input / 74-output reference graph.
+
+   **Runtime (wave-9 engine report).**  :class:`StatefulParakeetEncoder` runs
+   the ORT session through IOBinding with preallocated, double-buffered,
+   shape-keyed output OrtValues (``(E, T_total)`` keyed, 2-key LRU, bit-identical,
+   ~-4-10% chunk time) and falls back to ``session.run`` on any failure
+   (``use_iobinding=False`` forces the plain path).  Keep ``threads=2`` and
+   arena/mem_pattern ON; the live server sets Windows ``HIGH_PRIORITY_CLASS``.
 
 2. **Streaming schedule** (:class:`StatefulParakeetEncoder`).  Each graph call
    feeds ``Q`` core frames plus up to ``A`` lookahead frames (``8*(Q+A)`` mel
@@ -132,15 +154,36 @@ Caveats
 * **Residual collapse risk + mitigation**: the fixed U24 default (L=128, W=128)
   had no truncations on Libri 180 / 60+30 / TV / Monsoon6, but rare long-clip
   greedy-TDT blank-run collapses remain on out-of-set audio (~1/40 long clips).
-  :class:`StatefulParakeetSession` now runs the validated streaming detector
-  (:class:`CollapseDetector`: 2 consecutive speech-active zero-token chunks
-  after >= 3 tokens, plus a finish trailing-rate belt) and, when flagged, a
-  whole-file single-shot fallback once in ``finish()`` (replacing the
-  provisional streaming text; see ``docs/STATEFUL_HARDEN_REPORT.md``).  Per
-  chunk signals are exposed on :class:`ChunkResult` (``tokens_emitted``,
-  ``tokens_cumulative``, ``raw_mel_max``, ``speech_active``, ``joiner``),
-  ``session.chunks``, ``StepResult`` fields and ``on_chunk`` callback.
-  ``feed_mel`` mode has no raw mel/audio, so the detector is inactive there.
+  :class:`StatefulParakeetSession` runs the streaming detector
+  (:class:`CollapseDetector`, wave-9/10 **Z1** tail-cancelled rule: alert at the
+  FIRST speech-active zero-token chunk after >= 3 prior tokens; any later
+  speech-active chunk confirms it; if ``finish()`` arrives with no later
+  speech-active chunk the alert is cancelled as a normal blank tail; finish
+  trailing-rate belt unchanged) and, when an alert remains confirmed at
+  ``finish()``, a whole-file single-shot fallback once (replacing the
+  provisional streaming text; see ``docs/STATEFUL_HARDEN_REPORT.md`` and
+  ``docs/WAVE9_NOVEL_REPORT.md``).  Per chunk signals are exposed on
+  :class:`ChunkResult` (``tokens_emitted``, ``tokens_cumulative``,
+  ``raw_mel_max``, ``speech_active``, ``joiner``), ``session.chunks``,
+  ``StepResult`` fields and ``on_chunk`` callback.  ``feed_mel`` mode has no
+  raw mel/audio, so the detector is inactive there.
+* **Final pass toggle** (wave-10): ``StatefulParakeetSession(...,
+  final_pass="off"|"auto"|"always")``.  At ``finish()`` (audio mode, using the
+  buffered utterance audio -> ``mel_frontend`` -> ``single_shot_encode`` ->
+  ``batch_tdt``, the same code path as the collapse fallback):
+  ``off`` = no extra refinement (collapse fallback safety always active);
+  ``auto`` = refine when the utterance was collapse-flagged OR utterance
+  duration >= 6.0 s (``FINAL_PASS_AUTO_MIN_DUR_S``); ``always`` = refine every
+  utterance.  A collapse-flagged utterance is refined once by the fallback and
+  never refined a second time.  Refined results have ``text_source=
+  "final_pass_whole"`` (or ``"fallback_whole"`` for collapse), ``provisional_text``
+  keeps the streaming text, the structural view / exports are rebuilt from the
+  refined transcript, and ``final_pass_stats`` records mode/applied/refined/
+  reason/changed/elapsed_s.  ``finish(defer_refinement=True)`` returns after the
+  streaming part and queues the refinement (:meth:`apply_pending_refinement`);
+  the live server uses this to emit the streaming ``final`` first.  Session/CLI
+  default is ``"off"`` (reference behavior); the live server/page default is
+  ``"auto"``.
 * TDT greedy decoding is append-only: committed tokens are never rewritten.
   ``StatefulParakeetSession(..., provisional_enabled=True)`` optionally runs a
   second, cheaper display-only stream (``M8`` default / ``U8`` opt-in, A=8
@@ -151,8 +194,8 @@ Caveats
   dim UI tail and never touch committed text/detector/fallback; ``finish()``
   never flushes the provisional stream.  M8 hides lookahead keys from attention
   (non-trivial masks) and therefore requires an encoder session built WITHOUT
-  the ``nomask`` graph option, e.g. ``graph_opts=("linpos_cache", "dw_exact")``;
-  U8's mask stays all-False so it also works on the default ``nomask`` graph
+  the ``nomask`` graph option, e.g. ``graph_opts=("linpos_cache", "linpos_pt", "dw_exact",
+  "pre_nomask")``; U8's mask stays all-False so it also works on the default ``nomask`` graph
   (see ``docs/PROVISIONAL_DISPLAY_REPORT.md``).
 * ``StatefulParakeetSession(..., structure_enabled=True)`` optionally derives a
   word-preserving structural view (:mod:`frost.view.structure`: paragraphs,
@@ -252,27 +295,38 @@ DEFAULT_LEFT_WINDOW = 128   # L: verified attention left window for chunk_full (
 DEFAULT_CACHE_WINDOW = 128  # W: verified bounded KV-cache slice (last W frames kept as past)
 MIN_SAFE_LOOKAHEAD = 20     # A < 20 (e.g. U16's A=16) collapses on long clips; A=24 (U24) is verified
 
-# Bit-exact graph-level optimizations (docs/GRAPH_OPTIMIZATION_REPORT.md, docs/GRAPH_OPT_INTEGRATION_REPORT.md).
+# Bit-exact graph-level optimizations (docs/GRAPH_OPTIMIZATION_REPORT.md, docs/GRAPH_OPT_INTEGRATION_REPORT.md,
+# docs/WAVE9_ENGINE_REPORT.md).
 #   linpos_cache : cache the 24 per-layer relative-position projections per T_total (24 extra graph inputs)
+#   linpos_pt    : cache them pre-transposed as [1, 8, 128, T_rel]; drop 24x Reshape_3 + Transpose_3 from the graph
+#                  (requires linpos_cache; bit-identical layout-only transform; -195 nodes, -33 MB/chunk copies)
 #   dw_exact     : depthwise int8 ConvInteger -> exact integer-semantics float Conv (same outputs)
 #   nomask       : drop self-attention mask Where/Cast nodes (identity when attn_mask is all-False)
+#   pre_nomask   : drop the 8 pre_encode padding-mask Muls + mask builder (exact iff length == audio width,
+#                  always true for this module's feeds; -370 nodes, pre_encode sub-model 549 -> 136 nodes)
 # Bounded-KV-output graph rewriting was prototyped and rejected (bit-exact but ~10-14 ms/chunk slower).
-DEFAULT_GRAPH_OPTS = ("linpos_cache", "dw_exact", "nomask")
+DEFAULT_GRAPH_OPTS = ("linpos_cache", "linpos_pt", "dw_exact", "nomask", "pre_nomask")
+_GRAPH_OPT_ORDER = ("linpos_cache", "linpos_pt", "dw_exact", "nomask", "pre_nomask")
 _GRAPH_OPT_ALIASES = {
     "linpos": "linpos_cache", "linpos_cache": "linpos_cache", "linear_pos": "linpos_cache",
+    "linpos_pt": "linpos_pt", "linpos_pretranspose": "linpos_pt", "linear_pos_pt": "linpos_pt",
     "dw": "dw_exact", "dw_exact": "dw_exact", "dw_exact_intconv": "dw_exact", "dw:exact_intconv": "dw_exact",
     "nomask": "nomask", "no_mask": "nomask",
+    "pre_nomask": "pre_nomask", "pre_nomask_muls": "pre_nomask",
 }
+# The 8 pre_encode feature x broadcast-mask Muls removed by ``pre_nomask`` (all-ones when length == audio width).
+PRE_ENCODE_MASK_MULS = ("Mul_7", "Mul_9", "Mul_13", "Mul_15", "Mul_17", "Mul_21", "Mul_23", "Mul_25")
 LINPOS_MAX_T_TOTAL = 5000   # matches the 9999-row relative-position buffer (start 5000-T, end 4999+T)
 LINPOS_DEFAULT_TAIL_LRU = 2
 
 
 def _normalize_graph_opts(graph_opts) -> tuple:
-    """Canonicalize ``graph_opts`` into a tuple of known option names.
+    """Canonicalize ``graph_opts`` into a tuple of known option names (canonical order).
 
     ``None`` / ``False`` / ``()`` / ``"none"`` / ``"baseline"`` -> ``()`` (reference graph).
     ``True`` / ``"default"`` / ``"all"`` / ``"exact"`` -> :data:`DEFAULT_GRAPH_OPTS`.
     A single name or ``+``/``,``-separated string, or an iterable of names.
+    ``linpos_pt`` requires ``linpos_cache``.
     """
     if graph_opts is None or graph_opts is False:
         return ()
@@ -299,7 +353,10 @@ def _normalize_graph_opts(graph_opts) -> tuple:
         c = _GRAPH_OPT_ALIASES[p]
         if c not in out:
             out.append(c)
-    return tuple(out)
+    if "linpos_pt" in out and "linpos_cache" not in out:
+        raise ValueError("graph option 'linpos_pt' requires 'linpos_cache' (the pre-transposed layout is produced "
+                         "by the linear_pos cache / prefix model)")
+    return tuple(c for c in _GRAPH_OPT_ORDER if c in out)
 
 # Collapse-detector thresholds (docs/STATEFUL_HARDEN_REPORT.md: Z_K2 + finish belt)
 GATE_RAW_MEL_MAX = -12.0    # speech-active chunk iff core raw-mel max > this (dB log-mel)
@@ -308,6 +365,27 @@ ZERO_RUN_K = 2              # online: consecutive speech-active zero-token chunk
 FIN_W = 4                   # finish belt: trailing window of chunks
 FIN_MIN_SPEECH_S = 2.0      # finish belt: minimum speech-active seconds inside the window
 FIN_RATE = 0.3              # finish belt: tokens per speech-second below this flags a collapse
+
+# Final pass toggle (wave-10): whole-file single-shot refinement at finish (docs/WAVE9_ACCURACY_REPORT.md).
+#   off    : no extra refinement (collapse fallback safety is always active)
+#   auto   : refine when the utterance was collapse-flagged OR audio duration >= FINAL_PASS_AUTO_MIN_DUR_S
+#            (gs threshold from the accuracy report: dur >= 6 s keeps 2.460% WER at ~50% of utterances)
+#   always : refine every utterance (audio mode only; feed_mel mode has no buffered audio)
+FINAL_PASS_MODES = ("off", "auto", "always")
+DEFAULT_FINAL_PASS = "off"           # session/CLI default preserves the reference streaming-only behavior
+FINAL_PASS_AUTO_MIN_DUR_S = 6.0
+
+
+def normalize_final_pass(mode) -> str:
+    """Validate a final-pass mode: ``"off" | "auto" | "always"`` (case-insensitive; None -> default)."""
+    if mode is None:
+        return DEFAULT_FINAL_PASS
+    if isinstance(mode, bool) or not isinstance(mode, str):
+        raise ValueError(f"invalid final_pass {mode!r}; choose from {FINAL_PASS_MODES}")
+    m = mode.strip().lower()
+    if m not in FINAL_PASS_MODES:
+        raise ValueError(f"invalid final_pass {mode!r}; choose from {FINAL_PASS_MODES}")
+    return m
 
 
 @dataclass(frozen=True)
@@ -552,11 +630,34 @@ def _extract_linpos_params(model):
     return buf, params
 
 
-def _apply_linpos_cache(model) -> None:
-    """Replace the per-layer linear_pos projection by 24 graph inputs ``linear_pos_k`` [1, T_rel, 1024]."""
+def _apply_linpos_cache(model, *, pretranspose: bool = False) -> None:
+    """Replace the per-layer linear_pos projection by 24 graph inputs ``linear_pos_k``.
+
+    ``pretranspose=False`` (layout of plain ``linpos_cache``): inputs are ``[1, T_rel, 1024]``;
+    the graph keeps each layer's ``Reshape_3`` + ``Transpose_3`` (``[1,T_rel,1024] ->
+    [1,T_rel,8,128] -> [1,8,128,T_rel]``) before the rel-pos ``MatMul``.
+
+    ``pretranspose=True`` (wave-9 exact transform ``linpos_pt``): inputs are ``[1, 8, 128, T_rel]``
+    (the :class:`LinPosCache` prefix model emits that layout directly), the rel-pos ``MatMul``
+    consumes the input directly and the 24x ``Reshape_3`` + ``Transpose_3`` nodes are dropped
+    (their dead shape chains are pruned later).  Pure layout change -> bit-identical outputs.
+    """
     from onnx import TensorProto, helper
 
     g = model.graph
+    if pretranspose:
+        for k in range(NL):
+            g.input.append(helper.make_tensor_value_info(f"linear_pos_{k}", TensorProto.FLOAT, [1, 8, 128, "T_rel"]))
+            p = f"/layers.{k}/self_attn/"
+            r3 = _node_by_name(g, p + "Reshape_3")
+            t3 = _node_by_name(g, p + "Transpose_3")
+            mm = _node_by_name(g, p + "MatMul")
+            assert r3.op_type == "Reshape" and t3.op_type == "Transpose" and mm.op_type == "MatMul", (k, r3.op_type, t3.op_type, mm.op_type)
+            src = p + "linear_pos/MatMul_output_0"
+            assert list(r3.input)[0] == src and list(t3.input)[0] == r3.output[0] and list(mm.input)[1] == t3.output[0], (k, list(r3.input), list(t3.input), list(mm.input))
+            mm.input[1] = f"linear_pos_{k}"
+            _remove_nodes(g, [r3.name, t3.name])
+        return
     for k in range(NL):
         g.input.append(helper.make_tensor_value_info(f"linear_pos_{k}", TensorProto.FLOAT, [1, "T_rel", 1024]))
         p = f"/layers.{k}/self_attn/"
@@ -573,6 +674,38 @@ def _apply_linpos_cache(model) -> None:
             sh1 = _node_by_name(g, p + "Shape_1")
             assert sh1.op_type == "Shape" and list(sh1.input) == ["/pos_enc/Slice_output_0"], (k, sh1.op_type, list(sh1.input))
             sh1.input[0] = "linear_pos_0"
+
+
+def _apply_pre_nomask(model) -> None:
+    """Remove the 8 ``/pre_encode/conv/`` padding-mask ``Mul`` nodes (exact iff ``length == audio width``).
+
+    NeMo's length-derived validity bounds cover the full conv extent whenever ``length`` equals the
+    audio_signal time width, so all 8 broadcast mask tensors are all-ones (verified on 13 widths in
+    docs/WAVE9_ENGINE_REPORT.md) and the Muls are the identity.  Each Mul output is rewired to its
+    feature input; the whole Equal/Where/Expand/Less/shape mask builder becomes dead and is pruned
+    (-370 graph nodes; pre_encode sub-model 549 -> 136 nodes, ~1.5x faster).  Independent of
+    ``nomask`` (which is about the self-attention mask).
+    """
+    g = model.graph
+    bo = _by_output(g)
+    rm = []
+    for nm in PRE_ENCODE_MASK_MULS:
+        n = _node_by_name(g, f"/pre_encode/conv/{nm}")
+        assert n.op_type == "Mul", (nm, n.op_type)
+        src, msk = n.input[0], n.input[1]
+        p_mask = bo.get(msk)
+        assert p_mask is None or p_mask.op_type in ("Expand", "Cast", "Constant"), (nm, msk, p_mask.op_type if p_mask else None)
+        p_src = bo.get(src)
+        assert p_src is not None and p_src.op_type not in ("Equal", "Where", "Cast", "Unsqueeze", "Expand", "Range", "Less"), (nm, src, p_src.op_type if p_src else None)
+        n_rew = 0
+        for c in g.node:
+            for i, x in enumerate(c.input):
+                if x == n.output[0]:
+                    c.input[i] = src
+                    n_rew += 1
+        assert n_rew >= 1, (nm, n_rew)
+        rm.append(n.name)
+    _remove_nodes(g, rm)
 
 
 def _apply_nomask(model) -> None:
@@ -652,8 +785,14 @@ def _apply_dw_exact(model) -> None:
     g.node.extend(add)
 
 
-def _build_linpos_prefix_model(buf: np.ndarray, params: Sequence[dict]):
-    """Tiny ONNX graph computing the 24 cached ``linear_pos_k`` tensors for a given ``T_total``."""
+def _build_linpos_prefix_model(buf: np.ndarray, params: Sequence[dict], *, pretranspose: bool = False):
+    """Tiny ONNX graph computing the 24 cached ``linear_pos_k`` tensors for a given ``T_total``.
+
+    Output layout: ``[1, T_rel, 1024]`` (``pretranspose=False``) or ``[1, 8, 128, T_rel]``
+    (``pretranspose=True``, ``linpos_pt``): the float32 projection output is reshaped
+    ``[1, T_rel, 8, 128]`` and transposed ``perm=[0, 2, 3, 1]`` inside the tiny prefix graph
+    (pure data movement, bit-identical values; runs once per ``T_total`` on a cache miss).
+    """
     from onnx import TensorProto, helper, numpy_helper
 
     nodes = []
@@ -661,6 +800,8 @@ def _build_linpos_prefix_model(buf: np.ndarray, params: Sequence[dict]):
              numpy_helper.from_array(np.array([0], dtype=np.int64), "axes0"),
              numpy_helper.from_array(np.array([1], dtype=np.int64), "axes1"),
              numpy_helper.from_array(np.array([1], dtype=np.int64), "steps1")]
+    if pretranspose:
+        inits.append(numpy_helper.from_array(np.array([0, -1, 8, 128], dtype=np.int64), "linpos_pt_shape"))
     nodes.append(helper.make_node("Constant", [], ["c5000"], value=numpy_helper.from_array(np.array(5000, dtype=np.int64), "c5000_v"), name="c5000"))
     # Same arithmetic as the original /pos_enc chain: start = 5000 - T_total; end = (5000 + T_total) - 1
     nodes.append(helper.make_node("Sub", ["c5000", "T_total"], ["starts"], name="pos_starts"))
@@ -680,8 +821,16 @@ def _build_linpos_prefix_model(buf: np.ndarray, params: Sequence[dict]):
         nodes.append(helper.make_node("MatMulInteger", ["pos_q", f"W_{k}", "pos_zp", f"wzp_{k}"], [f"mm_{k}"], name=f"linpos_mm_{k}"))
         nodes.append(helper.make_node("Cast", [f"mm_{k}"], [f"mmf_{k}"], to=TensorProto.FLOAT, name=f"linpos_cast_{k}"))
         nodes.append(helper.make_node("Mul", ["pos_scale", f"wscale_{k}"], [f"sm_{k}"], name=f"linpos_sm_{k}"))
-        nodes.append(helper.make_node("Mul", [f"mmf_{k}", f"sm_{k}"], [f"linear_pos_{k}"], name=f"linpos_out_{k}"))
-        outputs.append(helper.make_tensor_value_info(f"linear_pos_{k}", TensorProto.FLOAT, [1, "T_rel", 1024]))
+        if pretranspose:
+            nodes.append(helper.make_node("Mul", [f"mmf_{k}", f"sm_{k}"], [f"linpos_flat_{k}"], name=f"linpos_out_{k}"))
+            nodes.append(helper.make_node("Reshape", [f"linpos_flat_{k}", "linpos_pt_shape"], [f"linpos_rs_{k}"],
+                                          name=f"linpos_pt_reshape_{k}"))
+            nodes.append(helper.make_node("Transpose", [f"linpos_rs_{k}"], [f"linear_pos_{k}"], perm=[0, 2, 3, 1],
+                                          name=f"linpos_pt_transpose_{k}"))
+            outputs.append(helper.make_tensor_value_info(f"linear_pos_{k}", TensorProto.FLOAT, [1, 8, 128, "T_rel"]))
+        else:
+            nodes.append(helper.make_node("Mul", [f"mmf_{k}", f"sm_{k}"], [f"linear_pos_{k}"], name=f"linpos_out_{k}"))
+            outputs.append(helper.make_tensor_value_info(f"linear_pos_{k}", TensorProto.FLOAT, [1, "T_rel", 1024]))
     graph = helper.make_graph(nodes, "linpos_prefix",
                               [helper.make_tensor_value_info("T_total", TensorProto.INT64, [])], outputs, initializer=inits)
     m = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 17)])
@@ -694,8 +843,11 @@ class LinPosCache:
 
     Built automatically by :func:`build_encoder_session` when the ``linpos_cache`` graph option is active.
     A tiny prefix ORT session (pos buffer + 24 linear_pos weights, ~66 MB model) computes all 24
-    ``linear_pos_k [1, 2*T_total-1, 1024]`` tensors for a given ``T_total`` with the same op pattern as the
+    ``linear_pos_k`` tensors for a given ``T_total`` with the same op pattern as the
     original graph (bit-identical).  Values depend only on ``T_total``, never on audio or streaming state.
+    With ``pretranspose=True`` (graph option ``linpos_pt``) the prefix model emits the cached tensors
+    directly in the pre-transposed layout ``[1, 8, 128, 2*T_total-1]`` (the layout the optimized graph's
+    rel-pos ``MatMul`` consumes; no per-chunk Reshape/Transpose in the main graph).
 
     Cache policy: "structured" ramp/steady values ``T_total = pin_base + k * pin_mod`` (default for
     Q=16/A=24: ``40, 56, ..., 168``; set by :meth:`set_pin_policy` from the encoder's Q/A) are pinned
@@ -706,7 +858,7 @@ class LinPosCache:
     """
 
     def __init__(self, prefix_model, *, threads: int = 2, max_tail_entries: int = LINPOS_DEFAULT_TAIL_LRU,
-                 pin_base: Optional[int] = None, pin_mod: Optional[int] = None):
+                 pin_base: Optional[int] = None, pin_mod: Optional[int] = None, pretranspose: bool = False):
         import onnxruntime as ort
 
         so = ort.SessionOptions()
@@ -721,6 +873,7 @@ class LinPosCache:
         if len(self.out_names) != NL:
             raise RuntimeError(f"linpos prefix session has {len(self.out_names)} outputs, expected {NL}")
         self.threads = int(threads)
+        self.pretranspose = bool(pretranspose)
         self.max_tail_entries = max(0, int(max_tail_entries))
         self._lock = threading.RLock()
         self.pinned: dict = {}
@@ -778,6 +931,12 @@ class LinPosCache:
             self.compute_count[T_total] = self.compute_count.get(T_total, 0) + 1
             self.compute_ms[T_total] = round(self.compute_ms.get(T_total, 0.0) + dt * 1000.0, 2)
             arrs = [np.ascontiguousarray(o) for o in outs]
+            T_rel = 2 * T_total - 1
+            want = (1, 8, 128, T_rel) if self.pretranspose else (1, T_rel, 1024)
+            if arrs[0].shape != want:
+                raise RuntimeError(f"linpos prefix model produced {arrs[0].shape}, expected {want} for T_total={T_total} "
+                                   f"(pretranspose={self.pretranspose}); build the prefix model with the same pretranspose "
+                                   f"setting as the encoder graph (linpos_pt)")
             if self._matches_pin(T_total):
                 self.pinned[T_total] = arrs
             else:
@@ -810,7 +969,7 @@ class LinPosCache:
                     "entries": len(self.pinned) + len(self.tail),
                     "cache_mb": round(self.cache_bytes() / 1e6, 1),
                     "pin_base": self.pin_base, "pin_mod": self.pin_mod,
-                    "max_tail_entries": self.max_tail_entries}
+                    "max_tail_entries": self.max_tail_entries, "pretranspose": self.pretranspose}
 
 
 def build_patched_model(encoder_path: Union[str, Path, None] = None, *,
@@ -825,11 +984,12 @@ def build_patched_model(encoder_path: Union[str, Path, None] = None, *,
     :func:`build_encoder_session`).
 
     ``graph_opts`` selects the bit-exact graph-level optimizations (default
-    :data:`DEFAULT_GRAPH_OPTS` = ``("linpos_cache", "dw_exact", "nomask")``);
-    pass ``None``/``False``/``()`` for the plain 77-input / 74-output graph.
-    With ``linpos_cache`` the graph has 101 inputs (24 extra ``linear_pos_k``)
-    and needs a :class:`LinPosCache` (created automatically by
-    :func:`build_encoder_session`).
+    :data:`DEFAULT_GRAPH_OPTS` = ``("linpos_cache", "linpos_pt", "dw_exact",
+    "nomask", "pre_nomask")``); pass ``None`` / ``False`` / ``()`` for the plain
+    77-input / 74-output graph.  With ``linpos_cache`` the graph has 101 inputs
+    (24 extra ``linear_pos_k``: ``[1, 8, 128, T_rel]`` with ``linpos_pt`` or
+    ``[1, T_rel, 1024]`` without it) and needs a :class:`LinPosCache` (created
+    automatically by :func:`build_encoder_session` with the matching layout).
     """
     m, _extras = _build_patched_model_ex(encoder_path, lookahead_q=lookahead_q, verbose=verbose, check=check,
                                          graph_opts=graph_opts)
@@ -1013,6 +1173,9 @@ def _build_patched_model_ex(encoder_path: Union[str, Path, None] = None, *,
 
     extras = {"graph_opts": opts, "linpos_params": None, "lookahead_q": lookahead_q}
     if opts:
+        # Application order is fixed (independent of the order in graph_opts):
+        #   linpos_cache -> linpos_pt layout (inside _apply_linpos_cache) -> dw_exact -> pre_nomask;
+        #   nomask only touches self-attention mask nodes, pre_nomask only /pre_encode/conv mask Muls.
         if "linpos_cache" in opts:
             extras["linpos_params"] = _extract_linpos_params(m)
         if "nomask" in opts:
@@ -1020,7 +1183,9 @@ def _build_patched_model_ex(encoder_path: Union[str, Path, None] = None, *,
         if "dw_exact" in opts:
             _apply_dw_exact(m)
         if "linpos_cache" in opts:
-            _apply_linpos_cache(m)
+            _apply_linpos_cache(m, pretranspose=("linpos_pt" in opts))
+        if "pre_nomask" in opts:
+            _apply_pre_nomask(m)
         _prune_dead(m)
         g = m.graph
         exp_in = 77 + (NL if "linpos_cache" in opts else 0)
@@ -1214,7 +1379,7 @@ def build_encoder_session(encoder_path: Union[str, Path, None] = None, *, lookah
         try:
             t0 = time.perf_counter()
             try:
-                pm = _build_linpos_prefix_model(buf, params)
+                pm = _build_linpos_prefix_model(buf, params, pretranspose=("linpos_pt" in opts))
                 prefix_bytes = pm.SerializeToString()
                 del pm
             except Exception as e:  # noqa: BLE001
@@ -1224,7 +1389,7 @@ def build_encoder_session(encoder_path: Union[str, Path, None] = None, *, lookah
                 gc.collect()
             try:
                 cache = LinPosCache(prefix_bytes, threads=threads, pin_base=int(lookahead_q) + 24,
-                                    pin_mod=int(lookahead_q))
+                                    pin_mod=int(lookahead_q), pretranspose=("linpos_pt" in opts))
             except Exception as e:  # noqa: BLE001
                 raise RuntimeError(f"failed to create the linear_pos prefix ORT session (graph_opts={opts}): {e}") from e
             finally:
@@ -1289,14 +1454,29 @@ def single_shot_encode(encoder_session, mel_norm: np.ndarray) -> np.ndarray:
     if len(in_names) != expected_in or len(out_names) != 74:
         raise ValueError(f"encoder_session is not the patched combined graph "
                          f"(expected {expected_in} in / 74 out, got {len(in_names)} / {len(out_names)})")
+    gopts = tuple(getattr(encoder_session, "_frost_graph_opts", ()) or ())
+    pre_nomask = "pre_nomask" in gopts
+    use_linpos_pt = bool(use_linpos and "linpos_pt" in gopts)
+    if use_linpos:
+        lp_info = next(i for i in encoder_session.get_inputs() if i.name == "linear_pos_0")
+        if len(lp_info.shape) == 4:
+            use_linpos_pt = True   # graph input layout [1, 8, 128, T_rel] is authoritative
+        elif use_linpos_pt:
+            raise RuntimeError("encoder_session is tagged linpos_pt but its linear_pos_0 input is not 4-D [1,8,128,T_rel]")
     mel = np.ascontiguousarray(mel_norm, dtype=np.float32)
     if mel.ndim != 2 or mel.shape[0] != N_MELS:
         raise ValueError(f"mel_norm must be [128, T], got {mel.shape}")
     T_mel = int(mel.shape[1])
+    audio = np.ascontiguousarray(mel[None].astype(np.float32))
+    length_val = [T_mel]
+    if pre_nomask and int(audio.shape[2]) != int(length_val[0]):
+        # pre_nomask removes the pre_encode padding masks: exact only when length == audio_signal width
+        raise RuntimeError(f"pre_nomask graph requires length == audio width (got length={length_val[0]}, "
+                           f"audio width={audio.shape[2]})")
     T_new = (T_mel + SUBSAMPLE - 1) // SUBSAMPLE
     feeds = {
-        "audio_signal": np.ascontiguousarray(mel[None].astype(np.float32)),
-        "length": np.array([T_mel], dtype=np.int64),
+        "audio_signal": audio,
+        "length": np.array(length_val, dtype=np.int64),
         "sub_start": np.array([0], dtype=np.int64),
         "attn_mask": np.zeros((1, 1, T_new, T_new), dtype=np.bool_),
         "cache_len": np.array(0, dtype=np.int64),
@@ -1313,8 +1493,16 @@ def single_shot_encode(encoder_session, mel_norm: np.ndarray) -> np.ndarray:
                 "build the session with build_encoder_session(...) (which attaches _frost_linpos_cache) or "
                 "rebuild with graph_opts=None for the 77-input reference graph")
         lpo = cache.get(T_new)   # T_total = T_new (cache_len = 0)
+        T_rel = 2 * T_new - 1
+        want = (1, 8, 128, T_rel) if use_linpos_pt else (1, T_rel, 1024)
         for k in range(NL):
-            feeds[f"linear_pos_{k}"] = lpo[k]
+            arr = lpo[k]
+            if tuple(arr.shape) != want:
+                raise RuntimeError(
+                    f"linear_pos cache layout mismatch at layer {k}: got {arr.shape}, expected {want} "
+                    f"(T_total={T_new}; linpos_pt={use_linpos_pt}). Build the session/LinPosCache with matching "
+                    f"graph_opts (linpos_pt pre-transposed layout [1,8,128,T_rel] vs plain [1,T_rel,1024]).")
+            feeds[f"linear_pos_{k}"] = arr
     outs = encoder_session.run(None, feeds)
     d = dict(zip(out_names, outs))
     out = d["outputs"]
@@ -1853,32 +2041,52 @@ class ChunkResult:
 
 @dataclass(frozen=True)
 class DetectorConfig:
-    """Thresholds of the streaming collapse detector (validated in docs/STATEFUL_HARDEN_REPORT.md)."""
+    """Thresholds of the streaming collapse detector (docs/STATEFUL_HARDEN_REPORT.md, docs/WAVE9_NOVEL_REPORT.md).
+
+    ``tail_cancel=True`` (default, wave-9/10 **Z1**): alert provisionally at the FIRST speech-active
+    zero-token chunk after >= ``min_prior_tokens`` tokens; at ``finish()`` cancel it if no later
+    speech-active chunk followed (normal blank tail) or keep it confirmed if one did; then run the
+    finish belt if no alert remains.  Final fallback semantics equal the legacy Z_K2 rule.
+    ``tail_cancel=False`` keeps the legacy **Z_K2** rule (``zero_run_k`` consecutive speech-active
+    zero-token chunks; no cancellation); used for the display-only provisional detector.
+    """
     gate_raw_mel_max: float = GATE_RAW_MEL_MAX
     min_prior_tokens: int = MIN_PRIOR_TOKENS
     zero_run_k: int = ZERO_RUN_K
     fin_w: int = FIN_W
     fin_min_speech_s: float = FIN_MIN_SPEECH_S
     fin_rate: float = FIN_RATE
+    tail_cancel: bool = True
 
 
 class CollapseDetector:
-    """Streaming greedy-TDT blank-run collapse detector (reference-free, rule ``Z_K2`` + finish belt).
+    """Streaming greedy-TDT blank-run collapse detector (reference-free, rule **Z1** tail-cancelled + finish belt).
 
     Per chunk (``update(chunk)``), with ``chunk`` exposing ``chunk`` index,
     ``core`` frames, ``core_end_s``, ``tokens_emitted`` and ``speech_active``:
 
-    * online rule: while fewer than ``min_prior_tokens`` (3) tokens have been
-      emitted, nothing is flagged; afterwards ``zero_run_k`` (2) consecutive
-      speech-active chunks with zero tokens emit an alert
-      ``{"chunk", "audio_end_s", "reason": "zero_run_2", "tokens_cumulative", "speech_sec"}``;
-    * finish belt (``finish(chunks)``, only if not already flagged): over the
-      last ``fin_w`` (4) chunks, if cumulative tokens >= 3, speech-active
-      seconds >= ``fin_min_speech_s`` (2.0) and tokens / speech-second <
-      ``fin_rate`` (0.3), emit an alert with reason ``"finish_rate_W4<0.3"``.
+    * **Z1 online rule** (``tail_cancel=True``, default): while fewer than
+      ``min_prior_tokens`` (3) tokens have been emitted nothing fires; at the FIRST
+      speech-active zero-token chunk afterwards a *provisional* alert
+      ``{"chunk", "audio_end_s", "reason": "zero_speech_tail_cancelled",
+      "tokens_cumulative", "speech_sec", "tail_cancel": True, "state": "provisional"}``
+      is emitted (1 chunk / 1.28 s earlier than Z_K2).  Any later speech-active
+      chunk confirms it (``state="confirmed"``, ``confirmed_chunk``,
+      ``confirmed_audio_end_s``); :meth:`finish` then keeps the alert.  If instead
+      ``finish()`` arrives with no later speech-active chunk, the zero chunk was a
+      normal blank tail: the alert is cancelled (``cancelled_alert`` keeps a copy,
+      :attr:`alert` becomes ``None``) and the finish belt is evaluated normally.
+    * **legacy Z_K2** (``tail_cancel=False``): ``zero_run_k`` (2) consecutive
+      speech-active zero-token chunks emit
+      ``{"chunk", "audio_end_s", "reason": "zero_run_2", "tokens_cumulative", "speech_sec"}``.
+    * finish belt (``finish(chunks)``, only if no alert remains): over the last
+      ``fin_w`` (4) chunks, if cumulative tokens >= 3, speech-active seconds >=
+      ``fin_min_speech_s`` (2.0) and tokens / speech-second < ``fin_rate`` (0.3),
+      emit an alert with reason ``"finish_rate_W4<0.3"``.
 
     ``update`` returns the alert only on the call where it first fires;
-    :attr:`alert` stays set afterwards.  ``reset()`` clears all state.
+    :attr:`alert` stays set afterwards (a confirmed alert stays set across
+    ``finish()``; a provisional one may be cancelled there).  ``reset()`` clears all state.
     """
 
     def __init__(self, config: Optional[DetectorConfig] = None):
@@ -1890,19 +2098,24 @@ class CollapseDetector:
         self.tokens_total = 0
         self.speech_sec = 0.0
         self.alert: Optional[dict] = None
+        self.confirmed = False
+        self.cancelled_alert: Optional[dict] = None
+        self._awaiting_confirmation = False
 
     @property
     def flagged(self) -> bool:
         return self.alert is not None
 
-    def _make_alert(self, chunk, reason: str) -> dict:
-        return {
+    def _make_alert(self, chunk, reason: str, **extra) -> dict:
+        d = {
             "chunk": int(chunk.chunk),
             "audio_end_s": round(float(chunk.core_end_s), 4),
             "reason": reason,
             "tokens_cumulative": int(self.tokens_total),
             "speech_sec": round(float(self.speech_sec), 3),
         }
+        d.update(extra)
+        return d
 
     def update(self, chunk) -> Optional[dict]:
         """Consume one decoded chunk; return the alert dict when the online rule first fires."""
@@ -1913,18 +2126,48 @@ class CollapseDetector:
             self.zero_speech_run += 1
         else:
             self.zero_speech_run = 0
+        # Z1: any speech-active chunk AFTER the alerting chunk confirms the provisional alert
+        if (self._awaiting_confirmation and speech and self.alert is not None
+                and int(chunk.chunk) != int(self.alert["chunk"])):
+            self._awaiting_confirmation = False
+            self.confirmed = True
+            self.alert["state"] = "confirmed"
+            self.alert["confirmed_chunk"] = int(chunk.chunk)
+            self.alert["confirmed_audio_end_s"] = round(float(chunk.core_end_s), 4)
         self.tokens_total += tok
         if speech:
             self.speech_sec += float(chunk.core) * FRAME_S
-        if self.alert is None and self.tokens_total >= cfg.min_prior_tokens and self.zero_speech_run >= cfg.zero_run_k:
+        if self.alert is not None:
+            return None
+        if cfg.tail_cancel:
+            # tok == 0 here, so tokens_total >= min_prior_tokens means >= 3 PRIOR tokens
+            if speech and tok == 0 and self.tokens_total >= cfg.min_prior_tokens:
+                self.alert = self._make_alert(chunk, "zero_speech_tail_cancelled",
+                                              tail_cancel=True, state="provisional")
+                self._awaiting_confirmation = True
+                self.confirmed = False
+                return self.alert
+            return None
+        if self.tokens_total >= cfg.min_prior_tokens and self.zero_speech_run >= cfg.zero_run_k:
             self.alert = self._make_alert(chunk, f"zero_run_{cfg.zero_run_k}")
             return self.alert
         return None
 
     def finish(self, chunks: Sequence) -> Optional[dict]:
-        """End-of-utterance trailing-rate belt; returns an alert only if not flagged online."""
+        """End of utterance: cancel an unconfirmed Z1 alert (blank tail), then the trailing-rate belt.
+
+        Returns an alert only if the finish belt newly flags (a confirmed online alert is kept, and
+        the belt does not run); a cancelled provisional alert leaves :attr:`alert` ``None`` and a
+        copy in :attr:`cancelled_alert`.
+        """
         if self.alert is not None:
-            return None
+            if self._awaiting_confirmation:
+                self.cancelled_alert = dict(self.alert)
+                self.alert = None
+                self._awaiting_confirmation = False
+                self.confirmed = False
+            else:
+                return None
         cfg = self.config
         if not chunks or self.tokens_total < cfg.min_prior_tokens:
             return None
@@ -1961,20 +2204,27 @@ class StatefulParakeetEncoder:
     a :class:`UserWarning`.
 
     Graph options: sessions built by :func:`build_encoder_session` default to
-    the bit-exact optimized graph (:data:`DEFAULT_GRAPH_OPTS`): 101 inputs
-    (24 cached ``linear_pos_k`` fed from ``session._frost_linpos_cache``) or
-    77 for the reference graph.  Cache-miss compute for a new ``T_total`` is
-    included in ``ChunkResult.enc_s`` (and accumulated in
-    ``linpos_prefix_s``); cache hits cost only the feed-dict entries.  The
+    the bit-exact optimized graph (:data:`DEFAULT_GRAPH_OPTS`, 101 inputs,
+    5007 nodes, 24 cached pre-transposed ``linear_pos_k [1,8,128,T_rel]`` fed
+    from ``session._frost_linpos_cache``, ``pre_nomask``).  Cache-miss compute
+    for a new ``T_total`` is included in ``ChunkResult.enc_s`` (and accumulated
+    in ``linpos_prefix_s``); cache hits cost only the feed-dict entries.  The
     ``nomask`` graph option is rejected (``ValueError``) for configurations
     whose attention mask can be non-trivial (``sliding``,
     ``hide_lookahead_keys=True``, or unbounded KV cache with a finite ``L``).
+    ``pre_nomask`` is about the pre_encode padding masks, not attention: it is
+    valid whenever ``length == audio_signal width`` (guarded on every call) and
+    independent of ``nomask``/``hide_lookahead_keys``.  The session's ORT calls
+    use IOBinding with preallocated double-buffered shape-keyed output buffers
+    (``use_iobinding=False`` forces ``session.run``; failures fall back safely;
+    see :attr:`iobinding_stats`).
     """
 
     def __init__(self, session, *, core_q: int = 16, lookahead: int = 24,
                  left_cache: Optional[int] = DEFAULT_LEFT_WINDOW,
                  cache_window: Optional[int] = DEFAULT_CACHE_WINDOW,
-                 mask_mode: str = "chunk_full", hide_lookahead_keys: bool = False):
+                 mask_mode: str = "chunk_full", hide_lookahead_keys: bool = False,
+                 use_iobinding: bool = True):
         self.session = session
         self.in_names = [i.name for i in session.get_inputs()]
         self.out_names = [o.name for o in session.get_outputs()]
@@ -1987,6 +2237,7 @@ class StatefulParakeetEncoder:
             raise ValueError("encoder session is missing one or more linear_pos_k inputs")
         self.graph_opts = tuple(getattr(session, "_frost_graph_opts", ()) or ())
         self.linpos_cache = None
+        self.linpos_pretransposed = False
         if self.use_linpos:
             cache = getattr(session, "_frost_linpos_cache", None)
             if cache is None or not hasattr(cache, "get_with_timing"):
@@ -1995,6 +2246,15 @@ class StatefulParakeetEncoder:
                     "build it with build_encoder_session(...) (which creates and attaches _frost_linpos_cache) or "
                     "rebuild with graph_opts=('dw_exact','nomask') / graph_opts=None")
             self.linpos_cache = cache
+            lp_info = next((i for i in session.get_inputs() if i.name == "linear_pos_0"), None)
+            self.linpos_pretransposed = bool(lp_info is not None and len(lp_info.shape) == 4)
+            cache_pt = bool(getattr(cache, "pretranspose", False))
+            if cache_pt != self.linpos_pretransposed:
+                raise RuntimeError(
+                    f"encoder graph / LinPosCache layout mismatch: graph linear_pos inputs are "
+                    f"{'[1,8,128,T_rel] (linpos_pt)' if self.linpos_pretransposed else '[1,T_rel,1024]'} but the "
+                    f"attached LinPosCache pretranspose={cache_pt}; build the session with build_encoder_session(...) "
+                    f"so the graph and prefix model use the same graph_opts (linpos_cache+linpos_pt or linpos_cache)")
         built_q = getattr(session, "_frost_core_q", None)
         if built_q is not None and int(built_q) != int(core_q):
             raise ValueError(f"encoder session was built for lookahead_q/core_q={built_q}; "
@@ -2032,11 +2292,45 @@ class StatefulParakeetEncoder:
                     "hide_lookahead_keys=False, and L unlimited or L >= W); got "
                     f"mask_mode={self.mask_mode!r}, hide_lookahead_keys={self.hide_lookahead_keys}, "
                     f"left_cache={self.left_cache}, cache_window={self.cache_window}. Rebuild the session with "
-                    "graph_opts=('linpos_cache','dw_exact') (or graph_opts=None for the reference graph).")
+                    "graph_opts=('linpos_cache','linpos_pt','dw_exact','pre_nomask') (or graph_opts=None for the "
+                    "reference graph).")
+        self.pre_nomask = "pre_nomask" in self.graph_opts
+        # pre_nomask removes the pre_encode padding-mask Muls: exact only when length == audio_signal width.
+        # The guard is enforced in _run_chunk / single_shot_encode before every graph call; all feeds built by
+        # this module satisfy length == audio width by construction (window/mel width is both).
         if self.linpos_cache is not None and hasattr(self.linpos_cache, "set_pin_policy"):
             # pin the ramp/steady T_total values for this encoder's core_q + lookahead
             self.linpos_cache.set_pin_policy(self.core_q + self.lookahead, self.core_q)
+        # -- runtime (wave-9 engine report): IOBinding with preallocated, double-buffered, shape-keyed outputs --
+        # 74 output OrtValues (~34 MB per buffer set at E=40/T_total=168) are allocated once per (E, T_total)
+        # and reused; an LRU of 2 shape keys bounds memory (~68 MB steady, ~130 MB across the ramp).  Results
+        # are bit-identical to session.run.  Any failure (OR API/shape/zero-size quirk, non-ORT session proxy)
+        # leaves the encoder on the plain session.run path.
+        self.use_iobinding = bool(use_iobinding)
+        self.io_max_keys = 2
+        self._io_enabled = False
+        self._io_slots: "OrderedDict[tuple, list]" = OrderedDict()
+        self._io_flip = 0
+        self._io_stats = {"builds": 0, "evictions": 0, "calls": 0, "plain_calls": 0, "fallback": 0}
+        self._io_fallback_reason: Optional[str] = None
+        if self.use_iobinding:
+            try:
+                import onnxruntime as ort
+
+                if isinstance(session, ort.InferenceSession):
+                    self._io_enabled = True
+            except Exception:  # noqa: BLE001 - IOBinding is an optimization only
+                self._io_enabled = False
         self.reset()
+
+    @property
+    def iobinding_stats(self) -> dict:
+        """IOBinding runtime counters (enabled, active, builds, evictions, calls, plain_calls, fallback, keys)."""
+        d = dict(self._io_stats)
+        d.update({"requested": self.use_iobinding, "enabled": self._io_enabled, "active": self._io_enabled,
+                  "fallback_reason": self._io_fallback_reason, "max_keys": self.io_max_keys,
+                  "keys": [list(k) for k in self._io_slots.keys()]})
+        return d
 
     @property
     def kv_window(self) -> Optional[int]:
@@ -2125,6 +2419,73 @@ class StatefulParakeetEncoder:
             return np.zeros((0, ENC_DIM), dtype=np.float32)
         return np.concatenate([c.frames for c in chunks], axis=0)
 
+    # -- IOBinding (preallocated, double-buffered, shape-keyed output OrtValues) -------------
+    def _io_output_spec(self, name: str, E: int, T_total: int):
+        if name == "outputs":
+            return [1, ENC_DIM, int(E)]
+        if name == "encoded_lengths":
+            return [1]                       # rank-1 [1] required by ORT IOBinding ("Invalid rank for output" if [])
+        if name.startswith("conv_state_next_"):
+            # conv_state_next_k = Slice(conv_in_k [1,1024,4+E], [Q:Q+4]).  The graph output is declared
+            # [1,1024,4]; IOBinding's output-shape check rejects shorter tail outputs (E < Q, "Got: 3
+            # Expected: 4"), so _run_chunk only uses IOBinding when E >= core_q (full-window chunks) and
+            # keeps the plain session.run path for the partial final tail chunk(s), where width is
+            # clamp(E + 4 - Q, 0, 4) (3 for E=Q-1 ... 0 for E<=Q-4).
+            return [1, ENC_DIM, max(0, min(4, int(E) + 4 - int(self.core_q)))]
+        if name.startswith("present_key_"):
+            return [1, 8, 128, int(T_total)]
+        if name.startswith("present_value_"):
+            return [1, 8, int(T_total), 128]
+        raise ValueError(f"unexpected encoder output {name!r}")
+
+    def _io_make_slot(self, E: int, T_total: int, ort):
+        """Allocate one full set of preallocated output OrtValues + an IOBinding with outputs bound."""
+        dt_map = {"tensor(float)": np.float32, "tensor(int64)": np.int64, "tensor(bool)": np.bool_}
+        dt_by_name = {o.name: dt_map[o.type] for o in self.session.get_outputs()}
+        io = self.session.io_binding()
+        ovals = OrderedDict()
+        for nm in self.out_names:
+            shape = self._io_output_spec(nm, E, T_total)
+            ov = ort.OrtValue.ortvalue_from_shape_and_type(shape, dt_by_name[nm])
+            io.bind_ortvalue_output(nm, ov)
+            ovals[nm] = ov
+        return {"io": io, "ovals": ovals}
+
+    def _io_get_slot(self, E: int, T_total: int, ort):
+        key = (int(E), int(T_total))
+        slots = self._io_slots.get(key)
+        if slots is None:
+            slots = [self._io_make_slot(E, T_total, ort), self._io_make_slot(E, T_total, ort)]
+            self._io_slots[key] = slots
+            self._io_stats["builds"] += 2
+            while len(self._io_slots) > self.io_max_keys:
+                self._io_slots.popitem(last=False)
+                self._io_stats["evictions"] += 1
+        else:
+            self._io_slots.move_to_end(key)
+        return slots
+
+    def _io_run(self, feeds: dict, E: int, T_total: int) -> dict:
+        """Run the encoder through IOBinding; returns ``{output_name: numpy_array}``."""
+        import onnxruntime as ort
+
+        slots = self._io_get_slot(E, T_total, ort)
+        slot = slots[self._io_flip & 1]
+        self._io_flip ^= 1
+        io = slot["io"]
+        try:
+            io.clear_binding_inputs()
+        except Exception:  # noqa: BLE001 - older/newer ORT API: rebuild the binding, outputs stay preallocated
+            io = self.session.io_binding()
+            for nm, ov in slot["ovals"].items():
+                io.bind_ortvalue_output(nm, ov)
+            slot["io"] = io
+        for nm, arr in feeds.items():
+            io.bind_cpu_input(nm, arr)
+        self.session.run_with_iobinding(io)
+        self._io_stats["calls"] += 1
+        return {nm: ov.numpy() for nm, ov in slot["ovals"].items()}
+
     # -- one graph call ------------------------------------------------------
     def _run_chunk(self, T_expected: Optional[int]) -> ChunkResult:
         from frost.frontend.sherpa_mel import N_FFT
@@ -2155,9 +2516,15 @@ class StatefulParakeetEncoder:
         if self.hide_lookahead_keys and E > core:
             mask = mask.copy()
             mask[:, :, :, past_len + core:] = True
+        audio = np.ascontiguousarray(window[None].astype(np.float32))
+        length_arr = np.array([window.shape[1]], dtype=np.int64)
+        if self.pre_nomask and int(length_arr[0]) != int(audio.shape[2]):
+            # pre_nomask graph: pre_encode padding masks removed -> exact only when length == audio width
+            raise RuntimeError(f"pre_nomask graph requires length == audio width (length={int(length_arr[0])}, "
+                               f"audio width={int(audio.shape[2])})")
         feeds = {
-            "audio_signal": np.ascontiguousarray(window[None].astype(np.float32)),
-            "length": np.array([window.shape[1]], dtype=np.int64),
+            "audio_signal": audio,
+            "length": length_arr,
             "sub_start": np.array([sub_start], dtype=np.int64),
             "attn_mask": mask,
             "cache_len": np.array(past_len, dtype=np.int64),   # KV past length actually fed (bounded)
@@ -2170,13 +2537,41 @@ class StatefulParakeetEncoder:
             # bit-exact cached relative-position projection for this T_total (0 ms on cache hit;
             # a miss runs the tiny prefix session once for a new T_total and is counted in enc_s)
             lpo, prefix_s = self.linpos_cache.get_with_timing(T_total)
+            T_rel = 2 * T_total - 1
+            want = (1, 8, 128, T_rel) if self.linpos_pretransposed else (1, T_rel, 1024)
             for k in range(NL):
-                feeds[f"linear_pos_{k}"] = lpo[k]
+                arr = lpo[k]
+                if tuple(arr.shape) != want:
+                    raise RuntimeError(
+                        f"linear_pos cache layout mismatch at layer {k}: got {arr.shape}, expected {want} "
+                        f"(T_total={T_total}, linpos_pt={self.linpos_pretransposed}). Build the session with "
+                        f"build_encoder_session(...) so graph and LinPosCache use matching graph_opts.")
+                feeds[f"linear_pos_{k}"] = arr
         t0 = time.perf_counter()
-        outs = self.session.run(None, feeds)
+        if self._io_enabled and E >= self.core_q:
+            # Full-window (and E >= Q) chunks: conv_state_next_k has width 4 == declared graph output shape,
+            # so preallocated output OrtValues pass ORT's IOBinding shape check.
+            try:
+                d = self._io_run(feeds, E, T_total)
+            except Exception as e:  # noqa: BLE001 - safe fallback to plain session.run
+                self._io_enabled = False
+                self._io_stats["fallback"] += 1
+                self._io_fallback_reason = f"{type(e).__name__}: {e}"
+                self._io_slots.clear()
+                warnings.warn(f"IOBinding failed ({self._io_fallback_reason}); falling back to session.run",
+                              RuntimeWarning, stacklevel=2)
+                outs = self.session.run(None, feeds)
+                self._io_stats["plain_calls"] += 1
+                d = dict(zip(self.out_names, outs))
+        else:
+            # Partial final tail chunk (E < core_q): plain session.run (the short conv_state_next_k
+            # [1,1024,<4] output is kept/ignored by the existing tail-chunk handling; IOBinding stays
+            # enabled for the next utterance's full-window chunks).
+            outs = self.session.run(None, feeds)
+            self._io_stats["plain_calls"] += 1
+            d = dict(zip(self.out_names, outs))
         enc_s = time.perf_counter() - t0 + prefix_s
         self.linpos_prefix_s += prefix_s
-        d = dict(zip(self.out_names, outs))
         out = d["outputs"]
         if out.shape != (1, ENC_DIM, E):
             raise RuntimeError(f"encoder outputs shape {out.shape}, expected (1, {ENC_DIM}, {E})")
@@ -2196,7 +2591,8 @@ class StatefulParakeetEncoder:
         for k in range(NL):
             csn = d[f"conv_state_next_{k}"]
             if csn.shape == (1, ENC_DIM, 4):
-                self._conv_state[f"conv_state_{k}"] = csn
+                # copy: with IOBinding the returned array aliases a reusable preallocated buffer
+                self._conv_state[f"conv_state_{k}"] = np.array(csn, dtype=np.float32, copy=True, order="C")
             else:
                 # Partial final chunk (E < Q, last partial encoder frame): the graph's
                 # conv_state_next = Slice(conv_in_k, [Q : Q+4]) has fewer than 4 frames
@@ -2236,7 +2632,7 @@ class StatefulParakeetEncoder:
             self._cache8 = np.zeros((N_MELS, SUBSAMPLE), dtype=np.float32)
             if self._mel.shape[1]:
                 self._cache8[:, SUBSAMPLE - self._mel.shape[1]:] = self._mel
-        del feeds, outs, d
+        del feeds, d
         return rec
 
 
@@ -2272,10 +2668,13 @@ class StepResult:
     audio_s: float = 0.0                         # total audio fed via feed_audio so far
     text: str = ""                               # effective text so far (fallback text after replacement)
     collapse_alert: Optional[dict] = None        # alert fired on this step / final alert on finish
-    text_source: str = "streaming"               # "streaming" or "fallback_whole"
-    replaced_provisional: bool = False           # True when finish() replaced streaming text with the fallback
-    provisional_text: Optional[str] = None       # old streaming text when replaced_provisional
-    fallback_elapsed_s: Optional[float] = None   # whole-file fallback time (mel + single-shot encode + batch TDT)
+    text_source: str = "streaming"               # "streaming" | "fallback_whole" | "final_pass_whole"
+    replaced_provisional: bool = False           # True when finish() replaced streaming text with a different refined transcript
+    provisional_text: Optional[str] = None       # old streaming text when a whole-file refinement was applied
+    fallback_elapsed_s: Optional[float] = None   # whole-file refinement time (mel + single-shot encode + batch TDT)
+    collapse_cancelled: bool = False             # True on finish() when a provisional Z1 alert was cancelled (normal blank tail)
+    collapse_cancelled_alert: Optional[dict] = None   # the cancelled provisional alert (diagnostics)
+    final_pass: Optional[dict] = None            # final-pass gate info (mode/applied/refined/reason/source/...)
     # -- display-only provisional stream (provisional_enabled=True; never commit) --
     provisional_chunks: list = field(default_factory=list)   # list[ChunkResult] provisional chunks emitted this step
     provisional_tokens: list = field(default_factory=list)   # list[TokenEvent] provisional tokens emitted this step
@@ -2324,23 +2723,31 @@ class StatefulParakeetSession:
       ``speech_active`` (``raw_mel_max > -12.0``), ``tokens_emitted``,
       ``tokens_cumulative`` and joiner counters; chunks are appended to
       :attr:`chunks` and, if set, passed to ``on_chunk(chunk)``.
-    * :attr:`detector` (:class:`CollapseDetector`) flags a collapse online when
-      >= 3 tokens were emitted and two consecutive speech-active chunks emit
-      zero tokens (alert ``{"chunk", "audio_end_s", "reason": "zero_run_2",
-      "tokens_cumulative", "speech_sec"}``), or at ``finish()`` via the trailing
-      belt (last 4 chunks tokens/speech-second < 0.3).  While streaming, tokens
-      remain append-only provisional commits; the alert is exposed on the
-      firing ``StepResult.collapse_alert`` and via :attr:`collapse_flagged` /
-      :attr:`collapse_alert`.
-    * If flagged (online or by the finish belt), ``finish()`` runs the fallback
-      **once**: utterance-normalized mel from the buffered raw audio via
-      :func:`mel_frontend`, :func:`single_shot_encode` on the same encoder
-      session, :func:`batch_tdt`; returns ``text=fallback_text``,
-      ``provisional_text=<old streaming text>``, ``replaced_provisional=True``,
-      ``text_source="fallback_whole"``, ``collapse_alert``,
-      ``fallback_elapsed_s``.  :attr:`text` / :attr:`raw` then return the
-      fallback transcript (replacing, not concatenating, the provisional text);
-      :attr:`provisional_text` keeps the streaming text.
+    * :attr:`detector` (:class:`CollapseDetector`, Z1 tail-cancelled rule)
+      alerts provisionally at the FIRST speech-active zero-token chunk after
+      >= 3 prior tokens (alert ``{"chunk", "audio_end_s", "reason":
+      "zero_speech_tail_cancelled", "tokens_cumulative", "speech_sec",
+      "tail_cancel": True, "state": "provisional"}``).  A later speech-active
+      chunk confirms it (``state="confirmed"``, :attr:`collapse_confirmed`);
+      if ``finish()`` arrives with no later speech-active chunk the alert is
+      cancelled as a normal blank tail (:attr:`collapse_cancelled_alert`,
+      ``StepResult.collapse_cancelled=True``) and the finish trailing-rate belt
+      is evaluated normally.  A remaining alert (confirmed online or finish
+      belt) makes ``finish()`` run the fallback **once**: utterance-normalized
+      mel from the buffered raw audio via :func:`mel_frontend`,
+      :func:`single_shot_encode` on the same encoder session, :func:`batch_tdt`;
+      returns ``text=fallback_text``, ``provisional_text=<old streaming text>``,
+      ``replaced_provisional=True``, ``text_source="fallback_whole"``,
+      ``collapse_alert``, ``fallback_elapsed_s``.  :attr:`text` / :attr:`raw`
+      then return the fallback transcript (replacing, not concatenating, the
+      provisional text); :attr:`provisional_text` / :attr:`stream_text` keep
+      the streaming text.
+    * Final pass (``final_pass="off"|"auto"|"always"``, default ``"off"``):
+      see the module docstring; a collapse-flagged utterance is refined once by
+      the fallback and never refined a second time, else auto (duration >= 6.0 s)
+      / always run the same whole-file code path with ``text_source=
+      "final_pass_whole"``.  ``finish(defer_refinement=True)`` + :meth:`apply_pending_refinement`
+      split streaming finish from refinement (used by the live server).
     """
 
     def __init__(self, encoder: StatefulParakeetEncoder, tdt: Union[TDTDecoder, IncrementalTDT], *,
@@ -2350,7 +2757,8 @@ class StatefulParakeetSession:
                  provisional_config: Union[str, StreamConfig, None] = None,
                  on_provisional_chunk: Optional[Callable[[ChunkResult], None]] = None,
                  structure_enabled: bool = False,
-                 structure_config: Optional[StructureConfig] = None):
+                 structure_config: Optional[StructureConfig] = None,
+                 final_pass: Union[str, None] = DEFAULT_FINAL_PASS):
         if not isinstance(encoder, StatefulParakeetEncoder):
             raise TypeError("encoder must be a StatefulParakeetEncoder")
         self.encoder = encoder
@@ -2364,6 +2772,9 @@ class StatefulParakeetSession:
             raise TypeError("tdt must be a TDTDecoder or IncrementalTDT")
         self.normalizer = make_normalizer(normalizer)
         self.on_chunk: Optional[Callable[[ChunkResult], None]] = on_chunk
+        self.final_pass: str = normalize_final_pass(final_pass)
+        # committed collapse detector: Z1 tail-cancelled rule (alert at first speech-active zero-token chunk,
+        # cancelled at finish if no later speech-active chunk confirms it).
         self.detector = CollapseDetector()
         # -- optional display-only provisional stream (default off: exact legacy path) ----
         if not isinstance(provisional_enabled, bool):
@@ -2402,11 +2813,15 @@ class StatefulParakeetSession:
                 if graph_opts is not None and "nomask" in tuple(graph_opts):
                     hint = (" (the session was built with the 'nomask' graph option; M8 hides lookahead keys so its "
                             "attention mask is non-trivial - build the session with "
-                            "graph_opts=('linpos_cache', 'dw_exact') instead, or use provisional_config='U8')")
+                            "graph_opts=('linpos_cache', 'linpos_pt', 'dw_exact', 'pre_nomask') instead, or use "
+                            "provisional_config='U8')")
                 raise ValueError(f"provisional config {cfg.name!r} cannot use this encoder session: {e}{hint}") from e
             self._provisional_cfg = cfg
             self._provisional_tdt = IncrementalTDT(self._tdt_decoder)
-            self.provisional_detector = CollapseDetector()
+            # Display-only provisional detector keeps the legacy Z_K2 rule (2 consecutive speech-active
+            # zero-token chunks, no tail-cancel): the provisional stream is never flushed at finish, so a
+            # single blank tail chunk must not abort the dim display.
+            self.provisional_detector = CollapseDetector(DetectorConfig(tail_cancel=False))
         elif provisional_config is not None:
             get_provisional_config(provisional_config)   # validate explicit config even when disabled
         # -- optional derived structural view over committed tokens (default off) ---------
@@ -2429,19 +2844,20 @@ class StatefulParakeetSession:
                         provisional_config: Union[str, StreamConfig, None] = None,
                         on_provisional_chunk: Optional[Callable[[ChunkResult], None]] = None,
                         structure_enabled: bool = False,
-                        structure_config: Optional[StructureConfig] = None) -> "StatefulParakeetSession":
+                        structure_config: Optional[StructureConfig] = None,
+                        final_pass: Union[str, None] = DEFAULT_FINAL_PASS) -> "StatefulParakeetSession":
         """Build patched encoder + TDT sessions (heavy; one per process recommended).
 
         Default config is the fixed ``U24`` (Q=16, A=24, L=128, W=128).  Choosing
         the legacy experimental ``U16`` emits a reliability warning.
         ``graph_opts`` defaults to :data:`DEFAULT_GRAPH_OPTS` (bit-exact optimized
         graph); pass ``None`` / ``False`` / ``()`` for the unoptimized reference
-        graph, or e.g. ``("linpos_cache", "dw_exact")`` for configurations whose
+        graph, or e.g. ``("linpos_cache", "linpos_pt", "dw_exact", "pre_nomask")`` for configurations whose
         attention mask can be non-trivial.  NOTE: ``provisional_enabled=True``
         with the default ``M8`` provisional config needs a mask-capable graph
         (its hidden lookahead keys make the attention mask non-trivial), so pass
-        ``graph_opts=("linpos_cache", "dw_exact")``; ``provisional_config="U8"``
-        also works on the default ``nomask`` graph.
+        ``graph_opts=("linpos_cache", "linpos_pt", "dw_exact", "pre_nomask")``;
+        ``provisional_config="U8"`` also works on the default ``nomask`` graph.
         """
         cfg = get_stream_config(config)
         if cfg.experimental and cfg.lookahead >= MIN_SAFE_LOOKAHEAD:
@@ -2458,7 +2874,8 @@ class StatefulParakeetSession:
         return cls(encoder, tdt, normalizer=normalizer, on_chunk=on_chunk,
                    provisional_enabled=provisional_enabled, provisional_config=provisional_config,
                    on_provisional_chunk=on_provisional_chunk,
-                   structure_enabled=structure_enabled, structure_config=structure_config)
+                   structure_enabled=structure_enabled, structure_config=structure_config,
+                   final_pass=final_pass)
 
     # -- state ---------------------------------------------------------------
     def reset(self) -> None:
@@ -2482,11 +2899,18 @@ class StatefulParakeetSession:
         self.tokens: list[TokenEvent] = []
         self._chunks: list[ChunkResult] = []
         self._collapse_alert: Optional[dict] = None
+        self._collapse_cancelled_alert: Optional[dict] = None
         self._step_alert: Optional[dict] = None
         self._fallback_text: Optional[str] = None
         self._fallback_raw: Optional[str] = None
+        self._fallback_source: Optional[str] = None    # "fallback_whole" | "final_pass_whole"
+        self._fallback_trace: Optional[list] = None    # timed refined token trace (for rebuilt structure)
         self._fallback_elapsed_s: Optional[float] = None
         self._fallback_stats: Optional[dict] = None
+        self._final_pass_info: Optional[dict] = None
+        self._final_pass_changed: Optional[bool] = None
+        self._pending_refinement = False
+        self._pending_refinement_reason: Optional[str] = None
         self._finished = False
         self._mode: Optional[str] = None   # "audio" | "mel"
         self._finishing = False
@@ -2523,29 +2947,83 @@ class StatefulParakeetSession:
         return dict(self._collapse_alert) if self._collapse_alert is not None else None
 
     @property
+    def collapse_confirmed(self) -> bool:
+        """True when the committed detector's Z1 alert was confirmed by a later speech-active chunk."""
+        return bool(self.detector.confirmed and self.detector.alert is not None)
+
+    @property
+    def collapse_cancelled_alert(self) -> Optional[dict]:
+        """Copy of a provisional Z1 alert that was cancelled at finish() (normal blank tail), or None."""
+        return dict(self._collapse_cancelled_alert) if self._collapse_cancelled_alert is not None else None
+
+    @property
     def text(self) -> str:
-        """Effective utterance text: fallback transcript once replaced, else streaming text so far."""
+        """Effective utterance text: refined whole-file transcript once adopted, else streaming text so far."""
         return self._fallback_text if self._fallback_text is not None else self.tdt.text
 
     @property
     def raw(self) -> str:
-        """Effective raw sentencepiece pieces (fallback after replacement, else streaming)."""
+        """Effective raw sentencepiece pieces (refined whole-file after adoption, else streaming)."""
         return self._fallback_raw if self._fallback_raw is not None else self.tdt.raw
 
     @property
     def provisional_text(self) -> str:
-        """Append-only streaming TDT text (kept even when finish() replaces it with the fallback)."""
+        """Append-only streaming TDT text (kept even when finish() replaces it with a whole-file transcript)."""
         return self.tdt.text
 
     @property
+    def stream_text(self) -> str:
+        """Alias of :attr:`provisional_text`: the append-only committed streaming text."""
+        return self.tdt.text
+
+    @property
+    def stream_raw(self) -> str:
+        """Raw sentencepiece pieces of the committed streaming pass."""
+        return self.tdt.raw
+
+    @property
     def text_source(self) -> str:
-        """``"streaming"`` or ``"fallback_whole"`` (after a flagged finish())."""
-        return "fallback_whole" if self._fallback_text is not None else "streaming"
+        """``"streaming"``, ``"fallback_whole"`` (collapse fallback) or ``"final_pass_whole"`` (final pass)."""
+        if self._fallback_text is not None and self._fallback_source:
+            return self._fallback_source
+        return "streaming"
 
     @property
     def replaced_provisional(self) -> bool:
-        """True iff finish() replaced the provisional streaming text with the whole-file fallback."""
-        return self._fallback_text is not None
+        """True iff a whole-file transcript replaced the streaming text with different content.
+
+        Collapse fallback always reports True (it replaces the provisional text); the final pass reports
+        True only when the refined text/raw differs from the streaming text (see :attr:`final_pass_changed`).
+        """
+        if self._fallback_text is None:
+            return False
+        if self._fallback_source == "fallback_whole":
+            return True
+        return bool(self._final_pass_changed)
+
+    @property
+    def final_pass_applied(self) -> bool:
+        """True iff the final-pass toggle ran whole-file refinement (not the collapse fallback)."""
+        return bool(self._fallback_text is not None and self._fallback_source == "final_pass_whole")
+
+    @property
+    def final_pass_changed(self) -> Optional[bool]:
+        """Whether the refined transcript differs from the streaming transcript (None if not refined)."""
+        return self._final_pass_changed
+
+    @property
+    def refinement_pending(self) -> bool:
+        """True after ``finish(defer_refinement=True)`` when a whole-file refinement still has to run."""
+        return bool(self._pending_refinement)
+
+    @property
+    def pending_refinement_reason(self) -> Optional[str]:
+        return self._pending_refinement_reason
+
+    @property
+    def final_pass_stats(self) -> Optional[dict]:
+        """Final-pass gate/provenance info (mode, applied, refined, reason, source, changed, elapsed_s...)."""
+        return copy.deepcopy(self._final_pass_info) if self._final_pass_info is not None else None
 
     @property
     def fallback_elapsed_s(self) -> Optional[float]:
@@ -2859,22 +3337,111 @@ class StatefulParakeetSession:
                 break   # abort provisional stream; remaining chunks (if any) are discarded
         return p_chunks, p_tokens, alert_out
 
-    def _run_whole_file_fallback(self) -> None:
-        """Whole-file single-shot encode + batch greedy TDT over the buffered utterance audio."""
+    def _run_whole_file_refinement(self, source: str = "fallback_whole") -> None:
+        """Whole-file single-shot encode + batch greedy TDT over the buffered utterance audio.
+
+        Shared by the collapse fallback (``source="fallback_whole"``) and the final pass
+        (``source="final_pass_whole"``): utterance-normalized mel from the buffered raw audio via
+        :func:`mel_frontend` -> :func:`single_shot_encode` on the same optimized encoder session/cache ->
+        :func:`batch_tdt`.  Runs at most once per utterance (never double-refines).
+        """
         t0 = time.perf_counter()
         decoder = self._tdt_decoder if self._tdt_decoder is not None else getattr(self.tdt, "decoder", None)
         if decoder is None:
-            raise RuntimeError("whole-file fallback requires the session's TDTDecoder reference")
+            raise RuntimeError("whole-file refinement requires the session's TDTDecoder reference")
         x = np.concatenate(self._audio_buf) if self._audio_buf else np.zeros(0, dtype=np.float32)
         mel_fb = mel_frontend(x)                       # utterance-normalized raw log-mel from raw audio
         frames_fb = single_shot_encode(self.encoder.session, mel_fb)
         fb_text, fb_joins, fb_trace = batch_tdt(decoder, frames_fb, return_trace=True)
         self._fallback_elapsed_s = float(time.perf_counter() - t0)
+        fb_raw = "".join(t["piece"] for t in fb_trace)
+        self._final_pass_changed = bool(fb_text != self.tdt.text or fb_raw != self.tdt.raw)
         self._fallback_text = fb_text
-        self._fallback_raw = "".join(t["piece"] for t in fb_trace)
+        self._fallback_raw = fb_raw
+        self._fallback_source = source
+        # timed refined token trace (batch TDT dicts: piece, t_s, frame, ...) -> rebuilt structure keeps
+        # timings so TXT/MD/SRT/VTT exports of the refined transcript stay complete (SRT/VTT need cues)
+        self._fallback_trace = [dict(t) for t in fb_trace]
         self._fallback_stats = {"mel_frames": int(mel_fb.shape[1]), "frames": int(frames_fb.shape[0]),
                                 "n_tokens": len(fb_trace), "n_joins": int(fb_joins),
-                                "elapsed_s": self._fallback_elapsed_s}
+                                "elapsed_s": self._fallback_elapsed_s, "source": source}
+
+    # backward-compatible alias (the collapse fallback and final pass share this code path)
+    _run_whole_file_fallback = _run_whole_file_refinement
+
+    def _set_final_pass_info(self, *, reason: str, applied: bool, refined: bool, pending: bool,
+                             elapsed_s: Optional[float], n_tokens: Optional[int]) -> None:
+        self._final_pass_info = {
+            "mode": self.final_pass,
+            "applied": bool(applied),
+            "refined": bool(refined),
+            "reason": str(reason),
+            "source": self.text_source,
+            "pending": bool(pending),
+            "changed": self._final_pass_changed,
+            "dur_s": round(float(self.audio_s), 3),
+            "auto_min_dur_s": FINAL_PASS_AUTO_MIN_DUR_S,
+            "elapsed_s": (round(float(elapsed_s), 4) if elapsed_s is not None else None),
+            "n_tokens": n_tokens,
+        }
+
+    def _refinement_reason(self) -> str:
+        """Decide at finish() whether whole-file refinement runs and why.
+
+        Collapse-flagged utterances always refine once (fallback safety, even with final_pass="off" and
+        no second pass when final_pass is auto/always).  Otherwise: off -> "off"; auto -> refine when
+        ``audio_s >= FINAL_PASS_AUTO_MIN_DUR_S`` (6.0 s); always -> refine every utterance.  feed_mel mode
+        has no buffered audio -> "no_audio".
+        """
+        if self._collapse_alert is not None and self._mode == "audio" and self._audio_buf:
+            return "collapse_fallback"
+        mode = self.final_pass
+        if mode == "off":
+            return "off"
+        has_audio = bool(self._mode == "audio" and self._audio_buf
+                         and any(int(a.size) > 0 for a in self._audio_buf))
+        if not has_audio:
+            return "no_audio"
+        if mode == "always":
+            return "always"
+        if float(self.audio_s) >= FINAL_PASS_AUTO_MIN_DUR_S:
+            return "auto_duration"
+        return "auto_skip"
+
+    def _apply_refinement(self, reason: str) -> None:
+        """Run the whole-file refinement once, adopt it and rebuild/finalize the structural view."""
+        source = "fallback_whole" if reason == "collapse_fallback" else "final_pass_whole"
+        self._run_whole_file_refinement(source)
+        if self._structure_view is not None:
+            # refined transcript replaces streaming text: rebuild the structural view from the refined
+            # tokens (with their batch-TDT timings, so SRT/VTT cues remain populated; replacement, not
+            # append), finalize it and invalidate the cached snapshot.
+            v = StreamingStructuredView(self._structure_config)
+            if self._fallback_trace:
+                v.append_tokens(self._fallback_trace)
+            else:
+                fb_raw = (self._fallback_raw or "").replace("\u2581", " ").strip()
+                if fb_raw:
+                    v.append_text(fb_raw)
+            v.finalize()
+            self._structure_view = v
+            self._structure_cache = None
+        self._pending_refinement = False
+        self._pending_refinement_reason = None
+        self._set_final_pass_info(
+            reason=reason, applied=(source == "final_pass_whole"), refined=True, pending=False,
+            elapsed_s=self._fallback_elapsed_s,
+            n_tokens=(self._fallback_stats or {}).get("n_tokens"))
+
+    def apply_pending_refinement(self) -> bool:
+        """Run the deferred whole-file refinement queued by ``finish(defer_refinement=True)``.
+
+        Returns True if a refinement ran, False if nothing was pending.  Idempotent.
+        """
+        if not self._pending_refinement or self._pending_refinement_reason is None:
+            return False
+        self._apply_refinement(self._pending_refinement_reason)
+        return True
 
     def _finish_result(self, tokens: list, chunks: list) -> StepResult:
         replaced = self.replaced_provisional
@@ -2883,20 +3450,36 @@ class StatefulParakeetSession:
             tokens=tokens, chunks=chunks, audio_s=self.audio_s, text=self.text,
             collapse_alert=self.collapse_alert, text_source=self.text_source,
             replaced_provisional=replaced,
-            provisional_text=(self.tdt.text if replaced else None),
+            provisional_text=(self.tdt.text if self._fallback_text is not None else None),
             fallback_elapsed_s=self._fallback_elapsed_s,
+            collapse_cancelled=bool(self._collapse_cancelled_alert is not None),
+            collapse_cancelled_alert=(dict(self._collapse_cancelled_alert)
+                                      if self._collapse_cancelled_alert is not None else None),
+            final_pass=self.final_pass_stats,
             structured_blocks=blocks, structured_markdown=md, structured_tail_raw=tail_raw,
             structured_version=ver)
 
-    def finish(self) -> StepResult:
-        """End of utterance: flush mel, tail chunks, decoder, detector belt and (if flagged) fallback.
+    def finish(self, *, defer_refinement: bool = False) -> StepResult:
+        """End of utterance: flush mel, tail chunks, decoder, detector finish/cancel/belt and refinement.
 
-        The display-only provisional stream is NEVER flushed here: the committed tail chunks and the
-        whole-file fallback run exactly as without provisional streaming, and no provisional chunks are
-        returned.  With ``structure_enabled=True`` the structural view is finalized here (or rebuilt
-        from the whole-file fallback transcript when ``replaced_provisional`` is True).
+        The display-only provisional stream is NEVER flushed here: the committed tail chunks and any
+        whole-file refinement run exactly as without provisional streaming, and no provisional chunks
+        are returned.  With ``structure_enabled=True`` the structural view is finalized here (and
+        rebuilt from the refined transcript when a whole-file refinement is adopted).
+
+        Whole-file refinement at finish (single-shot encode over buffered utterance audio + batch TDT):
+        * collapse flagged (Z1 alert confirmed or finish belt) -> collapse fallback (``text_source=
+          "fallback_whole"``) even with ``final_pass="off"``; it runs once and is never refined again by
+          the final pass;
+        * else ``final_pass="auto"`` -> refine when utterance duration >= 6.0 s (``text_source=
+          "final_pass_whole"``); ``"always"`` -> refine every utterance; ``"off"`` -> no refinement.
+        With ``defer_refinement=True`` the streaming part finishes immediately and, if a whole-file
+        refinement is due, it is queued (:attr:`refinement_pending`) until :meth:`apply_pending_refinement`
+        is called (live server: emits the streaming ``final`` first, then refines asynchronously).
         """
         if self._finished:
+            if self._pending_refinement and not defer_refinement:
+                self._apply_refinement(self._pending_refinement_reason)
             return self._finish_result([], [])
         self._step_alert = None
         self._provisional_step_alert = None
@@ -2924,29 +3507,40 @@ class StatefulParakeetSession:
         if tail:
             tokens_all += self._decode_chunks(tail)
             chunks_all += tail
-        # finish belt: trailing tokens / speech-second over the last FIN_W chunks
+        # finish: Z1 tail-cancel (a provisional alert with no later speech-active chunk is a normal blank
+        # tail -> cancelled; a confirmed alert stays) or the trailing-rate belt.  Final semantics equal the
+        # legacy Z_K2 rule: the belt is evaluated whenever no alert remains.
         belt = self.detector.finish(self._chunks)
+        cancelled = getattr(self.detector, "cancelled_alert", None)
+        if cancelled is not None and self._collapse_cancelled_alert is None:
+            self._collapse_cancelled_alert = dict(cancelled)
         if belt is not None:
             self._collapse_alert = belt
             if self._step_alert is None:
                 self._step_alert = belt
-        # whole-file fallback: once, only when flagged (audio mode only; feed_mel mode is detector-free)
-        if self._collapse_alert is not None and self._mode == "audio" and not self.replaced_provisional:
-            self._run_whole_file_fallback()
-        self._finished = True
+        elif self.detector.alert is not None:
+            self._collapse_alert = self.detector.alert
+        elif cancelled is not None:
+            self._collapse_alert = None
+        # finalize the streaming structural view first; a refinement rebuilds it from the refined tokens
         if self._structure_view is not None:
-            if self._fallback_text is not None:
-                # committed collapse fallback replaced the streaming text: rebuild the structural view
-                # from the fallback transcript (replacement, not append) and finalize it.
-                v = StreamingStructuredView(self._structure_config)
-                fb_raw = (self._fallback_raw or "").replace("\u2581", " ").strip()
-                if fb_raw:
-                    v.append_text(fb_raw)
-                v.finalize()
-                self._structure_view = v
-            else:
-                self._structure_view.finalize()
+            self._structure_view.finalize()
             self._structure_cache = None
+        self._finished = True
+        reason = self._refinement_reason()
+        self._pending_refinement = False
+        self._pending_refinement_reason = None
+        will_refine = reason in ("collapse_fallback", "auto_duration", "always")
+        if defer_refinement and will_refine:
+            self._pending_refinement = True
+            self._pending_refinement_reason = reason
+            self._set_final_pass_info(reason=reason, applied=False, refined=False, pending=True,
+                                      elapsed_s=None, n_tokens=None)
+        elif will_refine:
+            self._apply_refinement(reason)
+        else:
+            self._set_final_pass_info(reason=reason, applied=False, refined=False, pending=False,
+                                      elapsed_s=None, n_tokens=None)
         return self._finish_result(tokens_all, chunks_all)
 
 
@@ -2956,6 +3550,7 @@ __all__ = [
     "PROVISIONAL_CONFIGS", "DEFAULT_PROVISIONAL_CONFIG", "get_provisional_config",
     "DEFAULT_LEFT_WINDOW", "DEFAULT_CACHE_WINDOW", "MIN_SAFE_LOOKAHEAD",
     "DEFAULT_GRAPH_OPTS", "LINPOS_MAX_T_TOTAL", "LinPosCache",
+    "FINAL_PASS_MODES", "DEFAULT_FINAL_PASS", "FINAL_PASS_AUTO_MIN_DUR_S", "normalize_final_pass",
     "GATE_RAW_MEL_MAX", "MIN_PRIOR_TOKENS", "ZERO_RUN_K", "FIN_W", "FIN_MIN_SPEECH_S", "FIN_RATE",
     "DEFAULT_NORMALIZER", "ModelPaths", "default_model_dir", "resolve_model_paths",
     "build_patched_model", "build_patched_encoder_bytes", "build_encoder_session",

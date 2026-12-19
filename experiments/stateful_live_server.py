@@ -26,20 +26,22 @@ Notes:
   ``/api/start`` (as are unknown provisional configs).
 * Display-only provisional stream (``docs/PROVISIONAL_DISPLAY_REPORT.md``):
   ``/api/start`` accepts ``provisional`` (default ``true``) and
-  ``provisional_config`` (``"M8"`` default, ``"U8"`` opt-in; non-causal
-  ``normalizer="utterance"`` auto-disables it with
-  ``reason="non_causal_normalizer"``).  The worker runs ONE
+  ``provisional_config`` (``"M8"`` default, ``"U8"`` opt-in, ``"Off"`` ->
+  disabled; non-causal ``normalizer="utterance"`` auto-disables it with
+  ``reason="non_causal_normalizer"``).  The page selector sends
+  ``provisional_config="M8"|"U8"|"Off"``.  The worker runs ONE
   ``StatefulParakeetSession`` (single shared ORT encoder session built with the
-  mask-capable ``linpos_cache+dw_exact`` graph, since M8 hides lookahead keys
-  and cannot use the ``nomask`` graph).  Per 100 ms quantum, committed chunks
-  are emitted first as unchanged ``commit`` events, then dim updates as
-  ``provisional_update`` events (delta tokens with ``frame >= committed_after``,
-  ready-to-render dim ``text``, ``lag_s``/``intrinsic_lag_s``); provisional
-  chunks sharing the same Q=16 frame grid as committed chunks.  Provisional
-  tokens never commit, never touch committed text/detector/fallback; a
-  provisional detector alert emits one degraded update clearing dim and stops
-  provisional compute; ``finish()`` never flushes the provisional stream and no
-  ``provisional_update`` is emitted after ``final``/``final_replace``/``done``.
+  mask-capable ``linpos_cache+linpos_pt+dw_exact+pre_nomask`` graph, since M8
+  hides lookahead keys and cannot use the ``nomask`` graph).  Per 100 ms quantum,
+  committed chunks are emitted first as unchanged ``commit`` events, then dim
+  updates as ``provisional_update`` events (delta tokens with
+  ``frame >= committed_after``, ready-to-render dim ``text``, ``lag_s``/
+  ``intrinsic_lag_s``); provisional chunks sharing the same Q=16 frame grid as
+  committed chunks.  Provisional tokens never commit, never touch committed
+  text/detector/fallback; a provisional detector alert emits one degraded update
+  clearing dim and stops provisional compute; ``finish()`` never flushes the
+  provisional stream and no ``provisional_update`` is emitted after
+  ``final``/``final_replace``/``done``.
 * Derived structural view (``frost/view/structure.py`` /
   ``docs/STRUCTURAL_LAYOUT_REPORT.md``): committed events carry optional
   ``structured`` (``blocks``, ``tail_raw``, ``version``, ``finalized``) and
@@ -47,17 +49,31 @@ Notes:
   ``structured`` (+ ``markdown``), ``structured_markdown`` and
   ``exports {txt, md, srt, vtt}``; ``provisional_stats`` summarizes the
   display stream.  All existing event fields are unchanged.
-* Rare long-clip blank-run collapses are detected online (2 consecutive
-  speech-active zero-token chunks after >= 3 tokens) or by the finish
-  trailing-rate belt (``docs/STATEFUL_HARDEN_REPORT.md``).  Commit events carry
+* Rare long-clip blank-run collapses are detected online with the Z1 tail-cancelled rule (alert at the
+  first speech-active zero-token chunk after >= 3 tokens; confirmed by any later speech-active chunk,
+  cancelled at finish as a normal blank tail), then the finish trailing-rate belt
+  (``docs/STATEFUL_HARDEN_REPORT.md``, ``docs/WAVE9_NOVEL_REPORT.md``).  Commit events carry
   per-chunk ``n_tokens`` / ``zero_token`` / ``raw_mel_max`` / ``speech_active``
-  / ``tokens_cumulative`` (plus ``collapse_alert`` on the firing step); when
-  flagged, the worker runs the whole-file single-shot fallback once in
-  ``finish()`` and emits a single ``final_replace`` event
-  ``{utterance_id, text, text_source: "fallback_whole", replaced_commits,
-  alert, fallback_elapsed_s, stats}`` instead of ``final``; the page replaces
-  the utterance bubble/text rather than appending.  Otherwise the normal
-  ``final`` event appends as before.
+  / ``tokens_cumulative`` (plus ``collapse_alert`` on the firing step, which is the provisional Z1 alert);
+  when a cancelled alert reaches finish the worker emits ``{"type": "collapse_cancel", "alert": ...}``.
+  When an alert is confirmed, the worker runs the whole-file single-shot fallback once in
+  ``finish()`` and emits a single ``final_replace`` event ``{utterance_id, text, text_source:
+  "fallback_whole", replaced_commits, provisional_text, stream_text, alert, fallback_elapsed_s,
+  stats}`` instead of ``final``; the page replaces the utterance bubble/text rather than appending.
+* Final pass toggle (wave-10, page selector Off / Auto default / Always): ``/api/start`` accepts
+  ``final_pass`` in ``{"off","auto","always"}`` (default ``"auto"``).  Off = no extra refinement
+  (collapse fallback still active); Auto = whole-file single-shot refinement at finish when
+  collapse-flagged OR utterance duration >= 6.0 s; Always = refine every utterance.  Collapse fallback
+  takes precedence and is never refined twice.  For a non-collapse final pass the worker first emits
+  the streaming ``final`` (immediate UX; ``final_pass.pending=true``), then ``{"type": "refining", ...}``,
+  runs the refinement in the same worker (SSE stays open; ~0.06-0.10 RTF at stop, ~0.9 s for 12 s audio),
+  then emits ``final_replace`` (``text_source="final_pass_whole"``, ``stream_text``/``stream_raw`` old
+  streaming text, ``replaced=True``, rebuilt ``structured`` + ``exports``, ``final_pass`` info) when the
+  refined text differs, or ``final_confirm`` (same text, provenance updated) when identical.  Both mic and
+  file playback use this same async flow.  ``final``/``final_replace``/``final_confirm`` carry
+  ``structured`` (+ ``markdown``), ``structured_markdown``, ``exports {txt, md, srt, vtt}`` and
+  ``stats.final_pass``.  Program startup sets Windows HIGH_PRIORITY_CLASS via ctypes (``python
+  experiments/stateful_live_server.py``; ``--no-high-priority`` to skip); threads=2 is kept.
 * The page reuses the shipped read-only ``web_ui/frost-capture.worklet.js``
   capture processor (falls back to ScriptProcessor if AudioWorklet fails) and
   resamples non-16 kHz contexts server-side (scipy polyphase / linear fallback).
@@ -70,6 +86,7 @@ from __future__ import annotations
 import argparse
 import atexit
 import json
+import os
 import queue
 import socket
 import sys
@@ -88,9 +105,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from frost.stream.stateful_encoder import (  # noqa: E402
-    DEFAULT_CONFIG, DEFAULT_PROVISIONAL_CONFIG, PROVISIONAL_CONFIGS, SAMPLE_RATE, STREAM_CONFIGS,
-    StatefulParakeetEncoder, StatefulParakeetSession, TDTDecoder, build_encoder_session,
-    get_provisional_config, get_stream_config, resolve_model_paths,
+    DEFAULT_CONFIG, DEFAULT_PROVISIONAL_CONFIG, FINAL_PASS_AUTO_MIN_DUR_S, FINAL_PASS_MODES, PROVISIONAL_CONFIGS,
+    SAMPLE_RATE, STREAM_CONFIGS, StatefulParakeetEncoder, StatefulParakeetSession, TDTDecoder,
+    build_encoder_session, get_provisional_config, get_stream_config, normalize_final_pass, resolve_model_paths,
 )
 from frost.view.structure import (  # noqa: E402
     blocks_to_markdown, blocks_to_srt, blocks_to_txt, blocks_to_vtt,
@@ -99,11 +116,53 @@ from frost.view.structure import (  # noqa: E402
 WORKLET_PATH = ROOT / "web_ui" / "frost-capture.worklet.js"
 
 # Live server builds ONE shared ORT encoder session with the mask-capable optimized graph
-# ("linpos_cache" + "dw_exact", WITHOUT "nomask"): the default display-only provisional
-# stream M8 hides lookahead keys from attention (non-trivial masks), and the nomask graph
-# removes the mask nodes.  Cost vs the nomask graph is ~0-6 ms/chunk; both committed U24
-# and provisional M8/U8 run on this single session.
-DEFAULT_LIVE_GRAPH_OPTS = ("linpos_cache", "dw_exact")
+# ("linpos_cache" + "linpos_pt" + "dw_exact" + "pre_nomask", WITHOUT "nomask"): the default
+# display-only provisional stream M8 hides lookahead keys from attention (non-trivial masks), and the
+# nomask graph removes the mask nodes.  pre_nomask only removes /pre_encode/conv padding-mask Muls
+# (length == audio width invariant) and is independent of the self-attention mask; linpos_pt only
+# pre-transposes the cached linear_pos layout.  Both committed U24 and provisional M8/U8 run on this
+# single session with bit-identical outputs to the nomask default graph.
+DEFAULT_LIVE_GRAPH_OPTS = ("linpos_cache", "linpos_pt", "dw_exact", "pre_nomask")
+PROVISIONAL_CHOICES = ("M8", "U8", "Off")   # page/API selector values (Off disables the dim stream)
+DEFAULT_LIVE_FINAL_PASS = "auto"
+
+
+def set_high_priority(enable: bool = True) -> dict:
+    """Windows: set this process to HIGH_PRIORITY_CLASS (0x80) via ctypes; no-op elsewhere.
+
+    Wave-9 engine measurement: 1.15-1.18x faster busy-window chunk times (process-wide, zero risk).
+    Returns an info dict {supported, set, previous, current, error}; never raises.
+    """
+    info = {"supported": False, "requested": bool(enable), "set": False, "previous": None, "current": None,
+            "error": None}
+    if os.name != "nt":
+        info["error"] = "not windows (no-op)"
+        return info
+    info["supported"] = True
+    if not enable:
+        info["error"] = "disabled"
+        return info
+    try:
+        import ctypes
+
+        k32 = ctypes.windll.kernel32
+        k32.GetCurrentProcess.restype = ctypes.c_void_p
+        k32.GetPriorityClass.argtypes = [ctypes.c_void_p]
+        k32.GetPriorityClass.restype = ctypes.c_uint32
+        k32.SetPriorityClass.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+        k32.SetPriorityClass.restype = ctypes.c_int
+        handle = k32.GetCurrentProcess()
+        prev = int(k32.GetPriorityClass(handle))
+        HIGH_PRIORITY_CLASS = 0x00000080
+        ok = int(k32.SetPriorityClass(handle, HIGH_PRIORITY_CLASS))
+        info["previous"] = prev
+        info["current"] = int(k32.GetPriorityClass(handle))
+        info["set"] = bool(ok) and info["current"] == HIGH_PRIORITY_CLASS
+        if not ok:
+            info["error"] = f"SetPriorityClass failed (winerr={ctypes.GetLastError()})"
+    except Exception as e:  # noqa: BLE001 - priority is best effort only
+        info["error"] = f"{type(e).__name__}: {e}"
+    return info
 
 
 def resolve_start_request(req: dict):
@@ -111,9 +170,12 @@ def resolve_start_request(req: dict):
 
     Returns ``(error_message_or_None, resolved_dict)``.  Committed ``config``
     validation is unchanged (only the fixed default ``U24``; legacy U16 and any
-    experimental config are rejected).  New optional fields:
+    experimental config are rejected).  Optional fields:
       * ``provisional`` (bool, default ``True``): enable the display-only dim tail;
-      * ``provisional_config`` ("M8" default, "U8" allowed; unknown -> error).
+      * ``provisional_config`` ("M8" default, "U8", or "Off" -> disables the dim tail; unknown -> error);
+      * ``final_pass`` ("off" | "auto" | "always", default "auto"): whole-file refinement at finish.
+        Auto refines when collapse-flagged OR audio duration >= 6.0 s; Always refines every utterance;
+        Off = no extra refinement (collapse fallback safety stays active).
     A non-causal normalizer (``"utterance"``) auto-disables provisional with
     ``reason="non_causal_normalizer"``.
     """
@@ -132,21 +194,31 @@ def resolve_start_request(req: dict):
     if not isinstance(prov_req, bool):
         return f"bad provisional {prov_req!r}; expected boolean", None
     prov_cfg_raw = req.get("provisional_config", DEFAULT_PROVISIONAL_CONFIG)
-    if not isinstance(prov_cfg_raw, str) or prov_cfg_raw.strip().upper() not in PROVISIONAL_CONFIGS:
-        return (f"bad provisional_config {prov_cfg_raw!r}; choose from {sorted(PROVISIONAL_CONFIGS)}"), None
-    prov_name = get_provisional_config(prov_cfg_raw).name
-    enabled = bool(prov_req and normalizer == "running")
+    if not isinstance(prov_cfg_raw, str) or prov_cfg_raw.strip().upper() not in {c.upper() for c in PROVISIONAL_CHOICES}:
+        return (f"bad provisional_config {prov_cfg_raw!r}; choose from {list(PROVISIONAL_CHOICES)}"), None
+    pv_key = prov_cfg_raw.strip().upper()
+    if pv_key == "OFF":
+        prov_name = "Off"
+        prov_req_eff = False
+    else:
+        prov_name = get_provisional_config(prov_cfg_raw).name
+        prov_req_eff = bool(prov_req)
+    enabled = bool(prov_req_eff and normalizer == "running")
     if enabled:
         reason = None
-    elif not prov_req:
+    elif not prov_req_eff:
         reason = "disabled"
     else:
         reason = "non_causal_normalizer"
     provisional = {
-        "requested": bool(prov_req), "enabled": enabled, "config": prov_name,
+        "requested": bool(prov_req_eff), "enabled": enabled, "config": prov_name,
         "active": enabled, "reason": reason,
     }
-    return None, {"cfg": cfg, "normalizer": normalizer, "provisional": provisional}
+    fp_raw = req.get("final_pass", DEFAULT_LIVE_FINAL_PASS)
+    if not isinstance(fp_raw, str) or fp_raw.strip().lower() not in FINAL_PASS_MODES:
+        return f"bad final_pass {fp_raw!r}; choose from {list(FINAL_PASS_MODES)}", None
+    final_pass = normalize_final_pass(fp_raw)
+    return None, {"cfg": cfg, "normalizer": normalizer, "provisional": provisional, "final_pass": final_pass}
 
 
 def resample_to_16k(x: np.ndarray, sr: int) -> np.ndarray:
@@ -218,7 +290,8 @@ class _Event:
 class LiveSession:
     """One utterance: audio POST queue -> worker thread -> event stream."""
 
-    def __init__(self, sid: str, cfg, normalizer: str, provisional_info: dict | None = None):
+    def __init__(self, sid: str, cfg, normalizer: str, provisional_info: dict | None = None,
+                 final_pass: str = DEFAULT_LIVE_FINAL_PASS):
         self.sid = sid
         self.cfg = cfg
         self.normalizer = normalizer
@@ -229,6 +302,7 @@ class LiveSession:
         self.provisional_info = dict(provisional_info)
         self.provisional_enabled = bool(self.provisional_info.get("enabled", False))
         self.provisional_config = self.provisional_info.get("config", DEFAULT_PROVISIONAL_CONFIG)
+        self.final_pass = normalize_final_pass(final_pass)
         self.audio_q: "queue.Queue" = queue.Queue()
         self.events = _Event()
         self.stop_lock = threading.Lock()
@@ -285,10 +359,12 @@ class LiveSession:
                 encoder, ENGINE["tdt"], normalizer=self.normalizer,
                 provisional_enabled=self.provisional_enabled,
                 provisional_config=(self.provisional_config if self.provisional_enabled else None),
-                structure_enabled=True)
+                structure_enabled=True, final_pass=self.final_pass)
             self.events.put({"type": "started", "sid": self.sid, "config": cfg.name,
                              "normalizer": self.normalizer, "provisional": dict(self.provisional_info),
-                             "graph_opts": list(encoder.graph_opts)})
+                             "final_pass": self.final_pass,
+                             "graph_opts": list(encoder.graph_opts),
+                             "iobinding": encoder.iobinding_stats})
             while True:
                 item = self.audio_q.get()
                 if item is None:
@@ -329,7 +405,7 @@ class LiveSession:
                             self._emit_committed_collapse_degraded(alert_chunk, res, sess, t_wall0, res.audio_s)
                         elif res.provisional_chunks:
                             self._emit_provisional_step(res, sess, t_wall0, res.audio_s)
-            fin = sess.finish()
+            fin = sess.finish(defer_refinement=True)
             # tail commits (committed tail chunks; provisional finish is never run by the session)
             self._emit_chunks(fin.chunks, fin.audio_s, chunks, t_wall0, sess=sess)
             for ch in fin.chunks:
@@ -338,62 +414,117 @@ class LiveSession:
                 self._dim_tokens = [t for t in self._dim_tokens if t.frame >= self._committed_after]
             dim_left_at_final = len(self._dim_tokens)
             self._dim_tokens = []
-            enc_s = float(sum(c.enc_s for c in chunks))
-            dec_s = float(sum(c.dec_s for c in chunks))
             audio_s = float(sess.audio_s)
-            ms = [((c.enc_s + c.dec_s) * 1000.0) for c in chunks]
-            stats = {
-                "config": cfg.name, "left_cache": encoder.left_cache, "cache_window": encoder.cache_window,
-                "normalizer": self.normalizer, "chunks": len(chunks),
-                "chunk_n_tokens": [len(c.tokens) for c in chunks],
-                "frames": int(sess.encoder.cache_len), "mel_frames": int(sess.encoder.n_mel),
-                "kv_past_end": int(sess.encoder.past_len), "kv_t_total_max": int(max((c.T_total for c in chunks), default=0)),
-                "n_tokens": len(sess.tokens), "n_joins": int(sess.tdt.joins),
-                "audio_s": round(audio_s, 3),
-                "wall_s": round(time.monotonic() - t_wall0, 3),
-                "enc_s": round(enc_s, 3), "dec_s": round(dec_s, 3),
-                "enc_rtf": round(enc_s / audio_s, 3) if audio_s > 0 else None,
-                "e2e_rtf": round((enc_s + dec_s) / audio_s, 3) if audio_s > 0 else None,
-                "chunk_ms_mean": round(float(np.mean(ms)), 1) if ms else 0.0,
-                "chunk_ms_p95": round(float(np.percentile(ms, 95)), 1) if ms else 0.0,
-                "collapse_flagged": bool(sess.collapse_flagged), "collapse_alert": sess.collapse_alert,
-                "text_source": sess.text_source, "replaced_provisional": bool(fin.replaced_provisional),
-                "fallback_elapsed_s": (round(sess.fallback_elapsed_s, 3) if sess.fallback_elapsed_s is not None else None),
-                "fallback_stats": sess.fallback_stats,
-            }
             provisional_stats = self._provisional_stats(sess, dim_left_at_final, audio_s)
-            struct_snap = sess._structure_snapshot()
-            structured, exports = self._structured_payload(struct_snap)
-            if fin.replaced_provisional:
-                # single replacement event: discard provisional commits, replace the utterance text/bubble
-                ev = {
-                    "type": "final_replace", "utterance_id": self.sid, "text": fin.text, "raw": sess.raw,
-                    "text_source": "fallback_whole",
-                    "replaced_commits": len(chunks),          # number of commit events sent for this utterance
-                    "replaced_tokens": len(sess.tokens),       # number of provisional tokens discarded
-                    "provisional_text": fin.provisional_text, "alert": fin.collapse_alert,
-                    "fallback_elapsed_s": round(fin.fallback_elapsed_s, 3), "stats": stats,
-                    "structured": structured, "structured_markdown": structured.get("markdown", ""),
-                    "exports": exports,
+            if fin.collapse_cancelled:
+                # Z1 tail-cancel: a provisional collapse alert fired online, but no later speech-active chunk
+                # followed -> normal blank tail, no fallback.  Tell the page so it can drop the alert note.
+                self.events.put({"type": "collapse_cancel", "utterance_id": self.sid,
+                                 "alert": fin.collapse_cancelled_alert, "reason": "tail_cancelled",
+                                 "text_source": "streaming", "audio_s": round(audio_s, 3),
+                                 "wall_s": round(time.monotonic() - t_wall0, 3)})
+                print(f"[live] collapse_cancel sid={self.sid} (provisional alert cancelled at finish: normal blank tail)",
+                      flush=True)
+
+            def build_stats():
+                enc_s = float(sum(c.enc_s for c in chunks))
+                dec_s = float(sum(c.dec_s for c in chunks))
+                ms = [((c.enc_s + c.dec_s) * 1000.0) for c in chunks]
+                return {
+                    "config": cfg.name, "left_cache": encoder.left_cache, "cache_window": encoder.cache_window,
+                    "normalizer": self.normalizer, "chunks": len(chunks),
+                    "chunk_n_tokens": [len(c.tokens) for c in chunks],
+                    "frames": int(sess.encoder.cache_len), "mel_frames": int(sess.encoder.n_mel),
+                    "kv_past_end": int(sess.encoder.past_len), "kv_t_total_max": int(max((c.T_total for c in chunks), default=0)),
+                    "n_tokens": len(sess.tokens), "n_joins": int(sess.tdt.joins),
+                    "audio_s": round(audio_s, 3),
+                    "wall_s": round(time.monotonic() - t_wall0, 3),
+                    "enc_s": round(enc_s, 3), "dec_s": round(dec_s, 3),
+                    "enc_rtf": round(enc_s / audio_s, 3) if audio_s > 0 else None,
+                    "e2e_rtf": round((enc_s + dec_s) / audio_s, 3) if audio_s > 0 else None,
+                    "chunk_ms_mean": round(float(np.mean(ms)), 1) if ms else 0.0,
+                    "chunk_ms_p95": round(float(np.percentile(ms, 95)), 1) if ms else 0.0,
+                    "collapse_flagged": bool(sess.collapse_flagged), "collapse_alert": sess.collapse_alert,
+                    "collapse_confirmed": bool(sess.collapse_confirmed),
+                    "collapse_cancelled": bool(fin.collapse_cancelled),
+                    "text_source": sess.text_source, "replaced_provisional": bool(sess.replaced_provisional),
+                    "fallback_elapsed_s": (round(sess.fallback_elapsed_s, 3) if sess.fallback_elapsed_s is not None else None),
+                    "fallback_stats": sess.fallback_stats,
+                    "final_pass": sess.final_pass_stats,
+                    "iobinding": encoder.iobinding_stats,
                 }
+
+            def final_event(ev_type, **kw):
+                structured, exports = self._structured_payload(sess._structure_snapshot())
+                ev = {"type": ev_type, **kw, "stats": build_stats(),
+                      "structured": structured, "structured_markdown": structured.get("markdown", ""),
+                      "exports": exports}
                 if provisional_stats is not None:
                     ev["provisional_stats"] = provisional_stats
+                return ev
+
+            def token_payload():
+                return [{"index": t.index, "frame": t.frame, "token": t.token, "piece": t.piece,
+                         "t_s": round(t.t_s, 3), "lag_s": round(max(0.0, t.lag_s), 3),
+                         "chunk": t.chunk, "chunk_audio_ready_s": round(t.chunk_audio_ready_s, 3)}
+                        for t in sess.tokens]
+
+            if sess.refinement_pending and sess.pending_refinement_reason == "collapse_fallback":
+                # committed collapse: run the whole-file fallback once now and emit a single final_replace
+                # (existing contract).  If final_pass is auto/always it is NOT refined a second time.
+                sess.apply_pending_refinement()
+                ev = final_event(
+                    "final_replace", utterance_id=self.sid, text=sess.text, raw=sess.raw,
+                    text_source="fallback_whole",
+                    replaced_commits=len(chunks), replaced_tokens=len(sess.tokens),
+                    provisional_text=sess.provisional_text, stream_text=sess.stream_text,
+                    stream_raw=sess.stream_raw, alert=sess.collapse_alert,
+                    fallback_elapsed_s=round(sess.fallback_elapsed_s, 3),
+                    final_pass=sess.final_pass_stats,
+                    replaced=True, changed=True)
                 print(f"[live] final_replace sid={self.sid} replaced_commits={len(chunks)} "
-                      f"fallback_s={fin.fallback_elapsed_s:.2f}", flush=True)
+                      f"fallback_s={sess.fallback_elapsed_s:.2f}", flush=True)
+                self.events.put(ev)
+            elif sess.refinement_pending:
+                # Final pass (non-collapse): emit the streaming `final` FIRST (immediate UX), then a
+                # `refining` status event, run the whole-file single-shot refinement in this worker (SSE stays
+                # open), then `final_replace` when the refined transcript differs or `final_confirm` if equal.
+                # Applies to both mic and file playback (same async flow; ~0.06-0.10 RTF at stop).
+                stream_text = sess.stream_text
+                stream_raw = sess.stream_raw
+                ev = final_event(
+                    "final", text=sess.text, raw=sess.raw, tokens=token_payload(),
+                    text_source="streaming", stream_text=stream_text, stream_raw=stream_raw,
+                    final_pass=sess.final_pass_stats)
+                self.events.put(ev)
+                reason = sess.pending_refinement_reason
+                self.events.put({"type": "refining", "utterance_id": self.sid, "mode": sess.final_pass,
+                                 "reason": reason, "text_source": "final_pass_whole",
+                                 "audio_s": round(audio_s, 3), "wall_s": round(time.monotonic() - t_wall0, 3),
+                                 "stream_text": stream_text})
+                t_ref = time.monotonic()
+                sess.apply_pending_refinement()
+                changed = bool(sess.raw != stream_raw or sess.text != stream_text)
+                common = dict(utterance_id=self.sid, text=sess.text, raw=sess.raw,
+                              text_source=sess.text_source, stream_text=stream_text, stream_raw=stream_raw,
+                              replaced_commits=len(chunks), replaced_tokens=len(sess.tokens),
+                              final_pass=sess.final_pass_stats, fallback_elapsed_s=round(sess.fallback_elapsed_s, 3),
+                              refine_wall_s=round(time.monotonic() - t_ref, 3))
+                if changed:
+                    ev = final_event("final_replace", replaced=True, changed=True, **common)
+                    print(f"[live] final_replace sid={self.sid} text_source=final_pass_whole "
+                          f"replaced_commits={len(chunks)} refine_s={sess.fallback_elapsed_s:.2f}", flush=True)
+                else:
+                    ev = final_event("final_confirm", replaced=False, changed=False, **common)
+                    print(f"[live] final_confirm sid={self.sid} text_source=final_pass_whole "
+                          f"(refined text identical) refine_s={sess.fallback_elapsed_s:.2f}", flush=True)
+                self.events.put(ev)
             else:
-                ev = {
-                    "type": "final", "text": sess.text, "raw": sess.raw,
-                    "tokens": [{"index": t.index, "frame": t.frame, "token": t.token, "piece": t.piece,
-                                "t_s": round(t.t_s, 3), "lag_s": round(max(0.0, t.lag_s), 3),
-                                "chunk": t.chunk, "chunk_audio_ready_s": round(t.chunk_audio_ready_s, 3)}
-                               for t in sess.tokens],
-                    "stats": stats,
-                    "structured": structured, "structured_markdown": structured.get("markdown", ""),
-                    "exports": exports,
-                }
-                if provisional_stats is not None:
-                    ev["provisional_stats"] = provisional_stats
-            self.events.put(ev)
+                ev = final_event(
+                    "final", text=sess.text, raw=sess.raw, tokens=token_payload(),
+                    text_source=sess.text_source, stream_text=sess.stream_text, stream_raw=sess.stream_raw,
+                    final_pass=sess.final_pass_stats)
+                self.events.put(ev)
         except Exception as e:  # noqa: BLE001 - surface failure to the page
             traceback.print_exc()
             self.events.put({"type": "error", "error": f"{type(e).__name__}: {e}"})
@@ -714,12 +845,13 @@ class Handler(BaseHTTPRequestHandler):
             cfg = resolved["cfg"]
             normalizer = resolved["normalizer"]
             provisional_info = resolved["provisional"]
+            final_pass = resolved["final_pass"]
             with ACTIVE_LOCK:
                 if ACTIVE["sess"] is not None:
                     self._json(409, {"error": "a session is already active — stop it first"})
                     return
                 sid = uuid.uuid4().hex[:12]
-                sess = LiveSession(sid, cfg, normalizer, provisional_info=provisional_info)
+                sess = LiveSession(sid, cfg, normalizer, provisional_info=provisional_info, final_pass=final_pass)
                 ACTIVE["sess"] = sess
             try:
                 sess.start()
@@ -728,9 +860,9 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(500, {"error": f"worker start failed: {e}"})
                 return
             print(f"[live] start sid={sid} config={cfg.name} normalizer={normalizer} "
-                  f"provisional={provisional_info}", flush=True)
+                  f"provisional={provisional_info} final_pass={final_pass}", flush=True)
             self._json(200, {"sid": sid, "config": cfg.name, "normalizer": normalizer,
-                             "provisional": provisional_info})
+                             "provisional": provisional_info, "final_pass": final_pass})
         elif u.path == "/api/audio":
             sid = qs.get("sid", [""])[0]
             sess = _get_active()
@@ -810,22 +942,33 @@ PAGE_HTML = r"""<!DOCTYPE html>
   .mute { color:#8b9aa8; font-size:12.5px; }
   .hidden { display:none !important; }
   canvas { width:100%; height:150px; display:block; margin:4px 0 16px; background:#0d1217; border:1px solid #232e3a; border-radius:10px; }
+  .badge { display:inline-block; font-size:11.5px; padding:3px 10px; border-radius:999px; border:1px solid #34414e; color:#a9b7c4; background:#1b232d; }
+  .badge.finalpass { border-color:#2ea043; color:#7ee787; }
+  .badge.fallback { border-color:#b58900; color:#e3b341; }
+  #streamText { font-size:13px; color:#8b9aa8; background:#161d25; border:1px dashed #34414e; border-radius:10px; padding:10px 14px; margin:0 0 16px; max-width:1100px; white-space:pre-wrap; }
 </style>
 </head>
 <body>
 <h1>Stateful Parakeet <span>live prototype</span></h1>
-<div class="sub">state-cached KV + conv/subsampling encoder · conv/attention lookahead · incremental greedy TDT · display-only provisional dim tail · structural view · 16 kHz mic / audio file</div>
+<div class="sub">state-cached KV + conv/subsampling encoder · conv/attention lookahead · incremental greedy TDT · provisional dim tail (M8/U8/Off) · final pass (Off/Auto/Always) · structural view · 16 kHz mic / audio file</div>
 <div class="row">
   <label>config
     <select id="cfg">
       <option value="U24" selected>U24 fixed — Q16 A24, left window L=128, KV cache W=128 (~2–3 s lag)</option>
     </select>
   </label>
-  <label class="chk"><input type="checkbox" id="prov" checked> provisional dim tail</label>
   <label>provisional
     <select id="provCfg">
       <option value="M8" selected>M8 — Q16 A8, masked lookahead (default, stable)</option>
       <option value="U8">U8 — Q16 A8, visible lookahead (opt-in, cleaner text, rare collapse)</option>
+      <option value="Off">Off — no dim display stream</option>
+    </select>
+  </label>
+  <label>final pass
+    <select id="finalPass">
+      <option value="off">Off — committed streaming only (collapse fallback still active)</option>
+      <option value="auto" selected>Auto — whole-file at stop when collapse-flagged or ≥ 6 s</option>
+      <option value="always">Always — whole-file refinement every utterance</option>
     </select>
   </label>
   <button id="btn">Start microphone</button>
@@ -851,7 +994,10 @@ PAGE_HTML = r"""<!DOCTYPE html>
     <button id="exportSrt" class="ghost" type="button" disabled>SRT</button>
     <button id="exportVtt" class="ghost" type="button" disabled>VTT</button>
   </span>
+  <span id="provenance" class="badge" title="Transcript provenance">committed streaming (U24)</span>
+  <button id="streamToggle" class="ghost" type="button" disabled>Show streaming text</button>
 </div>
+<div id="streamText" class="hidden"></div>
 <canvas id="wave" width="1200" height="150" role="img" aria-label="Live audio waveform">Live audio waveform</canvas>
 <div id="caps" class="empty" aria-live="polite"><span id="bright"></span><span id="dim" class="dim"></span></div>
 <div id="structured" aria-live="polite">
@@ -860,7 +1006,7 @@ PAGE_HTML = r"""<!DOCTYPE html>
   <div id="structTail" class="dim"></div>
 </div>
 <div id="tokens"></div>
-<p class="hint">Bright text = committed U24 tokens (append-only, exact). Dim grey text = display-only provisional stream (M8 default / U8 opt-in; same Q=16 frame grid, never commits, replaced chunk-by-chunk by bright commits, cleared on final/fallback/alert). Raw view shows bright + dim; Structured view shows the derived word-preserving layout of committed text only (paragraphs / spoken enumerator lists / bullets / rare headings; blocks only grow, never flicker) plus the raw pending tail. Export buttons download TXT / Markdown / SRT / VTT of the final transcript. One utterance per Start/Stop cycle; audio files are decoded in the browser and streamed in real time through the same engine (waveform: green = older than ~2.5 s, grey = recent).</p>
+<p class="hint">Bright text = committed U24 tokens (append-only, exact). Dim grey text = display-only provisional stream (provisional selector: M8 default / U8 opt-in / Off; same Q=16 frame grid, never commits, replaced chunk-by-chunk by bright commits, cleared on final/fallback/alert). Raw view shows bright + dim; Structured view shows the derived word-preserving layout of committed text only (paragraphs / spoken enumerator lists / bullets / rare headings; blocks only grow, never flicker) plus the raw pending tail. Final pass (Off / Auto default / Always): at Stop the streaming <code>final</code> appears first; when Auto (collapse-flagged or audio ≥ 6 s) or Always applies, a whole-file single-shot refinement runs in the worker and the result arrives as <code>final_replace</code> (provenance badge “Final pass — whole-file”; streaming text kept behind “Show streaming text”) or <code>final_confirm</code> if the refined text is identical. TXT / Markdown / SRT / VTT exports are rebuilt from the refined transcript when replaced. Collapse fallback (whole-file) always runs once when the collapse detector confirms, regardless of the final-pass selector. One utterance per Start/Stop cycle; audio files are decoded in the browser and streamed in real time through the same engine (waveform: green = older than ~2.5 s, grey = recent).</p>
 <script>
 const $ = id => document.getElementById(id);
 let live = false, starting = false, sid = null, evSrc = null, ctx = null, micStream = null;
@@ -868,17 +1014,30 @@ let procNode = null, workletNode = null, workletSink = null, workletLoaded = fal
 let sendChain = Promise.resolve();
 let tokenCount = 0;
 let brightRaw = '', dimTokens = [], committedAfterFrames = 0, provisionalInfo = null, provDegraded = false;
+let finalPassInfo = null;
 let structSnap = null, structRenderedVersion = -1, lastExports = null;
 let fileTimer = null, fileSrc = null, fileEnded = false;
 let samples = [], lastDrawAt = 0;
 const reducedMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
 
 function setStatus(s) { $('status').textContent = s; }
+function setProvenance(kind, label) {
+  const el = $('provenance');
+  el.textContent = label;
+  el.className = 'badge' + (kind === 'finalpass' ? ' finalpass' : (kind === 'fallback' ? ' fallback' : ''));
+}
 function provLabel() {
   if (!provisionalInfo) return '';
   if (provisionalInfo.enabled) return 'provisional ' + provisionalInfo.config + (provDegraded ? ' (degraded)' : ' (dim)');
   if (provisionalInfo.reason === 'non_causal_normalizer') return 'provisional off (non-causal normalizer)';
   return 'provisional off';
+}
+function finalPassLabel() {
+  if (!finalPassInfo) return '';
+  const m = finalPassInfo.mode || '';
+  if (finalPassInfo.pending) return 'final pass ' + m + ' (refining…)';
+  if (finalPassInfo.refined) return 'final pass ' + m + ' (' + (finalPassInfo.reason || '') + ')';
+  return 'final pass ' + m + ' (' + (finalPassInfo.reason || 'skipped') + ')';
 }
 function resetButtons() {
   $('btn').disabled = false; $('btn').textContent = 'Start microphone'; $('btn').classList.remove('stop');
@@ -1049,12 +1208,14 @@ function cleanupCapture() {
 }
 async function openSession() {
   const cfg = $('cfg').value;
-  const reqBody = {config: cfg, provisional: $('prov').checked, provisional_config: $('provCfg').value};
+  const pv = $('provCfg').value;
+  const fp = $('finalPass').value;
+  const reqBody = {config: cfg, provisional: pv !== 'Off', provisional_config: pv, final_pass: fp};
   const r = await fetch('/api/start', {method: 'POST', headers: {'Content-Type': 'application/json'},
                                        body: JSON.stringify(reqBody)});
   const j = await r.json();
   if (!r.ok || !j.sid) throw new Error(j.error || ('start failed (' + r.status + ')'));
-  sid = j.sid; provisionalInfo = j.provisional || null; provDegraded = false;
+  sid = j.sid; provisionalInfo = j.provisional || null; provDegraded = false; finalPassInfo = null;
   tokenCount = 0; brightRaw = ''; dimTokens = []; committedAfterFrames = 0;
   structSnap = null; structRenderedVersion = -1; lastExports = null;
   carry = []; sendChain = Promise.resolve();
@@ -1063,6 +1224,9 @@ async function openSession() {
   $('structStable').textContent = ''; $('structTail').textContent = '';
   $('structPlaceholder').style.display = '';
   $('tokens').textContent = '';
+  $('streamText').textContent = ''; $('streamText').classList.add('hidden');
+  $('streamToggle').disabled = true; $('streamToggle').textContent = 'Show streaming text';
+  setProvenance('streaming', 'committed streaming (U24)');
   for (const id of ['exportTxt', 'exportMd', 'exportSrt', 'exportVtt']) $(id).disabled = true;
   setView('raw'); renderRaw(); renderStructured();
   clearWave();
@@ -1072,7 +1236,8 @@ async function openSession() {
     const m = JSON.parse(ev.data);
     if (m.type === 'started') {
       if (m.provisional) provisionalInfo = m.provisional;
-      setStatus('started — ' + (provLabel() || 'no provisional'));
+      if (m.final_pass) finalPassInfo = {mode: m.final_pass, pending: false};
+      setStatus('started — ' + (provLabel() || 'no provisional') + ', final pass ' + (m.final_pass || 'auto'));
     } else if (m.type === 'commit') {
       // committed text first: append bright pieces, drop dim tokens covered by this commit
       if (m.tokens && m.tokens.length) appendCommittedTokens(m.tokens, m.audio_ready_s);
@@ -1080,10 +1245,23 @@ async function openSession() {
       if (dimTokens.length) dimTokens = dimTokens.filter(t => t.frame >= committedAfterFrames);
       applyStructured(m);
       renderRaw();
-      const ca = m.collapse_alert ? ' · collapse alert (' + m.collapse_alert.reason + '), fallback at stop' : '';
+      const ca = m.collapse_alert ? ' · collapse alert (' + m.collapse_alert.reason + '), fallback at stop if confirmed' : '';
       setStatus('streaming — chunk ' + m.chunk + ' (' + m.enc_ms.toFixed(0) + ' ms), audio ' + m.audio_s.toFixed(2) +
                 ' s, committed ' + tokenCount + ' tok' + (dimTokens.length ? ', dim ' + dimTokens.length + ' tok' : '') +
                 (provLabel() ? ' · ' + provLabel() : '') + ca);
+    } else if (m.type === 'collapse_cancel') {
+      const al = m.alert || {};
+      logNote('[collapse] provisional alert cancelled at finish: chunk ' + al.chunk + ' / ' +
+              Number(al.audio_end_s || 0).toFixed(2) + ' s — normal blank tail, no fallback');
+      setStatus('finalizing — collapse alert cancelled (blank tail), streaming final…');
+    } else if (m.type === 'refining') {
+      if (m.stream_text != null) {
+        $('streamText').textContent = 'streaming text (kept for comparison): ' + String(m.stream_text);
+        $('streamToggle').disabled = false;
+      }
+      logNote('[refining] final pass (' + m.mode + ', ' + (m.reason || '') + ') — whole-file refinement running…');
+      setProvenance('finalpass', 'Final pass — whole-file (refining…)');
+      setStatus('refining — final pass whole-file (' + (m.reason || m.mode) + ')…');
     } else if (m.type === 'provisional_update') {
       // dim tail update: reconcile by frame boundary, append delta, clear on degraded/alert
       const ca = (m.committed_after_frames != null) ? Number(m.committed_after_frames) : committedAfterFrames;
@@ -1105,30 +1283,67 @@ async function openSession() {
                   m.audio_s.toFixed(2) + ' s');
       }
       renderRaw();
-    } else if (m.type === 'final_replace') {
-      // whole-file fallback replaces the whole utterance (bright only, dim cleared)
-      brightRaw = (m.raw != null) ? String(m.raw) : String(m.text || '');
-      dimTokens = []; committedAfterFrames = 0; tokenCount = 0;
-      $('caps').classList.add('replaced');
-      $('tokens').textContent = '';
-      const al = m.alert || {};
-      logNote('[fallback_whole] replaced ' + m.replaced_commits + ' provisional commit(s) (' +
-        (m.replaced_tokens || 0) + ' tokens) — alert ' + (al.reason || '?') + ' at chunk ' + al.chunk + ' / ' +
-        Number(al.audio_end_s || 0).toFixed(2) + ' s; fallback ' + Number(m.fallback_elapsed_s || 0).toFixed(2) + ' s');
-      applyStructured(m);
-      renderRaw();
-      const st = m.stats || {};
-      const fbt = (st.fallback_stats && st.fallback_stats.n_tokens) || 0;
-      setStatus('final (fallback whole-file) — replaced ' + m.replaced_commits + ' provisional commit(s) with ' +
-                fbt + ' fallback tokens, enc RTF ' + st.enc_rtf);
     } else if (m.type === 'final') {
       brightRaw = (m.raw != null) ? String(m.raw) : ((m.tokens && m.tokens.length) ? m.tokens.map(t => t.piece).join('') : String(m.text || ''));
       dimTokens = [];
       if (m.tokens) tokenCount = m.tokens.length;
+      if (m.final_pass) finalPassInfo = m.final_pass;
+      if (m.text_source === 'streaming') setProvenance('streaming', 'committed streaming (U24)');
       applyStructured(m);
       renderRaw();
       const st = m.stats || {};
-      setStatus('final — ' + st.n_tokens + ' tokens, ' + st.chunks + ' chunks, ' + st.audio_s + ' s audio, enc RTF ' + st.enc_rtf);
+      const pend = (m.final_pass && m.final_pass.pending) ? ' · refining whole-file…' : ' · ' + finalPassLabel();
+      setStatus('final — ' + st.n_tokens + ' tokens, ' + st.chunks + ' chunks, ' + st.audio_s + ' s audio, enc RTF ' + st.enc_rtf + pend);
+    } else if (m.type === 'final_replace') {
+      // whole-file refinement replaces the whole utterance (bright only, dim cleared): collapse fallback
+      // (text_source=fallback_whole) or final pass (text_source=final_pass_whole)
+      const isFinalPass = m.text_source === 'final_pass_whole';
+      brightRaw = (m.raw != null) ? String(m.raw) : String(m.text || '');
+      dimTokens = []; committedAfterFrames = 0; tokenCount = 0;
+      $('caps').classList.add('replaced');
+      $('tokens').textContent = '';
+      structRenderedVersion = -1;   // refined structure is rebuilt from scratch: force re-render
+      applyStructured(m);
+      renderRaw();
+      const st = m.stats || {};
+      const keptStream = (m.stream_text != null) ? String(m.stream_text) : String(m.provisional_text || '');
+      if (keptStream) {
+        $('streamText').textContent = 'streaming text (kept for comparison): ' + keptStream;
+        $('streamToggle').disabled = false;
+      }
+      if (isFinalPass) {
+        finalPassInfo = m.final_pass || finalPassInfo;
+        setProvenance('finalpass', 'Final pass — whole-file');
+        const ft = (m.final_pass && m.final_pass.n_tokens) || 0;
+        logNote('[final_pass_whole] refined whole-file transcript (' + ((m.final_pass && m.final_pass.reason) || '') + ', ' +
+                Number(m.fallback_elapsed_s || 0).toFixed(2) + ' s): replaced ' + m.replaced_commits + ' streaming commit(s) (' +
+                (m.replaced_tokens || 0) + ' tokens) with ' + ft + ' refined tokens; streaming text kept');
+        setStatus('final (final pass — whole-file) — replaced ' + m.replaced_commits + ' streaming commit(s) with ' +
+                  ft + ' refined tokens, enc RTF ' + st.enc_rtf);
+      } else {
+        const al = m.alert || {};
+        setProvenance('fallback', 'Fallback — whole-file');
+        logNote('[fallback_whole] replaced ' + m.replaced_commits + ' provisional commit(s) (' +
+          (m.replaced_tokens || 0) + ' tokens) — alert ' + (al.reason || '?') + ' at chunk ' + al.chunk + ' / ' +
+          Number(al.audio_end_s || 0).toFixed(2) + ' s; fallback ' + Number(m.fallback_elapsed_s || 0).toFixed(2) + ' s');
+        const fbt = (st.fallback_stats && st.fallback_stats.n_tokens) || 0;
+        setStatus('final (fallback whole-file) — replaced ' + m.replaced_commits + ' provisional commit(s) with ' +
+                  fbt + ' fallback tokens, enc RTF ' + st.enc_rtf);
+      }
+    } else if (m.type === 'final_confirm') {
+      // final pass ran, refined transcript is identical to the streaming text: keep text, update provenance
+      if (m.final_pass) finalPassInfo = m.final_pass;
+      const keptStream = (m.stream_text != null) ? String(m.stream_text) : brightRaw;
+      $('streamText').textContent = 'streaming text (identical to refined text): ' + keptStream;
+      $('streamToggle').disabled = false;
+      setProvenance('finalpass', 'Final pass — whole-file (confirmed)');
+      structRenderedVersion = -1;
+      applyStructured(m);
+      renderRaw();
+      const st = m.stats || {};
+      logNote('[final_pass_whole] refined whole-file transcript identical to streaming text (' +
+              ((m.final_pass && m.final_pass.reason) || '') + ', ' + Number(m.fallback_elapsed_s || 0).toFixed(2) + ' s) — confirmed');
+      setStatus('final (final pass — whole-file, confirmed) — text unchanged, enc RTF ' + st.enc_rtf);
     } else if (m.type === 'error') {
       dimTokens = []; renderRaw();
       setStatus('engine error: ' + m.error);
@@ -1273,6 +1488,11 @@ $('exportTxt').onclick = () => doExport('txt');
 $('exportMd').onclick = () => doExport('md');
 $('exportSrt').onclick = () => doExport('srt');
 $('exportVtt').onclick = () => doExport('vtt');
+$('streamToggle').onclick = () => {
+  const el = $('streamText');
+  const hidden = el.classList.toggle('hidden');
+  $('streamToggle').textContent = hidden ? 'Show streaming text' : 'Hide streaming text';
+};
 document.addEventListener('visibilitychange', () => {
   if (!ctx || !fileSrc) return;
   if (document.hidden) ctx.suspend(); else ctx.resume();
@@ -1294,11 +1514,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--model-dir", default=None)
     ap.add_argument("--cache-dir", default=None, help="optional patched-encoder ONNX cache dir (~650 MB; default memory only)")
     ap.add_argument("--verbose-build", action="store_true")
-    ap.add_argument("--graph-opts", default="linpos_cache+dw_exact",
-                    help="graph_opts for the shared encoder session (default: linpos_cache+dw_exact, mask-capable so "
-                         "provisional M8 works; nomask is not compatible with M8)")
+    ap.add_argument("--no-high-priority", action="store_true",
+                    help="skip setting Windows HIGH_PRIORITY_CLASS (default: set it; busy-window ~1.15-1.18x)")
+    ap.add_argument("--graph-opts", default="linpos_cache+linpos_pt+dw_exact+pre_nomask",
+                    help="graph_opts for the shared encoder session (default: linpos_cache+linpos_pt+dw_exact+"
+                         "pre_nomask, mask-capable so provisional M8 works; nomask is not compatible with M8)")
     args = ap.parse_args(argv)
     IDLE_TTL_S = float(args.idle_ttl)
+
+    # Windows: HIGH_PRIORITY_CLASS improves busy-window chunk times (~1.15-1.18x in wave-9); no-op elsewhere.
+    prio = set_high_priority(not args.no_high_priority)
+    ENGINE["priority"] = prio
+    print(f"[stateful-live] priority: {prio}", flush=True)
 
     # warm the resampler (first scipy call is slow)
     resample_to_16k(np.zeros(8192, dtype=np.float32), 48000)
