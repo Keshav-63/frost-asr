@@ -1,0 +1,416 @@
+{
+ "smoothauto:tv:0.5:20|A24": {
+  "scheme": "smoothauto:tv:0.5:20",
+  "A": 24,
+  "build": {
+   "build_s": 6.7,
+   "n_in": 101,
+   "n_out": 74,
+   "scheme": {
+    "spec": "smoothauto:tv:0.5:20",
+    "steps": [
+     {
+      "op": "smoothauto",
+      "tag": "tv",
+      "alpha": 0.5,
+      "cap": 20.0,
+      "n": 215
+     }
+    ]
+   },
+   "arena": "0",
+   "pin": "0"
+  },
+  "specs": {
+   "libri90": {
+    "test-clean": {
+     "n": 60,
+     "wer": 0.0298,
+     "cer": 0.01328,
+     "words": 1141,
+     "edits": 34,
+     "diff_utts": 8,
+     "better": 1,
+     "worse": 4,
+     "edits_delta": 4,
+     "edits_dyn": 30,
+     "edits_cur": 34,
+     "collapses": [],
+     "enc_rtf": 0.2467,
+     "examples": [
+      {
+       "key": "test-clean:172",
+       "ed_dyn": 3,
+       "ed_cur": 3,
+       "dyn": "She reflected how near she stood to the crisis which was to determine whether she was to be blessed or unhappy forever, ",
+       "cur": "She reflected how near she stood to the crisis which was to determine whether she was to be blessed or unhappy forever a"
+      },
+      {
+       "key": "test-clean:559",
+       "ed_dyn": 0,
+       "ed_cur": 2,
+       "dyn": "This reality begins to explain the dark power and otherworldly fascination of twenty thousand leagues under the seas.",
+       "cur": "This reality begins to explain the dark power and otherworldly fascination of 20,000 leagues under the seas."
+      },
+      {
+       "key": "test-clean:688",
+       "ed_dyn": 4,
+       "ed_cur": 4,
+       "dyn": "Lady Larksborough started suddenly and turned toward him.",
+       "cur": "Lady Larksburgh started suddenly and turned toward him."
+      },
+      {
+       "key": "test-clean:946",
+       "ed_dyn": 1,
+       "ed_cur": 2,
+       "dyn": "By the hammer of Thor shouted Grim, there is no stingy coward.",
+       "cur": "By the hammer of Thor shouted Grimm, there is no stingy coward."
+      },
+      {
+       "key": "test-clean:1376",
+       "ed_dyn": 0,
+       "ed_cur": 1,
+       "dyn": "I love thee with the passion put to use In my old griefs, and with my childhood's faith",
+       "cur": "I love thee with the passion put to use And my old griefs, and with my childhood's faith,"
+      }
+     ]
+    },
+    "test-other": {
+     "n": 29,
+     "wer": 0.03468,
+     "cer": 0.01105,
+     "words": 519,
+     "edits": 18,
+     "diff_utts": 2,
+     "better": 0,
+     "worse": 2,
+     "edits_delta": 2,
+     "edits_dyn": 16,
+     "edits_cur": 18,
+     "collapses": [],
+     "enc_rtf": 0.2313,
+     "examples": [
+      {
+       "key": "test-other:0",
+       "ed_dyn": 0,
+       "ed_cur": 1,
+       "dyn": "I am from the cutter lying off the coast.",
+       "cur": "I'm from the cutter lying off the coast."
+      },
+      {
+       "key": "test-other:776",
+       "ed_dyn": 0,
+       "ed_cur": 1,
+       "dyn": "But tell me, should you wish your sons to be like mister Huntingdon, or even like yourself?",
+       "cur": "But tell me, should you wish your sons to be like mister Huntington or even like yourself?"
+      }
+     ]
+    }
+   },
+   "known7": {
+    "known7": {
+     "n": 7,
+     "wer": 0.13483,
+     "cer": 0.11989,
+     "words": 267,
+     "edits": 36,
+     "diff_utts": 0,
+     "better": 0,
+     "worse": 0,
+     "edits_delta": 0,
+     "edits_dyn": 36,
+     "edits_cur": 36,
+     "collapses": [],
+     "enc_rtf": 0.2551,
+     "examples": []
+    }
+   }
+  }
+ },
+ "static:mse_tv|A24": {
+  "scheme": "static:mse_tv",
+  "A": 24,
+  "build": {
+   "build_s": 8.8,
+   "n_in": 101,
+   "n_out": 74,
+   "scheme": {
+    "spec": "static:mse_tv",
+    "steps": [
+     {
+      "op": "static",
+      "calib": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave11_quant\\calib_mse_tv.json",
+      "n": 222
+     }
+    ]
+   },
+   "arena": "0",
+   "pin": "0"
+  },
+  "specs": {
+   "tv_monsoon6": {
+    "tv": {
+     "n": 1,
+     "wer": 0.02439,
+     "cer": 0.00877,
+     "words": 164,
+     "edits": 4,
+     "diff_utts": 1,
+     "better": 1,
+     "worse": 0,
+     "edits_delta": -2,
+     "edits_dyn": 6,
+     "edits_cur": 4,
+     "collapses": [],
+     "enc_rtf": 0.2804,
+     "examples": [
+      {
+       "key": "tv",
+       "ed_dyn": 6,
+       "ed_cur": 4,
+       "dyn": "This one brand is finally fixing the biggest T V problem we all face. The lag. This is called the Lumio Vision 9. It's a",
+       "cur": "This one brand is finally fixing the biggest TV problem we all face the lag. This is called the Lumio Vision 9. It's a 6"
+      }
+     ]
+    },
+    "monsoon6": {
+     "n": 6,
+     "wer": 0.07447,
+     "cer": 0.03043,
+     "words": 94,
+     "edits": 7,
+     "diff_utts": 1,
+     "better": 0,
+     "worse": 1,
+     "edits_delta": 1,
+     "edits_dyn": 6,
+     "edits_cur": 7,
+     "collapses": [],
+     "enc_rtf": 0.2174,
+     "examples": [
+      {
+       "key": "monsoon:0",
+       "ed_dyn": 0,
+       "ed_cur": 1,
+       "dyn": "No experience.",
+       "cur": "No expedient."
+      }
+     ]
+    }
+   }
+  }
+ },
+ "static:mse_tvlib|A24": {
+  "scheme": "static:mse_tvlib",
+  "A": 24,
+  "build": {
+   "build_s": 8.2,
+   "n_in": 101,
+   "n_out": 74,
+   "scheme": {
+    "spec": "static:mse_tvlib",
+    "steps": [
+     {
+      "op": "static",
+      "calib": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave11_quant\\calib_mse_tvlib.json",
+      "n": 222
+     }
+    ]
+   },
+   "arena": "0",
+   "pin": "0"
+  },
+  "specs": {
+   "known7": {
+    "known7": {
+     "n": 7,
+     "wer": 0.02247,
+     "cer": 0.00762,
+     "words": 267,
+     "edits": 6,
+     "diff_utts": 1,
+     "better": 1,
+     "worse": 0,
+     "edits_delta": -30,
+     "edits_dyn": 36,
+     "edits_cur": 6,
+     "collapses": [],
+     "enc_rtf": 0.313,
+     "examples": [
+      {
+       "key": "known:1455",
+       "ed_dyn": 31,
+       "ed_cur": 1,
+       "dyn": "Five hundred men more who had been levied by the Covenanters were persuaded to embrace the royal cause.",
+       "cur": "Five hundred men more who had been levied by the Covenanters were persuaded to embrace the royal cause, and with this co"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "resid:all|A24": {
+  "scheme": "resid:all",
+  "A": 24,
+  "build": {
+   "build_s": 12.7,
+   "n_in": 101,
+   "n_out": 74,
+   "scheme": {
+    "spec": "resid:all",
+    "steps": [
+     {
+      "op": "resid",
+      "sel": "all",
+      "n_dql": 222,
+      "n_units": 270
+     }
+    ]
+   },
+   "arena": "0",
+   "pin": "0"
+  },
+  "specs": {
+   "tv_monsoon6": {
+    "tv": {
+     "n": 1,
+     "wer": 0.03659,
+     "cer": 0.01003,
+     "words": 164,
+     "edits": 6,
+     "diff_utts": 0,
+     "better": 0,
+     "worse": 0,
+     "edits_delta": 0,
+     "edits_dyn": 6,
+     "edits_cur": 6,
+     "collapses": [],
+     "enc_rtf": 0.4856,
+     "examples": []
+    },
+    "monsoon6": {
+     "n": 6,
+     "wer": 0.07447,
+     "cer": 0.03043,
+     "words": 94,
+     "edits": 7,
+     "diff_utts": 1,
+     "better": 0,
+     "worse": 1,
+     "edits_delta": 1,
+     "edits_dyn": 6,
+     "edits_cur": 7,
+     "collapses": [],
+     "enc_rtf": 0.4161,
+     "examples": [
+      {
+       "key": "monsoon:0",
+       "ed_dyn": 0,
+       "ed_cur": 1,
+       "dyn": "No experience.",
+       "cur": "No expedient."
+      }
+     ]
+    }
+   },
+   "known7": {
+    "known7": {
+     "n": 7,
+     "wer": 0.13483,
+     "cer": 0.11989,
+     "words": 267,
+     "edits": 36,
+     "diff_utts": 0,
+     "better": 0,
+     "worse": 0,
+     "edits_delta": 0,
+     "edits_dyn": 36,
+     "edits_cur": 36,
+     "collapses": [],
+     "enc_rtf": 0.4397,
+     "examples": []
+    }
+   }
+  }
+ },
+ "resid:all|A16": {
+  "scheme": "resid:all",
+  "A": 16,
+  "build": {
+   "build_s": 19.6,
+   "n_in": 101,
+   "n_out": 74,
+   "scheme": {
+    "spec": "resid:all",
+    "steps": [
+     {
+      "op": "resid",
+      "sel": "all",
+      "n_dql": 222,
+      "n_units": 270
+     }
+    ]
+   },
+   "arena": "0",
+   "pin": "0"
+  },
+  "specs": {
+   "known7": {
+    "known7": {
+     "n": 7,
+     "wer": 0.29963,
+     "cer": 0.30492,
+     "words": 267,
+     "edits": 80,
+     "diff_utts": 5,
+     "better": 1,
+     "worse": 4,
+     "edits_delta": 44,
+     "edits_dyn": 36,
+     "edits_cur": 80,
+     "collapses": [
+      "known:1533"
+     ],
+     "enc_rtf": 0.4584,
+     "examples": [
+      {
+       "key": "known:567",
+       "ed_dyn": 0,
+       "ed_cur": 15,
+       "dyn": "This compulsion leads Nemo into ugly contradictions. He's a fighter for freedom, yet all who board his ship are imprison",
+       "cur": "This compulsion leads Nemo into ugly contradictions. He's a fighter for freedom, yet all who board his ship are imprison"
+      },
+      {
+       "key": "known:1029",
+       "ed_dyn": 4,
+       "ed_cur": 12,
+       "dyn": "But in their selection of a constitution, the Briton Eulists have unfortunately allowed themselves but one deliberate as",
+       "cur": "But in their selection of a constitution, hence has sprung their present difficulties."
+      },
+      {
+       "key": "known:1455",
+       "ed_dyn": 31,
+       "ed_cur": 10,
+       "dyn": "Five hundred men more who had been levied by the Covenanters were persuaded to embrace the royal cause.",
+       "cur": "Five hundred men more who had been levied by the Covenanters were persuaded to embrace the royal cause of the colours of"
+      },
+      {
+       "key": "known:1533",
+       "ed_dyn": 0,
+       "ed_cur": 22,
+       "dyn": "In winter, when the snow lay glittering on the ground, a hare would often come leaping along and jump right over the lit",
+       "cur": "In winter."
+      },
+      {
+       "key": "known:1701",
+       "ed_dyn": 0,
+       "ed_cur": 20,
+       "dyn": "I believe it, sir, and that is what I fear. Therefore, the principal object of my visit here is to devote myself entirel",
+       "cur": "I believe it, sir, and that is what I fear."
+      }
+     ]
+    }
+   }
+  }
+ }
+}
