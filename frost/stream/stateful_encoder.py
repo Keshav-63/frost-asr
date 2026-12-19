@@ -1873,24 +1873,36 @@ class Normalizer(abc.ABC):
 
 
 class RunningNormalizer(Normalizer):
-    """Causal per-feature running normalization with Welford statistics.
+    """Block-causal per-feature running normalization with Welford statistics.
 
-    For every new frame (in order) the per-feature count, mean and M2 are
-    updated *including that frame*, then the frame is normalized with the
-    updated statistics::
+    The raw mel stream is normalized in fixed causal blocks aligned to the
+    streaming encoder windows: the first blocks end at mel frames
+    ``128, 192, 256, 320`` (so the first window of U24 = 320 mel and of the
+    M8/U8 provisional configs = 192 mel are available exactly when the encoder
+    needs them, with zero added latency), and every subsequent 128-mel core
+    stride boundary (448, 576, ...).  For each block the per-feature count,
+    mean and M2 are updated *including the whole block*, then every frame in
+    that block is normalized with the updated cumulative statistics::
 
-        count += 1; mean += (x - mean) / count; M2 += (x - mean_old) * (x - mean_new)
-        y = (x - mean) / (sqrt(M2 / count) + eps)
+        bmean, bm2 over block; parallel Welford update of (count, mean, M2)
+        y[:, i] = (x[:, i] - mean) / (sqrt(M2 / count) + eps)
 
-    This is strictly causal (frame t uses frames 0..t only) and chunk-size
-    invariant (statistics are float64, output float32).  It is the default for
-    live audio.  The first frame normalizes to 0 (zero variance), early frames
-    have large relative swing until statistics settle - inherent to any causal
-    per-feature normalization.
+    This is causal at block granularity (a block only depends on frames up to
+    and including itself; no future blocks are used) and chunk-split invariant:
+    the pending partial block is buffered across ``update()`` calls and emitted
+    when its boundary is reached, or by :meth:`flush` at end of utterance.
+    The best block schedule matches the utterance-normalized accuracy on the
+    full LibriSpeech test splits (see docs/LIBRI_FULL_BENCH_REPORT.md), whereas
+    the previous per-frame inclusive Welford collapsed the first frames to ~0
+    and degraded WER badly on short read-speech utterances.
     """
 
     name = "running"
     causal = True
+    # block end boundaries (absolute mel-frame indices): 128, 192, 256, 320, 448, 576, ...
+    _ALIGN_BOUNDARIES = (128, 192, 256, 320)
+    _ALIGN_BASE = 320
+    _BLOCK = 128
 
     def __init__(self, eps: float = 1e-5):
         self.eps = float(eps)
@@ -1900,27 +1912,68 @@ class RunningNormalizer(Normalizer):
         self.count = 0
         self.mean = np.zeros(N_MELS, dtype=np.float64)
         self.m2 = np.zeros(N_MELS, dtype=np.float64)
+        self._pending = np.zeros((N_MELS, 0), dtype=np.float32)
 
     @property
     def var(self) -> np.ndarray:
         return self.m2 / self.count if self.count else np.zeros(N_MELS, dtype=np.float64)
 
+    def _next_boundary(self, pos: int) -> int:
+        for b in self._ALIGN_BOUNDARIES:
+            if pos < b:
+                return b
+        return self._ALIGN_BASE + ((pos - self._ALIGN_BASE) // self._BLOCK + 1) * self._BLOCK
+
+    def _process_block(self, block: np.ndarray) -> np.ndarray:
+        blk = np.asarray(block, dtype=np.float64)
+        m = blk.shape[1]
+        bmean = blk.mean(axis=1)
+        bm2 = ((blk - bmean[:, None]) ** 2).sum(axis=1)
+        n0 = self.count
+        n1 = n0 + m
+        delta = bmean - self.mean
+        self.mean = self.mean + delta * (m / n1)
+        self.m2 = self.m2 + bm2 + delta * delta * (n0 * m / n1)
+        self.count = n1
+        var = self.m2 / self.count
+        out = ((blk - self.mean[:, None]) / (np.sqrt(np.maximum(var, 0.0))[:, None] + self.eps)).astype(np.float32)
+        return out
+
     def update(self, raw_mel: np.ndarray) -> np.ndarray:
+        """Buffer raw frames and return normalized frames of every completed block.
+
+        May return fewer frames than ``raw_mel`` (possibly 0) when the current
+        block is not complete yet; call :meth:`flush` at end of utterance.
+        """
         raw = np.asarray(raw_mel)
         if raw.ndim != 2 or raw.shape[0] != N_MELS:
             raise ValueError(f"raw_mel must be [128, n], got {raw.shape}")
-        out = np.empty((N_MELS, raw.shape[1]), dtype=np.float32)
-        eps = self.eps
-        for i in range(raw.shape[1]):
-            x = raw[:, i].astype(np.float64)
-            self.count += 1
-            delta = x - self.mean
-            self.mean = self.mean + delta / self.count
-            delta2 = x - self.mean
-            self.m2 = self.m2 + delta * delta2
-            var = self.m2 / self.count
-            out[:, i] = ((x - self.mean) / (np.sqrt(np.maximum(var, 0.0)) + eps)).astype(np.float32)
-        return out
+        n = raw.shape[1]
+        if n == 0:
+            return np.zeros((N_MELS, 0), dtype=np.float32)
+        if self._pending.size == 0:
+            self._pending = np.ascontiguousarray(raw, dtype=np.float32)
+        else:
+            self._pending = np.ascontiguousarray(np.concatenate([self._pending, raw], axis=1), dtype=np.float32)
+        outs: list[np.ndarray] = []
+        while self._pending.shape[1] > 0:
+            need = self._next_boundary(self.count) - self.count
+            if self._pending.shape[1] < need:
+                break
+            blk = self._pending[:, :need]
+            self._pending = np.ascontiguousarray(self._pending[:, need:], dtype=np.float32)
+            outs.append(self._process_block(blk))
+        if not outs:
+            return np.zeros((N_MELS, 0), dtype=np.float32)
+        return np.ascontiguousarray(np.concatenate(outs, axis=1), dtype=np.float32)
+
+    def flush(self) -> np.ndarray:
+        """Flush the pending partial final block (inclusive stats) and clear it."""
+        if self._pending.shape[1] == 0:
+            return np.zeros((N_MELS, 0), dtype=np.float32)
+        blk = self._pending
+        self._pending = np.zeros((N_MELS, 0), dtype=np.float32)
+        return self._process_block(blk)
 
 
 class UtteranceNormalizer(Normalizer):
@@ -3223,8 +3276,11 @@ class StatefulParakeetSession:
         else:
             self._raw_mel = np.ascontiguousarray(np.concatenate([self._raw_mel, raw], axis=1))
         mel_norm = self.normalizer.update(raw)
-        if mel_norm.shape != raw.shape:
+        if mel_norm.ndim != 2 or mel_norm.shape[0] != N_MELS:
             raise RuntimeError(f"normalizer returned {mel_norm.shape} for input {raw.shape}")
+        # block-causal RunningNormalizer buffers a partial block and returns only completed
+        # blocks (possibly 0 frames or, across calls, more frames than this raw chunk);
+        # legacy/custom normalizers return exactly raw.shape.
         return self._feed_normalized(mel_norm)
 
     def _feed_normalized(self, mel_norm: np.ndarray) -> StepResult:
@@ -3395,6 +3451,12 @@ class StatefulParakeetSession:
         """
         if self._collapse_alert is not None and self._mode == "audio" and self._audio_buf:
             return "collapse_fallback"
+        # zero-output guard: streaming emitted no tokens at all on non-silent audio
+        # (the collapse detector needs >=3 prior tokens, so an utterance that stays
+        # blank from the start would otherwise never be rescued).
+        if (self._mode == "audio" and self._audio_buf and len(self.tokens) == 0
+                and self._raw_mel.size > 0 and float(self._raw_mel.max()) > GATE_RAW_MEL_MAX):
+            return "zero_output_guard"
         mode = self.final_pass
         if mode == "off":
             return "off"
@@ -3410,7 +3472,7 @@ class StatefulParakeetSession:
 
     def _apply_refinement(self, reason: str) -> None:
         """Run the whole-file refinement once, adopt it and rebuild/finalize the structural view."""
-        source = "fallback_whole" if reason == "collapse_fallback" else "final_pass_whole"
+        source = "fallback_whole" if reason in ("collapse_fallback", "zero_output_guard") else "final_pass_whole"
         self._run_whole_file_refinement(source)
         if self._structure_view is not None:
             # refined transcript replaces streaming text: rebuild the structural view from the refined
@@ -3495,6 +3557,13 @@ class StatefulParakeetSession:
                     r = self._process_raw(raw_tail)   # _finishing=True -> committed only, no provisional work
                     chunks_all += r.chunks
                     tokens_all += r.tokens
+                # flush any pending partial block of the block-causal normalizer
+                if hasattr(self.normalizer, "flush"):
+                    rem_norm = self.normalizer.flush()
+                    if rem_norm is not None and getattr(rem_norm, "shape", (0, 0))[1] > 0:
+                        r2 = self._feed_normalized(rem_norm)
+                        chunks_all += r2.chunks
+                        tokens_all += r2.tokens
             else:
                 x = np.concatenate(self._audio_buf) if self._audio_buf else np.zeros(0, dtype=np.float32)
                 raw = raw_logmel_offline(x)

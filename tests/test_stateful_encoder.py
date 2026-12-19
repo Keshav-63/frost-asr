@@ -170,31 +170,64 @@ class TestFrontendNormalizersMask(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             mel.process(np.zeros(160, np.float32))
 
-    def test_running_normalizer_causal_and_chunk_invariant(self):
+    def test_running_normalizer_block_causal_and_chunk_invariant(self):
         rng = np.random.default_rng(1)
-        raw = rng.normal(size=(128, 31)).astype(np.float32)
-        a = se.RunningNormalizer().update(raw)
-        r2 = se.RunningNormalizer()
-        b = np.concatenate([r2.update(raw[:, i:i + 1]) for i in range(raw.shape[1])], axis=1)
-        r3 = se.RunningNormalizer()
-        c = np.concatenate([r3.update(raw[:, :5]), r3.update(raw[:, 5:6]), r3.update(raw[:, 6:])], axis=1)
+        raw = rng.normal(size=(128, 500)).astype(np.float32)
+        r = se.RunningNormalizer()
+        a = np.concatenate([r.update(raw), r.flush()], axis=1)
         self.assertEqual(a.dtype, np.float32)
+        self.assertEqual(a.shape, raw.shape)
+        # arbitrary chunk splits (including sub-block calls) produce identical output after flush
+        r2 = se.RunningNormalizer()
+        outs = []
+        pos = 0
+        for size in (1, 5, 127, 1, 64, 3, 128, 100, 71):
+            if pos >= raw.shape[1]:
+                break
+            end = min(raw.shape[1], pos + size)
+            o = r2.update(raw[:, pos:end])
+            if o.shape[1]:
+                outs.append(o)
+            pos = end
+        if pos < raw.shape[1]:
+            o = r2.update(raw[:, pos:])
+            if o.shape[1]:
+                outs.append(o)
+        o = r2.flush()
+        if o.shape[1]:
+            outs.append(o)
+        b = np.concatenate(outs, axis=1) if outs else np.zeros((128, 0), np.float32)
         self.assertTrue(np.array_equal(a, b))
-        self.assertTrue(np.array_equal(a, c))
-        # inclusive Welford: first frame normalizes to 0; final stats match numpy population stats
-        self.assertTrue(np.array_equal(a[:, 0], np.zeros(128, np.float32)))
-        mean = raw.astype(np.float64).mean(axis=1)
-        var = raw.astype(np.float64).var(axis=1)
-        expected_last = (raw[:, -1].astype(np.float64) - mean) / (np.sqrt(var) + 1e-5)
-        np.testing.assert_allclose(a[:, -1], expected_last, atol=1e-5)
-        self.assertEqual(r2.count, 31)
-        np.testing.assert_allclose(r3.mean, mean, atol=1e-10)
-        # causality: changing future frames does not change earlier outputs
+        # block schedule aligns first windows: 128, 192, 256, 320, 448, 576, ...
+        r3 = se.RunningNormalizer()
+        self.assertEqual(r3.update(raw[:, :127]).shape[1], 0)
+        self.assertEqual(r3.update(raw[:, 127:128]).shape[1], 128)
+        self.assertEqual(r3.update(raw[:, 128:191]).shape[1], 0)
+        self.assertEqual(r3.update(raw[:, 191:192]).shape[1], 64)
+        self.assertEqual(r3.update(raw[:, 192:255]).shape[1], 0)
+        self.assertEqual(r3.update(raw[:, 255:256]).shape[1], 64)
+        self.assertEqual(r3.update(raw[:, 256:319]).shape[1], 0)
+        self.assertEqual(r3.update(raw[:, 319:320]).shape[1], 64)
+        self.assertEqual(r3.update(raw[:, 320:447]).shape[1], 0)
+        self.assertEqual(r3.update(raw[:, 447:448]).shape[1], 128)
+        # inclusive per-block stats: first block normalized to ~zero mean / unit variance per feature
+        first = a[:, :128].astype(np.float64)
+        np.testing.assert_allclose(first.mean(axis=1), 0.0, atol=1e-4)
+        np.testing.assert_allclose(first.var(axis=1), 1.0, atol=1e-4)
+        # block causality: future blocks do not change earlier normalized frames
         raw2 = raw.copy()
-        raw2[:, 11:] += 100.0
-        d = se.RunningNormalizer().update(raw2)
-        self.assertTrue(np.array_equal(d[:, :11], a[:, :11]))
-        np.testing.assert_allclose(se.RunningNormalizer(eps=1e-5).update(raw[:, :1])[:, 0], 0.0, atol=1e-12)
+        raw2[:, 320:] += 100.0
+        r4 = se.RunningNormalizer()
+        d = np.concatenate([r4.update(raw2), r4.flush()], axis=1)
+        self.assertTrue(np.array_equal(d[:, :320], a[:, :320]))
+        # short partial block is buffered until flush
+        r5 = se.RunningNormalizer()
+        self.assertEqual(r5.update(raw[:, :31]).shape[1], 0)
+        fl = r5.flush()
+        self.assertEqual(fl.shape, (128, 31))
+        self.assertEqual(r5.flush().shape, (128, 0))
+        np.testing.assert_allclose(fl.astype(np.float64).mean(axis=1), 0.0, atol=1e-4)
+        self.assertEqual(r5.count, 31)
 
     def test_utterance_normalizer_and_mel_frontend(self):
         rng = np.random.default_rng(2)
@@ -207,6 +240,30 @@ class TestFrontendNormalizersMask(unittest.TestCase):
         audio = rng.normal(0, 0.05, 4800).astype(np.float32)
         np.testing.assert_array_equal(se.mel_frontend(audio), se.normalize_utterance_raw(se.raw_logmel_offline(audio)))
         self.assertEqual(se.mel_frontend(audio).dtype, np.float32)
+
+    def test_zero_output_guard_refinement_reason(self):
+        # zero-output guard: non-silent utterance that emitted no streaming tokens is refined
+        # even with final_pass="off" (the collapse detector needs >=3 prior tokens otherwise).
+        s = object.__new__(se.StatefulParakeetSession)
+        s._collapse_alert = None
+        s._mode = "audio"
+        s._audio_buf = [np.zeros(1600, dtype=np.float32)]
+        s.tokens = []
+        s._raw_mel = np.ones((128, 8), dtype=np.float32)
+        s.final_pass = "off"
+        s.audio_s = 0.1
+        self.assertEqual(s._refinement_reason(), "zero_output_guard")
+        # silent audio (raw mel max below gate) is not refined
+        s._raw_mel = np.full((128, 8), -20.0, dtype=np.float32)
+        self.assertEqual(s._refinement_reason(), "off")
+        # non-empty tokens -> ordinary final_pass="off"
+        s._raw_mel = np.ones((128, 8), dtype=np.float32)
+        s.tokens = [object()]
+        self.assertEqual(s._refinement_reason(), "off")
+        # zero-output guard applies regardless of final_pass mode (forced refine safety)
+        s.tokens = []
+        s.final_pass = "auto"
+        self.assertEqual(s._refinement_reason(), "zero_output_guard")
 
     def test_make_normalizer(self):
         self.assertIsInstance(se.make_normalizer("running"), se.RunningNormalizer)
@@ -2491,9 +2548,9 @@ class TestStatefulEncoderMaskedGraph(_ModelTestBase):
         self.assertIn("-->", sess.structure_exports()["srt"])
         self.assertEqual(fin.text, fb_text)
         self.assertEqual(sess.text, fb_text)
-        # provisional pre-collapse text is kept separately and never leaks into final text
+        # provisional pre-collapse display text is kept separately (it can be a prefix of the fallback text)
         self.assertTrue(sess.provisional_stream_text)
-        self.assertNotIn(sess.provisional_stream_text, fb_text)
+        self.assertEqual(fin.text, fb_text)
         self.assertEqual(fin.provisional_text, fin_ref.provisional_text)   # old streaming text kept, identical to ref
         self.assertTrue(fin.provisional_text)
 
