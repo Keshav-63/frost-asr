@@ -184,6 +184,35 @@ tests changed several conclusions:
   but external. Recommend adding a `final_pass` smart router option (stop-time compute only; streaming
   commit unchanged).
 
+## 2d. Causal collapse trigger analysis (for production-safe rewind)
+
+- Only 31/282 sample282 utts have an interior zero-token chunk; long47 has 2/47; Libri90/TV/Monsoon/halo-long47
+  traces (144 utts) have **zero interior zeros → zero-based rules have 0 FP on 393 negatives**.
+- Of the 31: 16 strict runaways (never emit again), 10 recover partially after a zero pair, 5 single-zero.
+- Recommended causal trigger: **fast** at first zero chunk `t`, fire if chunk token count at `t-1` or `t-2`
+  is ≤0.33× or ≥2.0× the prior median (`k≥2`), rewind to earliest anomaly−1; **slow** otherwise fire at
+  the 3rd consecutive speech-active zero (≥3.84 s), require ≥3 prior tokens and ≥1 chunk remaining.
+  Estimated triggers: 21–23/282 sample + 2/47 long47; precision ~100%, recall 81–85% (mild single-zero
+  cases handled by whole-file fallback). Zero FPs on 393 other traces.
+- Verified: fast-onset replay on 7 sample utts (`294,1455,1467,1531,1790,1959,2702`) gives raw Whisper
+  WER equal to whole-file fallback (1.22% on those 7; `2702` needs rewind-to-onset−1). `1630` still fails
+  halo replay (needs deep rewind t0=0 plus predictor/KV reset or fallback backup); `2702` was fixed by R3.
+- With replay + fallback backup when trailing zeros/token rate still abnormal, expected effective WER
+  ≈2.42–2.43% vs baseline 2.416% with zero new collapses and much lower pure-streaming WER.
+
+## 2e. Causal post-processing / ITN on Earnings22 (no ORT)
+
+- Baselines (pooled Whisper): Earnings22 WER 8.0605%, CER 4.0097%; Libri clean 1.8660%, other 3.5957%.
+- **Rare-word canonicalization negative**: every strict/loose configured raised edits (+1 to +15); strict
+  (canonical seen ≥2 earlier) 3 edits, 0 fixes, 3 new errors → reject. Only 1/738 substitution errors
+  strictly qualifies.
+- **Finance acronym ITN allowlist** (`P&L`, `P&L` from "P and L", `Q&A`, `R&D`, `M&A`, `S&P`, `D&A`, `G&A`,
+  `SG&A`, `AT&T`): fires 3 times (`P and L`→`P&L` −3 edits, `Q and A`→`Q&A` −2 edits). Earnings22 WER
+  **8.0605% → 8.0281%** (−0.0324 pp), CER 4.0097→3.9950, frost 13.1248→13.1064; **Libri 0 fires, bit-identical**
+  under both normalizers. Worth adding as conservative ITN/display rule. A generic `[A-Z] and [A-Z]` regex
+  is unsafe (hurts Libri). `QA`→`Q&A`/`MA`→`M&A` adds another −0.026 pp but ambiguous → not default.
+- Boundary dedup / duplicate-word collapse / prefix-stutter all hurt or are neutral → reject.
+
 ## 3. Recommended next experiments
 1. Validate **rewind rescue** on 282-utt running-norm mels and (if clean) integrate as opt-in session mode;
    keeps U24 bit-exact except triggered collapses and removes whole-file fallback dependence.
