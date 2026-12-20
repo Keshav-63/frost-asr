@@ -1,89 +1,290 @@
-# FROST-ASR (frost-asr)
+# FROST-ASR
 
-Frozen-weight Reflow Overlay for Streaming Transcription — **research prototype,
-falsification-first**. This repo is isolated from the prior session's work
-(`Desktop\stt-inference\` locally, `~/stt-research/` on the VM); nothing here
-modifies those trees or any original checkpoint weights.
+**Training-free state-cached streaming inference for NVIDIA Parakeet-TDT-0.6B-v2 (int8 ONNX) on CPU.**
 
-## Status (honest maturity)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-%3E%3D3.11-3776AB.svg?logo=python&logoColor=white)](pyproject.toml)
+[![Runtime](https://img.shields.io/badge/runtime-ONNX%20Runtime%20CPU-005CED.svg)](https://onnxruntime.ai/)
+[![Tests](https://img.shields.io/badge/tests-154%20passed-brightgreen.svg)](tests/)
 
-**Phase 0–1 done (partial); engine v1 built; Phase 3 (reflow) gated.**
-`FrostASR` session API exists (`frost/engine.py`, see `docs/ENGINE_V1.md`):
-native-streaming sherpa routes commit word-by-word encode-once; the Indic
-route is an honestly-labelled `blackbox_window` (prefix re-decode, replay
-counted) — **not** frozen encode-once conversion.
-Phase-1 results (`docs/PHASE1_FALSIFICATION.md`, MEASURED-LOCAL on the VM):
-IndicConformer offline RTF is only 0.09@1 thread but naive chunking collapses
-WER 49%→84% (MUCS×20); Whisper-base deepest-layer history changes >1% for
-96.8% of positions after one 320 ms append — sparse repair at strict ε is
-falsified for that class. Indic per-layer density + normalisation ablation
-The gated `.nemo` has since been obtained (VM, SHA-verified) and a manual
-torch replica validated against the sherpa export (per-layer corr ≥0.994).
-IndicConformer frozen streaming is **falsified** on three grounds (density
-100% deep, stale H=4 s still +20% rel WER, causal normalization +16–18% rel
-alone). A Whisper-tiny stale-horizon test shows assembly-form horizon repair
-survives at H=2 s, but per-layer tail freezing fails (+32% rel) and Whisper's
-pad tax caps savings. Next: Kaggle cache-aware adaptation track for Indic
-(runbook in prior-session research notes) using this replica as validator.
+FROST-ASR converts the frozen offline **Parakeet-TDT-0.6B-v2** int8 encoder into a true **state-cached streaming encoder** by rewriting the ONNX graph in memory — **no fine-tuning, no retraining, and no modification of the original weights**. The result runs comfortably faster than real time on a 2-core laptop CPU and is designed for **live captions, dictation, and meeting notes** where final text arrives with roughly a 2–3 second trailing lag.
 
-Evidence labels used everywhere: `MEASURED-LOCAL` (reproduced here),
-`PRIOR-MEASURED` (earlier VM session reports, not yet re-run),
-`PUBLISHED-REPORTED`, `HYPOTHESIS`, `UNKNOWN` / `BLOCKED`.
+---
 
-## Layout
+## Highlights
 
-- `frost/` — core contracts (`types.py`), WER/CER (`wer.py`), evidence gate (`emission.py`), sherpa session engine (`engine.py`, lazy deps)
-- `scripts/run_demo.py` — feed a wav through `FrostASR` in chunks, print events/metrics
-- `experiments/indic_arms.py` — IndicConformer sherpa WER arms (VM): offline / naive-chunk / sliding-window
-- `experiments/probe_density_whisper.py` — per-layer repair-density probe on a Whisper encoder (VM)
-- `scripts/audit_vm.py` — read-only VM audit → `artifacts/model_inventory.json`, `results/environment.json`
-- `scripts/seed_historical.py` — seeds `results/historical_baselines.csv` from REPORT_V18 / RUNBOOK
-- `tests/test_core.py` — stdlib unittest (no deps)
+| | |
+|---|---|
+| **Base model** | NVIDIA Parakeet-TDT-0.6B-v2, int8 ONNX (24-layer FastConformer, 1024-d, 8 heads × 128, 80 ms encoder frames) |
+| **Conversion** | In-memory ONNX graph surgery: per-layer KV cache, conv ring buffer, subsampling cache, relative-position cache, exact depthwise-conv rewrite, IOBinding |
+| **Default config** | `U24` — Q=16 core frames (1.28 s), A=24 lookahead frames (1.92 s), L=128 left window, W=128 bounded KV cache |
+| **Full LibriSpeech** | 5,559 utts / 10.745 h: **1.866% / 3.596% / 2.730%** WER (clean / other / combined, Whisper normalizer, effective text) |
+| **Speed (CPU)** | e2e RTF **0.146** (6.85× real time) on Intel i3-1115G4, 2 cores / 4 threads, 8 GB RAM, no GPU, 2 ORT threads |
+| **Tests** | 154 passing (`python -m pytest tests -q`) |
 
-## Quick start (local, no deps)
+Frost is intentionally benchmarked and reported conservatively:
 
-```powershell
-cd frost-asr
-python -m unittest discover -s tests -v
-python scripts\seed_historical.py
+- **Effective text** includes the collapse-fallback safety net (31 of 5,559 utterances, 0.56%); **pure 1-pass streaming** is reported alongside it (2.436% / 3.885% / 3.159%).
+- **Not officially ranked** on the Hugging Face Open ASR Leaderboard (full multi-domain OASR evaluation has not been run).
+- **Not a sub-500 ms voice-agent engine** — 1.92 s lookahead places it in the ~2–3 s trailing-lag tier. Its strongest claim is **accuracy per CPU cycle**, not the lowest latency.
+
+See [`docs/RANKING_AFTER_FULL_LIBRI.md`](docs/RANKING_AFTER_FULL_LIBRI.md) for the full positioning analysis and [`docs/CHECKPOINT_STATE.md`](docs/CHECKPOINT_STATE.md) for the current verified checkpoint.
+
+---
+
+## Results
+
+### Full LibriSpeech (`test-clean` + `test-other`, 5,559 utterances, 10.745 h)
+
+Chunked streaming through `StatefulParakeetSession.feed_audio` (unpaced), `U24` defaults, causal block normalizer, `final_pass=off`, collapse fallback active, 2 CPU threads. Text scoring uses Whisper's `EnglishTextNormalizer` (via the Hugging Face `open_asr_leaderboard` code) and `frost.wer`.
+
+| Split | Utts | Audio | Effective WER | Effective CER | Pure 1-pass WER |
+|---|---:|---:|---:|---:|---:|
+| test-clean | 2,620 | 5.403 h | **1.866%** | 0.592% | 2.436% |
+| test-other | 2,939 | 5.342 h | **3.596%** | 1.413% | 3.885% |
+| **Combined** | **5,559** | **10.745 h** | **2.730%** | **0.996%** | **3.159%** |
+
+- `frost.wer` normalizer on effective text: 2.252% / 3.932% / 3.091% (clean / other / combined).
+- Timing: **e2e RTF 0.1460**, encoder RTF 0.1339, decoder RTF 0.0035; chunk latency mean/p50/p95 = 157.0 / 161.3 / 229.2 ms.
+- Fallback: 31 utterances (`fallback_whole`, 19 clean + 12 other), 32.5 s total; **0 empty hypotheses**.
+- An earlier run (2.915% / 6.925% / 4.917%) exposed a per-frame normalizer bug and 48 empty outputs; it is kept only for provenance in `results/libri_full_bench.json` and is **not** a baseline. The fix — block-causal aligned Welford normalization plus a zero-output guard — is the committed baseline (`c6c3419`).
+
+### Earnings22-Cleaned-AA-chunked (`ArtificialAnalysis/Earnings22-Cleaned-AA-chunked`)
+
+341 chunks from 6 earnings calls (1.917 h audio), transcribed independently and concatenated per parent call, scored against cleaned parent transcripts with the Whisper normalizer (audio-duration-weighted per AA's method).
+
+| Metric | Frost `U24` streaming | Same-model offline per-chunk |
+|---|---:|---:|
+| Effective WER (with fallback) | **8.061%** (pooled 8.061%, 1,241 / 15,396 words) | 7.579% |
+| Pure 1-pass streaming WER | 8.885% | — |
+| e2e RTF (2 CPU threads) | 0.1560 | 0.0692 |
+| Fallback chunks | 64 / 341 | — |
+
+- Streaming effective gap to its own offline base on the identical manifest: **+0.48 pp** (+1.31 pp pure streaming, driven by long-chunk collapses).
+- Financial calls are a hard multi-speaker, accented, name/ticker/number-heavy domain; errors are dominated by rare entity vocabulary and crosstalk, not by int8 quantization.
+- **Caveat:** AA's official AA-WER v2.2 adds a custom normalizer beyond Whisper, so this is a Whisper-normalized proxy and not an official leaderboard number. Full analysis: [`docs/EARNINGS22_AA_REPORT.md`](docs/EARNINGS22_AA_REPORT.md).
+
+### Collapse research and opt-in conv-halo presets (wave 10–11)
+
+Wave-11 traced the rare long-clip greedy-TDT blank-run collapse to a concrete mechanism: every streaming window zero-pads the four future taps of each layer's depthwise conv, and late-layer attention (L19–L20) can lock onto those corrupted tail-4 keys, causing under-emission and a predictor-state fixed point.
+
+The fix is implemented as an **opt-in** graph option `conv_halo` (scalar `halo_scale` input; `0.0` is bit-exact legacy U24) with runner modes `none | mean | mean_tailgate` and presets `U20H`, `U22H`, `U24H` (tail-gated window-mean halo at A=20/22/24):
+
+| Earnings22 full run (same 341 chunks) | Effective WER | Pure streaming WER | e2e RTF | Fallback chunks |
+|---|---:|---:|---:|---:|
+| `U24` baseline (default) | **8.061%** | 8.885% | 0.1556 | 64 |
+| `U20H` | 8.258% | 8.570% | 0.1508 | 65 |
+| `U22H` | 8.253% | **8.353%** | **0.1405** | 63 |
+
+The halo presets clearly improve pure streaming and speed, but on Earnings22 effective accuracy is 0.19–0.20 pp worse than `U24` (much of the streaming gain lands on chunks that fallback replaces anyway, while halo drift on the remaining chunks costs a few edits). **Therefore `U24` remains the default**, and the halo presets remain opt-in for research and collapse-heavy domains. A full LibriSpeech run with a halo preset has not been run yet.
+
+---
+
+## Architecture
+
+```
+16 kHz audio
+   │  StreamingLogMel (128-bin log-mel, 10 ms hop)
+   ▼
+Block-causal Welford normalizer (aligned blocks: 128, 192, 256, 320, then every 128 mel frames)
+   │  normalized mel frames [128, n]
+   ▼
+StatefulParakeetEncoder  (ONE encoder ORT session, frozen int8 weights)
+   │  window = Q core frames + A lookahead frames (U24: 16 + 24 = 40 frames = 3.2 s)
+   │  carries: per-layer conv_state [1,1024,4] · per-layer KV cache (bounded W=128)
+   │           raw-mel 8-frame cache · absolute position counter
+   ▼
+IncrementalTDT (carried predictor LSTM state, greedy TDT, blank=1024, 5 durations)
+   │
+   ├─ committed tokens / timestamps → text, structural view, exports
+   ├─ optional display-only provisional stream (M8/U8, A=8) → earlier partial text
+   └─ Z1 collapse detector + zero-output guard → whole-file single-shot fallback (safety net)
 ```
 
-## VM audit (read-only)
+### What the graph surgery does
 
-Connection comes from env vars — never hard-code secrets:
+Starting from the unmodified `encoder.int8.onnx`, Frost applies, in memory only:
 
-```powershell
-$env:FROST_VM_HOST="<host>"; $env:FROST_VM_USER="keshav"; $env:FROST_VM_KEY="$env:USERPROFILE\.ssh\<key>.pem"
-python scripts\audit_vm.py
-```
+| Transform | Purpose |
+|---|---|
+| **Conv/subsampling cache** | Slices the pre-encoder output by `sub_start`, keeps 8 raw-mel frames of context, and carries a 4-frame depthwise-conv left cache per layer (`conv_state_k` → `conv_state_next_k`) |
+| **All-layer KV cache** | Feeds cached past K/V per layer and returns `present_key_k` / `present_value_k`; bounded to the last `W` frames |
+| **Exact graph opts** (`linpos_cache`, `linpos_pt`, `dw_exact`, `nomask`, `pre_nomask`) | All bit-exact with the reference graph: caches relative-position projections per `T_total`, rewrites int8 depthwise `ConvInteger` as exact integer-semantics float `Conv`, removes attention-mask nodes (when the mask is all-False), removes pre-encode padding-mask Muls (valid when `length == audio width`). Cuts encoder RTF from ~0.22 to ~0.17–0.13 on CPU with identical outputs |
+| **IOBinding** | Preallocated double-buffered output OrtValues keyed by `(E, T_total)`; falls back to `session.run` on any failure |
+| **`conv_halo`** (optional) | Replaces the 4-frame zero right pad of the depthwise conv with a scaled window-mean halo (`halo_scale` 0 = legacy zero pad; `1` = mean halo). Used by opt-in presets `U20H`, `U22H`, `U24H` |
+| **`single_shot_encode`** | Whole-file single-shot encode on the same session, bit-exact with the original offline encoder (used by fallback / final pass) |
 
-## Phase-1 experiments (on VM `~/stt-research/venv`)
+### Streaming session features
+
+- **Block-causal aligned Welford normalizer** (`normalizer="running"`): zero added latency; blocks align with the first chunks of both U24 (320 mel) and provisional M8/U8 (192 mel); pending block flushed in `finish()`.
+- **Collapse safety**: Z1 tail-cancelled detector alerts at the first speech-active zero-token chunk after ≥3 tokens; a whole-file single-shot fallback replaces the streaming text in `finish()`. A zero-output guard catches non-silent utterances that stay blank from the start.
+- **Final pass** (`final_pass="off" | "auto" | "always"`): optional whole-file refinement at utterance end. Session/CLI default `off`; live page default `auto` (when collapse-flagged or duration ≥ 6 s).
+- **Provisional display stream** (`provisional_enabled=True`, M8 default / U8): a second A=8 stream on the same ORT encoder session produces dim partial text ~1.3 s earlier; committed tokens and final text are unchanged.
+- **Structural view** (`structure_enabled=True`): streaming-safe paragraphs/headings/lists and txt/md/srt/vtt exports derived from committed tokens; raw transcription is unchanged.
+
+---
+
+## Quick start
+
+### Requirements
+
+- Python **3.11+** (Windows or Linux)
+- CPU-only ONNX Runtime; no GPU required
+- Core packages: `numpy`, `onnxruntime`, `onnx`
+- CLI / app / benchmark extras: `soundfile`, `scipy` (live server resampling), `pyarrow` (LibriSpeech parquet benchmark), `pytest` (tests), `rapidfuzz` (optional fast scoring)
 
 ```bash
-# Indic arms (MUCS bench x20, 1 thread to match REPORT_V18 conditions)
-PYTHONPATH=$PWD python experiments/indic_arms.py \
-  --wav-dir ~/stt-research/data/bench/mucs --refs ~/stt-research/data/bench/mucs_refs.json \
-  --model ~/stt-research/models/parismita/hi/model.int8.onnx \
-  --tokens ~/stt-research/models/parismita/tokens.txt \
-  --limit 20 --threads 1 --out results/indic_arms_mucs20_t1.json
-
-# Density probe: tiny (smoke) then base
-python experiments/probe_density_whisper.py --model openai/whisper-tiny \
-  --wav-dir ~/stt-research/data/bench/monsoon --limit 2 --out results/probe_tiny.json
-python experiments/probe_density_whisper.py --model openai/whisper-base \
-  --wav-dir ~/stt-research/data/bench/monsoon --limit 5 --out results/probe_base.json
+pip install numpy onnxruntime onnx soundfile scipy pyarrow pytest rapidfuzz
 ```
 
-## Kill criteria for `frozen_reflow` (pre-registered, Phase 1)
+### Model files
 
-Any one → reflow premise rejected for that model, pivot per plan:
-dense change (>80% old frames beyond ε=1% rel-L2 at deep layers after 320 ms append),
-stale-cache relative WER degradation >50%, >40% repair budget needed for +10% rel-WER,
-offline RTF ≥ 1 on target hardware, or utterance-normalisation substitution alone busts WER.
+Model weights are **not** included in this repository (git-ignored). Place the Parakeet-TDT-0.6B-v2 int8 ONNX export in:
 
-## Known blockers
+```
+models-native/parakeet06b-v2/
+├── encoder.int8.onnx   # patched in memory at load time
+├── decoder.int8.onnx
+├── joiner.int8.onnx
+└── tokens.txt
+```
 
-- IndicConformer `.nemo` (gated) is **not on the VM** and NeMo is not installed →
-  per-layer Indic density + normalisation ablation need Kaggle (see audit doc).
-- VM disk is tight (~4.8 GB free): check before any large download.
-- FLEURS test split must stay sealed; tuning/dev uses MUCS bench + validation split.
+or point to another directory with `FROST_STATEFUL_MODEL_DIR` (or `FROST_06B_DIR`), or pass `--model-dir` to the CLI / live server.
+
+### Run a 16 kHz mono WAV through the CLI
+
+```bash
+python experiments/stateful_stream_cli.py path/to/audio_16k.wav --threads 2 --no-realtime
+```
+
+Useful options:
+
+```bash
+# save a JSON run summary, structured view, and provisional display stream
+python experiments/stateful_stream_cli.py audio.wav --threads 2 \
+  --json run.json --structure --export-format all --provisional
+```
+
+Selecting another preset (for example the opt-in halo preset `U22H`) and a cache directory:
+
+```bash
+python experiments/stateful_stream_cli.py audio.wav --config U22H --threads 2 --cache-dir .cache/frost
+```
+
+`--config` accepts `U24` (default), `U20H`, `U22H`, `U24H`, `U20M`, `U24M`; `U16` is legacy/experimental and warns.
+
+### Live microphone server
+
+```bash
+python experiments/stateful_live_server.py --port 8765 --threads 2 --cache-dir .cache/frost
+# open http://127.0.0.1:8765/
+```
+
+The prototype serves a single active browser session with microphone capture (WebAudio worklet), file upload with paced playback, waveform display, provisional dim text, structural view/exports, and the final-pass UI. Use `--no-high-priority` to skip Windows `HIGH_PRIORITY_CLASS`; `--idle-ttl` controls session auto-finalize.
+
+### Python API
+
+```python
+import numpy as np
+import soundfile as sf
+from frost.stream.stateful_encoder import StatefulParakeetSession
+
+audio, sr = sf.read("audio_16k.wav", dtype="float32")   # 16 kHz mono
+assert sr == 16000
+
+session = StatefulParakeetSession.from_pretrained(
+    normalizer="running",   # block-causal Welford; "utterance" for parity harnesses
+    threads=2,
+    final_pass="off",       # collapse fallback and zero-output guard stay active
+)
+session.reset()
+session.feed_audio(np.asarray(audio, dtype=np.float32))
+session.finish()
+print(session.text)          # effective text (fallback applied if flagged)
+print(session.stream_text)   # pure streaming text before any fallback
+```
+
+`StatefulParakeetSession.from_pretrained(..., config="U22H", conv_halo="mean_tailgate")` enables a halo preset; `graph_opts` controls the exact graph transforms (defaults to all bit-exact optimizations; pass `graph_opts=None` for the unoptimized 77-input reference graph).
+
+### Tests
+
+```bash
+python -m pytest tests -q
+# 154 passed
+```
+
+Model-dependent tests use `tests/data/stateful_golden.npz` and `testing_video_english_16k.wav` and are skipped automatically when the model files are unavailable.
+
+---
+
+## Benchmarks
+
+All benchmark harnesses write resumable per-utterance checkpoints and refuse to mix rows from different configs/halo modes via a `run_signature.json` guard in the checkpoint directory — use a fresh `--ckpt-dir` and `--out-json` per run.
+
+```bash
+# Full LibriSpeech (requires test.clean.parquet + test.other.parquet; pass --libri-dir)
+python experiments/full_libri_bench.py --threads 2 \
+  --libri-dir /path/to/librispeech_parquet \
+  --ckpt-dir .cache/libri_ckpt --out-json results/libri_full_bench_fixed.json
+
+# Earnings22-Cleaned-AA-chunked (downloads/caches audio + metadata on first run)
+python experiments/earnings22_aa_bench.py --threads 2 --config U24 \
+  --ckpt-dir .cache/earn22_ckpt --out-json results/earnings22_aa_bench.json
+
+# Same-model offline whole-file per-chunk baseline on the same 341 chunks
+python experiments/earnings22_aa_offline_baseline.py --threads 2
+```
+
+Timing on the reference machine (Intel Core i3-1115G4, 2 cores / 4 threads, 8 GB RAM, Windows, no GPU) is unpaced chunked streaming with `threads=2`; no real-time sleeping is included in benchmark wall time.
+
+---
+
+## Repository layout
+
+```
+frost/
+  stream/stateful_encoder.py   core engine: graph surgery, LinPosCache, stateful encoder,
+                               incremental greedy TDT, normalizers, collapse detector, session API
+  stream/                      emitter/frontier/stale-display research modules
+  frontend/                    streaming + offline mel frontend (Slaney 128-mel, 10 ms hop)
+  view/                        structural view + lightweight ITN
+  decode/                      experimental CTC/beam/hotword/LM decoders
+  wer.py                       WER/CER utilities and normalizer
+experiments/
+  stateful_stream_cli.py       CLI demo
+  stateful_live_server.py      live microphone web prototype (serves web_ui/)
+  full_libri_bench.py          full LibriSpeech benchmark harness
+  earnings22_aa_bench.py       Earnings22-Cleaned-AA-chunked harness
+  earnings22_aa_offline_baseline.py  same-model offline baseline on the same chunks
+  (other experiments and wave reports are kept for reproducibility)
+tests/                         154 tests (fast unit tests + model/golden tests)
+docs/                          benchmark reports, design notes, wave 9–11 research reports
+results/                       committed benchmark summaries + per-utterance regression checkpoints
+web_ui/                        browser page + audio worklet for the live server
+```
+
+Key documents:
+
+- [`docs/CHECKPOINT_STATE.md`](docs/CHECKPOINT_STATE.md) — current defaults, baseline numbers, rollback
+- [`docs/LIBRI_FULL_BENCH_REPORT.md`](docs/LIBRI_FULL_BENCH_REPORT.md) — full LibriSpeech benchmark details
+- [`docs/RANKING_AFTER_FULL_LIBRI.md`](docs/RANKING_AFTER_FULL_LIBRI.md) — honest peer comparison and caveats
+- [`docs/EARNINGS22_AA_REPORT.md`](docs/EARNINGS22_AA_REPORT.md) — Earnings22 AA-chunked results + offline baseline
+- [`docs/WAVE10_HALO_REPORT.md`](docs/WAVE10_HALO_REPORT.md), [`docs/WAVE11_COLLAPSE_REPORT.md`](docs/WAVE11_COLLAPSE_REPORT.md), [`docs/WAVE11_TINY_REPORT.md`](docs/WAVE11_TINY_REPORT.md) — collapse root cause and halo research
+- [`docs/WAVE11_KV_REPORT.md`](docs/WAVE11_KV_REPORT.md) — KV/memory/startup stack (validated, not yet integrated)
+
+---
+
+## Limitations and roadmap
+
+- **Latency tier**: 1.92 s lookahead + 1.28 s core stride gives token lag p50/p95 ≈ 2.25 / 3.05 s; suitable for live captions, dictation, and meeting notes, not sub-500 ms voice-agent barge-in. Reducing lookahead below A=20 (`U16`) is unreliable (collapses on long clips).
+- **Fallback rate**: 31/5,559 (0.56%) utterances on full LibriSpeech, 64/341 chunks on Earnings22. The opt-in conv-halo presets target the root cause but currently trade a small effective-WER loss on Earnings22 for better pure streaming and speed; they are not default.
+- **Collapse residual**: collapses are a joint encoder-state × greedy-TDT predictor-state trap; a small decoder-side blank-run guard is a promising complement to halo.
+- **Memory/startup**: ~2.0–2.4 GB RSS and ~7–11 s cold build in memory on this machine. A validated stack (prebuilt cached ONNX, IOBinding 1-slot, trimmed position buffer, W96 left window) reaches ~1.70 GB and ~3 s but is not yet integrated.
+- **Official evaluation**: full multi-domain Open ASR Leaderboard evaluation has not been run; no official rank is claimed.
+- **Halo validation**: full LibriSpeech after-halo A/B and official AA-WER normalizer remain open.
+
+---
+
+## License
+
+Apache License 2.0 — see [`LICENSE`](LICENSE). Model weights (NVIDIA Parakeet-TDT-0.6B-v2) are not part of this repository; refer to their upstream distribution and license.
