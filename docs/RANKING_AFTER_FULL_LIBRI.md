@@ -9,6 +9,15 @@ chunk, 2 CPU threads, int8, zero retraining):
 | Effective (`text`, collapse fallback on 31/5559 utts) | **1.866%** | **3.596%** | **2.731%** |
 | Pure streaming (`stream_text`, before collapse fallback) | 2.436% | 3.885% | 3.161% |
 
+**2026-12-20 update — stop-time `final_pass="smart"`:** same streaming pass plus whole-file
+refinement at finish when the streaming text has a digit or the utterance is ≥ 6 s (44.4% of utts /
+69.0% of audio; 2,470/5,559 refined). Effective WER becomes **1.726% / 3.346% / 2.535%**
+(Whisper, CER 0.902%; frost 1.982 / 3.587 / 2.784%), edits 2,889 → 2,683; pure 1-pass streaming is
+unchanged (**2.436 / 3.885 / 3.159%**) and the fallback set (31 utts) is unchanged. This is a hybrid
+metric with a second pass at stop-time on 44% of utterances (adds ≈ +0.04–0.05 RTF on average), so
+**do not rank it against strict single-pass streaming peers** — it is listed separately from the
+streaming result. Full details and timing caveats: `docs/LIBRI_FULL_BENCH_SMART_REPORT.md`.
+
 ## Verified open-weight peers (primary sources checked 2026-12-19)
 
 | Model (type) | Clean / other WER (%) | Latency / lookahead | Source |

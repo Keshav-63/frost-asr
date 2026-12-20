@@ -1,4 +1,29 @@
-# Frost-ASR Checkpoint — 2026-12-19 (full LibriSpeech baseline + rollback)
+# Frost-ASR Checkpoint — 2026-12-19 baseline + 2026-12-20 `final_pass="smart"` full run
+
+## 2026-12-20 update — full LibriSpeech with `final_pass="smart"` (head `9df71e8` + harness hardening)
+
+- Same `U24` streaming engine (rel-pos trim, running block-causal normalizer), plus stop-time
+  whole-file refinement when streaming text has a digit **or** utterance ≥ 6.0 s; collapse fallback
+  unchanged. Pure 1-pass `stream_text` is identical to the baseline on all 5,559 utts (0 diffs).
+- Effective Whisper WER: **1.726% / 3.346% / 2.535%** (clean / other / combined; CER 0.527 / 1.289 /
+  0.902%), vs baseline 1.866 / 3.596 / 2.730% → **−0.140 / −0.250 / −0.195 pp**, edits 2,889 → 2,683.
+  `frost.wer`: 1.982 / 3.587 / 2.784% (baseline 2.252 / 3.932 / 3.091%). Fallback: 31 utts (same set,
+  unchanged text), 0 empties, 32,995 chunks.
+- Refined: 2,470 / 5,559 utts (44.4% utts, 69.0% audio): helped 274 (−388 edits), hurt 133 (+182),
+  neutral 2,063 → net −206 edits. Digits gate only 30 utts on Libri; duration ≥ 6 s does the work.
+- Timing: full-run wall was host-contended (total RTF 0.2445, streaming-only 0.1902, enc 0.1735,
+  final pass 35.0 min = 22.2% wall) — **not** comparable to baseline 0.1460. Clean slices: enc RTF
+  0.127–0.135, streaming-only RTF 0.138–0.146. Refinement costs 0.079 RTF of refined audio (0.054
+  over all audio). Paired 120-utt alternating check: streaming portion equal within ~3%, total
+  smart/off = 0.2256 / 0.1775 = **1.27×**.
+- Artifacts: `results/libri_full_bench_smart.json`, `docs/LIBRI_FULL_BENCH_SMART_REPORT.md`,
+  checkpoint `%LOCALAPPDATA%\Temp\opencode\full_libri_bench_smart_v1\`, paired check
+  `%LOCALAPPDATA%\Temp\opencode\paired_timing_result.json`. Harness now logs RSS, retries on
+  transient `MemoryError`, and separates streaming-only vs total RTF.
+- Previous full-LibriSpeech baseline below remains the strict streaming + collapse-fallback reference
+  (`final_pass=off`, `results/libri_full_bench_fixed.json`).
+
+## 2026-12-19 checkpoint — full LibriSpeech baseline + rollback
 
 **Git head:** `a1786ef` (code baseline `c0027f7`, benchmark results `c6c3419`, ranking doc `a1786ef`)
 **Rollback tag:** `checkpoint-full-libri-2026-12-19` (points at this checkpoint commit)
@@ -16,10 +41,14 @@
 - **Collapse safety:** Z1 tail-cancelled detector + whole-file fallback + zero-output guard
   (non-silent utterance with 0 streaming tokens → whole-file fallback).
 - **Final pass:** default `off` in session/CLI, `auto` on live page (collapse or duration ≥ 6 s);
-  modes `off|auto|always`; async `final → refining → final_replace|final_confirm`.
+  modes `off|auto|always|smart` (smart = digit OR duration ≥ 6 s; plus collapse/zero-output
+  fallback); async `final → refining → final_replace|final_confirm`.
+- **ITN view:** `frost.view.itn.itn_view` (number/unit) and `finance_acronym_view` (conservative
+  P&L / Q&A / R&D / M&A / S&P / D&A / G&A / SG&A / AT&T allowlist) are display views; committed
+  tokens/text are unchanged.
 - **Display/UX:** provisional stream M8 default / U8 / Off; structural view (paragraphs/lists/
   headings, exports txt/md/srt/vtt); mic + file upload + waveform; HIGH_PRIORITY_CLASS live server.
-- **Tests:** `python -m pytest tests -q` → **151 passed** (~80 s).
+- **Tests:** `python -m pytest tests -q` → **159 passed** (~100 s).
 
 ## Regression baseline numbers (corrected full LibriSpeech, commit `c6c3419`)
 

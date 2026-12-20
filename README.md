@@ -5,7 +5,7 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-%3E%3D3.11-3776AB.svg?logo=python&logoColor=white)](pyproject.toml)
 [![Runtime](https://img.shields.io/badge/runtime-ONNX%20Runtime%20CPU-005CED.svg)](https://onnxruntime.ai/)
-[![Tests](https://img.shields.io/badge/tests-154%20passed-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-159%20passed-brightgreen.svg)](tests/)
 
 FROST-ASR converts the frozen offline **Parakeet-TDT-0.6B-v2** int8 encoder into a true **state-cached streaming encoder** by rewriting the ONNX graph in memory — **no fine-tuning, no retraining, and no modification of the original weights**. The result runs comfortably faster than real time on a 2-core laptop CPU and is designed for **live captions, dictation, and meeting notes** where final text arrives with roughly a 2–3 second trailing lag.
 
@@ -18,13 +18,13 @@ FROST-ASR converts the frozen offline **Parakeet-TDT-0.6B-v2** int8 encoder into
 | **Base model** | NVIDIA Parakeet-TDT-0.6B-v2, int8 ONNX (24-layer FastConformer, 1024-d, 8 heads × 128, 80 ms encoder frames) |
 | **Conversion** | In-memory ONNX graph surgery: per-layer KV cache, conv ring buffer, subsampling cache, relative-position cache, exact depthwise-conv rewrite, IOBinding |
 | **Default config** | `U24` — Q=16 core frames (1.28 s), A=24 lookahead frames (1.92 s), L=128 left window, W=128 bounded KV cache |
-| **Full LibriSpeech** | 5,559 utts / 10.745 h: **1.866% / 3.596% / 2.730%** WER (clean / other / combined, Whisper normalizer, effective text) |
-| **Speed (CPU)** | e2e RTF **0.146** (6.85× real time) on Intel i3-1115G4, 2 cores / 4 threads, 8 GB RAM, no GPU, 2 ORT threads |
-| **Tests** | 154 passing (`python -m pytest tests -q`) |
+| **Full LibriSpeech** | 5,559 utts / 10.745 h, Whisper WER clean / other / combined: pure 1-pass **2.436% / 3.885% / 3.159%**; streaming + collapse fallback **1.866% / 3.596% / 2.730%**; with stop-time `final_pass="smart"` **1.726% / 3.346% / 2.535%** |
+| **Speed (CPU)** | streaming-only e2e RTF **0.146** (6.85× real time) baseline, enc 0.134; `final_pass="smart"` adds ~0.04–0.05 RTF on average (≈0.19–0.20 total); Intel i3-1115G4, 2 cores / 4 threads, 8 GB RAM, no GPU, 2 ORT threads |
+| **Tests** | 159 passing (`python -m pytest tests -q`) |
 
 Frost is intentionally benchmarked and reported conservatively:
 
-- **Effective text** includes the collapse-fallback safety net (31 of 5,559 utterances, 0.56%); **pure 1-pass streaming** is reported alongside it (2.436% / 3.885% / 3.159%).
+- **Effective text** includes the collapse-fallback safety net (31 of 5,559 utterances, 0.56%) and, when `final_pass="smart"` is enabled, a stop-time whole-file refinement on 44.4% of utterances (digits or ≥ 6 s; 69.0% of audio). **Pure 1-pass streaming** is always reported alongside it (2.436% / 3.885% / 3.159%).
 - **Not officially ranked** on the Hugging Face Open ASR Leaderboard (full multi-domain OASR evaluation has not been run).
 - **Not a sub-500 ms voice-agent engine** — 1.92 s lookahead places it in the ~2–3 s trailing-lag tier. Its strongest claim is **accuracy per CPU cycle**, not the lowest latency.
 
@@ -36,7 +36,9 @@ See [`docs/RANKING_AFTER_FULL_LIBRI.md`](docs/RANKING_AFTER_FULL_LIBRI.md) for t
 
 ### Full LibriSpeech (`test-clean` + `test-other`, 5,559 utterances, 10.745 h)
 
-Chunked streaming through `StatefulParakeetSession.feed_audio` (unpaced), `U24` defaults, causal block normalizer, `final_pass=off`, collapse fallback active, 2 CPU threads. Text scoring uses Whisper's `EnglishTextNormalizer` (via the Hugging Face `open_asr_leaderboard` code) and `frost.wer`.
+Chunked streaming through `StatefulParakeetSession.feed_audio` (unpaced), `U24` defaults, causal block normalizer, collapse fallback active, 2 CPU threads. Text scoring uses Whisper's `EnglishTextNormalizer` (via the Hugging Face `open_asr_leaderboard` code) and `frost.wer`.
+
+**Streaming + collapse fallback (`final_pass=off`, committed baseline, `results/libri_full_bench_fixed.json`):**
 
 | Split | Utts | Audio | Effective WER | Effective CER | Pure 1-pass WER |
 |---|---:|---:|---:|---:|---:|
@@ -48,6 +50,17 @@ Chunked streaming through `StatefulParakeetSession.feed_audio` (unpaced), `U24` 
 - Timing: **e2e RTF 0.1460**, encoder RTF 0.1339, decoder RTF 0.0035; chunk latency mean/p50/p95 = 157.0 / 161.3 / 229.2 ms.
 - Fallback: 31 utterances (`fallback_whole`, 19 clean + 12 other), 32.5 s total; **0 empty hypotheses**.
 - An earlier run (2.915% / 6.925% / 4.917%) exposed a per-frame normalizer bug and 48 empty outputs; it is kept only for provenance in `results/libri_full_bench.json` and is **not** a baseline. The fix — block-causal aligned Welford normalization plus a zero-output guard — is the committed baseline (`c6c3419`).
+
+**Stop-time smart refinement (`final_pass="smart"`, `results/libri_full_bench_smart.json`):** same streaming pass, plus a whole-file refinement at `finish()` when the streaming text contains a digit or the utterance is ≥ 6.0 s (44.4% of utterances / 69.0% of audio); collapse-flagged utts still use the fallback. Pure 1-pass `stream_text` is identical to the baseline on all 5,559 utterances.
+
+| Split | Utts | Audio | `smart` effective WER | `smart` effective CER | Pure 1-pass WER |
+|---|---:|---:|---:|---:|---:|
+| test-clean | 2,620 | 5.403 h | **1.726%** | 0.527% | 2.436% |
+| test-other | 2,939 | 5.342 h | **3.346%** | 1.289% | 3.885% |
+| **Combined** | **5,559** | **10.745 h** | **2.535%** | **0.902%** | **3.159%** |
+
+- vs baseline effective: **−0.140 / −0.250 / −0.195 pp** WER, **−0.094 pp** CER; Whisper edits 2,889 → 2,683 (−206 net; 274 utts helped, 133 hurt); `frost.wer` 1.982% / 3.587% / 2.784%; fallback set unchanged (31), 0 empty hypotheses.
+- Cost: stop-time refinement adds ≈ **+0.04–0.05 RTF** on average (≈ +27% wall on a paired 120-utt check; 69% of audio refined); clean-window streaming-only e2e RTF 0.138–0.146 / enc 0.127–0.135. The full run's raw wall timing was inflated by host contention (total RTF 0.2445, streaming-only 0.1902) and is not directly comparable to the baseline's quiet 0.1460 — see [`docs/LIBRI_FULL_BENCH_SMART_REPORT.md`](docs/LIBRI_FULL_BENCH_SMART_REPORT.md) for clean slices and the paired timing check.
 
 ### Earnings22-Cleaned-AA-chunked (`ArtificialAnalysis/Earnings22-Cleaned-AA-chunked`)
 
@@ -118,7 +131,7 @@ Starting from the unmodified `encoder.int8.onnx`, Frost applies, in memory only:
 
 - **Block-causal aligned Welford normalizer** (`normalizer="running"`): zero added latency; blocks align with the first chunks of both U24 (320 mel) and provisional M8/U8 (192 mel); pending block flushed in `finish()`.
 - **Collapse safety**: Z1 tail-cancelled detector alerts at the first speech-active zero-token chunk after ≥3 tokens; a whole-file single-shot fallback replaces the streaming text in `finish()`. A zero-output guard catches non-silent utterances that stay blank from the start.
-- **Final pass** (`final_pass="off" | "auto" | "always"`): optional whole-file refinement at utterance end. Session/CLI default `off`; live page default `auto` (when collapse-flagged or duration ≥ 6 s).
+- **Final pass** (`final_pass="off" | "auto" | "always" | "smart"`): optional whole-file refinement at utterance end. Session/CLI default `off`; live page default `auto` (when collapse-flagged or duration ≥ 6 s); `smart` refines when the streaming text has a digit or duration ≥ 6 s (plus collapse/zero-output fallback). On full LibriSpeech `smart` refines 44.4% of utts / 69.0% of audio and cuts effective WER 2.730% → 2.535%.
 - **Provisional display stream** (`provisional_enabled=True`, M8 default / U8): a second A=8 stream on the same ORT encoder session produces dim partial text ~1.3 s earlier; committed tokens and final text are unchanged.
 - **Structural view** (`structure_enabled=True`): streaming-safe paragraphs/headings/lists and txt/md/srt/vtt exports derived from committed tokens; raw transcription is unchanged.
 
@@ -210,7 +223,7 @@ print(session.stream_text)   # pure streaming text before any fallback
 
 ```bash
 python -m pytest tests -q
-# 154 passed
+# 159 passed
 ```
 
 Model-dependent tests use `tests/data/stateful_golden.npz` and `testing_video_english_16k.wav` and are skipped automatically when the model files are unavailable.
@@ -226,6 +239,11 @@ All benchmark harnesses write resumable per-utterance checkpoints and refuse to 
 python experiments/full_libri_bench.py --threads 2 \
   --libri-dir /path/to/librispeech_parquet \
   --ckpt-dir .cache/libri_ckpt --out-json results/libri_full_bench_fixed.json
+
+# Full LibriSpeech with stop-time smart refinement (digits or >= 6 s; 2.535% effective WER)
+python experiments/full_libri_bench.py --threads 2 --final-pass smart \
+  --libri-dir /path/to/librispeech_parquet \
+  --ckpt-dir .cache/libri_smart_ckpt --out-json results/libri_full_bench_smart.json
 
 # Earnings22-Cleaned-AA-chunked (downloads/caches audio + metadata on first run)
 python experiments/earnings22_aa_bench.py --threads 2 --config U24 \
@@ -257,8 +275,8 @@ experiments/
   earnings22_aa_bench.py       Earnings22-Cleaned-AA-chunked harness
   earnings22_aa_offline_baseline.py  same-model offline baseline on the same chunks
   (other experiments and wave reports are kept for reproducibility)
-tests/                         154 tests (fast unit tests + model/golden tests)
-docs/                          benchmark reports, design notes, wave 9–11 research reports
+tests/                         159 tests (fast unit tests + model/golden tests)
+docs/                          benchmark reports, design notes, wave 9–12 research reports
 results/                       committed benchmark summaries + per-utterance regression checkpoints
 web_ui/                        browser page + audio worklet for the live server
 ```
@@ -266,7 +284,8 @@ web_ui/                        browser page + audio worklet for the live server
 Key documents:
 
 - [`docs/CHECKPOINT_STATE.md`](docs/CHECKPOINT_STATE.md) — current defaults, baseline numbers, rollback
-- [`docs/LIBRI_FULL_BENCH_REPORT.md`](docs/LIBRI_FULL_BENCH_REPORT.md) — full LibriSpeech benchmark details
+- [`docs/LIBRI_FULL_BENCH_REPORT.md`](docs/LIBRI_FULL_BENCH_REPORT.md) — full LibriSpeech benchmark details (`final_pass=off` baseline)
+- [`docs/LIBRI_FULL_BENCH_SMART_REPORT.md`](docs/LIBRI_FULL_BENCH_SMART_REPORT.md) — full LibriSpeech with `final_pass="smart"` (2.535% effective WER, timing caveats, paired check)
 - [`docs/RANKING_AFTER_FULL_LIBRI.md`](docs/RANKING_AFTER_FULL_LIBRI.md) — honest peer comparison and caveats
 - [`docs/EARNINGS22_AA_REPORT.md`](docs/EARNINGS22_AA_REPORT.md) — Earnings22 AA-chunked results + offline baseline
 - [`docs/WAVE10_HALO_REPORT.md`](docs/WAVE10_HALO_REPORT.md), [`docs/WAVE11_COLLAPSE_REPORT.md`](docs/WAVE11_COLLAPSE_REPORT.md), [`docs/WAVE11_TINY_REPORT.md`](docs/WAVE11_TINY_REPORT.md) — collapse root cause and halo research

@@ -21,6 +21,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import gc
 import io
 import json
 import os
@@ -65,13 +66,13 @@ SPLITS = [
 ]
 
 
-def _run_signature(cfg, cfg_name: str, halo_mode: str, encoder) -> dict:
+def _run_signature(cfg, cfg_name: str, halo_mode: str, encoder, final_pass: str = "off") -> dict:
     """Identity of a benchmark run; stored in the checkpoint dir to prevent mixing configs/halo modes."""
     return {
         "config": str(cfg_name), "config_resolved": str(cfg.name), "conv_halo": str(halo_mode),
         "lookahead": int(encoder.lookahead), "core_q": int(encoder.core_q),
         "left_cache": encoder.left_cache, "cache_window": encoder.cache_window,
-        "graph_opts": list(encoder.graph_opts), "normalizer": "running", "final_pass": "off",
+        "graph_opts": list(encoder.graph_opts), "normalizer": "running", "final_pass": str(final_pass),
         "provisional": False, "structure": False,
     }
 
@@ -200,12 +201,22 @@ def _timing_metrics(rows: list[dict]) -> dict:
     for r in rows:
         s = str(r.get("text_source", "streaming"))
         sources[s] = sources.get(s, 0) + 1
+    final_pass_elapsed = float(sum(float(r.get("fallback_elapsed_s") or 0.0) for r in rows
+                                   if str(r.get("text_source", "")) == "final_pass_whole"))
+    # streaming-only wall time: subtract stop-time smart/auto/always whole-file refinement passes
+    # (collapse fallback time stays inside wall_s, matching the baseline convention where fallback ran).
+    wall_streaming = max(0.0, wall - final_pass_elapsed)
     return {
         "n_utts": len(rows),
         "audio_s": audio,
         "wall_s": wall,
         "rtf": (wall / audio) if audio else None,
         "rtfx": (audio / wall) if wall else None,
+        "rtf_streaming_only": (wall_streaming / audio) if audio else None,
+        "rtfx_streaming_only": (audio / wall_streaming) if wall_streaming > 0 else None,
+        "final_pass_utts": int(sources.get("final_pass_whole", 0)),
+        "final_pass_elapsed_s": final_pass_elapsed,
+        "final_pass_wall_frac": (final_pass_elapsed / wall) if wall else None,
         "enc_s": enc,
         "dec_s": dec,
         "enc_rtf": (enc / audio) if audio else None,
@@ -235,6 +246,8 @@ def main(argv=None) -> int:
     ap.add_argument("--config", default="U24", help="stream config preset (U24, U20H, U22H, U24H, U20M, U24M, ...)")
     ap.add_argument("--conv-halo", default=None,
                     help="override conv halo mode: none | mean | mean_tailgate (default: from config)")
+    ap.add_argument("--final-pass", default="off", choices=["off", "auto", "always", "smart"],
+                    help="whole-file refinement mode at finish (default off = pure streaming + collapse fallback)")
     ap.add_argument("--progress-every", type=int, default=25)
     args = ap.parse_args(argv)
 
@@ -248,15 +261,15 @@ def main(argv=None) -> int:
     whisper_norm = get_whisper_normalizer()
 
     print(f"[bench] libri_dir={libri} ckpt_dir={ckpt_dir} out_json={out_json} threads={args.threads} splits={want_splits} "
-          f"config={args.config} conv_halo={args.conv_halo or 'cfg'}", flush=True)
+          f"config={args.config} conv_halo={args.conv_halo or 'cfg'} final_pass={args.final_pass}", flush=True)
     t_load0 = time.perf_counter()
     sess = StatefulParakeetSession.from_pretrained(
-        config=args.config, normalizer="running", threads=args.threads, final_pass="off",
+        config=args.config, normalizer="running", threads=args.threads, final_pass=args.final_pass,
         provisional_enabled=False, structure_enabled=False, conv_halo=args.conv_halo,
     )
     cfg = get_stream_config(args.config)
     halo_mode = normalize_halo_mode(sess.encoder.conv_halo)
-    sig = _run_signature(cfg, args.config, halo_mode, sess.encoder)
+    sig = _run_signature(cfg, args.config, halo_mode, sess.encoder, args.final_pass)
     _check_ckpt_signature(ckpt_dir, sig)
     print(f"[bench] model loaded in {time.perf_counter() - t_load0:.2f}s "
           f"(config={cfg.name} Q={sess.encoder.core_q} A={sess.encoder.lookahead} "
@@ -267,13 +280,39 @@ def main(argv=None) -> int:
     t_all0 = time.perf_counter()
     total_audio_done = 0.0
     total_utts_done = 0
+    try:
+        import psutil as _psutil  # optional: RSS logging in progress lines
+        _proc = _psutil.Process()
+        def _rss_mb() -> int:
+            return int(_proc.memory_info().rss // (1024 * 1024))
+    except Exception:  # noqa: BLE001
+        def _rss_mb() -> int:
+            return -1
+
+    def _run_one_utt(x):
+        """feed_audio+finish for one utterance; retry from a clean session state on MemoryError."""
+        last_err = None
+        for attempt in range(3):
+            sess.reset()
+            try:
+                r = sess.feed_audio(x)
+                f = sess.finish()
+                return r, f, attempt
+            except MemoryError as e:  # transient system/arena memory pressure in whole-file refinement
+                last_err = e
+                gc.collect()
+                time.sleep(1.0 + attempt)
+        raise last_err
+
     for split, fname, full_n in SPLITS:
         if split not in want_splits:
             continue
         ckpt_path = ckpt_dir / f"{split}.jsonl"
         done = _load_ckpt(ckpt_path)
         n_target = min(full_n, args.limit) if args.limit else full_n
-        print(f"[bench] {split}: {len(done)}/{n_target} in checkpoint; iterating {fname}", flush=True)
+        done_audio_s = float(sum(float(r.get("dur_s", 0.0)) for r in done.values() if r["idx"] < n_target))
+        print(f"[bench] {split}: {len(done)}/{n_target} in checkpoint ({done_audio_s/3600:.2f}h audio); "
+              f"iterating {fname} | rss {_rss_mb()} MB", flush=True)
         processed_this = 0
         with ckpt_path.open("a", encoding="utf-8") as fck:
             for idx, uid, raw_audio, ref in _iter_parquet(libri / fname, {"id"}):
@@ -282,11 +321,11 @@ def main(argv=None) -> int:
                 if idx in done:
                     continue
                 x = _decode_audio(raw_audio)
-                sess.reset()
                 t0 = time.perf_counter()
-                res = sess.feed_audio(x)
-                fin = sess.finish()
+                res, fin, n_attempts = _run_one_utt(x)
                 wall = time.perf_counter() - t0
+                if n_attempts:
+                    print(f"[bench] {split} idx={idx} recovered from MemoryError after {n_attempts} retries", flush=True)
                 chunks = list(res.chunks) + list(fin.chunks)
                 enc_s = float(sum(c.enc_s for c in chunks))
                 dec_s = float(sum(c.dec_s for c in chunks))
@@ -312,20 +351,24 @@ def main(argv=None) -> int:
                     "collapse_cancelled": bool(getattr(fin, "collapse_cancelled", False)),
                     "fallback_elapsed_s": sess.fallback_elapsed_s,
                 }
+                if n_attempts:
+                    rec["memory_retries"] = n_attempts
                 done[int(idx)] = rec
                 fck.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 fck.flush()
                 processed_this += 1
                 total_audio_done += rec["dur_s"]
                 total_utts_done += 1
+                if processed_this % 100 == 0:
+                    gc.collect()
                 if processed_this % max(1, args.progress_every) == 0:
                     el = time.perf_counter() - t_all0
                     rtf = el / total_audio_done if total_audio_done else 0.0
-                    rem_audio = (3600.0 * 5.4 + 3600.0 * 5.1) - total_audio_done
+                    rem_audio = (3600.0 * 5.4 + 3600.0 * 5.1) - done_audio_s - total_audio_done
                     eta_min = (rem_audio * rtf / 60.0) if rtf else 0.0
                     print(f"[bench] {split} idx={idx} done={len(done)}/{n_target} | total {total_utts_done} utts "
-                          f"{total_audio_done/3600:.2f}h audio | elapsed {el/60:.1f}m | rtf {rtf:.4f} | ETA ~{eta_min:.0f}m",
-                          flush=True)
+                          f"{total_audio_done/3600:.2f}h audio | elapsed {el/60:.1f}m | rtf {rtf:.4f} | ETA ~{eta_min:.0f}m | "
+                          f"rss {_rss_mb()} MB", flush=True)
 
     # ---------------- aggregate metrics ----------------
     summary: dict = {
@@ -337,8 +380,9 @@ def main(argv=None) -> int:
                        f"W={sess.encoder.cache_window}, conv_halo={halo_mode})"),
             "conv_halo": halo_mode,
             "graph_opts": list(sess.encoder.graph_opts),
-            "normalizer": "running (causal Welford; live default, true streaming)",
-            "final_pass": "off (no whole-file refinement; collapse fallback stays active)",
+            "normalizer": "running (block-causal aligned Welford; live default, true streaming)",
+            "final_pass": (f"{args.final_pass} (collapse fallback stays active"
+                           + ("; smart refines digits or duration >= 6 s)" if args.final_pass == "smart" else ")")),
             "provisional": False,
             "structure": False,
             "threads": args.threads,
@@ -373,7 +417,9 @@ def main(argv=None) -> int:
         tm = entry["timing"]
         print(f"[bench] {split} DONE n={len(rows)}: whisper pooled WER {wt['pooled_wer']*100:.2f}% CER {wt['pooled_cer']*100:.2f}% | "
               f"frost WER {st['corpus_wer']*100:.2f}% CER {st['corpus_cer']*100:.2f}% | "
-              f"enc RTF {tm['enc_rtf']:.4f} e2e RTF {tm['rtf']:.4f} chunks {tm['n_chunks']} "
+              f"enc RTF {tm['enc_rtf']:.4f} e2e RTF {tm['rtf']:.4f} (streaming-only {tm['rtf_streaming_only']:.4f}; "
+              f"final-pass {tm['final_pass_utts']} utts {tm['final_pass_elapsed_s']/60:.1f} min "
+              f"{100*(tm['final_pass_wall_frac'] or 0):.1f}% wall) chunks {tm['n_chunks']} "
               f"chunk_ms mean {tm['chunk_ms_mean']:.1f} p95 {tm['chunk_ms_p95']:.1f} | fallback {tm['fallback_utts']}", flush=True)
 
     if combined_rows:
@@ -388,7 +434,9 @@ def main(argv=None) -> int:
         tm = summary["combined"]["timing"]
         print(f"[bench] COMBINED n={len(combined_rows)}: whisper WER {wt['pooled_wer']*100:.2f}% CER {wt['pooled_cer']*100:.2f}% | "
               f"frost WER {st['corpus_wer']*100:.2f}% CER {st['corpus_cer']*100:.2f}% | "
-              f"e2e RTF {tm['rtf']:.4f} | total wall {tm['wall_s']/60:.1f} min audio {tm['audio_s']/3600:.2f} h", flush=True)
+              f"e2e RTF {tm['rtf']:.4f} (streaming-only {tm['rtf_streaming_only']:.4f}; final-pass "
+              f"{tm['final_pass_utts']} utts {tm['final_pass_elapsed_s']/60:.1f} min {100*(tm['final_pass_wall_frac'] or 0):.1f}% wall) | "
+              f"total wall {tm['wall_s']/60:.1f} min audio {tm['audio_s']/3600:.2f} h", flush=True)
 
     out_json.parent.mkdir(parents=True, exist_ok=True)
     tmp = out_json.with_suffix(out_json.suffix + ".tmp")

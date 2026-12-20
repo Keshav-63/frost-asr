@@ -8,6 +8,12 @@ Checkpoints: `%LOCALAPPDATA%\Temp\opencode\full_libri_bench_run_v2\{test-clean,t
 (pre-fix run: `full_libri_bench_run\`). Logs: `%LOCALAPPDATA%\Temp\opencode\full_libri_bench_v2.log`
 and `full_libri_bench.log`.
 
+> **2026-12-20 update:** this report covers the `final_pass=off` streaming + collapse-fallback
+> baseline. The follow-up full run with stop-time `final_pass="smart"` (digits or ≥ 6 s) is in
+> `docs/LIBRI_FULL_BENCH_SMART_REPORT.md` (`results/libri_full_bench_smart.json`): effective WER
+> 1.726% / 3.346% / 2.535% (Whisper), pure 1-pass `stream_text` identical to this baseline
+> (2.436% / 3.885% / 3.159%), same 31-utt fallback set.
+
 ## Setup (fixed, no tuning on test)
 
 - **Datasets (full official splits):** `test-clean` **2,620 utts / 19,452.5 s (5.403 h)**,
