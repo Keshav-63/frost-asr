@@ -213,6 +213,19 @@ tests changed several conclusions:
   is unsafe (hurts Libri). `QA`→`Q&A`/`MA`→`M&A` adds another −0.026 pp but ambiguous → not default.
 - Boundary dedup / duplicate-word collapse / prefix-stutter all hurt or are neutral → reject.
 
+## 2f. Integrated into repo (ready for final validation)
+
+- **Exact rel-pos column trim** (`LinPosTrimmer`) — integrated, bit-exact parity, 158→159 tests pass.
+- **Aligned Welford schedules for U20H/U22H**: `RunningNormalizer.set_encoder_geometry(core_q, lookahead)` is
+  called automatically by `StatefulParakeetSession`, so U20H/U22H use `128,192,256,288,+128` /
+  `128,192,256,304,+128`; U24 stays `128,192,256,320,+128`. Zero WER/token change on clean validation;
+  removes +0.32 s / +0.16 s first-chunk delay.
+- **`final_pass="smart"`**: new mode (`off|auto|always|smart`) — collapse/zero-output guard always
+  falls back; otherwise refine when streaming text has digits OR duration ≥ 6 s (Frost-native accuracy
+  router; Earnings22 ~7.53–7.59% vs 8.061%, Libri90 2.460% at ~50% utts).
+- **`finance_acronym_view`** (`frost/view/itn.py`): conservative allowlist P&L/Q&A/R&D/M&A/S&P/D&A/G&A/
+  SG&A/AT&T; verified Earnings22 8.0605→8.0281% (−0.032 pp), Libri 0 fires (bit-identical).
+
 ## 3. Recommended next experiments
 1. Validate **rewind rescue** on 282-utt running-norm mels and (if clean) integrate as opt-in session mode;
    keeps U24 bit-exact except triggered collapses and removes whole-file fallback dependence.

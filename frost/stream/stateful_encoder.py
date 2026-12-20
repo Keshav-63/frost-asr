@@ -405,12 +405,15 @@ FIN_W = 4                   # finish belt: trailing window of chunks
 FIN_MIN_SPEECH_S = 2.0      # finish belt: minimum speech-active seconds inside the window
 FIN_RATE = 0.3              # finish belt: tokens per speech-second below this flags a collapse
 
-# Final pass toggle (wave-10): whole-file single-shot refinement at finish (docs/WAVE9_ACCURACY_REPORT.md).
+# Final pass toggle (wave-10/wave-12): whole-file single-shot refinement at finish (docs/WAVE9_ACCURACY_REPORT.md).
 #   off    : no extra refinement (collapse fallback safety is always active)
 #   auto   : refine when the utterance was collapse-flagged OR audio duration >= FINAL_PASS_AUTO_MIN_DUR_S
-#            (gs threshold from the accuracy report: dur >= 6 s keeps 2.460% WER at ~50% of utterances)
+#            (6.0 s); keeps 2.460% WER at ~50% of utterances
+#   smart  : refine when collapse-flagged OR the streaming text contains digits OR duration >= 6 s
+#            (Frost-native accuracy router; Earnings22 ~7.53-7.59% vs 8.06% streaming at 47-90% refine,
+#            Libri90 2.460% at ~50% utts / 74% audio)
 #   always : refine every utterance (audio mode only; feed_mel mode has no buffered audio)
-FINAL_PASS_MODES = ("off", "auto", "always")
+FINAL_PASS_MODES = ("off", "auto", "always", "smart")
 DEFAULT_FINAL_PASS = "off"           # session/CLI default preserves the reference streaming-only behavior
 FINAL_PASS_AUTO_MIN_DUR_S = 6.0
 
@@ -2107,7 +2110,25 @@ class RunningNormalizer(Normalizer):
 
     def __init__(self, eps: float = 1e-5):
         self.eps = float(eps)
+        self._align_boundaries = self._ALIGN_BOUNDARIES
+        self._align_base = self._ALIGN_BASE
         self.reset()
+
+    def set_encoder_geometry(self, core_q: int, lookahead: int) -> None:
+        """Align early Welford block ends to the encoder's first full window (Q+A frames).
+
+        Stock schedule 128,192,256,320 fits U24 (Q=16, A=24 -> 320 mel) and M8/U8 (192).
+        U20H/U22H first windows need 288/304 mel; waiting for 320 would add +0.32 s / +0.16 s
+        first-chunk delay with no WER benefit (wave-12 normalizer test: identical WER/tokens).
+        Only the early boundary tuple changes; steady blocks stay every 128 mel frames.
+        """
+        q, a = int(core_q), int(lookahead)
+        if q == 16 and a == 20:
+            self._align_boundaries, self._align_base = (128, 192, 256, 288), 288
+        elif q == 16 and a == 22:
+            self._align_boundaries, self._align_base = (128, 192, 256, 304), 304
+        else:
+            self._align_boundaries, self._align_base = self._ALIGN_BOUNDARIES, self._ALIGN_BASE
 
     def reset(self) -> None:
         self.count = 0
@@ -2120,10 +2141,10 @@ class RunningNormalizer(Normalizer):
         return self.m2 / self.count if self.count else np.zeros(N_MELS, dtype=np.float64)
 
     def _next_boundary(self, pos: int) -> int:
-        for b in self._ALIGN_BOUNDARIES:
+        for b in self._align_boundaries:
             if pos < b:
                 return b
-        return self._ALIGN_BASE + ((pos - self._ALIGN_BASE) // self._BLOCK + 1) * self._BLOCK
+        return self._align_base + ((pos - self._align_base) // self._BLOCK + 1) * self._BLOCK
 
     def _process_block(self, block: np.ndarray) -> np.ndarray:
         blk = np.asarray(block, dtype=np.float64)
@@ -3077,6 +3098,9 @@ class StatefulParakeetSession:
         else:
             raise TypeError("tdt must be a TDTDecoder or IncrementalTDT")
         self.normalizer = make_normalizer(normalizer)
+        if isinstance(self.normalizer, RunningNormalizer):
+            # align early Welford blocks to U20H/U22H first windows (U24 remains 128/192/256/320)
+            self.normalizer.set_encoder_geometry(encoder.core_q, encoder.lookahead)
         self.on_chunk: Optional[Callable[[ChunkResult], None]] = on_chunk
         self.final_pass: str = normalize_final_pass(final_pass)
         # committed collapse detector: Z1 tail-cancelled rule (alert at first speech-active zero-token chunk,
@@ -3730,6 +3754,13 @@ class StatefulParakeetSession:
             return "no_audio"
         if mode == "always":
             return "always"
+        if mode == "smart":
+            text = self.tdt.text or ""
+            if any(ch.isdigit() for ch in text):
+                return "smart_digit"
+            if float(self.audio_s) >= FINAL_PASS_AUTO_MIN_DUR_S:
+                return "auto_duration"
+            return "smart_skip"
         if float(self.audio_s) >= FINAL_PASS_AUTO_MIN_DUR_S:
             return "auto_duration"
         return "auto_skip"
@@ -3863,7 +3894,7 @@ class StatefulParakeetSession:
         reason = self._refinement_reason()
         self._pending_refinement = False
         self._pending_refinement_reason = None
-        will_refine = reason in ("collapse_fallback", "auto_duration", "always")
+        will_refine = reason in ("collapse_fallback", "auto_duration", "always", "smart_digit")
         if defer_refinement and will_refine:
             self._pending_refinement = True
             self._pending_refinement_reason = reason

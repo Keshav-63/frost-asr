@@ -1405,12 +1405,38 @@ class TestGraphTransformsAndFinalPassHelpers(unittest.TestCase):
             se.StatefulParakeetEncoder(_FakeBaselineSession(), conv_halo="mean_tailgate")
 
     def test_final_pass_mode_normalization(self):
-        self.assertEqual(se.FINAL_PASS_MODES, ("off", "auto", "always"))
+        self.assertEqual(se.FINAL_PASS_MODES, ("off", "auto", "always", "smart"))
         self.assertEqual(se.DEFAULT_FINAL_PASS, "off")
         self.assertEqual(se.FINAL_PASS_AUTO_MIN_DUR_S, 6.0)
         self.assertEqual(se.normalize_final_pass(None), "off")
-        for val, exp in (("off", "off"), ("AUTO", "auto"), (" always ", "always")):
+        for val, exp in (("off", "off"), ("AUTO", "auto"), (" always ", "always"), ("Smart", "smart")):
             self.assertEqual(se.normalize_final_pass(val), exp)
+        # aligned Welford block schedules for U20H/U22H first windows
+        r = se.RunningNormalizer()
+        self.assertEqual((r._align_boundaries, r._align_base), ((128, 192, 256, 320), 320))
+        r.set_encoder_geometry(16, 20)
+        self.assertEqual((r._align_boundaries, r._align_base), ((128, 192, 256, 288), 288))
+        self.assertEqual([r._next_boundary(x) for x in (0, 127, 128, 192, 256, 287, 288, 289, 415)],
+                         [128, 128, 192, 256, 288, 288, 416, 416, 416])
+        r.set_encoder_geometry(16, 22)
+        self.assertEqual((r._align_boundaries, r._align_base), ((128, 192, 256, 304), 304))
+        self.assertEqual(r._next_boundary(303), 304)
+        r.set_encoder_geometry(16, 24)
+        self.assertEqual((r._align_boundaries, r._align_base), ((128, 192, 256, 320), 320))
+        # smart final-pass gate reasons (no model needed)
+        from types import SimpleNamespace
+        s = se.StatefulParakeetSession.__new__(se.StatefulParakeetSession)
+        s._collapse_alert = None; s._mode = "audio"; s._audio_buf = [np.zeros(1, dtype=np.float32)]
+        s.tokens = [1]; s._raw_mel = np.ones((se.N_MELS, 1), dtype=np.float32); s.final_pass = "smart"
+        s.tdt = SimpleNamespace(text="hello world")
+        s.audio_s = 5.0
+        self.assertEqual(s._refinement_reason(), "smart_skip")
+        s.tdt = SimpleNamespace(text="revenue rose 5 percent")
+        self.assertEqual(s._refinement_reason(), "smart_digit")
+        s.tdt = SimpleNamespace(text="hello world"); s.audio_s = 6.5
+        self.assertEqual(s._refinement_reason(), "auto_duration")
+        s.final_pass = "off"
+        self.assertEqual(s._refinement_reason(), "off")
         for bad in ("on", "", "sometimes", True, False, 1, 0, [], {}):
             with self.assertRaises(ValueError):
                 se.normalize_final_pass(bad)
@@ -2259,7 +2285,7 @@ class TestStatefulEncoderModel(_ModelTestBase):
                 self._session("U24", "running", final_pass=bad)
         self.assertEqual(se.normalize_final_pass("ALWAYS"), "always")
         self.assertEqual(se.normalize_final_pass(None), se.DEFAULT_FINAL_PASS)
-        self.assertEqual(se.FINAL_PASS_MODES, ("off", "auto", "always"))
+        self.assertEqual(se.FINAL_PASS_MODES, ("off", "auto", "always", "smart"))
         self.assertEqual(se.FINAL_PASS_AUTO_MIN_DUR_S, 6.0)
         # reference streaming transcript (5 s, off) and whole-file reference transcripts
         stream5 = s_def.text
