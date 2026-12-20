@@ -698,6 +698,8 @@ class _SpySession:
             "attn_mask_shape": tuple(feeds["attn_mask"].shape),
             "past_key_in": feeds["past_key_0"],
             "past_value_in": feeds["past_value_0"],
+            "linear_pos_last": ([int(feeds[f"linear_pos_{k}"].shape[-1]) for k in range(se.NL)]
+                                if "linear_pos_0" in feeds else None),
         }
         outs = self._sess.run(out_names, feeds)
         d = dict(zip(self.out_names, outs))
@@ -1201,6 +1203,141 @@ class TestLiveServerWorkerEvents(unittest.TestCase):
         self.assertEqual(fin["final_pass"]["applied"], False)
 
 
+class TestRelPosTrim(unittest.TestCase):
+    """Fast unit tests for wave-12 runner-side rel-pos column trim (no model files needed)."""
+
+    @staticmethod
+    def _arr(T_total: int, seed: int = 0) -> np.ndarray:
+        rng = np.random.default_rng(seed)
+        return rng.standard_normal((1, 8, 128, 2 * T_total - 1)).astype(np.float32)
+
+    def test_needed_relpos_cols_and_trimmer_ratio_cache(self):
+        # the rel-shift chain reads only M = T_total + E - 1 of the T_rel = 2*T_total - 1 columns
+        self.assertEqual(se.needed_relpos_cols(168, 40), 207)
+        self.assertEqual(se.needed_relpos_cols(40, 40), 79)       # == T_rel (first chunk: no trim)
+        for T_total, E in ((40, 40), (56, 40), (72, 40), (104, 40), (168, 40), (168, 9)):
+            self.assertEqual(se.needed_relpos_cols(T_total, E), T_total + E - 1)
+            self.assertLessEqual(se.needed_relpos_cols(T_total, E), 2 * T_total - 1)
+
+        t = se.LinPosTrimmer()                                    # trim_ratio 0.70, max_entries 2
+        self.assertEqual((t.trim_ratio, t.max_arrays), (0.70, 2 * se.NL))
+        # first chunk M == T_rel, ramp T_total=72 E=40 (111/143 = 0.776 > 0.70): untouched, no copy
+        a40, a72 = self._arr(40), self._arr(72)
+        self.assertIs(t.trim_array(a40, 40, 40), a40)
+        self.assertIs(t.trim_array(a72, 72, 40), a72)
+        self.assertEqual((t.stats["untrimmed"], t.stats["copies"], t.cache_bytes()), (2, 0, 0))
+        # force=True trims a ramp chunk anyway (diagnostics): contiguous bit-exact prefix copy
+        forced = t.trim_array(a72, 72, 40, force=True)
+        self.assertEqual(forced.shape, (1, 8, 128, 111))
+        self.assertTrue(forced.flags["C_CONTIGUOUS"])
+        np.testing.assert_array_equal(forced, a72[..., :111])
+        # steady T_total=168 E=40: M/T_rel = 207/335 = 0.618 <= 0.70 -> cached contiguous copy
+        a168 = self._arr(168, seed=3)
+        out = t.trim_array(a168, 168, 40)
+        self.assertEqual((out.shape, out.dtype), ((1, 8, 128, 207), np.float32))
+        self.assertTrue(out.flags["C_CONTIGUOUS"])
+        self.assertIsNot(out, a168)
+        np.testing.assert_array_equal(out, a168[..., :207])
+        self.assertEqual((t.stats["trimmed"], t.stats["copies"]), (2, 2))
+        self.assertEqual(t.stats["copy_bytes"], forced.nbytes + out.nbytes)
+        self.assertEqual(t.cache_bytes(), forced.nbytes + out.nbytes)
+        # repeated steady chunk: LRU hit returns the same trimmed array without copying
+        self.assertIs(t.trim_array(a168, 168, 40), out)
+        self.assertEqual((t.stats["copies"], t.stats["hits"], t.stats["trimmed"]), (2, 1, 2))
+        # already-trimmed input (width M) is passed through untouched
+        self.assertIs(t.trim_array(out, 168, 40), out)
+        self.assertEqual(t.stats["already_trimmed"], 1)
+
+    def test_trimmer_lifetime_identity_guard_lru_and_errors(self):
+        t = se.LinPosTrimmer(max_entries=1)
+        a = self._arr(168, seed=1)
+        T_rel, M = 2 * 168 - 1, se.needed_relpos_cols(168, 40)
+        out = t.trim_array(a, 168, 40)
+        # stale entry under the same (address, T_rel, M) key for a different array object must not be served
+        stale = np.zeros_like(out)
+        key = (int(a.ctypes.data), T_rel, M)
+        t._cache[key] = (a[..., :M].copy(), stale)
+        t._cache.move_to_end(key)
+        fresh = t.trim_array(a, 168, 40)
+        self.assertIsNot(fresh, stale)
+        np.testing.assert_array_equal(fresh, a[..., :M])
+        self.assertEqual(t.stats["copies"], 2)
+        # LRU holds at most max_entries*NL arrays; evicted sources are re-copied, recent ones hit
+        t2 = se.LinPosTrimmer(max_entries=1)
+        arrs = [self._arr(168, seed=i) for i in range(se.NL + 2)]
+        outs = [t2.trim_array(x, 168, 40) for x in arrs]
+        self.assertEqual(t2.cache_bytes(), se.NL * fresh.nbytes)
+        self.assertEqual(t2.stats["copies"], se.NL + 2)
+        self.assertIs(t2.trim_array(arrs[-1], 168, 40), outs[-1])
+        self.assertEqual(t2.stats["hits"], 1)
+        again = t2.trim_array(arrs[0], 168, 40)                   # evicted -> copy again, still bit-exact
+        self.assertEqual(t2.stats["copies"], se.NL + 3)
+        np.testing.assert_array_equal(again, arrs[0][..., :M])
+        with self.assertRaises(ValueError):
+            t2.trim_array(a, 168, 0)                              # E < 1
+        with self.assertRaises(ValueError):
+            t2.trim_array(a, 5, 6)                                # T_total < E
+        with self.assertRaises(ValueError):
+            t2.trim_array(np.zeros((1, 8, 128, 10), np.float32), 168, 40)   # neither T_rel nor M
+        with self.assertRaises(ValueError):
+            t2.trim_array(np.zeros((1, T_rel, 1024), np.float32), 168, 40)  # plain linpos_cache layout
+        with self.assertRaises(ValueError):
+            t2.trim_array(self._arr(168).astype(np.float64), 168, 40)       # non-float32 layout
+
+    def test_encoder_enables_trim_only_for_4d_linpos_pt_inputs(self):
+        class _Info:
+            def __init__(self, name, shape=()):
+                self.name, self.shape = name, shape
+
+        class _FakeCache:
+            def __init__(self, pretranspose):
+                self.pretranspose = pretranspose
+
+            def set_pin_policy(self, base, mod):
+                pass
+
+            def get_with_timing(self, T_total):  # pragma: no cover - constructor check only
+                raise NotImplementedError
+
+        class _FakeLinposSession:
+            def __init__(self, pretranspose):
+                self._pt = pretranspose
+                self._frost_core_q = 16
+                self._frost_graph_opts = (("linpos_cache", "linpos_pt", "dw_exact", "nomask") if pretranspose
+                                          else ("linpos_cache", "dw_exact"))
+                self._frost_linpos_cache = _FakeCache(pretranspose)
+
+            def get_inputs(self):
+                names = ["audio_signal", "length", "sub_start", "attn_mask", "cache_len"]
+                names += [f"conv_state_{k}" for k in range(se.NL)]
+                names += [f"past_key_{k}" for k in range(se.NL)]
+                names += [f"past_value_{k}" for k in range(se.NL)]
+                ins = [_Info(n) for n in names]
+                shape = (1, 8, 128, "T_rel") if self._pt else (1, "T_rel", 1024)
+                ins += [_Info(f"linear_pos_{k}", shape) for k in range(se.NL)]
+                return ins
+
+            def get_outputs(self):
+                names = ["outputs", "encoded_lengths"]
+                names += [f"conv_state_next_{k}" for k in range(se.NL)]
+                names += [f"present_key_{k}" for k in range(se.NL)]
+                names += [f"present_value_{k}" for k in range(se.NL)]
+                return [_Info(n) for n in names]
+
+        enc_pt = se.StatefulParakeetEncoder(_FakeLinposSession(True), use_iobinding=False)
+        self.assertTrue(enc_pt.linpos_pretransposed)
+        self.assertTrue(enc_pt._relpos_trim_enabled)
+        self.assertIsInstance(enc_pt._relpos_trimmer, se.LinPosTrimmer)
+        self.assertTrue(enc_pt.relpos_trim_stats["enabled"])
+        # plain linpos_cache graph ([1, T_rel, 1024], no linpos_pt): trimmer disabled / not allocated
+        enc_plain = se.StatefulParakeetEncoder(_FakeLinposSession(False), use_iobinding=False)
+        self.assertFalse(enc_plain.linpos_pretransposed)
+        self.assertFalse(enc_plain._relpos_trim_enabled)
+        self.assertIsNone(enc_plain._relpos_trimmer)
+        self.assertFalse(enc_plain.relpos_trim_stats["enabled"])
+        self.assertEqual(enc_plain.relpos_trim_stats["trimmed"], 0)
+
+
 class TestGraphTransformsAndFinalPassHelpers(unittest.TestCase):
     """Fast normalization helpers for wave-10 graph_opts / final_pass (no model files needed)."""
 
@@ -1558,6 +1695,96 @@ class TestStatefulEncoderModel(_ModelTestBase):
         text, _joins, trace = se.batch_tdt(self.tdt, ref, return_trace=True)
         self.assertEqual(text, str(g["text"]))
         self.assertEqual("".join(t["piece"] for t in trace).replace("\u2581", " ").strip(), text)
+
+    def test_relpos_trim_bit_exact_iobinding_plain_and_provisional(self):
+        # 16 s clip: reaches the steady U24 geometry T_total=168 (E=40, M=207 vs T_rel=335) for
+        # 3 consecutive full-window chunks, so steady trimming and LRU reuse are both exercised.
+        audio = _read_wav(WAV, 16 * 16000)
+        mel = se.mel_frontend(audio)
+        kw = dict(core_q=16, lookahead=24, left_cache=128, cache_window=128)
+
+        # (1) IOBinding path, trim enabled (default on 4-D linpos_pt graphs)
+        enc_io = se.StatefulParakeetEncoder(self.enc_sess, use_iobinding=True, **kw)
+        self.assertTrue(enc_io.linpos_pretransposed)
+        self.assertTrue(enc_io._relpos_trim_enabled)
+        self.assertIsInstance(enc_io._relpos_trimmer, se.LinPosTrimmer)
+        chunks_io = enc_io.feed_mel(mel) + enc_io.finish()
+        io_stats = enc_io.iobinding_stats
+        self.assertTrue(io_stats["active"])
+        self.assertGreater(io_stats["calls"], 0)
+        self.assertEqual(io_stats["fallback"], 0)
+        frames_io = np.concatenate([c.frames for c in chunks_io], axis=0)
+        ts = enc_io.relpos_trim_stats
+        self.assertTrue(ts["enabled"])
+        self.assertGreater(ts["trimmed"], 0)
+        self.assertGreater(ts["copies"], 0)
+        self.assertGreater(ts["hits"], 0)          # steady T_total=168 repeats reuse trimmed copies
+        self.assertLessEqual(ts["cache_bytes"], 2 * se.NL * 207 * 8 * 128 * 4)
+        self.assertGreaterEqual(sum(1 for c in chunks_io if c.T_total == 168 and c.T_new == 40), 3)
+
+        # (2) IOBinding path, trim disabled -> bit-identical frames and transcript
+        enc_off = se.StatefulParakeetEncoder(self.enc_sess, use_iobinding=True, **kw)
+        enc_off._relpos_trim_enabled = False
+        chunks_off = enc_off.feed_mel(mel) + enc_off.finish()
+        frames_off = np.concatenate([c.frames for c in chunks_off], axis=0)
+        self.assertEqual([(c.T_total, c.T_new, c.core) for c in chunks_off],
+                         [(c.T_total, c.T_new, c.core) for c in chunks_io])
+        np.testing.assert_array_equal(frames_io, frames_off)
+        self.assertEqual(float(np.abs(frames_io - frames_off).max()), 0.0)
+        self.assertFalse(enc_off.relpos_trim_stats["enabled"])
+        self.assertEqual(enc_off.relpos_trim_stats["trimmed"], 0)
+        text_io, _ = se.batch_tdt(self.tdt, frames_io)
+        text_off, _ = se.batch_tdt(self.tdt, frames_off)
+        self.assertEqual(text_io, text_off)
+        self.assertTrue(text_io)
+
+        # (3) plain session.run path via a spy session: bit-identical frames and exact fed widths
+        spy = _SpySession(self.enc_sess)
+        enc_plain = se.StatefulParakeetEncoder(spy, use_iobinding=True, **kw)
+        chunks_plain = enc_plain.feed_mel(mel) + enc_plain.finish()
+        self.assertFalse(enc_plain.iobinding_stats["active"])
+        self.assertGreater(enc_plain.iobinding_stats["plain_calls"], 0)
+        frames_plain = np.concatenate([c.frames for c in chunks_plain], axis=0)
+        np.testing.assert_array_equal(frames_plain, frames_io)
+        self.assertEqual(len(spy.calls), len(chunks_plain))
+        expected_widths = []
+        for ch in chunks_plain:
+            T_rel = 2 * ch.T_total - 1
+            M = se.needed_relpos_cols(ch.T_total, ch.T_new)
+            expected_widths.append(M if (M < T_rel and M / T_rel <= 0.70) else T_rel)
+        self.assertEqual([c["linear_pos_last"] for c in spy.calls],
+                         [[w] * se.NL for w in expected_widths])
+        self.assertTrue(any(w < 2 * c.T_total - 1 for w, c in zip(expected_widths, chunks_plain)))
+        steady = [i for i, ch in enumerate(chunks_plain) if ch.T_total == 168 and ch.T_new == 40]
+        self.assertGreaterEqual(len(steady), 3)
+        self.assertEqual([expected_widths[i] for i in steady], [207] * len(steady))
+        self.assertEqual(spy.calls[0]["linear_pos_last"][0], 79)   # first chunk M == T_rel: untouched
+        self.assertTrue(all(w == 2 * c.T_total - 1
+                            for w, c in zip(expected_widths[:4], chunks_plain[:4])))   # ramp skipped
+
+        # (4) provisional A=8 encoder (same session/trimmer hook, E=24): trimmed tail, bit-exact
+        cache = self.enc_sess._frost_linpos_cache
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                pkw = dict(core_q=16, lookahead=8, left_cache=128, cache_window=128)
+                enc_a8 = se.StatefulParakeetEncoder(self.enc_sess, use_iobinding=True, **pkw)
+                enc_a8_off = se.StatefulParakeetEncoder(self.enc_sess, use_iobinding=True, **pkw)
+            enc_a8_off._relpos_trim_enabled = False
+            mel5 = se.mel_frontend(self.audio5)
+            a8_trim = enc_a8.feed_mel(mel5) + enc_a8.finish()
+            a8_off = enc_a8_off.feed_mel(mel5) + enc_a8_off.finish()
+            frames_a8 = np.concatenate([c.frames for c in a8_trim], axis=0)
+            frames_a8_off = np.concatenate([c.frames for c in a8_off], axis=0)
+            np.testing.assert_array_equal(frames_a8, frames_a8_off)
+            # A=8 full chunks E=24 (T_total 24, 40, 56 -> M/T_rel > 0.70) stay untrimmed; the 5 s tail trims
+            self.assertEqual(enc_a8.relpos_trim_stats["untrimmed"], 3 * se.NL)
+            self.assertGreater(enc_a8.relpos_trim_stats["trimmed"], 0)
+            self.assertGreater(enc_a8.relpos_trim_stats["copies"], 0)
+            self.assertEqual(enc_a8_off.relpos_trim_stats["trimmed"], 0)
+            self.assertEqual(frames_a8.shape[0], (mel5.shape[1] + 7) // 8)
+        finally:
+            cache.set_pin_policy(40, 16)           # A=8 encoder changed the shared cache pin policy
 
     def test_streaming_u24_matches_batch_tdt_and_resets(self):
         cfg = se.get_stream_config("U24")
@@ -2269,11 +2496,17 @@ class TestStatefulEncoderMaskedGraph(_ModelTestBase):
             cache_window=cfg.cache_window, mask_mode=cfg.mask_mode, hide_lookahead_keys=True)
         self.assertTrue(enc_hidden.hide_lookahead_keys)
         self.assertEqual(enc_hidden.graph_opts, ("linpos_cache", "dw_exact"))
+        # 3-D linear_pos_cache layout (no linpos_pt): the wave-12 rel-pos trimmer must stay disabled
+        self.assertFalse(enc_hidden.linpos_pretransposed)
+        self.assertFalse(enc_hidden._relpos_trim_enabled)
+        self.assertIsNone(enc_hidden._relpos_trimmer)
+        self.assertFalse(enc_hidden.relpos_trim_stats["enabled"])
         enc_slide = se.StatefulParakeetEncoder(self.enc_sess, core_q=16, lookahead=24, left_cache=128,
                                                cache_window=128, mask_mode="sliding")
         self.assertEqual(enc_slide.mask_mode, "sliding")
         enc_unb = se.StatefulParakeetEncoder(self.enc_sess, core_q=16, lookahead=24, left_cache=128, cache_window=None)
         self.assertIsNone(enc_unb.cache_window)
+        self.assertIsNone(enc_unb._relpos_trimmer)
 
     def test_bounded_kv_cache_matches_unbounded_and_bounds_t_total(self):
         # 18 s real speech: KV cache exceeds W=128 frames (~10.2 s)

@@ -47,6 +47,17 @@ What it does
      ``Reshape_3`` + ``Transpose_3`` nodes are dropped from the main graph
      (5579 -> 5384 nodes, -33 MB/chunk transpose copies, bit-identical; requires
      ``linpos_cache``).
+   * ``relpos_trim`` (automatic with ``linpos_pt``) — wave-12 runner-side column
+     trim of the pre-transposed ``linear_pos_k [1, 8, 128, T_rel]`` feeds.  The
+     graph's Pad/Reshape/Slice rel-shift chain reads only the first
+     ``M = T_total + E - 1`` columns (``T_total = cache_len + E``,
+     ``T_rel = 2*T_total - 1``; :func:`needed_relpos_cols`), so
+     :class:`StatefulParakeetEncoder` feeds the contiguous prefix
+     ``linear_pos_k[..., :M]`` (bit-exact; steady U24 M=207 vs 335 = -38% rel-pos
+     MatMul columns) through :class:`LinPosTrimmer`, which caches the trimmed
+     copies in a small LRU and skips single-use ramp chunks (``M/T_rel > 0.70``).
+     Graphs without ``linpos_pt`` (3-D ``linear_pos_k``) are never trimmed and
+     ``single_shot_encode`` already has ``M == T_rel``.
    * ``dw_exact`` — each layer's depthwise int8 ``ConvInteger(group=1024,
      kernel=9)`` (slow generic path) is rewritten as a float ``Conv`` on the
      dequantized-quantized integer values with integer-float weights, followed
@@ -299,7 +310,8 @@ MIN_SAFE_LOOKAHEAD = 20     # A < 20 (e.g. U16's A=16) collapses on long clips; 
 # docs/WAVE9_ENGINE_REPORT.md).
 #   linpos_cache : cache the 24 per-layer relative-position projections per T_total (24 extra graph inputs)
 #   linpos_pt    : cache them pre-transposed as [1, 8, 128, T_rel]; drop 24x Reshape_3 + Transpose_3 from the graph
-#                  (requires linpos_cache; bit-identical layout-only transform; -195 nodes, -33 MB/chunk copies)
+#                  (requires linpos_cache; bit-identical layout-only transform; -195 nodes, -33 MB/chunk copies;
+#                  StatefulParakeetEncoder also trims these feeds to the first T_total+E-1 columns, see LinPosTrimmer)
 #   dw_exact     : depthwise int8 ConvInteger -> exact integer-semantics float Conv (same outputs)
 #   nomask       : drop self-attention mask Where/Cast nodes (identity when attn_mask is all-False)
 #   pre_nomask   : drop the 8 pre_encode padding-mask Muls + mask builder (exact iff length == audio width,
@@ -1057,6 +1069,101 @@ class LinPosCache:
                     "cache_mb": round(self.cache_bytes() / 1e6, 1),
                     "pin_base": self.pin_base, "pin_mod": self.pin_mod,
                     "max_tail_entries": self.max_tail_entries, "pretranspose": self.pretranspose}
+
+
+# ---------------------------------------------------------------------------
+# Runner-side rel-pos column trim (linpos_pt layout only)
+# ---------------------------------------------------------------------------
+def needed_relpos_cols(T_total: int, E: int) -> int:
+    """Exact number of relative-position columns (``M``) consumed by the rel-shift chain.
+
+    For the pre-transposed ``linpos_pt`` input layout ``linear_pos_k [1, 8, 128, T_rel]``
+    (``T_rel = 2*T_total - 1``, ``T_total = cache_len + E``) the graph's Pad/Reshape/Slice
+    rel-shift chain derives every shape dynamically from the MatMul output and only reads
+    columns ``0 .. T_total + E - 2``.  Each column of the rel-pos MatMul is an independent
+    fp32 dot product, so feeding the contiguous prefix ``linear_pos_k[..., :M]`` is
+    bit-exact (wave-12: 74/74 outputs x 7 geometries, IOBinding, 16 s streaming parity).
+    """
+    return int(T_total) + int(E) - 1
+
+
+class LinPosTrimmer:
+    """Slices ``linear_pos_k [1,8,128,T_rel]`` to the exact used prefix ``[1,8,128,M]``.
+
+    ``M = T_total + E - 1`` (:func:`needed_relpos_cols`) with ``T_total = cache_len + E``
+    and ``T_rel = 2*T_total - 1``.  Trimmed C-contiguous copies are cached per source array
+    (LRU, ``max_entries`` chunk geometries = ``max_entries*NL`` arrays; 1 geometry =
+    ~20 MB of trim copies at steady M=207, plus a strong reference to the source arrays so
+    the key cannot go stale).  Arrays are trimmed only when ``M / T_rel <= trim_ratio``
+    (default 0.70 -> steady U24 0.618 is trimmed; single-use ramp chunks above 0.70 are
+    left untouched because copying would cost more than the saved MatMul columns), or
+    when ``force=True`` (parity tests / diagnostics).
+    """
+
+    def __init__(self, trim_ratio: float = 0.70, max_entries: int = 2):
+        self.trim_ratio = float(trim_ratio)
+        self.max_arrays = max(1, int(max_entries)) * NL
+        # key -> (source_array_ref, trimmed_array).  The cache holds a strong reference to
+        # the source array, so a source address can only be reused after eviction; the
+        # ``ent[0] is arr`` identity check still guards against any stale key collision.
+        self._cache: "OrderedDict[tuple, tuple]" = OrderedDict()
+        self.stats = {"trimmed": 0, "untrimmed": 0, "copies": 0, "hits": 0,
+                      "already_trimmed": 0, "copy_bytes": 0}
+
+    def resize(self, max_entries: int) -> None:
+        self.max_arrays = max(1, int(max_entries)) * NL
+        while len(self._cache) > self.max_arrays:
+            self._cache.popitem(last=False)
+
+    def clear(self) -> None:
+        self._cache.clear()
+
+    def cache_bytes(self) -> int:
+        return int(sum(v[1].nbytes for v in self._cache.values()))
+
+    def trim_array(self, arr: np.ndarray, T_total: int, E: int, force: bool = False) -> np.ndarray:
+        """Return ``arr[..., :M]`` (cached contiguous copy) or ``arr`` unchanged when not trimmed."""
+        T_total = int(T_total)
+        E = int(E)
+        if E < 1 or T_total < E:
+            raise ValueError(f"invalid chunk geometry T_total={T_total}, E={E}")
+        T_rel = 2 * T_total - 1
+        M = needed_relpos_cols(T_total, E)
+        if not isinstance(arr, np.ndarray) or arr.ndim != 4:
+            raise ValueError(f"linear_pos array must be 4-D [1,8,128,T], got {type(arr)} {getattr(arr, 'shape', None)}")
+        last = int(arr.shape[-1])
+        if last == M and M < T_rel:
+            self.stats["already_trimmed"] += 1
+            return arr
+        if last != T_rel:
+            raise ValueError(f"linear_pos last dim {last} matches neither full T_rel={T_rel} nor trimmed M={M}")
+        if M >= T_rel:
+            self.stats["untrimmed"] += 1
+            return arr
+        if not force and (M / T_rel) > self.trim_ratio:
+            self.stats["untrimmed"] += 1
+            return arr
+        key = (int(arr.ctypes.data), T_rel, M)
+        ent = self._cache.get(key)
+        if ent is not None and ent[0] is arr:
+            self._cache.move_to_end(key)
+            self.stats["hits"] += 1
+            return ent[1]
+        out = np.ascontiguousarray(arr[..., :M])
+        if out.shape != (1, 8, 128, M) or out.dtype != np.float32:
+            raise ValueError(f"unexpected trimmed layout {out.shape} {out.dtype}")
+        if ent is not None:
+            del self._cache[key]   # stale entry at the same address: replace and refresh LRU order
+        self._cache[key] = (arr, out)
+        self.stats["copies"] += 1
+        self.stats["copy_bytes"] += int(out.nbytes)
+        self.stats["trimmed"] += 1
+        while len(self._cache) > self.max_arrays:
+            self._cache.popitem(last=False)
+        return out
+
+    def trim_list(self, arrs: Sequence[np.ndarray], T_total: int, E: int, force: bool = False) -> list:
+        return [self.trim_array(a, T_total, E, force=force) for a in arrs]
 
 
 def build_patched_model(encoder_path: Union[str, Path, None] = None, *,
@@ -2355,9 +2462,16 @@ class StatefulParakeetEncoder:
     the bit-exact optimized graph (:data:`DEFAULT_GRAPH_OPTS`, 101 inputs,
     5007 nodes, 24 cached pre-transposed ``linear_pos_k [1,8,128,T_rel]`` fed
     from ``session._frost_linpos_cache``, ``pre_nomask``).  Cache-miss compute
-    for a new ``T_total`` is included in ``ChunkResult.enc_s`` (and accumulated
-    in ``linpos_prefix_s``); cache hits cost only the feed-dict entries.  The
-    ``nomask`` graph option is rejected (``ValueError``) for configurations
+    for a T_total is included in ``ChunkResult.enc_s`` (and accumulated
+    in ``linpos_prefix_s``); cache hits cost only the feed-dict entries.  On
+    the 4-D ``linpos_pt`` layout the encoder also feeds only the first
+    ``M = T_total + E - 1`` columns of each ``linear_pos_k`` (wave-12
+    ``relpos_trim`` via :class:`LinPosTrimmer`, bit-exact; steady U24 207 vs
+    335 columns, -38% rel-pos MatMul columns).  Trimmed copies are cached in a
+    2-geometry LRU that is kept across utterances (``_relpos_trimmer``); set
+    ``_relpos_trim_enabled = False`` for A/B runs or inspect
+    :attr:`relpos_trim_stats`.  3-D ``linpos_cache`` graphs are never trimmed.
+    The ``nomask`` graph option is rejected (``ValueError``) for configurations
     whose attention mask can be non-trivial (``sliding``,
     ``hide_lookahead_keys=True``, or unbounded KV cache with a finite ``L``).
     ``pre_nomask`` is about the pre_encode padding masks, not attention: it is
@@ -2411,6 +2525,10 @@ class StatefulParakeetEncoder:
                     f"{'[1,8,128,T_rel] (linpos_pt)' if self.linpos_pretransposed else '[1,T_rel,1024]'} but the "
                     f"attached LinPosCache pretranspose={cache_pt}; build the session with build_encoder_session(...) "
                     f"so the graph and prefix model use the same graph_opts (linpos_cache+linpos_pt or linpos_cache)")
+        # Wave-12 runner-side rel-pos column trim: only when the graph inputs are the 4-D linpos_pt
+        # layout; 3-D linpos_cache graphs (or graphs without linpos_cache) are never trimmed.
+        self._relpos_trim_enabled = bool(self.linpos_pretransposed)
+        self._relpos_trimmer = LinPosTrimmer() if self._relpos_trim_enabled else None
         built_q = getattr(session, "_frost_core_q", None)
         if built_q is not None and int(built_q) != int(core_q):
             raise ValueError(f"encoder session was built for lookahead_q/core_q={built_q}; "
@@ -2489,6 +2607,19 @@ class StatefulParakeetEncoder:
         return d
 
     @property
+    def relpos_trim_stats(self) -> dict:
+        """Runner-side rel-pos column-trim counters (``enabled`` + :class:`LinPosTrimmer` stats)."""
+        trimmer = self._relpos_trimmer
+        if not self._relpos_trim_enabled or trimmer is None:
+            return {"enabled": False, "trim_ratio": None, "max_arrays": 0, "cache_bytes": 0,
+                    "trimmed": 0, "untrimmed": 0, "copies": 0, "hits": 0,
+                    "already_trimmed": 0, "copy_bytes": 0}
+        d = dict(trimmer.stats)
+        d.update({"enabled": True, "trim_ratio": trimmer.trim_ratio,
+                  "max_arrays": trimmer.max_arrays, "cache_bytes": trimmer.cache_bytes()})
+        return d
+
+    @property
     def kv_window(self) -> Optional[int]:
         """Effective KV past bound W (None = unbounded)."""
         return self.cache_window
@@ -2506,6 +2637,8 @@ class StatefulParakeetEncoder:
         self.n_chunks = 0
         self._cache8 = np.zeros((N_MELS, 8), dtype=np.float32)  # last 8 raw-mel frames before pos_core
         self._finished = False
+        # NOTE: _relpos_trimmer is intentionally NOT cleared here: its LRU is keyed by the
+        # LinPosCache source arrays so steady-state chunks of later utterances reuse trimmed copies.
         self.linpos_prefix_s = 0.0                              # cumulative linear_pos cache-miss compute time (s)
 
     @property
@@ -2706,6 +2839,7 @@ class StatefulParakeetEncoder:
             lpo, prefix_s = self.linpos_cache.get_with_timing(T_total)
             T_rel = 2 * T_total - 1
             want = (1, 8, 128, T_rel) if self.linpos_pretransposed else (1, T_rel, 1024)
+            trimmer = self._relpos_trimmer if self._relpos_trim_enabled else None
             for k in range(NL):
                 arr = lpo[k]
                 if tuple(arr.shape) != want:
@@ -2713,6 +2847,10 @@ class StatefulParakeetEncoder:
                         f"linear_pos cache layout mismatch at layer {k}: got {arr.shape}, expected {want} "
                         f"(T_total={T_total}, linpos_pt={self.linpos_pretransposed}). Build the session with "
                         f"build_encoder_session(...) so graph and LinPosCache use matching graph_opts.")
+                if trimmer is not None:
+                    # wave-12: the rel-shift chain only reads the first M = T_total + E - 1 columns
+                    # (bit-exact; cached contiguous copy, or arr unchanged when not worth trimming)
+                    arr = trimmer.trim_array(arr, T_total, E)
                 feeds[f"linear_pos_{k}"] = arr
         t0 = time.perf_counter()
         if self._io_enabled and E >= self.core_q:
