@@ -35,7 +35,7 @@ if _NORM_ROOT.exists() and str(_NORM_ROOT) not in sys.path:
 import numpy as np  # noqa: E402
 import soundfile as sf  # noqa: E402
 
-from frost.stream.stateful_encoder import StatefulParakeetSession  # noqa: E402
+from frost.stream.stateful_encoder import StatefulParakeetSession, get_stream_config, normalize_halo_mode  # noqa: E402
 from frost.wer import _edit_distance  # noqa: E402
 from experiments.full_libri_bench import get_whisper_normalizer  # noqa: E402
 
@@ -116,6 +116,36 @@ def read_audio(path: Path) -> np.ndarray:
     return np.ascontiguousarray(x, dtype=np.float32)
 
 
+def _run_signature(cfg, cfg_name: str, halo_mode: str, encoder) -> dict:
+    """Identity of a benchmark run; stored in the checkpoint dir to prevent mixing configs/halo modes."""
+    return {
+        "config": str(cfg_name), "config_resolved": str(cfg.name), "conv_halo": str(halo_mode),
+        "lookahead": int(encoder.lookahead), "core_q": int(encoder.core_q),
+        "left_cache": encoder.left_cache, "cache_window": encoder.cache_window,
+        "graph_opts": list(encoder.graph_opts), "normalizer": "running", "final_pass": "off",
+        "provisional": False, "structure": False,
+    }
+
+
+def _check_ckpt_signature(ckpt_dir: Path, sig: dict) -> None:
+    """Refuse to mix stale rows from another config/halo mode (or unsigned legacy checkpoints)."""
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    sig_path = ckpt_dir / "run_signature.json"
+    if sig_path.exists():
+        old = json.loads(sig_path.read_text(encoding="utf-8"))
+        if old != sig:
+            raise RuntimeError(
+                f"checkpoint dir {ckpt_dir} belongs to a different run: {old} != {sig}. "
+                "Use a fresh --ckpt-dir (and --out-json) for each config/halo mode.")
+        return
+    existing = sorted(q.name for q in ckpt_dir.glob("*.jsonl") if q.stat().st_size > 0)
+    if existing:
+        raise RuntimeError(
+            f"checkpoint dir {ckpt_dir} has existing rows {existing} but no run_signature.json; "
+            "refusing to mix an unsigned/older checkpoint with this config. Use a fresh --ckpt-dir.")
+    sig_path.write_text(json.dumps(sig, indent=1), encoding="utf-8")
+
+
 def _load_ckpt(path: Path) -> dict[int, dict]:
     out: dict[int, dict] = {}
     if path.exists():
@@ -155,7 +185,13 @@ def main(argv=None) -> int:
     ap.add_argument("--download-workers", type=int, default=4)
     ap.add_argument("--progress-every", type=int, default=20)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--config", default="U24", help="stream config preset (U24, U20H, U22H, U24H, U20M, U24M, ...)")
+    ap.add_argument("--conv-halo", default=None,
+                    help="override conv halo mode: none | mean | mean_tailgate (default: from config)")
     args = ap.parse_args(argv)
+    cfg = get_stream_config(args.config)   # validate before any download
+    if args.conv_halo is not None:
+        normalize_halo_mode(args.conv_halo)
 
     tmp = _tmp_root()
     cache = Path(args.cache_dir) if args.cache_dir else tmp / "earnings22_aa_chunked"
@@ -179,11 +215,16 @@ def main(argv=None) -> int:
     whisper_norm = get_whisper_normalizer()
     t_load = time.perf_counter()
     sess = StatefulParakeetSession.from_pretrained(
-        normalizer="running", threads=args.threads, final_pass="off",
-        provisional_enabled=False, structure_enabled=False,
+        config=cfg, normalizer="running", threads=args.threads, final_pass="off",
+        provisional_enabled=False, structure_enabled=False, conv_halo=args.conv_halo,
     )
+    halo_mode = normalize_halo_mode(sess.encoder.conv_halo)
+    sig = _run_signature(cfg, args.config, halo_mode, sess.encoder)
+    _check_ckpt_signature(ckpt_dir, sig)
     print(f"[earn22] model loaded in {time.perf_counter()-t_load:.2f}s "
-          f"(graph_opts={'+'.join(sess.encoder.graph_opts) or 'reference'})", flush=True)
+          f"(config={cfg.name} Q={sess.encoder.core_q} A={sess.encoder.lookahead} "
+          f"L={sess.encoder.left_cache} W={sess.encoder.cache_window} conv_halo={halo_mode} "
+          f"graph_opts={'+'.join(sess.encoder.graph_opts) or 'reference'})", flush=True)
 
     ckpt_path = ckpt_dir / "chunks.jsonl"
     done = _load_ckpt(ckpt_path)
@@ -209,6 +250,9 @@ def main(argv=None) -> int:
                 "parent_id": c["parent_id"],
                 "chunk_index": int(c["chunk_index"]),
                 "file_name": c["file_name"],
+                "config_name": cfg.name,
+                "conv_halo": halo_mode,
+                "graph_opts": list(sess.encoder.graph_opts),
                 "chunk_start_seconds": c.get("chunk_start_seconds"),
                 "chunk_end_seconds": c.get("chunk_end_seconds"),
                 "duration": float(c["duration"]),
@@ -282,9 +326,16 @@ def main(argv=None) -> int:
     summary = {
         "benchmark": "Earnings22-Cleaned-AA-chunked (Artificial Analysis chunked ASR set)",
         "dataset": DATASET,
-        "method": "Per AA methodology: chunk transcripts concatenated per parent call, WER/CER vs parent cleaned transcript, audio-duration-weighted across parent calls; Whisper EnglishTextNormalizer (HF open_asr_leaderboard vendored); per-chunk independent streaming; unfrozen defaults U24 running norm final_pass=off collapse fallback + zero-output guard active.",
+        "method": (f"Per AA methodology: chunk transcripts concatenated per parent call, WER/CER vs parent cleaned "
+                   f"transcript, audio-duration-weighted across parent calls; Whisper EnglishTextNormalizer (HF "
+                   f"open_asr_leaderboard vendored); per-chunk independent streaming; config={cfg.name} "
+                   f"conv_halo={halo_mode} running norm final_pass=off collapse fallback + zero-output guard active."),
         "config": {
-            "engine": "StatefulParakeetSession default U24 (Q=16, A=24=1.92s lookahead, L=128, W=128)",
+            "config_name": cfg.name,
+            "engine": (f"StatefulParakeetSession config={cfg.name} (Q={sess.encoder.core_q}, "
+                       f"A={sess.encoder.lookahead}, L={sess.encoder.left_cache}, "
+                       f"W={sess.encoder.cache_window}, conv_halo={halo_mode})"),
+            "conv_halo": halo_mode,
             "graph_opts": list(sess.encoder.graph_opts), "normalizer": "running (block-causal aligned Welford)",
             "final_pass": "off", "threads": args.threads, "precision": "int8 ONNX + greedy TDT",
             "hardware": "Intel Core i3-1115G4 (2 cores/4 threads), 8 GB RAM, no GPU, Windows",

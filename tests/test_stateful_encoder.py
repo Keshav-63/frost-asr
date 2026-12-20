@@ -291,7 +291,8 @@ class TestFrontendNormalizersMask(unittest.TestCase):
         self.assertEqual((u8.name, u8.core_q, u8.lookahead), ("U8", 16, 8))
         self.assertTrue(u8.experimental)
         # provisional presets are separate from committed STREAM_CONFIGS / get_stream_config
-        self.assertEqual(set(se.STREAM_CONFIGS), {"U24", "U16"})
+        self.assertEqual(set(se.STREAM_CONFIGS),
+                         {"U24", "U16", "U24H", "U22H", "U20H", "U24M", "U20M"})
         with self.assertRaises(ValueError):
             se.get_stream_config("M8")
         with self.assertRaises(ValueError):
@@ -384,7 +385,8 @@ class TestFrontendNormalizersMask(unittest.TestCase):
                                             "active": False, "reason": "non_causal_normalizer"})
         self.assertEqual(r["final_pass"], "always")
         # live default graph opts are the mask-capable exact transforms (no nomask, linpos_pt + pre_nomask on)
-        self.assertEqual(mod.DEFAULT_LIVE_GRAPH_OPTS, ("linpos_cache", "linpos_pt", "dw_exact", "pre_nomask"))
+        self.assertEqual(mod.DEFAULT_LIVE_GRAPH_OPTS,
+                         ("linpos_cache", "linpos_pt", "dw_exact", "pre_nomask", "conv_halo"))
         self.assertNotIn("nomask", mod.DEFAULT_LIVE_GRAPH_OPTS)
         self.assertEqual(mod.DEFAULT_LIVE_FINAL_PASS, "auto")
         # HIGH_PRIORITY_CLASS helper never raises; enable=False is a no-op
@@ -728,6 +730,17 @@ class _FakeBaselineSession:
         return [self._Info(n) for n in names]
 
 
+class _FakeHaloSession(_FakeBaselineSession):
+    """Minimal stand-in for an ORT session built with the conv_halo option (78 inputs, no linpos)."""
+
+    def get_inputs(self):
+        names = ["audio_signal", "length", "sub_start", "attn_mask", "cache_len", "halo_scale"]
+        names += [f"conv_state_{k}" for k in range(se.NL)]
+        names += [f"past_key_{k}" for k in range(se.NL)]
+        names += [f"past_value_{k}" for k in range(se.NL)]
+        return [self._Info(n) for n in names]
+
+
 class _ModelTestBase(unittest.TestCase):
     """Shared fixture for heavy model tests: one patched encoder session with ``GRAPH_OPTS`` + TDT decoder."""
 
@@ -753,7 +766,7 @@ class _ModelTestBase(unittest.TestCase):
         enc = se.StatefulParakeetEncoder(
             self.enc_sess, core_q=cfg.core_q, lookahead=cfg.lookahead, left_cache=cfg.left_cache,
             cache_window=cfg.cache_window, mask_mode=cfg.mask_mode, hide_lookahead_keys=cfg.hide_lookahead_keys,
-            use_iobinding=use_iobinding)
+            use_iobinding=use_iobinding, conv_halo=cfg.conv_halo)
         kw = {} if final_pass is None else {"final_pass": final_pass}
         return se.StatefulParakeetSession(
             enc, self.tdt, normalizer=normalizer, on_chunk=on_chunk,
@@ -824,7 +837,8 @@ class _FakeLiveEncoder:
         self.session = session
         self.left_cache = kw.get("left_cache")
         self.cache_window = kw.get("cache_window")
-        self.graph_opts = ("linpos_cache", "linpos_pt", "dw_exact", "pre_nomask")
+        self.conv_halo = kw.get("conv_halo", "none")
+        self.graph_opts = ("linpos_cache", "linpos_pt", "dw_exact", "pre_nomask", "conv_halo")
         self.iobinding_stats = {"requested": True, "enabled": True, "active": True, "calls": 1, "builds": 2,
                                 "evictions": 0, "plain_calls": 0, "fallback": 0, "keys": [[40, 168]],
                                 "max_keys": 2, "fallback_reason": None}
@@ -1090,7 +1104,8 @@ class TestLiveServerWorkerEvents(unittest.TestCase):
         self.assertEqual(cap["kwargs"]["final_pass"], "always")
         started, commit, fin, ref, rep = evs[:5]
         self.assertEqual(started["final_pass"], "always")
-        self.assertEqual(started["graph_opts"], ["linpos_cache", "linpos_pt", "dw_exact", "pre_nomask"])
+        self.assertEqual(started["graph_opts"],
+                         ["linpos_cache", "linpos_pt", "dw_exact", "pre_nomask", "conv_halo"])
         self.assertTrue(started["iobinding"]["active"])
         self.assertEqual(commit["tokens"][0]["piece"], "▁hello")
         self.assertEqual(fin["text"], "hello world")
@@ -1213,6 +1228,45 @@ class TestGraphTransformsAndFinalPassHelpers(unittest.TestCase):
         self.assertTrue(f_ref.name.startswith("stateful_encoder_la16_base_"))
         self.assertIn("_la16_g", f_new.name)
 
+    def test_halo_mode_and_graph_opt_helpers(self):
+        self.assertEqual(se.HALO_MODES, ("none", "mean", "mean_tailgate"))
+        self.assertEqual(se.DEFAULT_HALO_MODE, "none")
+        self.assertEqual(se.normalize_halo_mode(None), "none")
+        self.assertEqual(se.normalize_halo_mode(" MEAN_TAILGATE "), "mean_tailgate")
+        self.assertEqual(se.normalize_halo_mode("tailgate"), "mean_tailgate")
+        self.assertEqual(se.normalize_halo_mode("mean_tail"), "mean_tailgate")
+        self.assertEqual(se.normalize_halo_mode("off"), "none")
+        self.assertEqual(se.normalize_halo_mode("halo"), "mean")
+        for bad in ("blend", "", "pred", 1, True, []):
+            with self.assertRaises(ValueError):
+                se.normalize_halo_mode(bad)
+        self.assertEqual(se._normalize_graph_opts("conv_halo"), ("conv_halo",))
+        self.assertEqual(se._normalize_graph_opts("halo+pre_nomask+nomask+dw+linpos_pt+linpos"),
+                         se.DEFAULT_GRAPH_OPTS + ("conv_halo",))
+        # wave-11 presets (opt-in; default config stays U24 until full-set validation)
+        self.assertEqual(se.DEFAULT_CONFIG, "U24")
+        for name, A, mode in (("U24H", 24, "mean_tailgate"), ("U20H", 20, "mean_tailgate"),
+                              ("U22H", 22, "mean_tailgate"),
+                              ("U24M", 24, "mean"), ("U20M", 20, "mean")):
+            cfg = se.get_stream_config(name)
+            self.assertEqual((cfg.core_q, cfg.lookahead, cfg.left_cache, cfg.cache_window, cfg.conv_halo),
+                             (16, A, 128, 128, mode))
+        from pathlib import Path
+        src = Path(se.__file__)
+        self.assertNotEqual(se._cache_file("cache", 16, src, se.DEFAULT_GRAPH_OPTS).name,
+                            se._cache_file("cache", 16, src, se.DEFAULT_GRAPH_OPTS + ("conv_halo",)).name)
+        # constructor contracts (no ORT): halo mode accepted only with the halo graph input
+        enc = se.StatefulParakeetEncoder(_FakeHaloSession(), conv_halo="mean")
+        self.assertEqual((enc.conv_halo, enc._has_halo_graph, len(enc.in_names)), ("mean", True, 78))
+        enc_tg = se.StatefulParakeetEncoder(_FakeHaloSession(), conv_halo="mean_tailgate")
+        self.assertEqual(enc_tg.conv_halo, "mean_tailgate")
+        with self.assertRaises(ValueError):
+            se.StatefulParakeetEncoder(_FakeHaloSession(), conv_halo="blend")
+        with self.assertRaises(ValueError):
+            se.StatefulParakeetEncoder(_FakeBaselineSession(), conv_halo="mean")
+        with self.assertRaises(ValueError):
+            se.StatefulParakeetEncoder(_FakeBaselineSession(), conv_halo="mean_tailgate")
+
     def test_final_pass_mode_normalization(self):
         self.assertEqual(se.FINAL_PASS_MODES, ("off", "auto", "always"))
         self.assertEqual(se.DEFAULT_FINAL_PASS, "off")
@@ -1297,6 +1351,85 @@ class TestGraphTransformsStructure(unittest.TestCase):
         onnx.checker.check_model(b_mc)
         del b_mc
         gc.collect()
+
+    def test_conv_halo_graph_transform(self):
+        import onnx
+        m_h, ex_h = self._build(se.DEFAULT_GRAPH_OPTS + ("conv_halo",))
+        g = m_h.graph
+        names = {n.name for n in g.node}
+        in_names = [i.name for i in g.input]
+        self.assertEqual((len(g.input), len(g.output)), (102, 74))
+        self.assertIn("halo_scale", in_names)
+        self.assertEqual(ex_h["graph_opts"], se.DEFAULT_GRAPH_OPTS + ("conv_halo",))
+        for k in range(se.NL):
+            self.assertNotIn(f"/layers.{k}/conv/depthwise_conv/Pad", names)
+            padn = next(n for n in g.node if n.name == f"gopt/halo/pad_concat_{k}")
+            self.assertEqual(padn.op_type, "Concat")
+            self.assertEqual(list(padn.input), [f"convsub/conv_in_{k}", f"gopt/halo/halo_scaled_{k}"])
+            self.assertEqual(padn.output[0], f"/layers.{k}/conv/depthwise_conv/Pad_output_0")
+            for nm in (f"gopt/halo/reduce_mean_{k}", f"gopt/halo/concat4_{k}", f"gopt/halo/scale_{k}"):
+                self.assertIn(nm, names)
+            rm = next(n for n in g.node if n.name == f"gopt/halo/reduce_mean_{k}")
+            self.assertEqual(list(rm.input), [f"/layers.{k}/conv/Where_output_0"])
+        self.assertEqual(len(g.node), 5007 + 3 * se.NL)
+        # the halo graph is a strict superset of the default graph inputs + scalar halo_scale
+        b_h = m_h.SerializeToString()
+        del m_h, g, names, ex_h
+        gc.collect()
+        onnx.checker.check_model(b_h)
+        del b_h
+        gc.collect()
+
+
+@unittest.skipUnless(MODEL_OK and DATA.exists(), "parakeet06b-v2 model / golden reference not available")
+class TestConvHaloModel(unittest.TestCase):
+    """Wave-11 conv-halo graph: zero halo is bit-exact U24; halo modes and tail gate feed the right scales."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.halo_sess = se.build_encoder_session(
+            lookahead_q=16, threads=2, graph_opts=se.DEFAULT_GRAPH_OPTS + ("conv_halo",))
+        cls.tdt = se.TDTDecoder(threads=2)
+        with np.load(DATA, allow_pickle=False) as z:
+            cls.golden = {k: z[k] for k in z.files}
+
+    @classmethod
+    def tearDownClass(cls):
+        del cls.halo_sess, cls.tdt
+        gc.collect()
+
+    def test_conv_halo_runtime_modes(self):
+        self.assertEqual(len(self.halo_sess.get_inputs()), 102)
+        self.assertEqual(self.halo_sess._frost_graph_opts, se.DEFAULT_GRAPH_OPTS + ("conv_halo",))
+        # whole-file single-shot on the halo graph with halo_scale=0.0 is bit-exact with the original encoder
+        frames = se.single_shot_encode(self.halo_sess, self.golden["mel_norm"])
+        np.testing.assert_array_equal(frames, self.golden["enc_frames"])
+        self.assertEqual(float(np.abs(frames - self.golden["enc_frames"]).max()), 0.0)
+        text, _ = se.batch_tdt(self.tdt, frames)
+        self.assertEqual(text, str(self.golden["text"]))
+        # streaming chunks: none=0.0 everywhere, mean=1.0 everywhere, mean_tailgate=1 full / 0 truncated tail
+        # (golden audio is 2 s; repeat it 3x -> 6 s = ~76 encoder frames: 2 full-window chunks + tail chunks)
+        audio6s = np.ascontiguousarray(np.tile(self.golden["audio"], 3).astype(np.float32))
+        mel = se.mel_frontend(audio6s)
+        T_exp = (mel.shape[1] + 7) // 8
+        res = {}
+        for mode in ("none", "mean_tailgate", "mean"):
+            enc = se.StatefulParakeetEncoder(
+                self.halo_sess, core_q=16, lookahead=24, left_cache=128, cache_window=128, conv_halo=mode)
+            chunks = enc.feed_mel(mel) + enc.finish()
+            scales = [c.conv_halo_scale for c in chunks]
+            if mode == "none":
+                self.assertEqual(set(scales), {0.0})
+            elif mode == "mean":
+                self.assertEqual(set(scales), {1.0})
+            else:
+                # 6 s golden clip: 3 full-lookahead feed_mel chunks (halo=1) + 2 truncated finish chunks (halo=0)
+                self.assertEqual(len(chunks), 5)
+                self.assertEqual(scales, [1.0, 1.0, 1.0, 0.0, 0.0])
+            res[mode] = np.concatenate([c.frames for c in chunks], axis=0)
+        self.assertEqual(res["none"].shape, res["mean"].shape)
+        self.assertGreater(float(np.abs(res["none"] - res["mean"]).max()), 1e-4)
+        self.assertGreater(float(np.abs(res["none"] - res["mean_tailgate"]).max()), 1e-4)
 
 
 @unittest.skipUnless(MODEL_OK and DATA.exists() and WAV.exists(),

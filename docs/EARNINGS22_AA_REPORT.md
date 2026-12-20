@@ -80,6 +80,31 @@ independently, then concatenated per parent and scored exactly like the streamin
 - `4475604` shows the collapse effect most clearly: pure streaming 5.83% → effective
   2.64% after 13 fallbacks; offline is 2.22%.
 
+## Collapse-fix A/B (wave-10/11 conv halo, opt-in presets; default stays U24)
+
+Full-set runs of the tail-gated window-mean conv-halo presets on the same 341 chunks (cached audio,
+`--config U20H` / `--config U22H`, fresh checkpoints, `final_pass=off`, running normalizer, collapse
+fallback and zero-output guard active). Results: `results/earnings22_aa_bench_u20h.json`,
+`results/earnings22_aa_bench_u22h.json`; checkpoints `results/regression/earnings22_aa_{u20h,u22h}_v1/`.
+
+| Config | Effective WER | Pure 1-pass streaming WER | Pooled eff WER | e2e RTF | enc RTF | wall | chunk mean / p95 | Fallback chunks |
+|---|---:|---:|---:|---:|---:|---:|---|---:|
+| U24 baseline | **8.061%** | 8.885% | 8.061% | 0.1556 | 0.1326 | 17.9 min | 164.4 / 208.8 ms | 64 |
+| U20H (A=20 + tailgate halo) | 8.258% | 8.570% | 8.249% | 0.1508 | 0.1271 | 17.3 min | 157.7 / 220.3 ms | 65 |
+| U22H (A=22 + tailgate halo) | 8.253% | **8.353%** | 8.249% | **0.1405** | **0.1187** | **16.2 min** | **147.2 / 194.7 ms** | 63 |
+
+- Both halo presets improve **pure streaming WER** (−0.32 / −0.53 pp) and speed (RTF −3.1% / −9.7%),
+  but **effective WER is 0.19–0.20 pp worse** than U24 baseline: much of the streaming gain lands on
+  long chunks that fallback replaces anyway (54 of 64 fallback chunks shared with identical fallback
+  text), while halo drift on the remaining ~280 chunks nets +29 word edits on hard earnings audio.
+- Parent effective WER (baseline → U22H): 4468919 7.24→7.42, 4471586 8.12→8.04, 4474955 8.84→9.37,
+  4475604 2.64→2.64, 4482968 9.66→9.78, 4483046 11.98→12.50.
+- Verdict: **do not promote halo to default on Earnings22 evidence**; U24 remains default. Halo
+  presets stay opt-in (`U20H`/`U22H`/`U24H`; graph option `conv_halo`, runner modes
+  `none|mean|mean_tailgate`). Full LibriSpeech after-halo run is still pending (not run).
+- Harness checkpoints are now protected by `run_signature.json` (config, conv_halo, graph_opts,
+  lookahead/cache) and refuse to mix rows from a different config or an unsigned older checkpoint.
+
 ## Findings / caveats
 
 - **Weighted WER effective 8.06%**, pure 1-pass streaming **8.89%** on the AA-chunked Earn-22

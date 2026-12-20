@@ -39,7 +39,7 @@ import numpy as np  # noqa: E402
 import pyarrow.parquet as pq  # noqa: E402
 import soundfile as sf  # noqa: E402
 
-from frost.stream.stateful_encoder import StatefulParakeetSession  # noqa: E402
+from frost.stream.stateful_encoder import StatefulParakeetSession, get_stream_config, normalize_halo_mode  # noqa: E402
 from frost.wer import _edit_distance, corpus_cer, corpus_wer  # noqa: E402
 
 
@@ -63,6 +63,36 @@ SPLITS = [
     ("test-clean", "test.clean.parquet", 2620),
     ("test-other", "test.other.parquet", 2939),
 ]
+
+
+def _run_signature(cfg, cfg_name: str, halo_mode: str, encoder) -> dict:
+    """Identity of a benchmark run; stored in the checkpoint dir to prevent mixing configs/halo modes."""
+    return {
+        "config": str(cfg_name), "config_resolved": str(cfg.name), "conv_halo": str(halo_mode),
+        "lookahead": int(encoder.lookahead), "core_q": int(encoder.core_q),
+        "left_cache": encoder.left_cache, "cache_window": encoder.cache_window,
+        "graph_opts": list(encoder.graph_opts), "normalizer": "running", "final_pass": "off",
+        "provisional": False, "structure": False,
+    }
+
+
+def _check_ckpt_signature(ckpt_dir: Path, sig: dict) -> None:
+    """Refuse to mix stale rows from another config/halo mode (or unsigned legacy checkpoints)."""
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    sig_path = ckpt_dir / "run_signature.json"
+    if sig_path.exists():
+        old = json.loads(sig_path.read_text(encoding="utf-8"))
+        if old != sig:
+            raise RuntimeError(
+                f"checkpoint dir {ckpt_dir} belongs to a different run: {old} != {sig}. "
+                "Use a fresh --ckpt-dir (and --out-json) for each config/halo mode.")
+        return
+    existing = sorted(q.name for q in ckpt_dir.glob("*.jsonl") if q.stat().st_size > 0)
+    if existing:
+        raise RuntimeError(
+            f"checkpoint dir {ckpt_dir} has existing rows {existing} but no run_signature.json; "
+            "refusing to mix an unsigned/older checkpoint with this config. Use a fresh --ckpt-dir.")
+    sig_path.write_text(json.dumps(sig, indent=1), encoding="utf-8")
 
 
 def _load_ckpt(path: Path) -> dict[int, dict]:
@@ -202,6 +232,9 @@ def main(argv=None) -> int:
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--limit", type=int, default=0, help="limit utterances per split (smoke test only)")
     ap.add_argument("--splits", default="test-clean,test-other")
+    ap.add_argument("--config", default="U24", help="stream config preset (U24, U20H, U22H, U24H, U20M, U24M, ...)")
+    ap.add_argument("--conv-halo", default=None,
+                    help="override conv halo mode: none | mean | mean_tailgate (default: from config)")
     ap.add_argument("--progress-every", type=int, default=25)
     args = ap.parse_args(argv)
 
@@ -214,14 +247,21 @@ def main(argv=None) -> int:
 
     whisper_norm = get_whisper_normalizer()
 
-    print(f"[bench] libri_dir={libri} ckpt_dir={ckpt_dir} out_json={out_json} threads={args.threads} splits={want_splits}", flush=True)
+    print(f"[bench] libri_dir={libri} ckpt_dir={ckpt_dir} out_json={out_json} threads={args.threads} splits={want_splits} "
+          f"config={args.config} conv_halo={args.conv_halo or 'cfg'}", flush=True)
     t_load0 = time.perf_counter()
     sess = StatefulParakeetSession.from_pretrained(
-        normalizer="running", threads=args.threads, final_pass="off",
-        provisional_enabled=False, structure_enabled=False,
+        config=args.config, normalizer="running", threads=args.threads, final_pass="off",
+        provisional_enabled=False, structure_enabled=False, conv_halo=args.conv_halo,
     )
+    cfg = get_stream_config(args.config)
+    halo_mode = normalize_halo_mode(sess.encoder.conv_halo)
+    sig = _run_signature(cfg, args.config, halo_mode, sess.encoder)
+    _check_ckpt_signature(ckpt_dir, sig)
     print(f"[bench] model loaded in {time.perf_counter() - t_load0:.2f}s "
-          f"(graph_opts={'+'.join(sess.encoder.graph_opts) or 'reference'} "
+          f"(config={cfg.name} Q={sess.encoder.core_q} A={sess.encoder.lookahead} "
+          f"L={sess.encoder.left_cache} W={sess.encoder.cache_window} conv_halo={halo_mode} "
+          f"graph_opts={'+'.join(sess.encoder.graph_opts) or 'reference'} "
           f"iobinding={sess.encoder.iobinding_stats.get('active')})", flush=True)
 
     t_all0 = time.perf_counter()
@@ -254,6 +294,9 @@ def main(argv=None) -> int:
                     "split": split,
                     "idx": int(idx),
                     "id": uid,
+                    "config_name": cfg.name,
+                    "conv_halo": halo_mode,
+                    "graph_opts": list(sess.encoder.graph_opts),
                     "dur_s": float(len(x)) / 16000.0,
                     "wall_s": float(wall),
                     "enc_s": enc_s,
@@ -286,9 +329,13 @@ def main(argv=None) -> int:
 
     # ---------------- aggregate metrics ----------------
     summary: dict = {
-        "benchmark": "LibriSpeech test-clean+test-other FULL (Frost U24 committed streaming)",
+        "benchmark": f"LibriSpeech test-clean+test-other FULL (Frost {cfg.name} streaming; conv_halo={halo_mode})",
         "config": {
-            "engine": "StatefulParakeetSession (default U24: Q=16 core, A=24 lookahead, L=128, W=128)",
+            "config_name": cfg.name,
+            "engine": (f"StatefulParakeetSession config={cfg.name} (Q={sess.encoder.core_q} core, "
+                       f"A={sess.encoder.lookahead} lookahead, L={sess.encoder.left_cache}, "
+                       f"W={sess.encoder.cache_window}, conv_halo={halo_mode})"),
+            "conv_halo": halo_mode,
             "graph_opts": list(sess.encoder.graph_opts),
             "normalizer": "running (causal Welford; live default, true streaming)",
             "final_pass": "off (no whole-file refinement; collapse fallback stays active)",

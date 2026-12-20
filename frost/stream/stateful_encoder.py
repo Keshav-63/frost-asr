@@ -304,16 +304,43 @@ MIN_SAFE_LOOKAHEAD = 20     # A < 20 (e.g. U16's A=16) collapses on long clips; 
 #   nomask       : drop self-attention mask Where/Cast nodes (identity when attn_mask is all-False)
 #   pre_nomask   : drop the 8 pre_encode padding-mask Muls + mask builder (exact iff length == audio width,
 #                  always true for this module's feeds; -370 nodes, pre_encode sub-model 549 -> 136 nodes)
+#   conv_halo    : replace the 4-frame zero right pad of each layer's depthwise conv with 4 copies of the
+#                  per-channel window-mean halo of the GLU conv input, scaled by graph input ``halo_scale``
+#                  (0.0 = exact zero pad -> bit-exact U24; 1.0 = wave-10/11 mean halo, fixes the conv-edge
+#                  attention lock-on that causes long-clip greedy-TDT blank-run collapse; +1 scalar input)
 # Bounded-KV-output graph rewriting was prototyped and rejected (bit-exact but ~10-14 ms/chunk slower).
 DEFAULT_GRAPH_OPTS = ("linpos_cache", "linpos_pt", "dw_exact", "nomask", "pre_nomask")
-_GRAPH_OPT_ORDER = ("linpos_cache", "linpos_pt", "dw_exact", "nomask", "pre_nomask")
+_GRAPH_OPT_ORDER = ("linpos_cache", "linpos_pt", "dw_exact", "nomask", "pre_nomask", "conv_halo")
 _GRAPH_OPT_ALIASES = {
     "linpos": "linpos_cache", "linpos_cache": "linpos_cache", "linear_pos": "linpos_cache",
     "linpos_pt": "linpos_pt", "linpos_pretranspose": "linpos_pt", "linear_pos_pt": "linpos_pt",
     "dw": "dw_exact", "dw_exact": "dw_exact", "dw_exact_intconv": "dw_exact", "dw:exact_intconv": "dw_exact",
     "nomask": "nomask", "no_mask": "nomask",
     "pre_nomask": "pre_nomask", "pre_nomask_muls": "pre_nomask",
+    "conv_halo": "conv_halo", "halo": "conv_halo", "convhalo": "conv_halo",
 }
+# Conv-halo runner modes (docs/WAVE10_HALO_REPORT.md, docs/WAVE11_COLLAPSE_REPORT.md, docs/WAVE11_TINY_REPORT.md):
+#   none          : feed halo_scale=0.0 (exact zero pad; bit-exact legacy U24 behavior)
+#   mean          : feed halo_scale=1.0 on every chunk (window-mean right halo)
+#   mean_tailgate : halo_scale=1.0 on full-lookahead chunks, 0.0 on truncated tail windows (finish() chunks);
+#                   wave-11 best config: 0/27 long collapses, Libri90 2.28/3.46, TV 2.44, Monsoon6 word-identical
+HALO_MODES = ("none", "mean", "mean_tailgate")
+DEFAULT_HALO_MODE = "none"
+
+
+def normalize_halo_mode(mode) -> str:
+    """Validate a conv-halo mode: ``none | mean | mean_tailgate`` (None -> default)."""
+    if mode is None:
+        return DEFAULT_HALO_MODE
+    if not isinstance(mode, str):
+        raise ValueError(f"invalid conv_halo {mode!r}; choose from {HALO_MODES}")
+    m = mode.strip().lower()
+    aliases = {"off": "none", "tailgate": "mean_tailgate", "mean_tail": "mean_tailgate",
+               "tailgate_mean": "mean_tailgate", "halo": "mean"}
+    m = aliases.get(m, m)
+    if m not in HALO_MODES:
+        raise ValueError(f"invalid conv_halo {mode!r}; choose from {HALO_MODES}")
+    return m
 # The 8 pre_encode feature x broadcast-mask Muls removed by ``pre_nomask`` (all-ones when length == audio width).
 PRE_ENCODE_MASK_MULS = ("Mul_7", "Mul_9", "Mul_13", "Mul_15", "Mul_17", "Mul_21", "Mul_23", "Mul_25")
 LINPOS_MAX_T_TOTAL = 5000   # matches the 9999-row relative-position buffer (start 5000-T, end 4999+T)
@@ -408,6 +435,7 @@ class StreamConfig:
     mask_mode: str = "chunk_full"
     hide_lookahead_keys: bool = False
     cache_window: Optional[int] = DEFAULT_CACHE_WINDOW
+    conv_halo: str = DEFAULT_HALO_MODE
     experimental: bool = False
     notes: str = ""
 
@@ -421,6 +449,24 @@ STREAM_CONFIGS = {
     # Verified fixed default: Q=16 core, A=24 lookahead, L=128 left window, W=128 bounded KV cache.
     # Libri 180 clean/other WER 2.46/3.31, Libri 60+30 2.63/3.13, TV 3.66/1.00, Monsoon6 6.38/2.43.
     "U24": StreamConfig("U24", core_q=16, lookahead=24, left_cache=128, cache_window=128),
+    # Wave-11 root-cause fix candidates (opt-in until validated on the full benchmarks): tail-gated
+    # window-mean conv halo removes the corrupted zero-pad tail-4 keys at the chunk right edge.
+    # U24H / U20H = tail-gated mean halo at A=24 (1.92 s) / A=20 (1.60 s lookahead, E=36 = -10% frames).
+    "U24H": StreamConfig("U24H", core_q=16, lookahead=24, left_cache=128, cache_window=128,
+                         conv_halo="mean_tailgate",
+                         notes="U24 + tail-gated mean conv halo (wave-11 collapse fix)"),
+    "U20H": StreamConfig("U20H", core_q=16, lookahead=20, left_cache=128, cache_window=128,
+                         conv_halo="mean_tailgate",
+                         notes="A=20 (1.6 s) + tail-gated mean conv halo (wave-11 best subset config)"),
+    "U22H": StreamConfig("U22H", core_q=16, lookahead=22, left_cache=128, cache_window=128,
+                         conv_halo="mean_tailgate",
+                         notes="A=22 (1.76 s) + tail-gated mean conv halo"),
+    "U24M": StreamConfig("U24M", core_q=16, lookahead=24, left_cache=128, cache_window=128,
+                         conv_halo="mean",
+                         notes="U24 + all-chunk mean conv halo (no tail gate)"),
+    "U20M": StreamConfig("U20M", core_q=16, lookahead=20, left_cache=128, cache_window=128,
+                         conv_halo="mean",
+                         notes="A=20 + all-chunk mean conv halo (no tail gate)"),
     # LEGACY / EXPERIMENTAL / UNRELIABLE: A=16 lookahead collapses on several 10-20 s clips even
     # with L=128 / unlimited cache (needs A>=20).  Kept only to reproduce old experiments; emits a
     # warning from StatefulParakeetEncoder and is rejected by the live server.
@@ -782,6 +828,47 @@ def _apply_dw_exact(model) -> None:
         add.append(helper.make_node("Add", [f"gopt/dw/{k}/scaled", b_name], [p + "Conv_output_0"], name=f"gopt/dw/{k}/add_bias"))
         rm += [ci.name, cast.name, out_mul.name, bias_add.name]
     _remove_nodes(g, rm)
+    g.node.extend(add)
+
+
+def _apply_conv_halo(model) -> None:
+    """Replace the 4-frame zero right conv pad of all 24 layers with a scaled window-mean halo.
+
+    For each layer ``k`` the original graph has
+    ``Pad(convsub/conv_in_k [1,1024,4+E], pads=[0,0,0,0,0,4]) -> [1,1024,E+8]`` before the depthwise
+    conv (kernel 9).  The 4 zero frames at the window right edge are OOD for the frozen encoder; late-layer
+    attention can lock onto the corrupted tail-4 keys (wave-11 root cause).  This transform replaces the
+    Pad with ``Concat([conv_in_k, halo_k], axis=2)`` where ``halo_k`` is 4 copies of
+    ``mean_t(channel) of /layers.k/conv/Where_output_0 (GLU conv input)`` multiplied by the new float32
+    scalar graph input ``halo_scale``.  ``halo_scale=0.0`` reproduces the exact zero pad (bit-exact
+    legacy outputs, the DQL sees identical zeros); ``1.0`` is the wave-10/11 mean halo.
+
+    Must run after :func:`_apply_dw_exact` (which expects the Pad node) and before ``_prune_dead``.
+    Adds one graph input ``halo_scale`` (77 -> 78 non-linpos inputs; 101 -> 102 with linpos_cache).
+    """
+    from onnx import TensorProto, helper
+
+    g = model.graph
+    g.input.append(helper.make_tensor_value_info("halo_scale", TensorProto.FLOAT, []))
+    add = []
+    for k in range(NL):
+        p = f"/layers.{k}/conv/depthwise_conv/"
+        pad = _node_by_name(g, p + "Pad")
+        assert pad.op_type == "Pad" and list(pad.input)[0] == f"convsub/conv_in_{k}", (k, pad.op_type, list(pad.input))
+        where_out = f"/layers.{k}/conv/Where_output_0"
+        ma, h4, hs = f"gopt/halo/mean_{k}", f"gopt/halo/halo4_{k}", f"gopt/halo/halo_scaled_{k}"
+        add.append(helper.make_node("ReduceMean", [where_out], [ma], name=f"gopt/halo/reduce_mean_{k}",
+                                    axes=[2], keepdims=1))
+        add.append(helper.make_node("Concat", [ma, ma, ma, ma], [h4], name=f"gopt/halo/concat4_{k}", axis=2))
+        add.append(helper.make_node("Mul", [h4, "halo_scale"], [hs], name=f"gopt/halo/scale_{k}"))
+        pad_out = pad.output[0]
+        pad.ClearField("attribute")
+        pad.op_type = "Concat"
+        pad.name = f"gopt/halo/pad_concat_{k}"
+        del pad.input[:]
+        pad.input.extend([f"convsub/conv_in_{k}", hs])
+        pad.attribute.append(helper.make_attribute("axis", 2))
+        assert pad_out == p + "Pad_output_0", (k, pad_out)
     g.node.extend(add)
 
 
@@ -1174,21 +1261,24 @@ def _build_patched_model_ex(encoder_path: Union[str, Path, None] = None, *,
     extras = {"graph_opts": opts, "linpos_params": None, "lookahead_q": lookahead_q}
     if opts:
         # Application order is fixed (independent of the order in graph_opts):
-        #   linpos_cache -> linpos_pt layout (inside _apply_linpos_cache) -> dw_exact -> pre_nomask;
-        #   nomask only touches self-attention mask nodes, pre_nomask only /pre_encode/conv mask Muls.
+        #   linpos_cache -> linpos_pt layout (inside _apply_linpos_cache) -> dw_exact -> conv_halo ->
+        #   pre_nomask; nomask only touches self-attention mask nodes, pre_nomask only /pre_encode/conv mask Muls.
         if "linpos_cache" in opts:
             extras["linpos_params"] = _extract_linpos_params(m)
         if "nomask" in opts:
             _apply_nomask(m)
         if "dw_exact" in opts:
             _apply_dw_exact(m)
+        if "conv_halo" in opts:
+            _apply_conv_halo(m)
         if "linpos_cache" in opts:
             _apply_linpos_cache(m, pretranspose=("linpos_pt" in opts))
         if "pre_nomask" in opts:
             _apply_pre_nomask(m)
         _prune_dead(m)
         g = m.graph
-        exp_in = 77 + (NL if "linpos_cache" in opts else 0)
+        exp_in = (77 + (NL if "linpos_cache" in opts else 0)
+                  + (1 if "conv_halo" in opts else 0))
         assert len(g.input) == exp_in, (len(g.input), exp_in)
         assert len(g.output) == 74, len(g.output)
         if verbose:
@@ -1450,7 +1540,8 @@ def single_shot_encode(encoder_session, mel_norm: np.ndarray) -> np.ndarray:
     in_names = [i.name for i in encoder_session.get_inputs()]
     out_names = [o.name for o in encoder_session.get_outputs()]
     use_linpos = "linear_pos_0" in in_names
-    expected_in = 77 + (NL if use_linpos else 0)
+    has_halo = "halo_scale" in in_names
+    expected_in = 77 + (NL if use_linpos else 0) + (1 if has_halo else 0)
     if len(in_names) != expected_in or len(out_names) != 74:
         raise ValueError(f"encoder_session is not the patched combined graph "
                          f"(expected {expected_in} in / 74 out, got {len(in_names)} / {len(out_names)})")
@@ -1481,6 +1572,9 @@ def single_shot_encode(encoder_session, mel_norm: np.ndarray) -> np.ndarray:
         "attn_mask": np.zeros((1, 1, T_new, T_new), dtype=np.bool_),
         "cache_len": np.array(0, dtype=np.int64),
     }
+    if has_halo:
+        # whole-file single-shot = the true utterance end: zero pad (original offline-encoder semantics)
+        feeds["halo_scale"] = np.array(0.0, dtype=np.float32)
     for k in range(NL):
         feeds[f"conv_state_{k}"] = np.zeros((1, ENC_DIM, 4), dtype=np.float32)
         feeds[f"past_key_{k}"] = np.zeros((1, 8, 128, 0), dtype=np.float32)
@@ -2055,6 +2149,7 @@ class ChunkResult:
     raw_mel_max: Optional[float] = None   # max raw log-mel over this chunk's core frames (None if no raw mel)
     tokens_cumulative: int = 0    # streaming tokens emitted up to and including this chunk
     joiner: Optional[dict] = None  # {"n_joins", "n_blank_joins", "frames_advanced"} (diagnostics)
+    conv_halo_scale: float = 0.0  # halo_scale fed to the encoder graph (0 = zero pad / no halo)
 
     # -- convenience accessors (collapse-detector / reporting hooks) ----------
     @property
@@ -2277,17 +2372,25 @@ class StatefulParakeetEncoder:
                  left_cache: Optional[int] = DEFAULT_LEFT_WINDOW,
                  cache_window: Optional[int] = DEFAULT_CACHE_WINDOW,
                  mask_mode: str = "chunk_full", hide_lookahead_keys: bool = False,
-                 use_iobinding: bool = True):
+                 use_iobinding: bool = True,
+                 conv_halo: str = DEFAULT_HALO_MODE):
         self.session = session
         self.in_names = [i.name for i in session.get_inputs()]
         self.out_names = [o.name for o in session.get_outputs()]
         self.use_linpos = "linear_pos_0" in self.in_names
-        expected_in = 77 + (NL if self.use_linpos else 0)
+        self._has_halo_graph = "halo_scale" in self.in_names
+        expected_in = 77 + (NL if self.use_linpos else 0) + (1 if self._has_halo_graph else 0)
         if len(self.in_names) != expected_in or len(self.out_names) != 74:
             raise ValueError(f"session is not the patched combined encoder graph (got {len(self.in_names)} in / "
                              f"{len(self.out_names)} out, expected {expected_in} / 74)")
         if self.use_linpos and any(f"linear_pos_{k}" not in self.in_names for k in range(NL)):
             raise ValueError("encoder session is missing one or more linear_pos_k inputs")
+        self.conv_halo = normalize_halo_mode(conv_halo)
+        if self.conv_halo != "none" and not self._has_halo_graph:
+            raise ValueError(
+                f"conv_halo={self.conv_halo!r} requires an encoder session built with the 'conv_halo' graph option "
+                "(e.g. graph_opts=('linpos_cache','linpos_pt','dw_exact','nomask','pre_nomask','conv_halo') or "
+                "StatefulParakeetSession.from_pretrained(..., conv_halo=...))")
         self.graph_opts = tuple(getattr(session, "_frost_graph_opts", ()) or ())
         self.linpos_cache = None
         self.linpos_pretransposed = False
@@ -2582,6 +2685,17 @@ class StatefulParakeetEncoder:
             "attn_mask": mask,
             "cache_len": np.array(past_len, dtype=np.int64),   # KV past length actually fed (bounded)
         }
+        halo_scale = 0.0
+        if self._has_halo_graph:
+            if self.conv_halo == "mean":
+                halo_scale = 1.0
+            elif self.conv_halo == "mean_tailgate":
+                # tail gate: halo on full-lookahead windows; exact zero pad on truncated tail windows
+                # (finish() chunks where the window does not reach a+Q+A), matching wave-11 tiny report
+                halo_scale = 0.0 if (T_expected is not None
+                                     and (emitted_before + self.core_q + self.lookahead > T_expected)) else 1.0
+            # conv_halo="none" with a halo-capable graph -> 0.0 (bit-exact zero pad)
+            feeds["halo_scale"] = np.array(halo_scale, dtype=np.float32)
         feeds.update(self._conv_state)
         feeds.update(self._past_key)
         feeds.update(self._past_value)
@@ -2669,7 +2783,8 @@ class StatefulParakeetEncoder:
             cache_len_before=past_len, cache_len_after=keep, pos_core=pos_core, T_total=T_total,
             window_start_mel=start_mel, window_end_mel=end_mel, window_mel=int(window.shape[1]),
             audio_ready_s=audio_ready_s, masked_frac=float(mask.mean()), enc_s=enc_s,
-            emitted_before=emitted_before, emitted_after=emitted_after)
+            emitted_before=emitted_before, emitted_after=emitted_after,
+            conv_halo_scale=float(halo_scale))
         self.n_chunks += 1
         self.cache_len = emitted_after     # absolute scheduling position (mel windows)
         self.past_len = keep               # KV frames actually held as past for the next call
@@ -2859,7 +2974,7 @@ class StatefulParakeetSession:
                     self._provisional_encoder = StatefulParakeetEncoder(
                         encoder.session, core_q=cfg.core_q, lookahead=cfg.lookahead, left_cache=cfg.left_cache,
                         cache_window=cfg.cache_window, mask_mode=cfg.mask_mode,
-                        hide_lookahead_keys=cfg.hide_lookahead_keys)
+                        hide_lookahead_keys=cfg.hide_lookahead_keys, conv_halo=encoder.conv_halo)
             except ValueError as e:
                 hint = ""
                 graph_opts = getattr(encoder.session, "_frost_graph_opts", None)
@@ -2898,7 +3013,8 @@ class StatefulParakeetSession:
                         on_provisional_chunk: Optional[Callable[[ChunkResult], None]] = None,
                         structure_enabled: bool = False,
                         structure_config: Optional[StructureConfig] = None,
-                        final_pass: Union[str, None] = DEFAULT_FINAL_PASS) -> "StatefulParakeetSession":
+                        final_pass: Union[str, None] = DEFAULT_FINAL_PASS,
+                        conv_halo: Optional[str] = None) -> "StatefulParakeetSession":
         """Build patched encoder + TDT sessions (heavy; one per process recommended).
 
         Default config is the fixed ``U24`` (Q=16, A=24, L=128, W=128).  Choosing
@@ -2911,19 +3027,29 @@ class StatefulParakeetSession:
         (its hidden lookahead keys make the attention mask non-trivial), so pass
         ``graph_opts=("linpos_cache", "linpos_pt", "dw_exact", "pre_nomask")``;
         ``provisional_config="U8"`` also works on the default ``nomask`` graph.
+
+        ``conv_halo`` selects the wave-11 conv right-edge halo mode
+        (``none`` | ``mean`` | ``mean_tailgate``; None -> the StreamConfig's
+        ``conv_halo``, default ``none``).  When non-``none`` the ``conv_halo``
+        graph option is added automatically if missing (adds one scalar input
+        ``halo_scale``; 102 input graph with linpos_cache).
         """
         cfg = get_stream_config(config)
         if cfg.experimental and cfg.lookahead >= MIN_SAFE_LOOKAHEAD:
             warnings.warn(f"config {cfg.name} is experimental/unreliable: {cfg.notes}", UserWarning, stacklevel=2)
+        halo_mode = normalize_halo_mode(cfg.conv_halo if conv_halo is None else conv_halo)
+        gopts = _normalize_graph_opts(graph_opts)
+        if halo_mode != "none" and "conv_halo" not in gopts:
+            gopts = _normalize_graph_opts(tuple(gopts) + ("conv_halo",))
         paths = resolve_model_paths(model_dir)
         sess = build_encoder_session(paths.encoder, lookahead_q=cfg.core_q, threads=threads, arena=arena,
-                                     cache_dir=cache_dir, verbose=verbose, check=check, graph_opts=graph_opts)
+                                     cache_dir=cache_dir, verbose=verbose, check=check, graph_opts=gopts)
         tdt = TDTDecoder(paths.model_dir, threads=threads, decoder=paths.decoder, joiner=paths.joiner,
                          tokens=paths.tokens)
         encoder = StatefulParakeetEncoder(
             sess, core_q=cfg.core_q, lookahead=cfg.lookahead, left_cache=cfg.left_cache,
             cache_window=cfg.cache_window, mask_mode=cfg.mask_mode,
-            hide_lookahead_keys=cfg.hide_lookahead_keys)
+            hide_lookahead_keys=cfg.hide_lookahead_keys, conv_halo=halo_mode)
         return cls(encoder, tdt, normalizer=normalizer, on_chunk=on_chunk,
                    provisional_enabled=provisional_enabled, provisional_config=provisional_config,
                    on_provisional_chunk=on_provisional_chunk,
@@ -3619,6 +3745,7 @@ __all__ = [
     "PROVISIONAL_CONFIGS", "DEFAULT_PROVISIONAL_CONFIG", "get_provisional_config",
     "DEFAULT_LEFT_WINDOW", "DEFAULT_CACHE_WINDOW", "MIN_SAFE_LOOKAHEAD",
     "DEFAULT_GRAPH_OPTS", "LINPOS_MAX_T_TOTAL", "LinPosCache",
+    "HALO_MODES", "DEFAULT_HALO_MODE", "normalize_halo_mode",
     "FINAL_PASS_MODES", "DEFAULT_FINAL_PASS", "FINAL_PASS_AUTO_MIN_DUR_S", "normalize_final_pass",
     "GATE_RAW_MEL_MAX", "MIN_PRIOR_TOKENS", "ZERO_RUN_K", "FIN_W", "FIN_MIN_SPEECH_S", "FIN_RATE",
     "DEFAULT_NORMALIZER", "ModelPaths", "default_model_dir", "resolve_model_paths",

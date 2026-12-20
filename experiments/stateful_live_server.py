@@ -121,8 +121,9 @@ WORKLET_PATH = ROOT / "web_ui" / "frost-capture.worklet.js"
 # nomask graph removes the mask nodes.  pre_nomask only removes /pre_encode/conv padding-mask Muls
 # (length == audio width invariant) and is independent of the self-attention mask; linpos_pt only
 # pre-transposes the cached linear_pos layout.  Both committed U24 and provisional M8/U8 run on this
-# single session with bit-identical outputs to the nomask default graph.
-DEFAULT_LIVE_GRAPH_OPTS = ("linpos_cache", "linpos_pt", "dw_exact", "pre_nomask")
+# single session with bit-identical outputs to the nomask default graph.  conv_halo adds the scalar
+# halo_scale input (0.0 for U24/none = exact zero pad) so wave-11 halo presets work on the same session.
+DEFAULT_LIVE_GRAPH_OPTS = ("linpos_cache", "linpos_pt", "dw_exact", "pre_nomask", "conv_halo")
 PROVISIONAL_CHOICES = ("M8", "U8", "Off")   # page/API selector values (Off disables the dim stream)
 DEFAULT_LIVE_FINAL_PASS = "auto"
 
@@ -185,8 +186,11 @@ def resolve_start_request(req: dict):
         return (f"bad config {config!r}; the live server runs the fixed default "
                 f"{DEFAULT_CONFIG!r} (legacy U16 is experimental/unreliable)"), None
     cfg = get_stream_config(config)
-    if cfg.experimental or cfg.name != DEFAULT_CONFIG:
+    if cfg.experimental:
         return (f"config {cfg.name} is experimental/unreliable ({cfg.notes}); "
+                f"the live server only runs the fixed default {DEFAULT_CONFIG}"), None
+    if cfg.name != DEFAULT_CONFIG:
+        return (f"config {cfg.name} is not the live default ({DEFAULT_CONFIG}); "
                 f"the live server only runs the fixed default {DEFAULT_CONFIG}"), None
     if normalizer not in ("running", "utterance"):
         return f"bad normalizer {normalizer!r}", None
@@ -354,7 +358,7 @@ class LiveSession:
             encoder = StatefulParakeetEncoder(
                 ENGINE["enc_sess"], core_q=cfg.core_q, lookahead=cfg.lookahead, left_cache=cfg.left_cache,
                 cache_window=cfg.cache_window, mask_mode=cfg.mask_mode,
-                hide_lookahead_keys=cfg.hide_lookahead_keys)
+                hide_lookahead_keys=cfg.hide_lookahead_keys, conv_halo=cfg.conv_halo)
             sess = StatefulParakeetSession(
                 encoder, ENGINE["tdt"], normalizer=self.normalizer,
                 provisional_enabled=self.provisional_enabled,
@@ -363,6 +367,7 @@ class LiveSession:
             self.events.put({"type": "started", "sid": self.sid, "config": cfg.name,
                              "normalizer": self.normalizer, "provisional": dict(self.provisional_info),
                              "final_pass": self.final_pass,
+                             "conv_halo": encoder.conv_halo,
                              "graph_opts": list(encoder.graph_opts),
                              "iobinding": encoder.iobinding_stats})
             while True:
@@ -1516,9 +1521,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--verbose-build", action="store_true")
     ap.add_argument("--no-high-priority", action="store_true",
                     help="skip setting Windows HIGH_PRIORITY_CLASS (default: set it; busy-window ~1.15-1.18x)")
-    ap.add_argument("--graph-opts", default="linpos_cache+linpos_pt+dw_exact+pre_nomask",
+    ap.add_argument("--graph-opts", default="linpos_cache+linpos_pt+dw_exact+pre_nomask+conv_halo",
                     help="graph_opts for the shared encoder session (default: linpos_cache+linpos_pt+dw_exact+"
-                         "pre_nomask, mask-capable so provisional M8 works; nomask is not compatible with M8)")
+                         "pre_nomask+conv_halo, mask-capable so provisional M8 works and conv_halo presets work)")
     args = ap.parse_args(argv)
     IDLE_TTL_S = float(args.idle_ttl)
 
