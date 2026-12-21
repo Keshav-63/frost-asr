@@ -66,14 +66,15 @@ SPLITS = [
 ]
 
 
-def _run_signature(cfg, cfg_name: str, halo_mode: str, encoder, final_pass: str = "off") -> dict:
+def _run_signature(cfg, cfg_name: str, halo_mode: str, encoder, final_pass: str = "off",
+                   rescue: str = "off") -> dict:
     """Identity of a benchmark run; stored in the checkpoint dir to prevent mixing configs/halo modes."""
     return {
         "config": str(cfg_name), "config_resolved": str(cfg.name), "conv_halo": str(halo_mode),
         "lookahead": int(encoder.lookahead), "core_q": int(encoder.core_q),
         "left_cache": encoder.left_cache, "cache_window": encoder.cache_window,
         "graph_opts": list(encoder.graph_opts), "normalizer": "running", "final_pass": str(final_pass),
-        "provisional": False, "structure": False,
+        "rescue": str(rescue), "provisional": False, "structure": False,
     }
 
 
@@ -229,6 +230,9 @@ def _timing_metrics(rows: list[dict]) -> dict:
         "text_source_counts": sources,
         "fallback_utts": int(sources.get("fallback_whole", 0)),
         "fallback_elapsed_s": float(sum(float(r.get("fallback_elapsed_s") or 0.0) for r in rows)),
+        "rescued_utts": int(sum(1 for r in rows if r.get("rescued") or int(r.get("rescue_count") or 0) > 0)),
+        "rescue_events": int(sum(int(r.get("rescue_count") or 0) for r in rows)),
+        "rescue2_utts": int(sum(1 for r in rows if int(r.get("rescue_count") or 0) >= 2)),
         "collapse_alert_utts": int(sum(1 for r in rows if r.get("collapse_alert"))),
         "collapse_cancelled_utts": int(sum(1 for r in rows if r.get("collapse_cancelled"))),
         "n_tokens": int(sum(int(r.get("n_tokens", 0)) for r in rows)),
@@ -248,6 +252,9 @@ def main(argv=None) -> int:
                     help="override conv halo mode: none | mean | mean_tailgate (default: from config)")
     ap.add_argument("--final-pass", default="off", choices=["off", "auto", "always", "smart"],
                     help="whole-file refinement mode at finish (default off = pure streaming + collapse fallback)")
+    ap.add_argument("--rescue", default="auto", choices=["auto", "off", "rewind"],
+                    help="wave-14 online collapse rescue mode (default auto = rewind when the encoder graph has "
+                         "conv_halo; local rewind+halo replay, no whole-file fallback unless rescue fails)")
     ap.add_argument("--progress-every", type=int, default=25)
     args = ap.parse_args(argv)
 
@@ -261,19 +268,20 @@ def main(argv=None) -> int:
     whisper_norm = get_whisper_normalizer()
 
     print(f"[bench] libri_dir={libri} ckpt_dir={ckpt_dir} out_json={out_json} threads={args.threads} splits={want_splits} "
-          f"config={args.config} conv_halo={args.conv_halo or 'cfg'} final_pass={args.final_pass}", flush=True)
+          f"config={args.config} conv_halo={args.conv_halo or 'cfg'} final_pass={args.final_pass} rescue={args.rescue}", flush=True)
     t_load0 = time.perf_counter()
     sess = StatefulParakeetSession.from_pretrained(
         config=args.config, normalizer="running", threads=args.threads, final_pass=args.final_pass,
-        provisional_enabled=False, structure_enabled=False, conv_halo=args.conv_halo,
+        provisional_enabled=False, structure_enabled=False, conv_halo=args.conv_halo, rescue=args.rescue,
     )
     cfg = get_stream_config(args.config)
     halo_mode = normalize_halo_mode(sess.encoder.conv_halo)
-    sig = _run_signature(cfg, args.config, halo_mode, sess.encoder, args.final_pass)
+    sig = _run_signature(cfg, args.config, halo_mode, sess.encoder, args.final_pass, sess.rescue_mode)
     _check_ckpt_signature(ckpt_dir, sig)
     print(f"[bench] model loaded in {time.perf_counter() - t_load0:.2f}s "
           f"(config={cfg.name} Q={sess.encoder.core_q} A={sess.encoder.lookahead} "
           f"L={sess.encoder.left_cache} W={sess.encoder.cache_window} conv_halo={halo_mode} "
+          f"rescue={sess.rescue_mode} "
           f"graph_opts={'+'.join(sess.encoder.graph_opts) or 'reference'} "
           f"iobinding={sess.encoder.iobinding_stats.get('active')})", flush=True)
 
@@ -350,6 +358,9 @@ def main(argv=None) -> int:
                     "collapse_alert": fin.collapse_alert,
                     "collapse_cancelled": bool(getattr(fin, "collapse_cancelled", False)),
                     "fallback_elapsed_s": sess.fallback_elapsed_s,
+                    "rescued": bool(sess.rescued),
+                    "rescue_count": int(sess.rescue_count),
+                    "rescue_events": sess.rescue_events,
                 }
                 if n_attempts:
                     rec["memory_retries"] = n_attempts
@@ -383,6 +394,8 @@ def main(argv=None) -> int:
             "normalizer": "running (block-causal aligned Welford; live default, true streaming)",
             "final_pass": (f"{args.final_pass} (collapse fallback stays active"
                            + ("; smart refines digits or duration >= 6 s)" if args.final_pass == "smart" else ")")),
+            "rescue": (f"{sess.rescue_mode} (wave-14 online local rewind + conv-halo quarantine; "
+                       f"fallback only if rescue validation fails)"),
             "provisional": False,
             "structure": False,
             "threads": args.threads,
@@ -420,7 +433,8 @@ def main(argv=None) -> int:
               f"enc RTF {tm['enc_rtf']:.4f} e2e RTF {tm['rtf']:.4f} (streaming-only {tm['rtf_streaming_only']:.4f}; "
               f"final-pass {tm['final_pass_utts']} utts {tm['final_pass_elapsed_s']/60:.1f} min "
               f"{100*(tm['final_pass_wall_frac'] or 0):.1f}% wall) chunks {tm['n_chunks']} "
-              f"chunk_ms mean {tm['chunk_ms_mean']:.1f} p95 {tm['chunk_ms_p95']:.1f} | fallback {tm['fallback_utts']}", flush=True)
+              f"chunk_ms mean {tm['chunk_ms_mean']:.1f} p95 {tm['chunk_ms_p95']:.1f} | fallback {tm['fallback_utts']} "
+              f"| rescued {tm['rescued_utts']} utts/{tm['rescue_events']} events", flush=True)
 
     if combined_rows:
         summary["combined"] = {

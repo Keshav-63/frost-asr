@@ -430,6 +430,45 @@ def normalize_final_pass(mode) -> str:
     return m
 
 
+# Wave-14 online collapse rescue (local rewind + conv-halo quarantine; true streaming, no whole-file pass):
+#   off    : no rescue (collapse fallback whole-file safety net only)
+#   rewind : on a confirmed Z1 collapse (first speech-active zero-token chunk after >= 3 tokens followed
+#            by a later speech-active chunk) restore the encoder/TDT/session snapshot from RESCUE_REWIND_BACK
+#            chunks before the first zero chunk, replay the already-received normalized mel from there with
+#            mean conv-halo for the rest of the utterance (quarantine), and suppress further Z1 triggers.
+#            If the replay still produces RESCUE_ESCALATE_ZERO_RUN consecutive speech-active zero chunks,
+#            escalate once to the deeper snapshot (RESCUE_DEEP_REWIND_BACK chunks before the zero run,
+#            clamped to chunk 0) and replay with mean halo.  A post-rescue validation at finish
+#            (trailing speech-active zero run / finish belt / zero tokens) still falls back whole-file as
+#            a last-resort safety net; otherwise the rescued streaming text is final with text_source
+#            "streaming" (no whole-file replacement).
+#   auto   : rewind when the encoder session has the conv-halo graph input, else off (from_pretrained
+#            adds the conv-halo graph option automatically so the default there is rewind).
+RESCUE_MODES = ("off", "rewind", "auto")
+DEFAULT_RESCUE = "auto"
+RESCUE_REWIND_BACK = 2          # first rescue: rewind to first_zero - R (clamped to 0)
+RESCUE_DEEP_REWIND_BACK = 4     # escalation: rewind to zero-run start - R_deep (clamped to 0)
+RESCUE_ESCALATE_ZERO_RUN = 3    # escalation trigger: consecutive speech-active zero chunks in replay
+RESCUE_QUARANTINE_MODE = "mean"  # conv-halo mode during quarantine (wave-12 mean halo)
+RESCUE_SNAPSHOT_KEEP = 5        # ring of pre-chunk snapshots (>= DEEP_REWIND_BACK + 1)
+
+
+def normalize_rescue(mode) -> str:
+    """Validate a rescue mode: ``off | rewind | auto`` (case-insensitive; None -> auto)."""
+    if mode is None:
+        return DEFAULT_RESCUE
+    if isinstance(mode, bool):
+        return "rewind" if mode else "off"
+    if not isinstance(mode, str):
+        raise ValueError(f"invalid rescue {mode!r}; choose from {RESCUE_MODES}")
+    m = mode.strip().lower()
+    aliases = {"on": "rewind", "true": "rewind", "1": "rewind", "false": "off", "0": "off", "none": "off"}
+    m = aliases.get(m, m)
+    if m not in RESCUE_MODES:
+        raise ValueError(f"invalid rescue {mode!r}; choose from {RESCUE_MODES}")
+    return m
+
+
 @dataclass(frozen=True)
 class StreamConfig:
     """Streaming configuration.
@@ -1794,6 +1833,30 @@ class IncrementalTDT:
         self.trace: list[dict] = []
         self.last_feed_stats: Optional[dict] = None
 
+    def snapshot_state(self) -> dict:
+        """Capture lightweight incremental-TDT state for a wave-14 rewind rescue.
+
+        ``dec_out`` and ``states`` arrays are treated as immutable-by-convention (``feed`` rebinds
+        them on every non-blank emission), so the snapshot stores references, not copies.
+        """
+        return {
+            "dec_out": self.dec_out, "states": list(self.states),
+            "tf": int(self.tf), "next_frame": int(self.next_frame), "n_frames": int(self.n_frames),
+            "joins": int(self.joins), "n_pieces": len(self.pieces), "n_trace": len(self.trace),
+        }
+
+    def restore_state(self, state: dict) -> None:
+        """Roll back to a :meth:`snapshot_state` capture (truncates emitted pieces/trace)."""
+        self.dec_out = state["dec_out"]
+        self.states = list(state["states"])
+        self.tf = int(state["tf"])
+        self.next_frame = int(state["next_frame"])
+        self.n_frames = int(state["n_frames"])
+        self.joins = int(state["joins"])
+        del self.pieces[int(state["n_pieces"]):]
+        del self.trace[int(state["n_trace"]):]
+        self.last_feed_stats = None
+
     def feed(self, frames: np.ndarray) -> list[dict]:
         frames = np.ascontiguousarray(frames, dtype=np.float32)
         assert frames.ndim == 2 and frames.shape[1] == ENC_DIM, frames.shape
@@ -2378,6 +2441,25 @@ class CollapseDetector:
         self.cancelled_alert: Optional[dict] = None
         self._awaiting_confirmation = False
 
+    def snapshot_state(self) -> dict:
+        """Capture detector state for a wave-14 rewind rescue."""
+        return {
+            "zero_speech_run": int(self.zero_speech_run), "tokens_total": int(self.tokens_total),
+            "speech_sec": float(self.speech_sec), "alert": copy.deepcopy(self.alert),
+            "confirmed": bool(self.confirmed), "cancelled_alert": copy.deepcopy(self.cancelled_alert),
+            "_awaiting_confirmation": bool(self._awaiting_confirmation),
+        }
+
+    def restore_state(self, state: dict) -> None:
+        """Roll back to a :meth:`snapshot_state` capture."""
+        self.zero_speech_run = int(state["zero_speech_run"])
+        self.tokens_total = int(state["tokens_total"])
+        self.speech_sec = float(state["speech_sec"])
+        self.alert = copy.deepcopy(state["alert"])
+        self.confirmed = bool(state["confirmed"])
+        self.cancelled_alert = copy.deepcopy(state["cancelled_alert"])
+        self._awaiting_confirmation = bool(state["_awaiting_confirmation"])
+
     @property
     def flagged(self) -> bool:
         return self.alert is not None
@@ -2616,6 +2698,7 @@ class StatefulParakeetEncoder:
                     self._io_enabled = True
             except Exception:  # noqa: BLE001 - IOBinding is an optimization only
                 self._io_enabled = False
+        self._chunk_halo_policy: Optional[Callable[[int], Optional[str]]] = None
         self.reset()
 
     @property
@@ -2645,6 +2728,29 @@ class StatefulParakeetEncoder:
         """Effective KV past bound W (None = unbounded)."""
         return self.cache_window
 
+    def set_chunk_halo_policy(self, fn: Optional[Callable[[int], Optional[str]]]) -> None:
+        """Install a per-chunk conv-halo policy ``fn(chunk_index) -> None | 'none' | 'mean' | 'mean_tailgate'``.
+
+        ``None`` clears the policy (use the static :attr:`conv_halo` mode).  The policy is consulted
+        in :meth:`_run_chunk` before each chunk; returning ``None`` falls back to :attr:`conv_halo`.
+        Requires the ``conv_halo`` graph input whenever a chunk resolves to a non-``none`` mode.
+        """
+        if fn is not None and not callable(fn):
+            raise TypeError("halo policy must be callable or None")
+        self._chunk_halo_policy = fn
+
+    def _halo_mode_for_chunk(self) -> str:
+        mode = self.conv_halo
+        if self._chunk_halo_policy is not None:
+            m = self._chunk_halo_policy(int(self.n_chunks))
+            if m is not None:
+                mode = normalize_halo_mode(m)
+        if mode != "none" and not self._has_halo_graph:
+            raise ValueError(
+                f"conv_halo mode {mode!r} requested for chunk {self.n_chunks} but the encoder session has no "
+                "'conv_halo' graph option (halo_scale input); rebuild with the 'conv_halo' option")
+        return mode
+
     # -- state ---------------------------------------------------------------
     def reset(self) -> None:
         self._conv_state = {f"conv_state_{k}": np.zeros((1, ENC_DIM, 4), dtype=np.float32) for k in range(NL)}
@@ -2661,6 +2767,36 @@ class StatefulParakeetEncoder:
         # NOTE: _relpos_trimmer is intentionally NOT cleared here: its LRU is keyed by the
         # LinPosCache source arrays so steady-state chunks of later utterances reuse trimmed copies.
         self.linpos_prefix_s = 0.0                              # cumulative linear_pos cache-miss compute time (s)
+
+    def snapshot_state(self) -> dict:
+        """Capture encoder state before a chunk for wave-14 rewind rescue (copy-on-rebind safe).
+
+        ``_conv_state`` / ``_past_key`` / ``_past_value`` dicts, ``_mel`` and ``_cache8`` are
+        replaced with fresh arrays on every chunk (never mutated in place), so the snapshot stores
+        shallow dict copies plus references to those arrays (~25 MB retained per snapshot).
+        """
+        return {
+            "conv_state": dict(self._conv_state), "past_key": dict(self._past_key),
+            "past_value": dict(self._past_value), "mel": self._mel, "mel_start": int(self._mel_start),
+            "n_mel": int(self.n_mel), "cache_len": int(self.cache_len), "past_len": int(self.past_len),
+            "n_chunks": int(self.n_chunks), "cache8": self._cache8,
+            "finished": bool(self._finished), "linpos_prefix_s": float(self.linpos_prefix_s),
+        }
+
+    def restore_state(self, state: dict) -> None:
+        """Restore a :meth:`snapshot_state` capture (encoder caches + windows scheduling state)."""
+        self._conv_state = dict(state["conv_state"])
+        self._past_key = dict(state["past_key"])
+        self._past_value = dict(state["past_value"])
+        self._mel = state["mel"]
+        self._mel_start = int(state["mel_start"])
+        self.n_mel = int(state["n_mel"])
+        self.cache_len = int(state["cache_len"])
+        self.past_len = int(state["past_len"])
+        self.n_chunks = int(state["n_chunks"])
+        self._cache8 = state["cache8"]
+        self._finished = bool(state["finished"])
+        self.linpos_prefix_s = float(state["linpos_prefix_s"])
 
     @property
     def cache8(self) -> np.ndarray:
@@ -2703,10 +2839,17 @@ class StatefulParakeetEncoder:
             out.append(self._run_chunk(T_expected=None))
         return out
 
-    def finish(self) -> list[ChunkResult]:
-        """End of utterance: emit all remaining frames as tail chunks (idempotent)."""
+    def finish(self, *, max_chunks: Optional[int] = None) -> list[ChunkResult]:
+        """End of utterance: emit all remaining frames as tail chunks (idempotent).
+
+        With ``max_chunks`` set (wave-14 rescue driver), run at most that many tail chunks and
+        leave ``_finished`` False until ``cache_len >= T_expected`` so the session can snapshot and
+        decode each tail chunk individually.
+        """
         if self._finished:
             return []
+        if max_chunks is not None and int(max_chunks) < 1:
+            raise ValueError("max_chunks must be >= 1 or None")
         if self.n_mel == 0:
             self._finished = True
             return []
@@ -2714,7 +2857,10 @@ class StatefulParakeetEncoder:
         out: list[ChunkResult] = []
         while self.cache_len < T_expected:
             out.append(self._run_chunk(T_expected=T_expected))
-        self._finished = True
+            if max_chunks is not None and len(out) >= int(max_chunks):
+                break
+        if self.cache_len >= T_expected:
+            self._finished = True
         return out
 
     def process_mel_window(self, chunk_mel: np.ndarray, *, final: bool = False) -> np.ndarray:
@@ -2841,9 +2987,10 @@ class StatefulParakeetEncoder:
         }
         halo_scale = 0.0
         if self._has_halo_graph:
-            if self.conv_halo == "mean":
+            halo_mode = self._halo_mode_for_chunk()
+            if halo_mode == "mean":
                 halo_scale = 1.0
-            elif self.conv_halo == "mean_tailgate":
+            elif halo_mode == "mean_tailgate":
                 # tail gate: halo on full-lookahead windows; exact zero pad on truncated tail windows
                 # (finish() chunks where the window does not reach a+Q+A), matching wave-11 tiny report
                 halo_scale = 0.0 if (T_expected is not None
@@ -3002,6 +3149,9 @@ class StepResult:
     collapse_cancelled: bool = False             # True on finish() when a provisional Z1 alert was cancelled (normal blank tail)
     collapse_cancelled_alert: Optional[dict] = None   # the cancelled provisional alert (diagnostics)
     final_pass: Optional[dict] = None            # final-pass gate info (mode/applied/refined/reason/source/...)
+    # -- wave-14 online collapse rescue (local rewind + conv-halo; modifies committed tokens in place) --
+    rescued: bool = False                        # True when a rescue was applied during this step
+    rescue_events: list = field(default_factory=list)  # rescue events applied during this step (latest timeline)
     # -- display-only provisional stream (provisional_enabled=True; never commit) --
     provisional_chunks: list = field(default_factory=list)   # list[ChunkResult] provisional chunks emitted this step
     provisional_tokens: list = field(default_factory=list)   # list[TokenEvent] provisional tokens emitted this step
@@ -3085,7 +3235,8 @@ class StatefulParakeetSession:
                  on_provisional_chunk: Optional[Callable[[ChunkResult], None]] = None,
                  structure_enabled: bool = False,
                  structure_config: Optional[StructureConfig] = None,
-                 final_pass: Union[str, None] = DEFAULT_FINAL_PASS):
+                 final_pass: Union[str, None] = DEFAULT_FINAL_PASS,
+                 rescue: Union[str, bool, None] = DEFAULT_RESCUE):
         if not isinstance(encoder, StatefulParakeetEncoder):
             raise TypeError("encoder must be a StatefulParakeetEncoder")
         self.encoder = encoder
@@ -3103,6 +3254,24 @@ class StatefulParakeetSession:
             self.normalizer.set_encoder_geometry(encoder.core_q, encoder.lookahead)
         self.on_chunk: Optional[Callable[[ChunkResult], None]] = on_chunk
         self.final_pass: str = normalize_final_pass(final_pass)
+        # wave-14 online collapse rescue (local rewind + conv-halo). "auto" enables it iff the encoder
+        # session carries the conv-halo graph input (from_pretrained adds it by default).
+        rescue_req = normalize_rescue(rescue)
+        has_halo_graph = bool(getattr(encoder, "_has_halo_graph", False))
+        if rescue_req == "auto":
+            resolved_rescue = "rewind" if has_halo_graph else "off"
+        elif rescue_req == "rewind":
+            if not has_halo_graph:
+                raise ValueError(
+                    "rescue='rewind' requires an encoder session built with the 'conv_halo' graph option "
+                    "(e.g. graph_opts=DEFAULT_GRAPH_OPTS + ('conv_halo',) or StatefulParakeetSession.from_pretrained(...))")
+            resolved_rescue = "rewind"
+        else:
+            resolved_rescue = "off"
+        self.rescue_mode: str = resolved_rescue
+        self._rescue_enabled = (resolved_rescue == "rewind")
+        if self._rescue_enabled:
+            encoder.set_chunk_halo_policy(self._rescue_halo_policy)
         # committed collapse detector: Z1 tail-cancelled rule (alert at first speech-active zero-token chunk,
         # cancelled at finish if no later speech-active chunk confirms it).
         self.detector = CollapseDetector()
@@ -3176,7 +3345,8 @@ class StatefulParakeetSession:
                         structure_enabled: bool = False,
                         structure_config: Optional[StructureConfig] = None,
                         final_pass: Union[str, None] = DEFAULT_FINAL_PASS,
-                        conv_halo: Optional[str] = None) -> "StatefulParakeetSession":
+                        conv_halo: Optional[str] = None,
+                        rescue: Union[str, bool, None] = DEFAULT_RESCUE) -> "StatefulParakeetSession":
         """Build patched encoder + TDT sessions (heavy; one per process recommended).
 
         Default config is the fixed ``U24`` (Q=16, A=24, L=128, W=128).  Choosing
@@ -3195,14 +3365,36 @@ class StatefulParakeetSession:
         ``conv_halo``, default ``none``).  When non-``none`` the ``conv_halo``
         graph option is added automatically if missing (adds one scalar input
         ``halo_scale``; 102 input graph with linpos_cache).
+
+        ``rescue`` selects the wave-14 online collapse rescue (``auto`` |
+        ``off`` | ``rewind``; default ``auto``).  With ``auto``/``rewind`` the
+        ``conv_halo`` graph option is added automatically when ``dw_exact`` is
+        available, and a confirmed streaming collapse is recovered by restoring
+        the snapshot 2 chunks before the first zero chunk and replaying the
+        already-received normalized mel with mean conv-halo for the rest of the
+        utterance (with a one-step deeper escalation if the replay still emits
+        3+ consecutive speech-active zero chunks).  The streaming text is then
+        final with no whole-file fallback; ``stream_text`` is the rescued
+        committed timeline.  ``rescue='off'`` disables the rewind machinery.
         """
         cfg = get_stream_config(config)
         if cfg.experimental and cfg.lookahead >= MIN_SAFE_LOOKAHEAD:
             warnings.warn(f"config {cfg.name} is experimental/unreliable: {cfg.notes}", UserWarning, stacklevel=2)
         halo_mode = normalize_halo_mode(cfg.conv_halo if conv_halo is None else conv_halo)
+        rescue_req = normalize_rescue(rescue)
         gopts = _normalize_graph_opts(graph_opts)
         if halo_mode != "none" and "conv_halo" not in gopts:
             gopts = _normalize_graph_opts(tuple(gopts) + ("conv_halo",))
+        # wave-14: rescue='rewind' (and the default 'auto') needs the conv-halo graph input so a triggered
+        # chunk can feed halo_scale=1.0; halo_scale=0.0 remains bit-exact zero-pad U24.  The transform
+        # requires dw_exact (it rewrites the post-dw Pad node); reference graphs without dw_exact cannot
+        # carry it, so 'auto' resolves to off there and explicit 'rewind' raises.
+        if rescue_req in ("auto", "rewind") and "conv_halo" not in gopts and "dw_exact" in gopts:
+            gopts = _normalize_graph_opts(tuple(gopts) + ("conv_halo",))
+        if rescue_req == "rewind" and "conv_halo" not in gopts:
+            raise ValueError(
+                "rescue='rewind' requires the 'conv_halo' graph option (needs dw_exact-enabled graph_opts, "
+                "e.g. the default graph_opts or linpos_cache+linpos_pt+dw_exact+pre_nomask)")
         paths = resolve_model_paths(model_dir)
         sess = build_encoder_session(paths.encoder, lookahead_q=cfg.core_q, threads=threads, arena=arena,
                                      cache_dir=cache_dir, verbose=verbose, check=check, graph_opts=gopts)
@@ -3216,7 +3408,7 @@ class StatefulParakeetSession:
                    provisional_enabled=provisional_enabled, provisional_config=provisional_config,
                    on_provisional_chunk=on_provisional_chunk,
                    structure_enabled=structure_enabled, structure_config=structure_config,
-                   final_pass=final_pass)
+                   final_pass=final_pass, rescue=rescue_req)
 
     # -- state ---------------------------------------------------------------
     def reset(self) -> None:
@@ -3255,6 +3447,21 @@ class StatefulParakeetSession:
         self._finished = False
         self._mode: Optional[str] = None   # "audio" | "mel"
         self._finishing = False
+        # wave-14 online collapse rescue state (snapshots + normalized-mel history + escalation pins)
+        self._rescue_hist = np.zeros((N_MELS, 0), dtype=np.float32)  # all normalized mel frames received
+        self._rescue_snaps: "OrderedDict[int, dict]" = OrderedDict()  # recent pre-chunk snapshots (ring)
+        self._rescue_events: list[dict] = []
+        self._rescue_count = 0
+        self._rescue_active_from = 0
+        self._rescue_rest_halo = False
+        self._rescue_suppress_z1 = False
+        self._rescue_confirm_handled = False
+        self._rescue_pending: Optional[dict] = None
+        self._rescue_deep_snap: Optional[dict] = None
+        self._rescue_deep_target: Optional[int] = None
+        self._rescue_esc_armed = False
+        self._step_rewind_min_tokens: Optional[int] = None
+        self._step_rewind_min_chunks: Optional[int] = None
         # display-only provisional stream state
         self._provisional_chunks: list[ChunkResult] = []
         self._provisional_tokens: list[TokenEvent] = []
@@ -3385,6 +3592,202 @@ class StatefulParakeetSession:
     @property
     def finished(self) -> bool:
         return self._finished
+
+    # -- wave-14 online collapse rescue: properties + helpers --------------------
+    @property
+    def rescue_enabled(self) -> bool:
+        """True when the session replays confirmed collapses locally (rescue='rewind' resolved)."""
+        return bool(self._rescue_enabled)
+
+    @property
+    def rescued(self) -> bool:
+        """True when at least one local rewind rescue ran on the current utterance."""
+        return bool(self._rescue_events)
+
+    @property
+    def rescue_count(self) -> int:
+        """Number of local rewind rescues applied to the current utterance (0, 1 or 2)."""
+        return int(self._rescue_count)
+
+    @property
+    def rescue_events(self) -> list[dict]:
+        """Copies of the rescue event dicts applied to the current utterance (in order)."""
+        return [copy.deepcopy(e) for e in self._rescue_events]
+
+    def _rescue_halo_policy(self, ci: int) -> Optional[str]:
+        """Encoder per-chunk halo policy: mean halo on replayed/quarantined chunks after a rescue."""
+        if not self._rescue_enabled:
+            return None
+        if self._rescue_count > 0 and int(ci) >= int(self._rescue_active_from):
+            return RESCUE_QUARANTINE_MODE
+        return None
+
+    def _rescue_find_snap(self, key_le: int) -> Optional[dict]:
+        """Latest retained snapshot with snapshot key <= key_le (None if none retained)."""
+        best = None
+        for k in self._rescue_snaps:
+            if int(k) <= int(key_le) and (best is None or int(k) > int(best)):
+                best = int(k)
+        return None if best is None else self._rescue_snaps[best]
+
+    def _rescue_capture_snapshot(self, ci: int) -> None:
+        """Capture encoder + TDT + detector + session-position state before chunk ``ci`` runs."""
+        if not self._rescue_enabled:
+            return
+        snap = {
+            "key": int(ci), "enc": self.encoder.snapshot_state(), "tdt": self.tdt.snapshot_state(),
+            "detector": self.detector.snapshot_state(),
+            "n_tokens": len(self.tokens), "n_chunks": len(self._chunks),
+            "collapse_alert": copy.deepcopy(self._collapse_alert),
+            "collapse_cancelled_alert": copy.deepcopy(self._collapse_cancelled_alert),
+        }
+        self._rescue_snaps[int(ci)] = snap
+        while len(self._rescue_snaps) > RESCUE_SNAPSHOT_KEEP:
+            self._rescue_snaps.popitem(last=False)
+
+    def _rescue_apply(self, snap: dict, *, source: str, fz: int, alert_chunk: int) -> None:
+        """Restore snapshot ``snap`` and arm mean-halo quarantine for the replay (+ optional escalation)."""
+        key = int(snap["key"])
+        # keep/pin the deep escalation snapshot for a first rescue before the ring is cleared
+        if self._rescue_count == 0:
+            if self._rescue_pending is not None and self._rescue_pending.get("snap_deep") is not None:
+                self._rescue_deep_snap = self._rescue_pending["snap_deep"]
+                self._rescue_deep_target = int(self._rescue_deep_snap["key"])
+            else:
+                deep_target = max(0, int(fz) - RESCUE_DEEP_REWIND_BACK)
+                sn = self._rescue_find_snap(deep_target)
+                self._rescue_deep_snap = sn
+                self._rescue_deep_target = (int(sn["key"]) if sn is not None else None)
+        # restore streaming state
+        self.encoder.restore_state(snap["enc"])
+        self.tdt.restore_state(snap["tdt"])
+        self.detector.restore_state(snap["detector"])
+        del self.tokens[int(snap["n_tokens"]):]
+        del self._chunks[int(snap["n_chunks"]):]
+        self._collapse_alert = copy.deepcopy(snap.get("collapse_alert"))
+        self._collapse_cancelled_alert = copy.deepcopy(snap.get("collapse_cancelled_alert"))
+        self._step_alert = None
+        # rebuild derived structure view from the rolled-back token list (if enabled)
+        if self._structure_view is not None:
+            v = StreamingStructuredView(self._structure_config)
+            if self.tokens:
+                v.append_tokens(list(self.tokens))
+            self._structure_view = v
+            self._structure_cache = None
+        # display-only provisional stream cannot be reconciled with a retracted committed stream: abort it
+        if self._provisional_enabled:
+            self._provisional_aborted = True
+            self._provisional_abort_reason = "committed_rescue"
+            self._provisional_step_alert = None
+        # arm quarantine from the restored chunk onward (halo_scale=1.0 for the rest of the utterance)
+        self._rescue_count += 1
+        self._rescue_active_from = key
+        self._rescue_rest_halo = True
+        self._rescue_suppress_z1 = True
+        self._rescue_confirm_handled = True
+        self._rescue_pending = None
+        self._rescue_snaps.clear()
+        self._rescue_esc_armed = bool(self._rescue_count == 1 and self._rescue_deep_snap is not None)
+        if self._step_rewind_min_tokens is not None:
+            self._step_rewind_min_tokens = min(int(self._step_rewind_min_tokens), int(snap["n_tokens"]))
+        if self._step_rewind_min_chunks is not None:
+            self._step_rewind_min_chunks = min(int(self._step_rewind_min_chunks), int(snap["n_chunks"]))
+        ev = {
+            "rescue_index": int(self._rescue_count), "source": str(source),
+            "alert_chunk": int(alert_chunk), "first_zero": int(fz), "rewind_to": key,
+            "quarantine_mode": RESCUE_QUARANTINE_MODE, "quarantine_chunks": None,
+            "n_tokens_at_rewind": int(snap["n_tokens"]), "n_chunks_at_rewind": int(snap["n_chunks"]),
+            "deep_target": (None if self._rescue_deep_target is None else int(self._rescue_deep_target)),
+            "deep_rewind_to": (None if self._rescue_deep_snap is None else int(self._rescue_deep_snap["key"])),
+        }
+        self._rescue_events.append(ev)
+
+    def _rescue_after_chunk(self, ch) -> bool:
+        """Online rescue trigger state machine, called after each committed chunk is decoded.
+
+        Returns True when a rescue restored an earlier snapshot (caller stops processing the stale
+        chunk batch and lets the driver replay from the restored state).
+        """
+        if not self._rescue_enabled:
+            return False
+        det = self.detector
+        # -- first rescue: confirmed Z1 alert (first speech-active zero chunk + a later speech-active chunk)
+        if self._rescue_count == 0 and not self._rescue_suppress_z1:
+            alert = det.alert
+            if (alert is not None and alert.get("tail_cancel") and not det.confirmed
+                    and self._rescue_pending is None):
+                fz = int(alert.get("chunk", -1))
+                if fz >= 0:
+                    t0 = max(0, fz - RESCUE_REWIND_BACK)
+                    deep = max(0, fz - RESCUE_DEEP_REWIND_BACK)
+                    # pin references to both snapshots now (they may leave the ring before confirmation)
+                    self._rescue_pending = {
+                        "fz": fz, "t0": t0, "deep": deep,
+                        "snap_t0": self._rescue_find_snap(t0), "snap_deep": self._rescue_find_snap(deep),
+                    }
+            if (self._rescue_pending is not None and det.confirmed and not self._rescue_confirm_handled
+                    and alert is not None and alert.get("tail_cancel")):
+                fz = int(self._rescue_pending["fz"])
+                snap = self._rescue_pending.get("snap_t0")
+                if snap is None:
+                    snap = self._rescue_find_snap(max(0, fz - RESCUE_REWIND_BACK))
+                if snap is not None:
+                    self._rescue_apply(snap, source="z1_confirm", fz=fz, alert_chunk=int(getattr(ch, "chunk", -1)))
+                    return True
+                # cannot rewind (snapshot evicted): leave the confirmed Z1 alert in place -> fallback backup
+                self._rescue_pending = None
+                self._rescue_confirm_handled = True
+        # -- escalation (second rescue) during a replay that still shows a sustained zero run
+        if self._rescue_count == 1 and self._rescue_esc_armed:
+            run = 0
+            run_start = None
+            for c in reversed(self._chunks):
+                if int(c.chunk) < int(self._rescue_active_from):
+                    break
+                if bool(c.speech_active) and len(c.tokens) == 0:
+                    run += 1
+                    run_start = int(c.chunk)
+                else:
+                    break
+            if run >= RESCUE_ESCALATE_ZERO_RUN:
+                snap = self._rescue_deep_snap
+                if snap is None:
+                    target = max(0, int(run_start) - RESCUE_DEEP_REWIND_BACK)
+                    snap = self._rescue_find_snap(target)
+                if snap is not None:
+                    self._rescue_esc_armed = False
+                    self._rescue_apply(snap, source="z1_escalate", fz=int(run_start),
+                                       alert_chunk=int(getattr(ch, "chunk", -1)))
+                    return True
+        return False
+
+    def _rescue_validate_final(self) -> tuple[bool, str]:
+        """Post-rescue acceptance check on the final (replayed) chunk timeline.
+
+        Returns ``(ok, fail_reason)``.  A rescued timeline is accepted unless it still shows hard
+        collapse evidence: >=2 trailing speech-active zero-token chunks, a failing finish rate belt
+        (last FIN_W chunks), or no chunks/tokens at all.  Interior zero chunks that later recover
+        (e.g. a single blank chunk inside normal speech) are accepted once the first rescue ran.
+        """
+        chunks = self._chunks
+        if not chunks:
+            return False, "no_chunks"
+        trail = 0
+        for c in reversed(chunks):
+            if bool(c.speech_active) and len(c.tokens) == 0:
+                trail += 1
+            else:
+                break
+        if trail >= 2:
+            return False, f"trailing_zero_run_{trail}"
+        win = chunks[-FIN_W:] if FIN_W > 0 else []
+        speech_win_s = sum(float(c.core) * FRAME_S for c in win if c.speech_active)
+        tok_w = sum(len(c.tokens) for c in win)
+        if speech_win_s >= FIN_MIN_SPEECH_S and (tok_w / speech_win_s) < FIN_RATE:
+            return False, f"finish_rate_W{FIN_W}<{FIN_RATE}"
+        if len(self.tokens) == 0:
+            return False, "zero_tokens"
+        return True, ""
 
     # -- display-only provisional stream properties ---------------------------
     @property
@@ -3571,11 +3974,114 @@ class StatefulParakeetSession:
         # legacy/custom normalizers return exactly raw.shape.
         return self._feed_normalized(mel_norm)
 
+    def _rescue_hist_append(self, mel_norm: np.ndarray) -> None:
+        """Append newly normalized mel frames to the utterance rescue history."""
+        if mel_norm.shape[1] == 0:
+            return
+        m = np.ascontiguousarray(mel_norm, dtype=np.float32)
+        self._rescue_hist = (m if self._rescue_hist.size == 0
+                             else np.ascontiguousarray(np.concatenate([self._rescue_hist, m], axis=1)))
+
+    def _rescue_process_chunks(self, chunks) -> None:
+        """Decode produced chunk(s) and run the rescue state machine after each one."""
+        for ch in chunks:
+            self._decode_chunks([ch])
+            if self._rescue_enabled and self._mode == "audio":
+                if self._rescue_after_chunk(ch):
+                    break   # snapshot restored; remaining chunks (if any) belong to the abandoned timeline
+
+    def _rescue_drive_available(self) -> None:
+        """Drive full-window encoder chunks one at a time from the utterance normalized-mel history.
+
+        At most one chunk is run per call (feeding the exact slice up to the full-window boundary
+        ``8*(cache_len + Q + A)``), with a pre-chunk snapshot captured for rescue.  After a rescue
+        restores an earlier snapshot, ``encoder.n_mel`` steps back and the loop replays the
+        already-received normalized frames with the halo policy active.
+        """
+        enc = self.encoder
+        hist = self._rescue_hist
+        Q = int(enc.core_q)
+        A = int(enc.lookahead)
+        while not enc._finished:
+            total = int(hist.shape[1])
+            need_end = SUBSAMPLE * (int(enc.cache_len) + Q + A)
+            if enc._full_window_ready():
+                block = np.zeros((N_MELS, 0), dtype=np.float32)
+                will_chunk = True
+            else:
+                n_mel = int(enc.n_mel)
+                if total <= n_mel:
+                    break
+                feed_end = min(total, need_end)
+                if feed_end <= n_mel:
+                    break
+                block = hist[:, n_mel:feed_end]
+                will_chunk = bool(feed_end >= need_end)
+            ci = int(enc.n_chunks)
+            if will_chunk:
+                self._rescue_capture_snapshot(ci)
+            chunks = enc.feed_mel(block)
+            if not chunks:
+                break   # fed partial lookahead frames; wait for more audio
+            self._rescue_process_chunks(chunks)
+
+    def _rescue_finish_tail(self) -> None:
+        """Emit tail chunks one at a time (with snapshots/rescue) at finish(); replays if rewound."""
+        enc = self.encoder
+        while not enc._finished:
+            self._rescue_drive_available()
+            if enc._finished:
+                break
+            ci = int(enc.n_chunks)
+            self._rescue_capture_snapshot(ci)
+            chunks = enc.finish(max_chunks=1)
+            if chunks:
+                self._rescue_process_chunks(chunks)
+            elif not enc._finished:
+                raise RuntimeError("encoder tail loop stalled without producing a chunk")
+
     def _feed_normalized(self, mel_norm: np.ndarray) -> StepResult:
-        # 1) committed stream ALWAYS runs first (priority: committed timing/cadence/text unchanged)
-        chunks = self.encoder.feed_mel(mel_norm)
-        tokens = self._decode_chunks(chunks)
-        # 2) display-only provisional stream (same normalized mel, same ORT session, separate state)
+        if not (self._rescue_enabled and self._mode == "audio"):
+            # 1) committed stream ALWAYS runs first (priority: committed timing/cadence/text unchanged)
+            chunks = self.encoder.feed_mel(mel_norm)
+            tokens = self._decode_chunks(chunks)
+            # 2) display-only provisional stream (same normalized mel, same ORT session, separate state)
+            p_chunks, p_tokens, p_alert = self._feed_provisional(mel_norm)
+            blocks, md, tail_raw, ver = self._structure_fields()
+            return StepResult(tokens=tokens, chunks=chunks, audio_s=self.audio_s, text=self.text,
+                              collapse_alert=self._step_alert,
+                              provisional_chunks=p_chunks, provisional_tokens=p_tokens, provisional_alert=p_alert,
+                              structured_blocks=blocks, structured_markdown=md, structured_tail_raw=tail_raw,
+                              structured_version=ver)
+        # wave-14 rescue path: drive commits chunk-by-chunk with snapshots + local rewind
+        tok0 = len(self.tokens)
+        ch0 = len(self._chunks)
+        ev0 = len(self._rescue_events)
+        if not self._finishing:
+            self._step_rewind_min_tokens = tok0
+            self._step_rewind_min_chunks = ch0
+        elif self._step_rewind_min_tokens is None:
+            self._step_rewind_min_tokens = tok0
+            self._step_rewind_min_chunks = ch0
+        self._rescue_hist_append(mel_norm)
+        self._rescue_drive_available()
+        start_tok = min(tok0, int(self._step_rewind_min_tokens if self._step_rewind_min_tokens is not None else tok0))
+        start_ch = min(ch0, int(self._step_rewind_min_chunks if self._step_rewind_min_chunks is not None else ch0))
+        tokens = list(self.tokens[start_tok:])
+        chunks = list(self._chunks[start_ch:])
+        step_events = [copy.deepcopy(e) for e in self._rescue_events[ev0:]]
+        rescued_step = bool(step_events or start_tok < tok0 or start_ch < ch0)
+        # display-only provisional stream (aborted permanently if a committed rescue ran)
+        p_chunks, p_tokens, p_alert = self._feed_provisional(mel_norm)
+        blocks, md, tail_raw, ver = self._structure_fields()
+        return StepResult(tokens=tokens, chunks=chunks, audio_s=self.audio_s, text=self.text,
+                          collapse_alert=self._step_alert,
+                          provisional_chunks=p_chunks, provisional_tokens=p_tokens, provisional_alert=p_alert,
+                          structured_blocks=blocks, structured_markdown=md, structured_tail_raw=tail_raw,
+                          structured_version=ver, rescued=rescued_step, rescue_events=step_events)
+
+    def _feed_provisional(self, mel_norm: np.ndarray):
+        """Display-only provisional stream step (same normalized mel, separate encoder/TDT state)."""
         p_chunks: list[ChunkResult] = []
         p_tokens: list[TokenEvent] = []
         p_alert: Optional[dict] = None
@@ -3589,12 +4095,7 @@ class StatefulParakeetSession:
             else:
                 p_raw = self._provisional_encoder.feed_mel(mel_norm)
                 p_chunks, p_tokens, p_alert = self._decode_provisional_chunks(p_raw)
-        blocks, md, tail_raw, ver = self._structure_fields()
-        return StepResult(tokens=tokens, chunks=chunks, audio_s=self.audio_s, text=self.text,
-                          collapse_alert=self._step_alert,
-                          provisional_chunks=p_chunks, provisional_tokens=p_tokens, provisional_alert=p_alert,
-                          structured_blocks=blocks, structured_markdown=md, structured_tail_raw=tail_raw,
-                          structured_version=ver)
+        return p_chunks, p_tokens, p_alert
 
     def _chunk_raw_mel_max(self, ch: ChunkResult) -> Optional[float]:
         """Max raw log-mel value over this chunk's core mel frames (None when no raw mel is known)."""
@@ -3626,10 +4127,13 @@ class StatefulParakeetSession:
             ch.raw_mel_max = self._chunk_raw_mel_max(ch)
             ch.joiner = dict(self.tdt.last_feed_stats) if self.tdt.last_feed_stats is not None else None
             self._chunks.append(ch)
-            alert = self.detector.update(ch)
-            if alert is not None and self._step_alert is None:
-                self._step_alert = alert
-                self._collapse_alert = alert
+            if self._rescue_count == 0:
+                # wave-14: on a rescued/replayed timeline the CollapseDetector is bypassed; post-rescue
+                # acceptance/escalation is handled by _rescue_validate_final / _rescue_after_chunk.
+                alert = self.detector.update(ch)
+                if alert is not None and self._step_alert is None:
+                    self._step_alert = alert
+                    self._collapse_alert = alert
             if self._structure_view is not None and toks:
                 # derived structural view: fed ONLY committed tokens (raw text/tokens untouched)
                 self._structure_view.append_tokens(toks)
@@ -3800,7 +4304,8 @@ class StatefulParakeetSession:
         self._apply_refinement(self._pending_refinement_reason)
         return True
 
-    def _finish_result(self, tokens: list, chunks: list) -> StepResult:
+    def _finish_result(self, tokens: list, chunks: list, *, rescued: bool = False,
+                       rescue_events: Optional[list] = None) -> StepResult:
         replaced = self.replaced_provisional
         blocks, md, tail_raw, ver = self._structure_fields()
         return StepResult(
@@ -3813,6 +4318,7 @@ class StatefulParakeetSession:
             collapse_cancelled_alert=(dict(self._collapse_cancelled_alert)
                                       if self._collapse_cancelled_alert is not None else None),
             final_pass=self.final_pass_stats,
+            rescued=bool(rescued), rescue_events=list(rescue_events or []),
             structured_blocks=blocks, structured_markdown=md, structured_tail_raw=tail_raw,
             structured_version=ver)
 
@@ -3845,6 +4351,12 @@ class StatefulParakeetSession:
             self._mode = "audio"
         chunks_all: list[ChunkResult] = []
         tokens_all: list[TokenEvent] = []
+        tok0 = len(self.tokens)
+        ch0 = len(self._chunks)
+        ev0 = len(self._rescue_events)
+        self._step_rewind_min_tokens = tok0
+        self._step_rewind_min_chunks = ch0
+        rescue_path = bool(self._rescue_enabled and self._mode == "audio")
         if self._mode == "audio":
             if self.normalizer.causal:
                 raw_tail = self._mel.flush()
@@ -3867,25 +4379,54 @@ class StatefulParakeetSession:
                 r = self._feed_normalized(mel_norm)
                 chunks_all += r.chunks
                 tokens_all += r.tokens
-        tail = self.encoder.finish()
-        if tail:
-            tokens_all += self._decode_chunks(tail)
-            chunks_all += tail
+        if rescue_path:
+            # wave-14: tail chunks run one at a time with snapshots/rescue; report net tokens/chunks below
+            self._rescue_finish_tail()
+        else:
+            tail = self.encoder.finish()
+            if tail:
+                tokens_all += self._decode_chunks(tail)
+                chunks_all += tail
         # finish: Z1 tail-cancel (a provisional alert with no later speech-active chunk is a normal blank
         # tail -> cancelled; a confirmed alert stays) or the trailing-rate belt.  Final semantics equal the
         # legacy Z_K2 rule: the belt is evaluated whenever no alert remains.
-        belt = self.detector.finish(self._chunks)
-        cancelled = getattr(self.detector, "cancelled_alert", None)
-        if cancelled is not None and self._collapse_cancelled_alert is None:
-            self._collapse_cancelled_alert = dict(cancelled)
-        if belt is not None:
-            self._collapse_alert = belt
-            if self._step_alert is None:
-                self._step_alert = belt
-        elif self.detector.alert is not None:
-            self._collapse_alert = self.detector.alert
-        elif cancelled is not None:
-            self._collapse_alert = None
+        if rescue_path and self._rescue_count > 0:
+            # Rescued timeline: the Z1 interior-zero rule is replaced by an explicit post-rescue check
+            # (trailing speech-active zero run / finish rate belt / zero tokens).  Passing yields clean
+            # streaming text with no whole-file fallback; failing leaves a synthetic alert so the rare
+            # last-resort whole-file fallback backup runs in _refinement_reason().
+            ok, fail_reason = self._rescue_validate_final()
+            if ok:
+                self._collapse_alert = None
+                self._collapse_cancelled_alert = None
+                self.detector.alert = None
+                self.detector.cancelled_alert = None
+            else:
+                last = self._chunks[-1] if self._chunks else None
+                speech_sec = float(sum(float(c.core) * FRAME_S for c in self._chunks if c.speech_active))
+                self._collapse_alert = {
+                    "chunk": (int(last.chunk) if last is not None else -1),
+                    "audio_end_s": (round(float(last.core_end_s), 4) if last is not None
+                                    else round(float(self.audio_s), 4)),
+                    "reason": f"rescue_failed:{fail_reason}",
+                    "tokens_cumulative": int(len(self.tokens)),
+                    "speech_sec": round(speech_sec, 3),
+                    "rescue_failed": True, "rescue_fail_reason": str(fail_reason),
+                }
+                self._collapse_cancelled_alert = None
+        else:
+            belt = self.detector.finish(self._chunks)
+            cancelled = getattr(self.detector, "cancelled_alert", None)
+            if cancelled is not None and self._collapse_cancelled_alert is None:
+                self._collapse_cancelled_alert = dict(cancelled)
+            if belt is not None:
+                self._collapse_alert = belt
+                if self._step_alert is None:
+                    self._step_alert = belt
+            elif self.detector.alert is not None:
+                self._collapse_alert = self.detector.alert
+            elif cancelled is not None:
+                self._collapse_alert = None
         # finalize the streaming structural view first; a refinement rebuilds it from the refined tokens
         if self._structure_view is not None:
             self._structure_view.finalize()
@@ -3905,7 +4446,17 @@ class StatefulParakeetSession:
         else:
             self._set_final_pass_info(reason=reason, applied=False, refined=False, pending=False,
                                       elapsed_s=None, n_tokens=None)
-        return self._finish_result(tokens_all, chunks_all)
+        step_events: list[dict] = []
+        if rescue_path:
+            start_tok = min(tok0, int(self._step_rewind_min_tokens
+                                      if self._step_rewind_min_tokens is not None else tok0))
+            start_ch = min(ch0, int(self._step_rewind_min_chunks
+                                    if self._step_rewind_min_chunks is not None else ch0))
+            tokens_all = list(self.tokens[start_tok:])
+            chunks_all = list(self._chunks[start_ch:])
+            step_events = [copy.deepcopy(e) for e in self._rescue_events[ev0:]]
+        return self._finish_result(tokens_all, chunks_all, rescued=bool(step_events),
+                                   rescue_events=step_events)
 
 
 __all__ = [
@@ -3916,6 +4467,8 @@ __all__ = [
     "DEFAULT_GRAPH_OPTS", "LINPOS_MAX_T_TOTAL", "LinPosCache",
     "HALO_MODES", "DEFAULT_HALO_MODE", "normalize_halo_mode",
     "FINAL_PASS_MODES", "DEFAULT_FINAL_PASS", "FINAL_PASS_AUTO_MIN_DUR_S", "normalize_final_pass",
+    "RESCUE_MODES", "DEFAULT_RESCUE", "RESCUE_REWIND_BACK", "RESCUE_DEEP_REWIND_BACK",
+    "RESCUE_ESCALATE_ZERO_RUN", "RESCUE_QUARANTINE_MODE", "RESCUE_SNAPSHOT_KEEP", "normalize_rescue",
     "GATE_RAW_MEL_MAX", "MIN_PRIOR_TOKENS", "ZERO_RUN_K", "FIN_W", "FIN_MIN_SPEECH_S", "FIN_RATE",
     "DEFAULT_NORMALIZER", "ModelPaths", "default_model_dir", "resolve_model_paths",
     "build_patched_model", "build_patched_encoder_bytes", "build_encoder_session",

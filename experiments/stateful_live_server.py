@@ -363,7 +363,11 @@ class LiveSession:
                 encoder, ENGINE["tdt"], normalizer=self.normalizer,
                 provisional_enabled=self.provisional_enabled,
                 provisional_config=(self.provisional_config if self.provisional_enabled else None),
-                structure_enabled=True, final_pass=self.final_pass)
+                structure_enabled=True, final_pass=self.final_pass,
+                # wave-14 in-stream rewind retracts/replays earlier committed tokens; the live page's
+                # append-only commit rendering does not reconcile that yet, so keep fallback-based
+                # live behavior here (CLI/benchmarks use the rescue='auto' default).
+                rescue="off")
             self.events.put({"type": "started", "sid": self.sid, "config": cfg.name,
                              "normalizer": self.normalizer, "provisional": dict(self.provisional_info),
                              "final_pass": self.final_pass,

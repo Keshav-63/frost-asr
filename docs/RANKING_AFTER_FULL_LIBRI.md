@@ -18,6 +18,15 @@ metric with a second pass at stop-time on 44% of utterances (adds ≈ +0.04–0.
 **do not rank it against strict single-pass streaming peers** — it is listed separately from the
 streaming result. Full details and timing caveats: `docs/LIBRI_FULL_BENCH_SMART_REPORT.md`.
 
+**2026-12-21 update — wave-14 online collapse rescue (`rescue="auto"` default in
+`from_pretrained`):** confirmed collapses are recovered in-stream by local rewind + mean conv-halo
+replay (no whole-file pass unless post-rescue validation fails). Real-audio validation on sample282
+and T1-A rescued **31/31 collapse utts with 0 whole-file fallbacks** and 0 changes on 696 distinct
+non-fallback utts. Exact replacement projection in the committed full-LibriSpeech totals: effective
+**1.8736% / 3.5976% / 2.7343%** (was 1.8660 / 3.5957 / 2.7296 fallback-assisted; +0.0047 pp parity),
+streaming **2.7343%** (was 3.1595% pure, −0.4252 pp); fallback 31 → 0. This is still a projection
+(full full-set run with rescue not yet executed). See `docs/WAVE14_RESCUE_REPORT.md`.
+
 ## Verified open-weight peers (primary sources checked 2026-12-19)
 
 | Model (type) | Clean / other WER (%) | Latency / lookahead | Source |

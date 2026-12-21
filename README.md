@@ -5,7 +5,7 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-%3E%3D3.11-3776AB.svg?logo=python&logoColor=white)](pyproject.toml)
 [![Runtime](https://img.shields.io/badge/runtime-ONNX%20Runtime%20CPU-005CED.svg)](https://onnxruntime.ai/)
-[![Tests](https://img.shields.io/badge/tests-159%20passed-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-162%20passed-brightgreen.svg)](tests/)
 
 FROST-ASR converts the frozen offline **Parakeet-TDT-0.6B-v2** int8 encoder into a true **state-cached streaming encoder** by rewriting the ONNX graph in memory — **no fine-tuning, no retraining, and no modification of the original weights**. The result runs comfortably faster than real time on a 2-core laptop CPU and is designed for **live captions, dictation, and meeting notes** where final text arrives with roughly a 2–3 second trailing lag.
 
@@ -19,12 +19,13 @@ FROST-ASR converts the frozen offline **Parakeet-TDT-0.6B-v2** int8 encoder into
 | **Conversion** | In-memory ONNX graph surgery: per-layer KV cache, conv ring buffer, subsampling cache, relative-position cache, exact depthwise-conv rewrite, IOBinding |
 | **Default config** | `U24` — Q=16 core frames (1.28 s), A=24 lookahead frames (1.92 s), L=128 left window, W=128 bounded KV cache |
 | **Full LibriSpeech** | 5,559 utts / 10.745 h, Whisper WER clean / other / combined: pure 1-pass **2.436% / 3.885% / 3.159%**; streaming + collapse fallback **1.866% / 3.596% / 2.730%**; with stop-time `final_pass="smart"` **1.726% / 3.346% / 2.535%** |
+| **Wave-14 online rescue** (`rescue="auto"` default in `from_pretrained`) | Confirmed collapses are replayed locally with mean conv-halo (no whole-file pass): **all 31/5,559 collapse utts recovered in-stream, 0 whole-file fallbacks** on real-audio sample282 + T1-A (31/31 rescued each; 0 changes on 696 distinct non-fallback utts); full-Libri projection streaming **3.1595% → 2.7343%** (−0.425 pp), effective **2.7296% → 2.7343%** (+0.005 pp, parity; fallback-assisted → pure streaming) |
 | **Speed (CPU)** | streaming-only e2e RTF **0.146** (6.85× real time) baseline, enc 0.134; `final_pass="smart"` adds ~0.04–0.05 RTF on average (≈0.19–0.20 total); Intel i3-1115G4, 2 cores / 4 threads, 8 GB RAM, no GPU, 2 ORT threads |
-| **Tests** | 159 passing (`python -m pytest tests -q`) |
+| **Tests** | 162 passing (`python -m pytest tests -q`) |
 
 Frost is intentionally benchmarked and reported conservatively:
 
-- **Effective text** includes the collapse-fallback safety net (31 of 5,559 utterances, 0.56%) and, when `final_pass="smart"` is enabled, a stop-time whole-file refinement on 44.4% of utterances (digits or ≥ 6 s; 69.0% of audio). **Pure 1-pass streaming** is always reported alongside it (2.436% / 3.885% / 3.159%).
+- **Effective text** on the committed full runs includes the collapse-fallback safety net (31 of 5,559 utterances, 0.56%) and, when `final_pass="smart"` is enabled, a stop-time whole-file refinement on 44.4% of utterances (digits or ≥ 6 s; 69.0% of audio). **Pure 1-pass streaming** is always reported alongside it (2.436% / 3.885% / 3.159%). With wave-14 `rescue="auto"` those 31 collapses are recovered in-stream and the whole-file fallback count drops to 0 on validated subsets; full LibriSpeech has not yet been re-run with rescue (projection in [`docs/WAVE14_RESCUE_REPORT.md`](docs/WAVE14_RESCUE_REPORT.md)).
 - **Not officially ranked** on the Hugging Face Open ASR Leaderboard (full multi-domain OASR evaluation has not been run).
 - **Not a sub-500 ms voice-agent engine** — 1.92 s lookahead places it in the ~2–3 s trailing-lag tier. Its strongest claim is **accuracy per CPU cycle**, not the lowest latency.
 
@@ -61,6 +62,20 @@ Chunked streaming through `StatefulParakeetSession.feed_audio` (unpaced), `U24` 
 
 - vs baseline effective: **−0.140 / −0.250 / −0.195 pp** WER, **−0.094 pp** CER; Whisper edits 2,889 → 2,683 (−206 net; 274 utts helped, 133 hurt); `frost.wer` 1.982% / 3.587% / 2.784%; fallback set unchanged (31), 0 empty hypotheses.
 - Cost: stop-time refinement adds ≈ **+0.04–0.05 RTF** on average (≈ +27% wall on a paired 120-utt check; 69% of audio refined); clean-window streaming-only e2e RTF 0.138–0.146 / enc 0.127–0.135. The full run's raw wall timing was inflated by host contention (total RTF 0.2445, streaming-only 0.1902) and is not directly comparable to the baseline's quiet 0.1460 — see [`docs/LIBRI_FULL_BENCH_SMART_REPORT.md`](docs/LIBRI_FULL_BENCH_SMART_REPORT.md) for clean slices and the paired timing check.
+
+**Wave-14 online collapse rescue (`rescue="auto"`, in-stream local replay — full real run pending):** a confirmed Z1 collapse restores the snapshot 2 chunks before the first zero chunk and replays the already-received normalized mel with mean conv-halo for the rest of the utterance (escalating once to 4 chunks before the zero run if the replay still shows ≥3 zero-token chunks). No whole-file pass runs unless post-rescue validation fails.
+
+- **Real-audio validation (sample282: 31 baseline collapse utts + 251 non-fallback utts; T1-A: 500-utt fixed-hash subset incl. the same 31 + 469 non-fallback; running normalizer):** 31/31 collapse utts rescued in both (30 one-stage, 1 two-stage `1630`), **0 whole-file fallbacks**, **0 rescues/false triggers on 696 distinct non-fallback utts** (all bit-identical to baseline). Whisper edits on the 31: pure streaming 478 → rescue 28 (fallback baseline 23); sample282 totals 10.105% pure → 2.501% rescue (vs 2.416% fallback-assisted effective; paired bootstrap Δ +0.084 pp, 95% CI [−0.034, +0.238] pp, sign test p = 0.69). T1-A: 7.260% pure → 2.887% rescue vs 2.838% fallback-assisted effective (+0.049 pp, 95% CI [−0.020, +0.136], p = 0.69; unweighted error-oversampled subset).
+- **Full LibriSpeech projection (exact replacement of the same 31 keys in committed baseline totals):**
+
+| Split (Whisper) | Baseline effective | Projected rescue streaming | Change |
+|---|---:|---:|---:|
+| test-clean | 1.8660% (989/53,000) | **1.8736%** (993/53,000) | +0.0075 pp |
+| test-other | 3.5957% (1,900/52,841) | **3.5976%** (1,901/52,841) | +0.0019 pp |
+| **Combined** | **2.7296%** (2,889/105,841) | **2.7343%** (2,894/105,841) | **+0.0047 pp** |
+| Pure streaming (before) | 3.1595% (3,344/105,841) | **2.7343%** | **−0.4252 pp** |
+
+- Cost: 5 snapshots × ~25 MB ≈ 125 MB peak during an utterance; local replay ≈ 13.6 s extra encoder time over the 31 utts' 463 s audio (~2.9% on those utts, ≈0.0004 encoder RTF corpus-wide). Details, T1-A validation and statistics: [`docs/WAVE14_RESCUE_REPORT.md`](docs/WAVE14_RESCUE_REPORT.md).
 
 ### Earnings22-Cleaned-AA-chunked (`ArtificialAnalysis/Earnings22-Cleaned-AA-chunked`)
 
@@ -111,7 +126,8 @@ IncrementalTDT (carried predictor LSTM state, greedy TDT, blank=1024, 5 duration
    │
    ├─ committed tokens / timestamps → text, structural view, exports
    ├─ optional display-only provisional stream (M8/U8, A=8) → earlier partial text
-   └─ Z1 collapse detector + zero-output guard → whole-file single-shot fallback (safety net)
+   └─ Z1 collapse detector → wave-14 local rewind + mean-halo replay rescue
+        (snapshot at fz−2 / escalation fz−4; whole-file fallback + zero-output guard only as backup)
 ```
 
 ### What the graph surgery does
@@ -130,7 +146,7 @@ Starting from the unmodified `encoder.int8.onnx`, Frost applies, in memory only:
 ### Streaming session features
 
 - **Block-causal aligned Welford normalizer** (`normalizer="running"`): zero added latency; blocks align with the first chunks of both U24 (320 mel) and provisional M8/U8 (192 mel); pending block flushed in `finish()`.
-- **Collapse safety**: Z1 tail-cancelled detector alerts at the first speech-active zero-token chunk after ≥3 tokens; a whole-file single-shot fallback replaces the streaming text in `finish()`. A zero-output guard catches non-silent utterances that stay blank from the start.
+- **Collapse safety**: Z1 tail-cancelled detector alerts at the first speech-active zero-token chunk after ≥3 tokens. With wave-14 **online rescue** (`rescue="auto"`, default via `from_pretrained`, requires the auto-added `conv_halo` graph input) a confirmed alert is recovered in-stream: restore the snapshot 2 chunks before the first zero, replay received normalized mel with mean conv-halo for the rest of the utterance, and escalate once to 4 chunks before the zero run if the replay still shows ≥3 speech-active zero chunks. A whole-file single-shot fallback remains only as backup when post-rescue validation fails (trailing zero run ≥2 / finish rate belt / zero tokens); a zero-output guard catches non-silent utterances that stay blank from the start. Direct `StatefulParakeetSession(...)` without a halo-capable encoder resolves `auto` to `off`; the live server currently pins `rescue="off"` until its append-only UI reconciles retracted tokens.
 - **Final pass** (`final_pass="off" | "auto" | "always" | "smart"`): optional whole-file refinement at utterance end. Session/CLI default `off`; live page default `auto` (when collapse-flagged or duration ≥ 6 s); `smart` refines when the streaming text has a digit or duration ≥ 6 s (plus collapse/zero-output fallback). On full LibriSpeech `smart` refines 44.4% of utts / 69.0% of audio and cuts effective WER 2.730% → 2.535%.
 - **Provisional display stream** (`provisional_enabled=True`, M8 default / U8): a second A=8 stream on the same ORT encoder session produces dim partial text ~1.3 s earlier; committed tokens and final text are unchanged.
 - **Structural view** (`structure_enabled=True`): streaming-safe paragraphs/headings/lists and txt/md/srt/vtt exports derived from committed tokens; raw transcription is unchanged.
@@ -208,22 +224,24 @@ assert sr == 16000
 session = StatefulParakeetSession.from_pretrained(
     normalizer="running",   # block-causal Welford; "utterance" for parity harnesses
     threads=2,
-    final_pass="off",       # collapse fallback and zero-output guard stay active
+    final_pass="off",       # collapse rescue + zero-output guard stay active
+    rescue="auto",          # wave-14 local rewind + mean-halo replay (default); "off" keeps fallback-only
 )
 session.reset()
 session.feed_audio(np.asarray(audio, dtype=np.float32))
 session.finish()
-print(session.text)          # effective text (fallback applied if flagged)
-print(session.stream_text)   # pure streaming text before any fallback
+print(session.text)          # effective text (rescued streaming; fallback only if rescue failed)
+print(session.stream_text)   # committed streaming text (equals text unless a stop-time final pass ran)
+print(session.rescue_count)  # 0 = untouched single pass; 1-2 = local rewind rescues on this utterance
 ```
 
-`StatefulParakeetSession.from_pretrained(..., config="U22H", conv_halo="mean_tailgate")` enables a halo preset; `graph_opts` controls the exact graph transforms (defaults to all bit-exact optimizations; pass `graph_opts=None` for the unoptimized 77-input reference graph).
+`StatefulParakeetSession.from_pretrained(..., config="U22H", conv_halo="mean_tailgate")` enables a halo preset; `graph_opts` controls the exact graph transforms (defaults to all bit-exact optimizations; pass `graph_opts=None` for the unoptimized 77-input reference graph). With default `rescue="auto"` the `conv_halo` graph option is added automatically so rescue chunks can feed `halo_scale=1.0`; non-rescued chunks still feed `0.0` and are bit-exact.
 
 ### Tests
 
 ```bash
 python -m pytest tests -q
-# 159 passed
+# 162 passed
 ```
 
 Model-dependent tests use `tests/data/stateful_golden.npz` and `testing_video_english_16k.wav` and are skipped automatically when the model files are unavailable.
@@ -235,10 +253,15 @@ Model-dependent tests use `tests/data/stateful_golden.npz` and `testing_video_en
 All benchmark harnesses write resumable per-utterance checkpoints and refuse to mix rows from different configs/halo modes via a `run_signature.json` guard in the checkpoint directory — use a fresh `--ckpt-dir` and `--out-json` per run.
 
 ```bash
-# Full LibriSpeech (requires test.clean.parquet + test.other.parquet; pass --libri-dir)
-python experiments/full_libri_bench.py --threads 2 \
+# Full LibriSpeech, wave-14 default (rescue="auto": in-stream local rewind, 0 whole-file fallbacks)
+python experiments/full_libri_bench.py --threads 2 --final-pass off --rescue auto \
   --libri-dir /path/to/librispeech_parquet \
-  --ckpt-dir .cache/libri_ckpt --out-json results/libri_full_bench_fixed.json
+  --ckpt-dir .cache/libri_rescue_ckpt --out-json results/libri_full_bench_rescue.json
+
+# Full LibriSpeech, legacy baseline (fallback only, no rewind rescue; reproduces the committed 2.730% run)
+python experiments/full_libri_bench.py --threads 2 --final-pass off --rescue off \
+  --libri-dir /path/to/librispeech_parquet \
+  --ckpt-dir .cache/libri_base_ckpt --out-json results/libri_full_bench_fixed.json
 
 # Full LibriSpeech with stop-time smart refinement (digits or >= 6 s; 2.535% effective WER)
 python experiments/full_libri_bench.py --threads 2 --final-pass smart \
@@ -275,8 +298,8 @@ experiments/
   earnings22_aa_bench.py       Earnings22-Cleaned-AA-chunked harness
   earnings22_aa_offline_baseline.py  same-model offline baseline on the same chunks
   (other experiments and wave reports are kept for reproducibility)
-tests/                         159 tests (fast unit tests + model/golden tests)
-docs/                          benchmark reports, design notes, wave 9–12 research reports
+tests/                         162 tests (fast unit tests + model/golden tests)
+docs/                          benchmark reports, design notes, wave 9–14 research reports
 results/                       committed benchmark summaries + per-utterance regression checkpoints
 web_ui/                        browser page + audio worklet for the live server
 ```
@@ -286,6 +309,7 @@ Key documents:
 - [`docs/CHECKPOINT_STATE.md`](docs/CHECKPOINT_STATE.md) — current defaults, baseline numbers, rollback
 - [`docs/LIBRI_FULL_BENCH_REPORT.md`](docs/LIBRI_FULL_BENCH_REPORT.md) — full LibriSpeech benchmark details (`final_pass=off` baseline)
 - [`docs/LIBRI_FULL_BENCH_SMART_REPORT.md`](docs/LIBRI_FULL_BENCH_SMART_REPORT.md) — full LibriSpeech with `final_pass="smart"` (2.535% effective WER, timing caveats, paired check)
+- [`docs/WAVE14_RESCUE_REPORT.md`](docs/WAVE14_RESCUE_REPORT.md) — wave-14 online collapse rescue (local rewind + conv-halo; real-audio validation, statistics, full-Libri projection)
 - [`docs/RANKING_AFTER_FULL_LIBRI.md`](docs/RANKING_AFTER_FULL_LIBRI.md) — honest peer comparison and caveats
 - [`docs/EARNINGS22_AA_REPORT.md`](docs/EARNINGS22_AA_REPORT.md) — Earnings22 AA-chunked results + offline baseline
 - [`docs/WAVE10_HALO_REPORT.md`](docs/WAVE10_HALO_REPORT.md), [`docs/WAVE11_COLLAPSE_REPORT.md`](docs/WAVE11_COLLAPSE_REPORT.md), [`docs/WAVE11_TINY_REPORT.md`](docs/WAVE11_TINY_REPORT.md) — collapse root cause and halo research
@@ -296,7 +320,7 @@ Key documents:
 ## Limitations and roadmap
 
 - **Latency tier**: 1.92 s lookahead + 1.28 s core stride gives token lag p50/p95 ≈ 2.25 / 3.05 s; suitable for live captions, dictation, and meeting notes, not sub-500 ms voice-agent barge-in. Reducing lookahead below A=20 (`U16`) is unreliable (collapses on long clips).
-- **Fallback rate**: 31/5,559 (0.56%) utterances on full LibriSpeech, 64/341 chunks on Earnings22. The opt-in conv-halo presets target the root cause but currently trade a small effective-WER loss on Earnings22 for better pure streaming and speed; they are not default.
+- **Fallback rate**: the committed full LibriSpeech baseline used whole-file fallback on 31/5,559 (0.56%) utterances and Earnings22 on 64/341 chunks. Wave-14 online rescue recovers 31/31 collapse utts on real-audio validation with **0 whole-file fallbacks** (full-Libri run not yet re-executed); Earnings22 has not yet been run with rescue. Snapshots add ≈125 MB peak RSS and local replay ≈0.0004 encoder RTF corpus-wide. The opt-in conv-halo presets remain non-default (Earnings22 effective WER loss).
 - **Collapse residual**: collapses are a joint encoder-state × greedy-TDT predictor-state trap; a small decoder-side blank-run guard is a promising complement to halo.
 - **Memory/startup**: ~2.0–2.4 GB RSS and ~7–11 s cold build in memory on this machine. A validated stack (prebuilt cached ONNX, IOBinding 1-slot, trimmed position buffer, W96 left window) reaches ~1.70 GB and ~3 s but is not yet integrated.
 - **Official evaluation**: full multi-domain Open ASR Leaderboard evaluation has not been run; no official rank is claimed.

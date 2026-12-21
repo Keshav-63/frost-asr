@@ -257,6 +257,11 @@ def main(argv: list[str] | None = None) -> int:
             a = res.collapse_alert
             print(f"[collapse] alert: chunk={a['chunk']} audio_end={a['audio_end_s']:.2f}s reason={a['reason']} "
                   f"tokens_cumulative={a['tokens_cumulative']} speech_sec={a['speech_sec']:.2f}", flush=True)
+        for ev in getattr(res, "rescue_events", None) or []:
+            print(f"[rescue] {ev['source']}: chunk={ev['alert_chunk']} first_zero={ev['first_zero']} "
+                  f"rewind_to={ev['rewind_to']} quarantine={ev['quarantine_mode']} rest "
+                  f"(wave-14 local replay; tokens from rewind_to onward are re-committed, no whole-file fallback)",
+                  flush=True)
         for ch in res.chunks:
             chunks.append(ch)
             tokens.extend(ch.tokens)
@@ -339,6 +344,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[final_pass] refined text identical to streaming text: {fin_res.text}", flush=True)
 
     # ---- summary -----------------------------------------------------------
+    if getattr(session, "rescued", False):
+        # a local rewind replaced part of the committed stream; summarize the final timeline only
+        chunks[:] = list(session.chunks)
+        tokens[:] = list(session.tokens)
     enc_s = float(sum(ch.enc_s for ch in chunks))
     dec_s = float(sum(ch.dec_s for ch in chunks))
     enc_ms = _ms_stats([ch.enc_s * 1000.0 for ch in chunks])

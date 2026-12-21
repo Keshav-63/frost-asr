@@ -858,10 +858,10 @@ class _FakeLiveEngineSession:
     """Minimal StatefulParakeetSession stand-in driving LiveSession's event flow in unit tests."""
 
     def __init__(self, encoder, tdt, *, normalizer="running", provisional_enabled=False, provisional_config=None,
-                 structure_enabled=True, final_pass="off", scenario=None):
+                 structure_enabled=True, final_pass="off", rescue="off", scenario=None):
         self.kwargs = {"normalizer": normalizer, "provisional_enabled": provisional_enabled,
                        "provisional_config": provisional_config, "structure_enabled": structure_enabled,
-                       "final_pass": final_pass}
+                       "final_pass": final_pass, "rescue": rescue}
         self.scenario = scenario or {}
         self.final_pass = final_pass
         self.encoder = _FakeLiveEncoder(None)
@@ -1404,6 +1404,91 @@ class TestGraphTransformsAndFinalPassHelpers(unittest.TestCase):
         with self.assertRaises(ValueError):
             se.StatefulParakeetEncoder(_FakeBaselineSession(), conv_halo="mean_tailgate")
 
+    def test_rescue_normalization_and_state_helpers(self):
+        from types import SimpleNamespace
+        self.assertEqual(se.RESCUE_MODES, ("off", "rewind", "auto"))
+        self.assertEqual(se.normalize_rescue(None), "auto")
+        for val, exp in (("off", "off"), ("OFF", "off"), ("rewind", "rewind"), (" auto ", "auto"),
+                         ("on", "rewind"), (True, "rewind"), (False, "off")):
+            self.assertEqual(se.normalize_rescue(val), exp)
+        for bad in ("", "sometimes", 1, 0, [], {}):
+            with self.assertRaises(ValueError):
+                se.normalize_rescue(bad)
+        # per-chunk conv-halo policy on a halo-capable session (contract only; no ORT run)
+        enc = se.StatefulParakeetEncoder(_FakeHaloSession(), conv_halo="none")
+        seen = []
+        enc.set_chunk_halo_policy(lambda ci: (seen.append(ci) or ("mean" if ci in (2, 3) else None)))
+        enc.n_chunks = 2
+        self.assertEqual(enc._halo_mode_for_chunk(), "mean")
+        enc.n_chunks = 4
+        self.assertEqual(enc._halo_mode_for_chunk(), "none")
+        self.assertEqual(seen, [2, 4])
+        enc.set_chunk_halo_policy(None)
+        self.assertEqual(enc._halo_mode_for_chunk(), "none")
+        with self.assertRaises(TypeError):
+            enc.set_chunk_halo_policy(123)
+        class _NoHalo77Session(_FakeBaselineSession):
+            def get_inputs(self):
+                return [i for i in super().get_inputs() if not i.name.startswith("linear_pos_")]
+        enc_bad = se.StatefulParakeetEncoder(_NoHalo77Session(), conv_halo="none")
+        enc_bad.set_chunk_halo_policy(lambda ci: "mean")
+        with self.assertRaises(ValueError):
+            enc_bad._halo_mode_for_chunk()
+        # CollapseDetector snapshot/restore reproduces the same confirmation trajectory
+        det = se.CollapseDetector()
+        def ck(i, tok, speech=True):
+            return SimpleNamespace(chunk=i, core=16, core_end_s=(i + 1) * 1.28,
+                                   tokens_emitted=tok, speech_active=speech)
+        det.update(ck(0, 5)); det.update(ck(1, 4)); det.update(ck(2, 0))
+        self.assertIsNotNone(det.alert)
+        self.assertFalse(det.confirmed)
+        st = det.snapshot_state()
+        det.update(ck(3, 2))
+        self.assertTrue(det.confirmed)
+        det.restore_state(st)
+        self.assertFalse(det.confirmed)
+        self.assertEqual(det.alert["chunk"], 2)
+        self.assertEqual(det.alert["state"], "provisional")
+        det.update(ck(3, 2))
+        self.assertTrue(det.confirmed)
+        self.assertEqual(det.alert["state"], "confirmed")
+        # session helper methods on a bare instance (no model / ORT)
+        s = se.StatefulParakeetSession.__new__(se.StatefulParakeetSession)
+        s._rescue_enabled = True
+        s._rescue_count = 0
+        s._rescue_active_from = 0
+        self.assertIsNone(s._rescue_halo_policy(0))
+        s._rescue_count = 1
+        s._rescue_active_from = 3
+        self.assertIsNone(s._rescue_halo_policy(2))
+        self.assertEqual(s._rescue_halo_policy(3), "mean")
+        s._rescue_snaps = {0: {"key": 0}, 2: {"key": 2}, 4: {"key": 4}}
+        self.assertEqual(s._rescue_find_snap(3), {"key": 2})
+        self.assertEqual(s._rescue_find_snap(0), {"key": 0})
+        self.assertIsNone(s._rescue_find_snap(-1))
+        def ch(i, n, speech=True):
+            return SimpleNamespace(chunk=i, core=16, tokens=[0] * n, speech_active=speech)
+        s.tokens = [1] * 5
+        s._chunks = [ch(0, 5), ch(1, 0), ch(2, 4)]
+        self.assertEqual(s._rescue_validate_final(), (True, ""))     # interior single zero + recovery accepted
+        s._chunks = [ch(0, 5), ch(1, 0), ch(2, 0)]
+        ok, reason = s._rescue_validate_final()
+        self.assertFalse(ok)
+        self.assertTrue(reason.startswith("trailing_zero_run_"), reason)
+        # trailing silence zeros (speech_active False) are not a collapse
+        s._chunks = [ch(0, 5), ch(1, 0, False), ch(2, 0, False)]
+        self.assertEqual(s._rescue_validate_final(), (True, ""))
+        # finish rate belt
+        s.tokens = [1]
+        s._chunks = [ch(0, 0), ch(1, 0), ch(2, 0), ch(3, 1)]
+        ok, reason = s._rescue_validate_final()
+        self.assertFalse(ok)
+        self.assertTrue(reason.startswith("finish_rate_"), reason)
+        # zero tokens always fails
+        s.tokens = []
+        s._chunks = [ch(0, 0)]
+        self.assertEqual(s._rescue_validate_final(), (False, "zero_tokens"))
+
     def test_final_pass_mode_normalization(self):
         self.assertEqual(se.FINAL_PASS_MODES, ("off", "auto", "always", "smart"))
         self.assertEqual(se.DEFAULT_FINAL_PASS, "off")
@@ -1593,6 +1678,109 @@ class TestConvHaloModel(unittest.TestCase):
         self.assertEqual(res["none"].shape, res["mean"].shape)
         self.assertGreater(float(np.abs(res["none"] - res["mean"]).max()), 1e-4)
         self.assertGreater(float(np.abs(res["none"] - res["mean_tailgate"]).max()), 1e-4)
+
+    def test_rescue_snapshot_restore_and_finish_stepping(self):
+        audio6s = np.ascontiguousarray(np.tile(self.golden["audio"], 3).astype(np.float32))
+        mel = se.mel_frontend(audio6s)
+        def mk():
+            return se.StatefulParakeetEncoder(self.halo_sess, core_q=16, lookahead=24, left_cache=128,
+                                              cache_window=128, conv_halo="none")
+        ref = mk()
+        chunks_ref = ref.feed_mel(mel) + ref.finish()
+        self.assertGreaterEqual(len(chunks_ref), 2)
+        # finish(max_chunks=1) steps tail chunks one at a time, bit-identical to finish()
+        e = mk()
+        full = e.feed_mel(mel)
+        tail = []
+        while not e._finished:
+            tail += e.finish(max_chunks=1)
+        got = full + tail
+        self.assertEqual(len(got), len(chunks_ref))
+        for a, b in zip(got, chunks_ref):
+            self.assertEqual(a.chunk, b.chunk)
+            self.assertEqual(a.conv_halo_scale, b.conv_halo_scale)
+            np.testing.assert_array_equal(a.frames, b.frames)
+        self.assertEqual(getattr(ref, "_finished", True), True)
+        # snapshot/restore after chunk 0: replay from the restored state with mean halo from chunk 1 on
+        first_block = 8 * (16 + 24)                       # 320 mel frames -> exactly one full-window chunk
+        e2 = mk()
+        first = e2.feed_mel(mel[:, :first_block])
+        self.assertEqual(len(first), 1)
+        e2.set_chunk_halo_policy(lambda ci: "mean" if ci >= 1 else None)
+        snap = e2.snapshot_state()
+        rest1 = e2.feed_mel(mel[:, e2.n_mel:]) + e2.finish()
+        self.assertEqual(rest1[0].chunk, 1)
+        self.assertEqual(set(c.conv_halo_scale for c in rest1), {1.0})
+        e2.restore_state(snap)
+        e2.set_chunk_halo_policy(lambda ci: "mean" if ci >= 1 else None)
+        rest2 = e2.feed_mel(mel[:, e2.n_mel:]) + e2.finish()
+        self.assertEqual(len(rest2), len(rest1))
+        for a, b in zip(rest1, rest2):
+            self.assertEqual(a.chunk, b.chunk)
+            np.testing.assert_array_equal(a.frames, b.frames)
+        # restored state with no policy (zero halo) is bit-identical to the baseline chunks 1..end
+        e3 = mk()
+        e3.feed_mel(mel[:, :first_block])
+        rest3 = e3.feed_mel(mel[:, e3.n_mel:]) + e3.finish()
+        for a, b in zip(rest3, chunks_ref[1:]):
+            self.assertEqual(a.chunk, b.chunk)
+            np.testing.assert_array_equal(a.frames, b.frames)
+        # IncrementalTDT snapshot/restore: replayed decode emits the same pieces/trace
+        frames = np.concatenate([c.frames for c in chunks_ref], axis=0)
+        inc = se.IncrementalTDT(self.tdt)
+        inc.feed(frames[:24])
+        tst = inc.snapshot_state()
+        ta = inc.feed(frames[24:])
+        pieces_a = list(inc.pieces)
+        frames_a = [r["frame"] for r in inc.trace]
+        inc.restore_state(tst)
+        self.assertEqual(inc.pieces, pieces_a[:len(inc.pieces)])
+        tb = inc.feed(frames[24:])
+        self.assertEqual(inc.pieces, pieces_a)
+        self.assertEqual([r["frame"] for r in inc.trace], frames_a)
+        self.assertEqual([x["piece"] for x in ta], [x["piece"] for x in tb])
+
+    def test_session_rewind_rescue_end_to_end(self):
+        class _ForcedZ1(se.CollapseDetector):
+            """Force a provisional Z1 alert at chunk 1 and confirmation at chunk 2."""
+            def update(self, chunk):
+                ci, tok = int(chunk.chunk), int(chunk.tokens_emitted)
+                if self.alert is None and ci == 1:
+                    self.alert = self._make_alert(chunk, "forced_z1", tail_cancel=True, state="provisional")
+                    self._awaiting_confirmation = True
+                    return self.alert
+                if (self._awaiting_confirmation and self.alert is not None
+                        and ci > int(self.alert["chunk"]) and bool(chunk.speech_active)):
+                    self._awaiting_confirmation = False
+                    self.confirmed = True
+                    self.alert["state"] = "confirmed"
+                    self.alert["confirmed_chunk"] = ci
+                self.tokens_total += tok
+                if chunk.speech_active:
+                    self.speech_sec += float(chunk.core) * se.FRAME_S
+                return None
+        audio6s = np.ascontiguousarray(np.tile(self.golden["audio"], 3).astype(np.float32))
+        enc = se.StatefulParakeetEncoder(self.halo_sess, core_q=16, lookahead=24, left_cache=128,
+                                         cache_window=128, conv_halo="none")
+        sess = se.StatefulParakeetSession(enc, self.tdt, normalizer="running", rescue="rewind")
+        self.assertTrue(sess.rescue_enabled)
+        sess.detector = _ForcedZ1()
+        res = sess.feed_audio(audio6s)
+        fin = sess.finish()
+        self.assertTrue(sess.rescued)
+        self.assertEqual(sess.rescue_count, 1)
+        self.assertEqual(sess.text_source, "streaming")
+        self.assertIsNone(sess.collapse_alert)
+        self.assertTrue(res.rescued or fin.rescued)
+        ev = sess.rescue_events[0]
+        self.assertEqual((ev["source"], ev["first_zero"], ev["rewind_to"]), ("z1_confirm", 1, 0))
+        ct = [len(c.tokens) for c in sess.chunks]
+        self.assertEqual(len(ct), 5)              # 3 full-window + 2 tail chunks for 6 s of audio
+        self.assertEqual([c.chunk for c in sess.chunks], list(range(len(ct))))
+        self.assertEqual([t.index for t in sess.tokens], list(range(len(sess.tokens))))
+        self.assertEqual(set(c.conv_halo_scale for c in sess.chunks), {1.0})
+        self.assertIsNone(sess.fallback_elapsed_s)
+        self.assertTrue(sess.text)
 
 
 @unittest.skipUnless(MODEL_OK and DATA.exists() and WAV.exists(),

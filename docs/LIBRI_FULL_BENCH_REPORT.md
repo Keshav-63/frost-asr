@@ -8,6 +8,13 @@ Checkpoints: `%LOCALAPPDATA%\Temp\opencode\full_libri_bench_run_v2\{test-clean,t
 (pre-fix run: `full_libri_bench_run\`). Logs: `%LOCALAPPDATA%\Temp\opencode\full_libri_bench_v2.log`
 and `full_libri_bench.log`.
 
+> **2026-12-21 wave-14 update:** online collapse rescue (`rescue="auto"`) is now integrated in
+> `StatefulParakeetSession` (`from_pretrained` default). Real-audio validation rescued 31/31
+> collapse utts with 0 whole-file fallbacks (sample282 + T1-A; 696 distinct non-fallback utts
+> bit-identical, 0 false triggers); projected full-LibriSpeech streaming 3.1595% → 2.7343%,
+> effective 2.7296% → 2.7343% (+0.0047 pp). Full set not yet re-run. See
+> `docs/WAVE14_RESCUE_REPORT.md`.
+
 > **2026-12-20 update:** this report covers the `final_pass=off` streaming + collapse-fallback
 > baseline. The follow-up full run with stop-time `final_pass="smart"` (digits or ≥ 6 s) is in
 > `docs/LIBRI_FULL_BENCH_SMART_REPORT.md` (`results/libri_full_bench_smart.json`): effective WER

@@ -116,14 +116,14 @@ def read_audio(path: Path) -> np.ndarray:
     return np.ascontiguousarray(x, dtype=np.float32)
 
 
-def _run_signature(cfg, cfg_name: str, halo_mode: str, encoder) -> dict:
+def _run_signature(cfg, cfg_name: str, halo_mode: str, encoder, rescue: str = "off") -> dict:
     """Identity of a benchmark run; stored in the checkpoint dir to prevent mixing configs/halo modes."""
     return {
         "config": str(cfg_name), "config_resolved": str(cfg.name), "conv_halo": str(halo_mode),
         "lookahead": int(encoder.lookahead), "core_q": int(encoder.core_q),
         "left_cache": encoder.left_cache, "cache_window": encoder.cache_window,
         "graph_opts": list(encoder.graph_opts), "normalizer": "running", "final_pass": "off",
-        "provisional": False, "structure": False,
+        "rescue": str(rescue), "provisional": False, "structure": False,
     }
 
 
@@ -188,6 +188,8 @@ def main(argv=None) -> int:
     ap.add_argument("--config", default="U24", help="stream config preset (U24, U20H, U22H, U24H, U20M, U24M, ...)")
     ap.add_argument("--conv-halo", default=None,
                     help="override conv halo mode: none | mean | mean_tailgate (default: from config)")
+    ap.add_argument("--rescue", default="auto", choices=["auto", "off", "rewind"],
+                    help="wave-14 online collapse rescue mode (default auto = rewind when graph has conv_halo)")
     args = ap.parse_args(argv)
     cfg = get_stream_config(args.config)   # validate before any download
     if args.conv_halo is not None:
@@ -216,14 +218,15 @@ def main(argv=None) -> int:
     t_load = time.perf_counter()
     sess = StatefulParakeetSession.from_pretrained(
         config=cfg, normalizer="running", threads=args.threads, final_pass="off",
-        provisional_enabled=False, structure_enabled=False, conv_halo=args.conv_halo,
+        provisional_enabled=False, structure_enabled=False, conv_halo=args.conv_halo, rescue=args.rescue,
     )
     halo_mode = normalize_halo_mode(sess.encoder.conv_halo)
-    sig = _run_signature(cfg, args.config, halo_mode, sess.encoder)
+    sig = _run_signature(cfg, args.config, halo_mode, sess.encoder, sess.rescue_mode)
     _check_ckpt_signature(ckpt_dir, sig)
     print(f"[earn22] model loaded in {time.perf_counter()-t_load:.2f}s "
           f"(config={cfg.name} Q={sess.encoder.core_q} A={sess.encoder.lookahead} "
           f"L={sess.encoder.left_cache} W={sess.encoder.cache_window} conv_halo={halo_mode} "
+          f"rescue={sess.rescue_mode} "
           f"graph_opts={'+'.join(sess.encoder.graph_opts) or 'reference'})", flush=True)
 
     ckpt_path = ckpt_dir / "chunks.jsonl"
@@ -268,6 +271,9 @@ def main(argv=None) -> int:
                 "text_source": sess.text_source,
                 "collapse_alert": fin.collapse_alert,
                 "fallback_elapsed_s": sess.fallback_elapsed_s,
+                "rescued": bool(sess.rescued),
+                "rescue_count": int(sess.rescue_count),
+                "rescue_events": sess.rescue_events,
             }
             done[ordn] = rec
             fck.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -337,6 +343,7 @@ def main(argv=None) -> int:
                        f"W={sess.encoder.cache_window}, conv_halo={halo_mode})"),
             "conv_halo": halo_mode,
             "graph_opts": list(sess.encoder.graph_opts), "normalizer": "running (block-causal aligned Welford)",
+            "rescue": f"{sess.rescue_mode} (wave-14 online local rewind + conv-halo quarantine)",
             "final_pass": "off", "threads": args.threads, "precision": "int8 ONNX + greedy TDT",
             "hardware": "Intel Core i3-1115G4 (2 cores/4 threads), 8 GB RAM, no GPU, Windows",
         },
@@ -352,6 +359,8 @@ def main(argv=None) -> int:
             "chunk_ms_max": float(arr.max()) if arr.size else None,
             "fallback_chunks": sum(1 for r in rows if r.get("text_source") != "streaming"),
             "fallback_elapsed_s": float(sum(float(r.get("fallback_elapsed_s") or 0) for r in rows)),
+            "rescued_chunks": int(sum(1 for r in rows if r.get("rescued") or int(r.get("rescue_count") or 0) > 0)),
+            "rescue_events": int(sum(int(r.get("rescue_count") or 0) for r in rows)),
             "text_source_counts": {s: sum(1 for r in rows if r.get("text_source") == s) for s in set(r.get("text_source") for r in rows)},
         },
         "weighted_wer_effective": weighted_eff,

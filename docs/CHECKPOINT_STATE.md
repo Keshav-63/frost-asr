@@ -1,4 +1,41 @@
-# Frost-ASR Checkpoint — 2026-12-19 baseline + 2026-12-20 `final_pass="smart"` full run
+# Frost-ASR Checkpoint — 2026-12-19 baseline + 2026-12-20 `final_pass="smart"` full run + 2026-12-21 wave-14 rescue
+
+## 2026-12-21 update — wave-14 online collapse rescue (local rewind + conv-halo; tests 162 passed)
+
+- Integrated `rescue="auto"|"rewind"|"off"` into `StatefulParakeetSession` (`from_pretrained` default
+  `auto` → `rewind`, auto-adds the `conv_halo` graph input; direct constructor resolves `auto` to
+  `off` unless the encoder already has the halo input; live server pins `rescue="off"` until its
+  append-only UI reconciles retracted tokens).
+- Mechanism: Z1 confirmed alert (first speech-active zero chunk after ≥3 tokens + a later
+  speech-active chunk) → restore snapshot at `fz−2` (`RESCUE_REWIND_BACK=2`) → replay received
+  normalized mel from there with mean conv-halo for the rest of the utterance; if replay still emits
+  3+ consecutive speech-active zero chunks, one escalation restores the pinned deep snapshot
+  (`run−4`, clamped 0). Post-rescue finish validation (trailing speech-active zero run ≥2 / finish
+  belt / zero tokens) is the only thing that lets the whole-file fallback backup run.
+- Real-audio validation (running normalizer, raw LibriSpeech audio, `final_pass=off`, `rescue=auto`):
+  - **sample282** (all 31 baseline fallback utts + 251 non-fallback): **31/31 rescued** (30 one-stage,
+    1 two-stage `1630`), **0 whole-file fallbacks**, **0 rescues/changes on the 251 non-fallback
+    utts**; edits 10.105% pure → 2.501% rescue vs 2.416% fallback-assisted effective (+0.084 pp,
+    95% CI [−0.034, +0.238], p=0.69; vs pure Δ −7.604 pp, CI [−10.729, −4.821], p=9.3e-10).
+  - **T1-A** (500-utt fixed-hash subset incl. the 31 + 469 non-fallback): 7.260% pure → 2.887%
+    rescue vs 2.838% fallback-assisted effective (+0.049 pp, CI [−0.020, +0.136], p=0.69);
+    31/31 rescued, 0 fallbacks, 0 changes on 469 non-fallback utts. Across both: 696 distinct
+    non-fallback utts bit-identical, 0 false triggers.
+  - Collapse keys: 478 pure → 23 fallback → **28 rescue edits** (+5: `1805 +3`, `2651 +2`,
+    `2065 +1`, `972 +1`, offset `199 −1`, `2602 −1`).
+  - Full-Libri projection (exact replacement of the same 31 keys in committed totals, full run not
+    yet re-executed): effective 2.7296% → **2.7343%** (+0.0047 pp; clean 1.8736%, other 3.5976%);
+    streaming 3.1595% → **2.7343%** (−0.4252 pp); fallback 31 → 0. With `final_pass="smart"` projected
+    ≈2.535–2.536% effective (0 fallbacks).
+  - Cost: 5 snapshots × ~25 MB ≈125 MB peak during an utterance; replay ≈13.6 s extra encoder time
+    on the 31 utts (~2.9% on those utts; ≈0.0004 enc RTF corpus-wide); chunked 100 ms feeding equals
+    one-shot feeding.
+- Code/tests: `frost/stream/stateful_encoder.py`, `tests/test_stateful_encoder.py` (162 pass),
+  `experiments/full_libri_bench.py`, `experiments/earnings22_aa_bench.py`,
+  `experiments/stateful_live_server.py`, `experiments/stateful_stream_cli.py`.
+  Report: `docs/WAVE14_RESCUE_REPORT.md`. Artifacts: `%LOCALAPPDATA%\Temp\opencode\wave14_*.json`.
+- Not yet done: full LibriSpeech re-run with rescue, Earnings22 run with rescue, live-UI token
+  retraction handling, official OASR/AA-WER evaluation.
 
 ## 2026-12-20 update — full LibriSpeech with `final_pass="smart"` (head `9df71e8` + harness hardening)
 
@@ -38,8 +75,10 @@
 - **Normalizer:** block-causal aligned Welford `running` (boundaries 128, 192, 256, 320,
   then every 128 mel frames; zero added latency; flush at finish). `utterance` normalizer
   remains for parity harnesses.
-- **Collapse safety:** Z1 tail-cancelled detector + whole-file fallback + zero-output guard
-  (non-silent utterance with 0 streaming tokens → whole-file fallback).
+- **Collapse safety:** wave-14 online rescue (`rescue="auto"` default in `from_pretrained`): Z1
+  tail-cancelled detector → local rewind + mean-halo replay (snapshot at fz−2; one escalation to
+  fz−4); whole-file fallback + zero-output guard remain only as backup (0 fallbacks on validated
+  subsets). Live server passes `rescue="off"` until UI token-retraction reconciliation.
 - **Final pass:** default `off` in session/CLI, `auto` on live page (collapse or duration ≥ 6 s);
   modes `off|auto|always|smart` (smart = digit OR duration ≥ 6 s; plus collapse/zero-output
   fallback); async `final → refining → final_replace|final_confirm`.
@@ -48,7 +87,7 @@
   tokens/text are unchanged.
 - **Display/UX:** provisional stream M8 default / U8 / Off; structural view (paragraphs/lists/
   headings, exports txt/md/srt/vtt); mic + file upload + waveform; HIGH_PRIORITY_CLASS live server.
-- **Tests:** `python -m pytest tests -q` → **159 passed** (~100 s).
+- **Tests:** `python -m pytest tests -q` → **162 passed** (~97 s).
 
 ## Regression baseline numbers (corrected full LibriSpeech, commit `c6c3419`)
 
