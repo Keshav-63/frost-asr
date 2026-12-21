@@ -1,9 +1,76 @@
 # Earnings22-Cleaned-AA-chunked Benchmark — Frost U24 Streaming
 
-Date: 2026-12-19. Dataset: `ArtificialAnalysis/Earnings22-Cleaned-AA-chunked` (test; 341 chunks,
-6 parent earnings calls, 1.917 h / 115.0 min audio, Apache-2.0). Harness:
-`experiments/earnings22_aa_bench.py`; results: `results/earnings22_aa_bench.json`;
-per-chunk checkpoint: `results/regression/earnings22_aa_v1/chunks.jsonl.gz`.
+Date: 2026-12-19 (baseline) · updated 2026-12-21 (wave-14 rescue full run + official OASR/AA-methodology scoring). Dataset: `ArtificialAnalysis/Earnings22-Cleaned-AA-chunked` (test; 341 chunks, 6 parent earnings calls, 1.917 h / 115.0 min audio, Apache-2.0). Harness: `experiments/earnings22_aa_bench.py`; results: `results/earnings22_aa_bench.json`; per-chunk checkpoint: `results/regression/earnings22_aa_v1/chunks.jsonl.gz`.
+
+## 2026-12-21 update — wave-14 rescue full run + official OASR / AA-methodology scoring
+
+- **Full run:** `python experiments/earnings22_aa_bench.py --threads 2 --rescue auto` (fresh checkpoint
+  `%LOCALAPPDATA%\Temp\opencode\earnings22_aa_rescue_v1_ckpt`, summary
+  `results/earnings22_aa_rescue_v1.json`; same 341 chunks / 6 parents / 115.0 min audio, running
+  normalizer, `final_pass=off`).
+- **Official scorer:** `experiments/score_earnings22_official.py` → `results/earnings22_aa_rescue_official.json`.
+  The vendored normalizer package (`experiments/whisper_normalizer/normalizer/`) is now the complete
+  official `huggingface/open_asr_leaderboard@fc2f8dd5a42b` copy (`normalizer.py`,
+  `english_abbreviations.py`, `data_utils.py`, `eval_utils.py`, `__init__.py` + armenian/chinese/urdu
+  normalizer files; kaldialign + num2words + datasets installed). Scoring uses OASR's own
+  `merge_chunked_manifest` (concatenate chunk predictions per `parent_id` by `chunk_index` against
+  the AA cleaned parent transcript) and `align_manifests` / `_align_pair` (`EnglishTextNormalizer` +
+  `kaldialign.edit_distance(..., merge_compounds=True)`). OASR officially registers
+  `artificialanalysis/earnings22-cleaned-aa-chunked` as a chunked dataset with parent
+  `ArtificialAnalysis/Earnings22-Cleaned-AA`. We report **OASR pooled** (total edits / total ref
+  words) and **AA-method duration-weighted** (Σ parent_duration × parent_wer / Σ duration) WER.
+- **AA-WER v2.2 caveat:** Artificial Analysis publishes the cleaned corpus and the normalizer rules
+  (methodology page, version history) but not the custom normalizer code. These numbers are the
+  exact official OASR normalizer/alignment on AA's cleaned corpus with AA's chunking and
+  duration-weighted aggregation; they are **not** a verified/submitted AA-WER v2.2 number.
+
+| Full Earnings22 run (341 chunks, 15,396 ref words) | OASR pooled WER | OASR dur-weighted WER | Legacy Whisper proxy pooled / dw | Edits (I/D/S) | Fallback chunks |
+|---|---:|---:|---:|---:|---:|
+| U24 baseline (`rescue=off`, fallback 64) | **7.645%** | **7.663%** | 8.061% / 8.064% | 1177 (159/323/695) | 64 |
+| U24 baseline pure streaming (`stream_text`) | 8.496% | 8.519% | 8.879% / 8.888% | 1308 (162/443/703) | — |
+| U24 wave-14 rescue (`rescue=auto`) | 7.762% | 7.792% | 8.164% / 8.180% | 1195 (166/317/712) | **20** |
+| Same-model offline per-chunk (whole-file, utterance norm) | **7.281%** | **7.294%** | 7.573% / 7.583% | 1121 (121/388/612) | 0 |
+| U20H old run (tail-gated halo preset) | 7.924% | 7.947% | 8.249% / 8.262% | 1220 (152/364/704) | 65 |
+| U22H old run (tail-gated halo preset) | 7.872% | 7.892% | 8.249% / 8.257% | 1212 (145/360/707) | 63 |
+
+Per-parent OASR WER (pooled per parent; duration weighting uses these × parent durations):
+
+| Parent call | Duration (s) | Baseline effective | Wave-14 rescue | Offline per-chunk |
+|---|---:|---:|---:|---:|
+| 4468919_trimmed | 985.0 | 6.955% | 7.049% | 5.968% |
+| 4471586 | 1259.6 | 7.779% | 7.817% | 8.157% |
+| 4474955 | 874.7 | 8.726% | **9.424%** | 7.853% |
+| 4475604 | 1244.6 | 1.805% | 1.874% | 1.527% |
+| 4482968 | 1343.9 | 8.974% | 8.914% | 8.703% |
+| 4483046 | 1193.0 | 11.979% | 12.091% | 11.496% |
+
+**What happened on the full Earnings22 run**
+- Rescue triggered on exactly the 64 baseline collapse chunks; **0 false triggers** on the other 277
+  chunks. **44 accepted rescues** (41 one-stage, 3 two-stage escalation; 1110.7 s audio) and
+  **20 rescue failures** (12 one-stage, 8 two-stage) that fell back whole-file after post-rescue
+  validation (`rescue_failed:trailing_zero_run_2` ×14, `_4` ×3, `_3` ×1, `_6` ×1, `_7` ×1; 413.0 s).
+  Final fallbacks dropped **64 → 20**; the 20 fallback outputs are word-identical to the offline
+  whole-file chunk decode (0 edits).
+- **Pure streaming improves strongly:** baseline pure 8.496% → rescue-run effective 7.762% pooled OASR
+  (−0.734 pp; legacy 8.879% → 8.164%), with 44 chunk outputs changed and 20 fallbacks instead of 64.
+- **Effective WER regresses slightly vs the fallback baseline:** OASR pooled 7.645% → 7.762%
+  (**+0.117 pp**), duration-weighted 7.663% → 7.792% (+0.129 pp), legacy 8.061% → 8.164% (+0.103 pp).
+  The 44 accepted rescue chunks differ from the offline whole-file decode by 153 word edits in total
+  (streaming-quality vs whole-file-quality on hard 20–30 s earnings chunks); the regression is
+  concentrated in parent `4474955` (OASR 8.726 → 9.424%, +12 legacy edits) with small mixed changes
+  elsewhere. This is a real domain limitation of local streaming rescue, not a scoring artifact.
+- Timing (host-contended run): 115.0 min audio / 19.8 min wall, e2e RTF 0.1726, enc RTF 0.1468,
+  chunk mean/p50/p95/max 180.2/171.7/247.0/457.7 ms, 5,622 encoder chunks, fallback elapsed 25.1 s.
+
+**Recommendation for OASR / AA-style reporting on Earnings22**
+- Use the committed **U24 baseline `rescue=off` (fallback safety net)**: OASR official pooled
+  **7.645%**, AA-method duration-weighted **7.663%** (legacy Whisper proxy 8.061%). This is the best
+  effective result of the current engine on this set.
+- Use `rescue=auto` only when the requirement is fallback-free streaming / fewer whole-file passes:
+  it cuts fallbacks 64 → 20 and improves streaming error (8.496% → 7.762% OASR pooled), but costs
+  +0.12 pp effective WER vs the fallback baseline. A future variant could gate rescue vs fallback
+  by a reference-free quality signal, or allow more rescue attempts on the 20 failed chunks, before
+  rescue is promoted for Earnings22 effective accuracy.
 
 ## Method (per Artificial Analysis methodology)
 

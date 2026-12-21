@@ -120,6 +120,34 @@ identical tokens/edits/rescue events to one-shot full-file feeding.
 
 ### T1-A — 500-utt fixed-hash subset (all 31 fallback utts + 2× error oversampling)
 
+### Earnings22-Cleaned-AA-chunked — full wave-14 rescue run + official OASR scoring
+
+Full 341-chunk / 6-parent / 115.0-min run with `rescue=auto` (`earnings22_aa_bench.py --rescue auto`,
+`results/earnings22_aa_rescue_v1.json`), scored with OASR's official normalizer + kaldialign
+`merge_compounds=True` alignment on AA's cleaned parent transcripts (`score_earnings22_official.py`,
+`results/earnings22_aa_rescue_official.json`, official OASR normalizer files at commit
+`fc2f8dd5a42b` vendored):
+
+| Run | OASR pooled WER | OASR duration-weighted | Legacy Whisper proxy | Fallback chunks |
+|---|---:|---:|---:|---:|
+| Baseline U24 (`rescue=off`, fallback) | **7.645%** | **7.663%** | 8.061% | 64 |
+| Baseline pure streaming | 8.496% | 8.519% | 8.879% | — |
+| Wave-14 rescue (`rescue=auto`) | 7.762% | 7.792% | 8.164% | **20** |
+| Same-model offline per-chunk | **7.281%** | **7.294%** | 7.573% | 0 |
+
+- Rescue triggered on exactly the 64 baseline collapse chunks (0 false triggers); 44 accepted
+  rescues (41 one-stage, 3 two-stage), 20 rescue failures fell back whole-file
+  (`trailing_zero_run` 2–7). **Fallbacks 64 → 20; streaming error 8.496% → 7.762% OASR pooled**, but
+  **effective WER is +0.117 pp worse** than the fallback baseline (+0.129 pp duration-weighted;
+  legacy +0.103 pp) because rescue output is streaming-quality on hard 20–30 s chunks while
+  whole-file fallback is more accurate; regression concentrated in parent `4474955` (8.73% → 9.42%
+  OASR). For Earnings22 effective accuracy, keep `rescue="off"` (baseline 7.645% / 7.663%); use
+  `rescue="auto"` only for fallback-free streaming.
+- **AA-WER v2.2 caveat:** AA publishes the cleaned corpus and normalizer rules, not the custom
+  normalizer code. The OASR official scorer on AA's cleaned corpus with AA's parent-call
+  concatenation and duration weighting is the closest reproducible official-component result; it
+  is not a verified AA-WER v2.2 submission number. Details: `docs/EARNINGS22_AA_REPORT.md`.
+
 ### T1-A — 500-utt fixed-hash subset (250 clean + 250 other; all 31 fallback utts + 2× error oversampling)
 
 Same real-audio path (`rescue=auto`, `final_pass=off`, running normalizer). Unweighted (the subset
@@ -223,10 +251,14 @@ plus no-false-rescue and zero-pad bit-exactness support this):
   until UI token-retraction reconciliation lands.
 - Rows are from sample282 + T1-A (500 utts incl. all 31 collapse keys) real-audio validation:
   **31/31 collapse utts rescued, 0 fallback, 0 changes on 696 distinct non-fallback utts**.
-  **Full LibriSpeech has not been re-run** with rescue (user-gated), and no official OASR /
-  AA-WER evaluation has been done. Earnings22 has not yet been run with rescue (64 fallback chunks
-  are the next target; trigger abundance on continuous calls may need tuning — chunk-level rescue
-  escalation may need more than 2 rescues or a different rewind-back).
+  **Full LibriSpeech has not been re-run** with rescue (user-gated). A full **Earnings22**
+  run with rescue (341 chunks) was executed on 2026-12-21 and revealed a domain limitation:
+  rescue triggered on exactly the 64 baseline collapse chunks (0 false triggers), 44 accepted /
+  20 rescue-failed fallbacks (64→20), streaming improved 8.496%→7.762% OASR pooled, but effective
+  WER regressed +0.117 pp vs the fallback baseline (7.645%→7.762%), so `rescue="off"` stays the
+  better effective setting for Earnings22/OASR (see `docs/EARNINGS22_AA_REPORT.md`).
+  No official OASR / AA-WER v2.2 submission evaluation has been done (AA's custom normalizer is
+  not public).
 - Stop-time `final_pass` still exists and remains an optional second pass; strict OASR use can set
   `final_pass="off"` and now gets fallback-free streaming with rescue.
 
@@ -248,6 +280,12 @@ Artifacts: `%LOCALAPPDATA%\Temp\opencode\wave14_sample282_real.json` (+ per-utt 
 `wave14_sample282_real_rows.jsonl`), `wave14_t1A_real.json`, `wave14_stats.json`,
 `wave14_validate_31_real.json`, `wave14_grid_hard.json`, `wave14_grid_all31_r4.json`,
 `wave14_grid_h2702.json`, `wave14_grid_hard2.json`, `wave14_session_smoke*.json`.
+Earnings22 full run: `results/earnings22_aa_rescue_v1.json`, checkpoint
+`%LOCALAPPDATA%\Temp\opencode\earnings22_aa_rescue_v1_ckpt\chunks.jsonl`, log
+`earnings22_aa_rescue_v1.log`; official OASR/AA-methodology scoring
+`results/earnings22_aa_rescue_official.json` via `experiments/score_earnings22_official.py`.
 Code/test changes: `frost/stream/stateful_encoder.py`, `tests/test_stateful_encoder.py`,
 `experiments/full_libri_bench.py`, `experiments/earnings22_aa_bench.py`,
-`experiments/stateful_live_server.py`, `experiments/stateful_stream_cli.py`.
+`experiments/stateful_live_server.py`, `experiments/stateful_stream_cli.py`,
+`experiments/score_earnings22_official.py`, completed official vendored normalizer files under
+`experiments/whisper_normalizer/normalizer/`.

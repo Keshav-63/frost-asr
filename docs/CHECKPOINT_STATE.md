@@ -34,8 +34,28 @@
   `experiments/full_libri_bench.py`, `experiments/earnings22_aa_bench.py`,
   `experiments/stateful_live_server.py`, `experiments/stateful_stream_cli.py`.
   Report: `docs/WAVE14_RESCUE_REPORT.md`. Artifacts: `%LOCALAPPDATA%\Temp\opencode\wave14_*.json`.
-- Not yet done: full LibriSpeech re-run with rescue, Earnings22 run with rescue, live-UI token
-  retraction handling, official OASR/AA-WER evaluation.
+- **Earnings22 full run / official OASR-component scoring (2026-12-21):** full 341-chunk run with
+  `rescue=auto`: triggered on exactly the 64 baseline collapse chunks (0 false triggers); 44 accepted
+  rescues (41 one-stage, 3 two-stage), 20 rescue failures fell back whole-file. Fallbacks 64 → 20;
+  official OASR WER (vendored `huggingface/open_asr_leaderboard@fc2f8dd5a42b` normalizer + kaldialign
+  `merge_compounds=True`, AA cleaned parent transcripts, duration-weighted + pooled):
+  - baseline `rescue=off` **7.645% pooled / 7.663% duration-weighted** (legacy Whisper proxy 8.061%)
+    — **best effective result**; keep `rescue=off` for Earnings22 effective accuracy;
+  - baseline pure streaming 8.496% / 8.519% (legacy 8.879%);
+  - wave-14 rescue **7.762% pooled / 7.792% dw** (legacy 8.164%) — streaming improves −0.734 pp and
+    fallbacks drop 64→20, but effective is +0.117 pp worse than fallback baseline (rescued streaming
+    text vs whole-file fallback on hard 20–30 s chunks; regression concentrated in parent `4474955`
+    8.726%→9.424%);
+  - same-model offline per-chunk **7.281% / 7.294%** (legacy 7.573%).
+  - AA-WER v2.2 exact custom normalizer is not publicly released; this is official OASR scoring on
+    AA's cleaned corpus with AA chunking/duration-weighting, not a verified AA-WER submission.
+  Artifacts: `results/earnings22_aa_rescue_v1.json`, `results/earnings22_aa_rescue_official.json`,
+  `experiments/score_earnings22_official.py`, checkpoint
+  `%LOCALAPPDATA%\Temp\opencode\earnings22_aa_rescue_v1_ckpt\chunks.jsonl`, log
+  `earnings22_aa_rescue_v1.log`; vendored OASR normalizer package completed to official copy
+  (`__init__.py`, armenian/chinese/urdu normalizers added).
+- Not yet done: full LibriSpeech re-run with rescue, live-UI token retraction handling, verified
+  AA-WER v2.2 submission normalizer (private).
 
 ## 2026-12-20 update — full LibriSpeech with `final_pass="smart"` (head `9df71e8` + harness hardening)
 

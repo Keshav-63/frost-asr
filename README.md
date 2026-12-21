@@ -79,18 +79,19 @@ Chunked streaming through `StatefulParakeetSession.feed_audio` (unpaced), `U24` 
 
 ### Earnings22-Cleaned-AA-chunked (`ArtificialAnalysis/Earnings22-Cleaned-AA-chunked`)
 
-341 chunks from 6 earnings calls (1.917 h audio), transcribed independently and concatenated per parent call, scored against cleaned parent transcripts with the Whisper normalizer (audio-duration-weighted per AA's method).
+341 chunks from 6 earnings calls (115.0 min audio), transcribed independently and concatenated per parent call by `chunk_index`, scored against the AA-cleaned parent transcripts. **Official-component scoring** uses the vendored `huggingface/open_asr_leaderboard@fc2f8dd5a42b` normalizer + evaluator (`merge_chunked_manifest`, `align_manifests` with `kaldialign` `merge_compounds=True`); `experiments/score_earnings22_official.py` → `results/earnings22_aa_rescue_official.json`. We report OASR pooled WER and AA-method audio-duration-weighted WER.
 
-| Metric | Frost `U24` streaming | Same-model offline per-chunk |
-|---|---:|---:|
-| Effective WER (with fallback) | **8.061%** (pooled 8.061%, 1,241 / 15,396 words) | 7.579% |
-| Pure 1-pass streaming WER | 8.885% | — |
-| e2e RTF (2 CPU threads) | 0.1560 | 0.0692 |
-| Fallback chunks | 64 / 341 | — |
+| Full Earnings22 run (341 chunks, 15,396 ref words) | OASR pooled WER | OASR duration-weighted | Legacy Whisper proxy | Fallback chunks |
+|---|---:|---:|---:|---:|
+| **U24 baseline (`rescue=off`, fallback)** | **7.645%** | **7.663%** | 8.061% | 64 |
+| U24 baseline pure streaming (`stream_text`) | 8.496% | 8.519% | 8.879% | — |
+| U24 wave-14 rescue (`rescue=auto`, full run) | 7.762% | 7.792% | 8.164% | **20** |
+| Same-model offline per-chunk (whole-file) | **7.281%** | **7.294%** | 7.573% | 0 |
 
-- Streaming effective gap to its own offline base on the identical manifest: **+0.48 pp** (+1.31 pp pure streaming, driven by long-chunk collapses).
-- Financial calls are a hard multi-speaker, accented, name/ticker/number-heavy domain; errors are dominated by rare entity vocabulary and crosstalk, not by int8 quantization.
-- **Caveat:** AA's official AA-WER v2.2 adds a custom normalizer beyond Whisper, so this is a Whisper-normalized proxy and not an official leaderboard number. Full analysis: [`docs/EARNINGS22_AA_REPORT.md`](docs/EARNINGS22_AA_REPORT.md).
+- **For Earnings22 effective accuracy keep `rescue="off"`** — baseline 7.645% pooled / 7.663% duration-weighted OASR, i.e. +0.36 pp pooled / +0.37 pp duration-weighted over its own offline per-chunk 7.281% / 7.294% in OASR terms (legacy Whisper proxy 8.061% vs offline 7.573%, +0.48 pp).
+- **Wave-14 rescue full run (`results/earnings22_aa_rescue_v1.json`):** triggered on exactly the 64 baseline collapse chunks (0 false triggers); 44 accepted rescues (41 one-stage, 3 two-stage), 20 failed validation and fell back whole-file (trailing zero run 2–7). Fallbacks 64 → 20 and streaming error improves 8.496% → 7.762% OASR pooled, but **effective WER is +0.117 pp worse** (+0.129 pp duration-weighted) than the fallback baseline because rescued streaming output is less accurate than whole-file fallback on hard 20–30 s chunks (regression concentrated in parent `4474955`: 8.726% → 9.424%).
+- Legacy Whisper-normalized proxy (previous method) is kept for continuity: baseline 8.061%, pure 8.885%, rescue 8.164%, offline 7.573%.
+- **AA-WER v2.2 caveat:** AA publishes the cleaned corpus, chunking and duration-weighted methodology plus normalizer rules, but not the custom normalizer code. OASR official scoring on AA's cleaned corpus with AA's aggregation is the closest reproducible official-component result; it is **not** a verified/submitted AA-WER v2.2 leaderboard number. Full analysis: [`docs/EARNINGS22_AA_REPORT.md`](docs/EARNINGS22_AA_REPORT.md).
 
 ### Collapse research and opt-in conv-halo presets (wave 10–11)
 
@@ -269,8 +270,15 @@ python experiments/full_libri_bench.py --threads 2 --final-pass smart \
   --ckpt-dir .cache/libri_smart_ckpt --out-json results/libri_full_bench_smart.json
 
 # Earnings22-Cleaned-AA-chunked (downloads/caches audio + metadata on first run)
-python experiments/earnings22_aa_bench.py --threads 2 --config U24 \
+python experiments/earnings22_aa_bench.py --threads 2 --config U24 --rescue off \
   --ckpt-dir .cache/earn22_ckpt --out-json results/earnings22_aa_bench.json
+
+# Official OASR / AA-methodology scoring (official OASR normalizer + kaldialign merge_compounds=True;
+# OASR duration-weighted and pooled WER per parent). Requires kaldialign, num2words, datasets.
+python experiments/score_earnings22_official.py \
+  --chunks-jsonl baseline=results/regression/earnings22_aa_v1/chunks.jsonl.gz \
+  --chunks-jsonl wave14_rescue="$env:LOCALAPPDATA\Temp\opencode\earnings22_aa_rescue_v1_ckpt\chunks.jsonl" \
+  --out-json results/earnings22_aa_rescue_official.json
 
 # Same-model offline whole-file per-chunk baseline on the same 341 chunks
 python experiments/earnings22_aa_offline_baseline.py --threads 2
