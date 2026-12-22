@@ -1,0 +1,3291 @@
+{
+ "task": "Task 0.1 extension: official OASR scoring of digit-bench end-to-end chunk texts with \u00a78.2 views",
+ "generated_at": "2026-12-22T18:18:44.886294+00:00",
+ "zero_ort_text_scoring_only": true,
+ "caveat": "Official OASR component scoring (vendored HF open_asr_leaderboard normalizer + kaldialign merge_compounds=True) on Earnings22-Cleaned-AA-chunked; legacy is Whisper-normalized plain Levenshtein, frost is frost.wer. NOT a verified AA-WER v2.2 submission.",
+ "config": {
+  "digit_run_signature": {
+   "config": "U24",
+   "config_resolved": "U24",
+   "conv_halo": "none",
+   "lookahead": 24,
+   "core_q": 16,
+   "left_cache": 128,
+   "cache_window": 128,
+   "graph_opts": [
+    "linpos_cache",
+    "linpos_pt",
+    "dw_exact",
+    "nomask",
+    "pre_nomask"
+   ],
+   "normalizer": "running",
+   "final_pass": "digit",
+   "rescue": "off",
+   "provisional": false,
+   "structure": false
+  },
+  "views_combined_order": "chunk_boundary_view([finance_acronym_view(t) for t in ticker_consensus_view(texts)])",
+  "views_parent_scoped": true,
+  "views_applied_to": "text only; new row dicts keep all fields; stream_text untouched; original row order preserved; parents sorted by chunk_index",
+  "views_source": "frost/view/itn.py"
+ },
+ "inputs": {
+  "digit_chunks": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave13_work\\earnings22_digit_ckpt\\chunks.jsonl",
+  "digit_summary": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\results\\earnings22_aa_digit_v1.json",
+  "parents": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\earnings22_aa_chunked\\earnings22_cleaned_aa_v1.jsonl",
+  "baseline_chunks": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\results\\regression\\earnings22_aa_v1\\chunks.jsonl.gz"
+ },
+ "digit_text_verification": {
+  "n_chunks": 341,
+  "n_parents": 6,
+  "text_source_counts": {
+   "fallback_whole": 64,
+   "final_pass_whole": 97,
+   "streaming": 180
+  },
+  "expected_text_source_counts": {
+   "streaming": 180,
+   "final_pass_whole": 97,
+   "fallback_whole": 64
+  },
+  "text_source_counts_match_expected": true,
+  "all_texts_match_digit_v1_effective_hyp": true,
+  "mismatches": [],
+  "per_parent": {
+   "4468919_trimmed": {
+    "n_chunks": 51,
+    "chunk_index_contiguous_from_zero": true,
+    "text_matches_digit_v1_effective_hyp": true,
+    "text_sources": {
+     "fallback_whole": 5,
+     "final_pass_whole": 21,
+     "streaming": 25
+    },
+    "chunk_join_chars": 13662,
+    "v1_effective_wer": 0.06015037593984962,
+    "v1_effective_edits": 128,
+    "v1_ref_words": 2128
+   },
+   "4471586": {
+    "n_chunks": 62,
+    "chunk_index_contiguous_from_zero": true,
+    "text_matches_digit_v1_effective_hyp": true,
+    "text_sources": {
+     "fallback_whole": 12,
+     "final_pass_whole": 12,
+     "streaming": 38
+    },
+    "chunk_join_chars": 15693,
+    "v1_effective_wer": 0.07930513595166164,
+    "v1_effective_edits": 210,
+    "v1_ref_words": 2648
+   },
+   "4474955": {
+    "n_chunks": 44,
+    "chunk_index_contiguous_from_zero": true,
+    "text_matches_digit_v1_effective_hyp": true,
+    "text_sources": {
+     "fallback_whole": 11,
+     "final_pass_whole": 11,
+     "streaming": 22
+    },
+    "chunk_join_chars": 10809,
+    "v1_effective_wer": 0.08435136707388016,
+    "v1_effective_edits": 145,
+    "v1_ref_words": 1719
+   },
+   "4475604": {
+    "n_chunks": 61,
+    "chunk_index_contiguous_from_zero": true,
+    "text_matches_digit_v1_effective_hyp": true,
+    "text_sources": {
+     "fallback_whole": 13,
+     "final_pass_whole": 8,
+     "streaming": 40
+    },
+    "chunk_join_chars": 17658,
+    "v1_effective_wer": 0.02464422075668171,
+    "v1_effective_edits": 71,
+    "v1_ref_words": 2881
+   },
+   "4482968": {
+    "n_chunks": 66,
+    "chunk_index_contiguous_from_zero": true,
+    "text_matches_digit_v1_effective_hyp": true,
+    "text_sources": {
+     "fallback_whole": 8,
+     "final_pass_whole": 21,
+     "streaming": 37
+    },
+    "chunk_join_chars": 19645,
+    "v1_effective_wer": 0.0897358943577431,
+    "v1_effective_edits": 299,
+    "v1_ref_words": 3332
+   },
+   "4483046": {
+    "n_chunks": 57,
+    "chunk_index_contiguous_from_zero": true,
+    "text_matches_digit_v1_effective_hyp": true,
+    "text_sources": {
+     "fallback_whole": 15,
+     "final_pass_whole": 24,
+     "streaming": 18
+    },
+    "chunk_join_chars": 15679,
+    "v1_effective_wer": 0.1134672619047619,
+    "v1_effective_edits": 305,
+    "v1_ref_words": 2688
+   }
+  }
+ },
+ "digit": {
+  "fires": {
+   "acronym": {
+    "changed_chunks": 3,
+    "changed_chunk_keys": [
+     [
+      "4471586",
+      41
+     ],
+     [
+      "4475604",
+      0
+     ],
+     [
+      "4475604",
+      7
+     ]
+    ],
+    "changed_text_sources": {
+     "final_pass_whole": 1,
+     "streaming": 2
+    },
+    "occurrences_total": 3,
+    "details": [
+     {
+      "parent_id": "4471586",
+      "chunk_index": 41,
+      "text_source": "streaming",
+      "char_diff": [
+       {
+        "tag": "replace",
+        "old_pos": [
+         95,
+         100
+        ],
+        "new_pos": [
+         95,
+         96
+        ],
+        "old": " and ",
+        "new": "&",
+        "old_snippet": "there and uh the brunt of cost inflation will be uh felt through the P and L. But again, that is offset by the uh by the optimization initiatives",
+        "new_snippet": "there and uh the brunt of cost inflation will be uh felt through the P&L. But again, that is offset by the uh by the optimization initiatives"
+       }
+      ],
+      "occurrences": [
+       {
+        "old": "P and L",
+        "new": "P&L",
+        "span": [
+         94,
+         101
+        ]
+       }
+      ],
+      "n_occurrences": 1
+     },
+     {
+      "parent_id": "4475604",
+      "chunk_index": 0,
+      "text_source": "final_pass_whole",
+      "char_diff": [
+       {
+        "tag": "replace",
+        "old_pos": [
+         413,
+         418
+        ],
+        "new_pos": [
+         413,
+         414
+        ],
+        "old": " and ",
+        "new": "&",
+        "old_snippet": " Please note that listeners that would like to ask a question in the Q and A session will need to dial in.",
+        "new_snippet": " Please note that listeners that would like to ask a question in the Q&A session will need to dial in."
+       }
+      ],
+      "occurrences": [
+       {
+        "old": "Q and A",
+        "new": "Q&A",
+        "span": [
+         412,
+         419
+        ]
+       }
+      ],
+      "n_occurrences": 1
+     },
+     {
+      "parent_id": "4475604",
+      "chunk_index": 7,
+      "text_source": "streaming",
+      "char_diff": [
+       {
+        "tag": "replace",
+        "old_pos": [
+         253,
+         258
+        ],
+        "new_pos": [
+         253,
+         254
+        ],
+        "old": " and ",
+        "new": "&",
+        "old_snippet": " not a lot of new information. So I want to leave plenty of time for Q and A on business model and outlook. Before I begin, I would like to ackno",
+        "new_snippet": " not a lot of new information. So I want to leave plenty of time for Q&A on business model and outlook. Before I begin, I would like to ackno"
+       }
+      ],
+      "occurrences": [
+       {
+        "old": "Q and A",
+        "new": "Q&A",
+        "span": [
+         252,
+         259
+        ]
+       }
+      ],
+      "n_occurrences": 1
+     }
+    ],
+    "changed_chunks_per_parent": {
+     "4471586": 1,
+     "4475604": 2
+    }
+   },
+   "ticker": {
+    "changed_chunks": 8,
+    "changed_chunk_keys": [
+     [
+      "4468919_trimmed",
+      5
+     ],
+     [
+      "4468919_trimmed",
+      8
+     ],
+     [
+      "4468919_trimmed",
+      23
+     ],
+     [
+      "4468919_trimmed",
+      27
+     ],
+     [
+      "4468919_trimmed",
+      29
+     ],
+     [
+      "4483046",
+      26
+     ],
+     [
+      "4483046",
+      27
+     ],
+     [
+      "4483046",
+      41
+     ]
+    ],
+    "changed_text_sources": {
+     "fallback_whole": 1,
+     "final_pass_whole": 4,
+     "streaming": 3
+    },
+    "occurrences_total": 11,
+    "details": [
+     {
+      "parent_id": "4468919_trimmed",
+      "chunk_index": 5,
+      "text_source": "streaming",
+      "char_diff": [
+       {
+        "tag": "replace",
+        "old_pos": [
+         184,
+         185
+        ],
+        "new_pos": [
+         184,
+         185
+        ],
+        "old": "A",
+        "new": "D",
+        "old_snippet": "cumstances. This conference call will also include discussion on non-GAP financial measures, the full reconciliation to the corresponding fin",
+        "new_snippet": "cumstances. This conference call will also include discussion on non-GDP financial measures, the full reconciliation to the corresponding fin"
+       }
+      ],
+      "occurrences": [
+       {
+        "old": "GAP",
+        "new": "GDP"
+       }
+      ],
+      "n_occurrences": 1
+     },
+     {
+      "parent_id": "4468919_trimmed",
+      "chunk_index": 8,
+      "text_source": "streaming",
+      "char_diff": [
+       {
+        "tag": "delete",
+        "old_pos": [
+         157,
+         158
+        ],
+        "new_pos": [
+         157,
+         157
+        ],
+        "old": "E",
+        "new": "",
+        "old_snippet": "atory maintenance costs and the higher energy input in our assessment EBTA margins. Despite these effects, when measured in US dollar, our as",
+        "new_snippet": "atory maintenance costs and the higher energy input in our assessment BTA margins. Despite these effects, when measured in US dollar, our as"
+       },
+       {
+        "tag": "delete",
+        "old_pos": [
+         237,
+         238
+        ],
+        "new_pos": [
+         236,
+         236
+        ],
+        "old": "E",
+        "new": "",
+        "old_snippet": "ns. Despite these effects, when measured in US dollar, our assessment EBDA increased to fifty one million.",
+        "new_snippet": "ns. Despite these effects, when measured in US dollar, our assessment BTA increased to fifty one million."
+       },
+       {
+        "tag": "replace",
+        "old_pos": [
+         239,
+         240
+        ],
+        "new_pos": [
+         237,
+         238
+        ],
+        "old": "D",
+        "new": "T",
+        "old_snippet": ". Despite these effects, when measured in US dollar, our assessment EBDA increased to fifty one million.",
+        "new_snippet": "s. Despite these effects, when measured in US dollar, our assessment BTA increased to fifty one million."
+       }
+      ],
+      "occurrences": [
+       {
+        "old": "EBTA",
+        "new": "BTA"
+       },
+       {
+        "old": "EBDA",
+        "new": "BTA"
+       }
+      ],
+      "n_occurrences": 2
+     },
+     {
+      "parent_id": "4468919_trimmed",
+      "chunk_index": 23,
+      "text_source": "streaming",
+      "char_diff": [
+       {
+        "tag": "delete",
+        "old_pos": [
+         13,
+         14
+        ],
+        "new_pos": [
+         13,
+         13
+        ],
+        "old": "E",
+        "new": "",
+        "old_snippet": "Our adjusted EBTA was down nine point one percent in the quarter, reaching",
+        "new_snippet": "Our adjusted BTA was down nine point one percent in the quarter, reaching"
+       }
+      ],
+      "occurrences": [
+       {
+        "old": "EBTA",
+        "new": "BTA"
+       }
+      ],
+      "n_occurrences": 1
+     },
+     {
+      "parent_id": "4468919_trimmed",
+      "chunk_index": 27,
+      "text_source": "final_pass_whole",
+      "char_diff": [
+       {
+        "tag": "replace",
+        "old_pos": [
+         21,
+         22
+        ],
+        "new_pos": [
+         21,
+         22
+        ],
+        "old": "F",
+        "new": "B",
+        "old_snippet": "In a per tone basis, FTA remains at a top-notch level of $30. Concrete adjusted FBTA increas",
+        "new_snippet": "In a per tone basis, BTA remains at a top-notch level of $30. Concrete adjusted BTA increase"
+       },
+       {
+        "tag": "delete",
+        "old_pos": [
+         80,
+         81
+        ],
+        "new_pos": [
+         80,
+         80
+        ],
+        "old": "F",
+        "new": "",
+        "old_snippet": "one basis, FTA remains at a top-notch level of $30. Concrete adjusted FBTA increased 42 million pesos compared to third quarter 20, explained",
+        "new_snippet": "one basis, BTA remains at a top-notch level of $30. Concrete adjusted BTA increased 42 million pesos compared to third quarter 20, explained"
+       },
+       {
+        "tag": "delete",
+        "old_pos": [
+         274,
+         275
+        ],
+        "new_pos": [
+         273,
+         273
+        ],
+        "old": "F",
+        "new": "",
+        "old_snippet": "erformance, yet margins remained at negative 4.0%. Aggregate adjusted FBTA improved sharply from negative 64 million pesos in third quarter 2",
+        "new_snippet": "erformance, yet margins remained at negative 4.0%. Aggregate adjusted BTA improved sharply from negative 64 million pesos in third quarter 2"
+       }
+      ],
+      "occurrences": [
+       {
+        "old": "FTA",
+        "new": "BTA"
+       },
+       {
+        "old": "FBTA",
+        "new": "BTA"
+       },
+       {
+        "old": "FBTA",
+        "new": "BTA"
+       }
+      ],
+      "n_occurrences": 3
+     },
+     {
+      "parent_id": "4468919_trimmed",
+      "chunk_index": 29,
+      "text_source": "final_pass_whole",
+      "char_diff": [
+       {
+        "tag": "delete",
+        "old_pos": [
+         26,
+         27
+        ],
+        "new_pos": [
+         26,
+         26
+        ],
+        "old": "L",
+        "new": "",
+        "old_snippet": "Finally, railway adjusted LBDA improved 34 million pesos to 110 million pesos for the quarter, wi",
+        "new_snippet": "Finally, railway adjusted BTA improved 34 million pesos to 110 million pesos for the quarter, wi"
+       },
+       {
+        "tag": "replace",
+        "old_pos": [
+         28,
+         29
+        ],
+        "new_pos": [
+         27,
+         28
+        ],
+        "old": "D",
+        "new": "T",
+        "old_snippet": "Finally, railway adjusted LBDA improved 34 million pesos to 110 million pesos for the quarter, with",
+        "new_snippet": "Finally, railway adjusted BTA improved 34 million pesos to 110 million pesos for the quarter, with"
+       }
+      ],
+      "occurrences": [
+       {
+        "old": "LBDA",
+        "new": "BTA"
+       }
+      ],
+      "n_occurrences": 1
+     },
+     {
+      "parent_id": "4483046",
+      "chunk_index": 26,
+      "text_source": "final_pass_whole",
+      "char_diff": [
+       {
+        "tag": "delete",
+        "old_pos": [
+         212,
+         213
+        ],
+        "new_pos": [
+         212,
+         212
+        ],
+        "old": "N",
+        "new": "",
+        "old_snippet": "o, in substance, this segment was able to secure growth in profit. HDDN head server demand for data centers has been firm. Nealine HDD has gr",
+        "new_snippet": "o, in substance, this segment was able to secure growth in profit. HDD head server demand for data centers has been firm. Nealine HDD has gr"
+       }
+      ],
+      "occurrences": [
+       {
+        "old": "HDDN",
+        "new": "HDD"
+       }
+      ],
+      "n_occurrences": 1
+     },
+     {
+      "parent_id": "4483046",
+      "chunk_index": 27,
+      "text_source": "fallback_whole",
+      "char_diff": [
+       {
+        "tag": "delete",
+        "old_pos": [
+         13,
+         14
+        ],
+        "new_pos": [
+         13,
+         13
+        ],
+        "old": "N",
+        "new": "",
+        "old_snippet": "The total HDDN had become profitable with its volume growing twenty-eight per cent.",
+        "new_snippet": "The total HDD had become profitable with its volume growing twenty-eight per cent."
+       }
+      ],
+      "occurrences": [
+       {
+        "old": "HDDN",
+        "new": "HDD"
+       }
+      ],
+      "n_occurrences": 1
+     },
+     {
+      "parent_id": "4483046",
+      "chunk_index": 41,
+      "text_source": "final_pass_whole",
+      "char_diff": [
+       {
+        "tag": "delete",
+        "old_pos": [
+         186,
+         188
+        ],
+        "new_pos": [
+         186,
+         186
+        ],
+        "old": "IN",
+        "new": "",
+        "old_snippet": "out 4 billion yen we had in the third and second quarter. Revenue, HDDIN has volume mainly for PCs, was down about 8%.",
+        "new_snippet": "out 4 billion yen we had in the third and second quarter. Revenue, HDD has volume mainly for PCs, was down about 8%."
+       }
+      ],
+      "occurrences": [
+       {
+        "old": "HDDIN",
+        "new": "HDD"
+       }
+      ],
+      "n_occurrences": 1
+     }
+    ],
+    "changed_chunks_per_parent": {
+     "4468919_trimmed": 5,
+     "4483046": 3
+    }
+   },
+   "boundary": {
+    "changed_chunks": 1,
+    "changed_chunk_keys": [
+     [
+      "4468919_trimmed",
+      33
+     ]
+    ],
+    "changed_text_sources": {
+     "fallback_whole": 1
+    },
+    "occurrences_total": 1,
+    "details": [
+     {
+      "parent_id": "4468919_trimmed",
+      "chunk_index": 33,
+      "text_source": "fallback_whole",
+      "char_diff": [
+       {
+        "tag": "delete",
+        "old_pos": [
+         373,
+         375
+        ],
+        "new_pos": [
+         373,
+         373
+        ],
+        "old": "s.",
+        "new": "",
+        "old_snippet": "ition of four point three billion pesos and a total debt of four points.",
+        "new_snippet": "ition of four point three billion pesos and a total debt of four point"
+       }
+      ],
+      "next_chunk_index": 34,
+      "old_prev_tail": "er with a cash position of four point three billion pesos and a total debt of four points.",
+      "new_prev_tail": "rter with a cash position of four point three billion pesos and a total debt of four point",
+      "next_head": "zero billion pesos. Consequently, our net debt to a BTA ratio stood at minus zero point ze",
+      "n_occurrences": 1
+     }
+    ],
+    "changed_chunks_per_parent": {
+     "4468919_trimmed": 1
+    }
+   },
+   "combined": {
+    "changed_chunks": 12,
+    "changed_chunk_keys": [
+     [
+      "4468919_trimmed",
+      5
+     ],
+     [
+      "4468919_trimmed",
+      8
+     ],
+     [
+      "4468919_trimmed",
+      23
+     ],
+     [
+      "4468919_trimmed",
+      27
+     ],
+     [
+      "4468919_trimmed",
+      29
+     ],
+     [
+      "4468919_trimmed",
+      33
+     ],
+     [
+      "4471586",
+      41
+     ],
+     [
+      "4475604",
+      0
+     ],
+     [
+      "4475604",
+      7
+     ],
+     [
+      "4483046",
+      26
+     ],
+     [
+      "4483046",
+      27
+     ],
+     [
+      "4483046",
+      41
+     ]
+    ],
+    "changed_text_sources": {
+     "fallback_whole": 2,
+     "final_pass_whole": 5,
+     "streaming": 5
+    },
+    "occurrences_total": 15,
+    "details": [
+     {
+      "parent_id": "4468919_trimmed",
+      "chunk_index": 5,
+      "text_source": "streaming",
+      "views": [
+       "ticker"
+      ],
+      "n_occurrences": 1,
+      "char_diff": [
+       {
+        "tag": "replace",
+        "old_pos": [
+         184,
+         185
+        ],
+        "new_pos": [
+         184,
+         185
+        ],
+        "old": "A",
+        "new": "D",
+        "old_snippet": "cumstances. This conference call will also include discussion on non-GAP financial measures, the full reconciliation to the corresponding fin",
+        "new_snippet": "cumstances. This conference call will also include discussion on non-GDP financial measures, the full reconciliation to the corresponding fin"
+       }
+      ]
+     },
+     {
+      "parent_id": "4468919_trimmed",
+      "chunk_index": 8,
+      "text_source": "streaming",
+      "views": [
+       "ticker"
+      ],
+      "n_occurrences": 2,
+      "char_diff": [
+       {
+        "tag": "delete",
+        "old_pos": [
+         157,
+         158
+        ],
+        "new_pos": [
+         157,
+         157
+        ],
+        "old": "E",
+        "new": "",
+        "old_snippet": "atory maintenance costs and the higher energy input in our assessment EBTA margins. Despite these effects, when measured in US dollar, our as",
+        "new_snippet": "atory maintenance costs and the higher energy input in our assessment BTA margins. Despite these effects, when measured in US dollar, our as"
+       },
+       {
+        "tag": "delete",
+        "old_pos": [
+         237,
+         238
+        ],
+        "new_pos": [
+         236,
+         236
+        ],
+        "old": "E",
+        "new": "",
+        "old_snippet": "ns. Despite these effects, when measured in US dollar, our assessment EBDA increased to fifty one million.",
+        "new_snippet": "ns. Despite these effects, when measured in US dollar, our assessment BTA increased to fifty one million."
+       },
+       {
+        "tag": "replace",
+        "old_pos": [
+         239,
+         240
+        ],
+        "new_pos": [
+         237,
+         238
+        ],
+        "old": "D",
+        "new": "T",
+        "old_snippet": ". Despite these effects, when measured in US dollar, our assessment EBDA increased to fifty one million.",
+        "new_snippet": "s. Despite these effects, when measured in US dollar, our assessment BTA increased to fifty one million."
+       }
+      ]
+     },
+     {
+      "parent_id": "4468919_trimmed",
+      "chunk_index": 23,
+      "text_source": "streaming",
+      "views": [
+       "ticker"
+      ],
+      "n_occurrences": 1,
+      "char_diff": [
+       {
+        "tag": "delete",
+        "old_pos": [
+         13,
+         14
+        ],
+        "new_pos": [
+         13,
+         13
+        ],
+        "old": "E",
+        "new": "",
+        "old_snippet": "Our adjusted EBTA was down nine point one percent in the quarter, reaching",
+        "new_snippet": "Our adjusted BTA was down nine point one percent in the quarter, reaching"
+       }
+      ]
+     },
+     {
+      "parent_id": "4468919_trimmed",
+      "chunk_index": 27,
+      "text_source": "final_pass_whole",
+      "views": [
+       "ticker"
+      ],
+      "n_occurrences": 3,
+      "char_diff": [
+       {
+        "tag": "replace",
+        "old_pos": [
+         21,
+         22
+        ],
+        "new_pos": [
+         21,
+         22
+        ],
+        "old": "F",
+        "new": "B",
+        "old_snippet": "In a per tone basis, FTA remains at a top-notch level of $30. Concrete adjusted FBTA increas",
+        "new_snippet": "In a per tone basis, BTA remains at a top-notch level of $30. Concrete adjusted BTA increase"
+       },
+       {
+        "tag": "delete",
+        "old_pos": [
+         80,
+         81
+        ],
+        "new_pos": [
+         80,
+         80
+        ],
+        "old": "F",
+        "new": "",
+        "old_snippet": "one basis, FTA remains at a top-notch level of $30. Concrete adjusted FBTA increased 42 million pesos compared to third quarter 20, explained",
+        "new_snippet": "one basis, BTA remains at a top-notch level of $30. Concrete adjusted BTA increased 42 million pesos compared to third quarter 20, explained"
+       },
+       {
+        "tag": "delete",
+        "old_pos": [
+         274,
+         275
+        ],
+        "new_pos": [
+         273,
+         273
+        ],
+        "old": "F",
+        "new": "",
+        "old_snippet": "erformance, yet margins remained at negative 4.0%. Aggregate adjusted FBTA improved sharply from negative 64 million pesos in third quarter 2",
+        "new_snippet": "erformance, yet margins remained at negative 4.0%. Aggregate adjusted BTA improved sharply from negative 64 million pesos in third quarter 2"
+       }
+      ]
+     },
+     {
+      "parent_id": "4468919_trimmed",
+      "chunk_index": 29,
+      "text_source": "final_pass_whole",
+      "views": [
+       "ticker"
+      ],
+      "n_occurrences": 1,
+      "char_diff": [
+       {
+        "tag": "delete",
+        "old_pos": [
+         26,
+         27
+        ],
+        "new_pos": [
+         26,
+         26
+        ],
+        "old": "L",
+        "new": "",
+        "old_snippet": "Finally, railway adjusted LBDA improved 34 million pesos to 110 million pesos for the quarter, wi",
+        "new_snippet": "Finally, railway adjusted BTA improved 34 million pesos to 110 million pesos for the quarter, wi"
+       },
+       {
+        "tag": "replace",
+        "old_pos": [
+         28,
+         29
+        ],
+        "new_pos": [
+         27,
+         28
+        ],
+        "old": "D",
+        "new": "T",
+        "old_snippet": "Finally, railway adjusted LBDA improved 34 million pesos to 110 million pesos for the quarter, with",
+        "new_snippet": "Finally, railway adjusted BTA improved 34 million pesos to 110 million pesos for the quarter, with"
+       }
+      ]
+     },
+     {
+      "parent_id": "4468919_trimmed",
+      "chunk_index": 33,
+      "text_source": "fallback_whole",
+      "views": [
+       "boundary"
+      ],
+      "n_occurrences": 1,
+      "char_diff": [
+       {
+        "tag": "delete",
+        "old_pos": [
+         373,
+         375
+        ],
+        "new_pos": [
+         373,
+         373
+        ],
+        "old": "s.",
+        "new": "",
+        "old_snippet": "ition of four point three billion pesos and a total debt of four points.",
+        "new_snippet": "ition of four point three billion pesos and a total debt of four point"
+       }
+      ]
+     },
+     {
+      "parent_id": "4471586",
+      "chunk_index": 41,
+      "text_source": "streaming",
+      "views": [
+       "acronym"
+      ],
+      "n_occurrences": 1,
+      "char_diff": [
+       {
+        "tag": "replace",
+        "old_pos": [
+         95,
+         100
+        ],
+        "new_pos": [
+         95,
+         96
+        ],
+        "old": " and ",
+        "new": "&",
+        "old_snippet": "there and uh the brunt of cost inflation will be uh felt through the P and L. But again, that is offset by the uh by the optimization initiatives",
+        "new_snippet": "there and uh the brunt of cost inflation will be uh felt through the P&L. But again, that is offset by the uh by the optimization initiatives"
+       }
+      ]
+     },
+     {
+      "parent_id": "4475604",
+      "chunk_index": 0,
+      "text_source": "final_pass_whole",
+      "views": [
+       "acronym"
+      ],
+      "n_occurrences": 1,
+      "char_diff": [
+       {
+        "tag": "replace",
+        "old_pos": [
+         413,
+         418
+        ],
+        "new_pos": [
+         413,
+         414
+        ],
+        "old": " and ",
+        "new": "&",
+        "old_snippet": " Please note that listeners that would like to ask a question in the Q and A session will need to dial in.",
+        "new_snippet": " Please note that listeners that would like to ask a question in the Q&A session will need to dial in."
+       }
+      ]
+     },
+     {
+      "parent_id": "4475604",
+      "chunk_index": 7,
+      "text_source": "streaming",
+      "views": [
+       "acronym"
+      ],
+      "n_occurrences": 1,
+      "char_diff": [
+       {
+        "tag": "replace",
+        "old_pos": [
+         253,
+         258
+        ],
+        "new_pos": [
+         253,
+         254
+        ],
+        "old": " and ",
+        "new": "&",
+        "old_snippet": " not a lot of new information. So I want to leave plenty of time for Q and A on business model and outlook. Before I begin, I would like to ackno",
+        "new_snippet": " not a lot of new information. So I want to leave plenty of time for Q&A on business model and outlook. Before I begin, I would like to ackno"
+       }
+      ]
+     },
+     {
+      "parent_id": "4483046",
+      "chunk_index": 26,
+      "text_source": "final_pass_whole",
+      "views": [
+       "ticker"
+      ],
+      "n_occurrences": 1,
+      "char_diff": [
+       {
+        "tag": "delete",
+        "old_pos": [
+         212,
+         213
+        ],
+        "new_pos": [
+         212,
+         212
+        ],
+        "old": "N",
+        "new": "",
+        "old_snippet": "o, in substance, this segment was able to secure growth in profit. HDDN head server demand for data centers has been firm. Nealine HDD has gr",
+        "new_snippet": "o, in substance, this segment was able to secure growth in profit. HDD head server demand for data centers has been firm. Nealine HDD has gr"
+       }
+      ]
+     },
+     {
+      "parent_id": "4483046",
+      "chunk_index": 27,
+      "text_source": "fallback_whole",
+      "views": [
+       "ticker"
+      ],
+      "n_occurrences": 1,
+      "char_diff": [
+       {
+        "tag": "delete",
+        "old_pos": [
+         13,
+         14
+        ],
+        "new_pos": [
+         13,
+         13
+        ],
+        "old": "N",
+        "new": "",
+        "old_snippet": "The total HDDN had become profitable with its volume growing twenty-eight per cent.",
+        "new_snippet": "The total HDD had become profitable with its volume growing twenty-eight per cent."
+       }
+      ]
+     },
+     {
+      "parent_id": "4483046",
+      "chunk_index": 41,
+      "text_source": "final_pass_whole",
+      "views": [
+       "ticker"
+      ],
+      "n_occurrences": 1,
+      "char_diff": [
+       {
+        "tag": "delete",
+        "old_pos": [
+         186,
+         188
+        ],
+        "new_pos": [
+         186,
+         186
+        ],
+        "old": "IN",
+        "new": "",
+        "old_snippet": "out 4 billion yen we had in the third and second quarter. Revenue, HDDIN has volume mainly for PCs, was down about 8%.",
+        "new_snippet": "out 4 billion yen we had in the third and second quarter. Revenue, HDD has volume mainly for PCs, was down about 8%."
+       }
+      ]
+     }
+    ],
+    "changed_chunks_per_parent": {
+     "4468919_trimmed": 6,
+     "4471586": 1,
+     "4475604": 2,
+     "4483046": 3
+    }
+   },
+   "overlaps": {
+    "n_chunks_changed_by_multiple_views": 0,
+    "chunks": [],
+    "combined_equals_union_of_single_view_changes": true,
+    "union_minus_combined": [],
+    "combined_minus_union": []
+   },
+   "order_checks": {
+    "combined_plan_equals_acronym_then_ticker_then_boundary": true,
+    "ticker_after_acronym_equals_acronym_after_ticker": true,
+    "parents_with_combined_order_mismatch": [],
+    "combined_plan_order": "chunk_boundary_view([finance_acronym_view(t) for t in ticker_consensus_view(texts)])",
+    "combined_alt_order": "chunk_boundary_view(ticker_consensus_view([finance_acronym_view(t) for t in texts]))"
+   }
+  },
+  "scores": {
+   "digit_raw": {
+    "label": "digit_raw",
+    "n_parents": 6,
+    "n_chunks": 341,
+    "audio_s": 6900.9376250000005,
+    "oasr_official": {
+     "pooled_wer": 0.07183684073785399,
+     "total_edits": 1106,
+     "ins": 136,
+     "del": 334,
+     "sub": 636,
+     "ref_len": 15396,
+     "duration_weighted_wer": 0.07202915400664787
+    },
+    "legacy_whisper_naive": {
+     "pooled_wer": 0.07521434138737335,
+     "duration_weighted_wer": 0.0752893557165121,
+     "edits": 1158,
+     "ref_words": 15396
+    },
+    "frost_wer": {
+     "pooled_wer": 0.13646120821833793,
+     "duration_weighted_wer": 0.1360515206167352,
+     "edits": 2225,
+     "ref_words": 16305
+    },
+    "per_parent": [
+     {
+      "parent_id": "4468919_trimmed",
+      "duration_s": 985.0,
+      "oasr_ins": 9,
+      "oasr_del": 21,
+      "oasr_sub": 96,
+      "oasr_edits": 126,
+      "oasr_ref_len": 2128,
+      "oasr_wer": 0.05921052631578947,
+      "legacy_whisper_edits": 128,
+      "legacy_whisper_ref_len": 2128,
+      "legacy_whisper_wer": 0.06015037593984962,
+      "frost_edits": 291,
+      "frost_ref_len": 2193,
+      "frost_wer": 0.1326949384404925
+     },
+     {
+      "parent_id": "4471586",
+      "duration_s": 1259.64,
+      "oasr_ins": 29,
+      "oasr_del": 82,
+      "oasr_sub": 92,
+      "oasr_edits": 203,
+      "oasr_ref_len": 2648,
+      "oasr_wer": 0.07666163141993958,
+      "legacy_whisper_edits": 210,
+      "legacy_whisper_ref_len": 2648,
+      "legacy_whisper_wer": 0.07930513595166164,
+      "frost_edits": 587,
+      "frost_ref_len": 3026,
+      "frost_wer": 0.19398545935228023
+     },
+     {
+      "parent_id": "4474955",
+      "duration_s": 874.73,
+      "oasr_ins": 16,
+      "oasr_del": 19,
+      "oasr_sub": 108,
+      "oasr_edits": 143,
+      "oasr_ref_len": 1719,
+      "oasr_wer": 0.08318789994182664,
+      "legacy_whisper_edits": 145,
+      "legacy_whisper_ref_len": 1719,
+      "legacy_whisper_wer": 0.08435136707388016,
+      "frost_edits": 276,
+      "frost_ref_len": 1799,
+      "frost_wer": 0.15341856586992775
+     },
+     {
+      "parent_id": "4475604",
+      "duration_s": 1244.64,
+      "oasr_ins": 5,
+      "oasr_del": 8,
+      "oasr_sub": 34,
+      "oasr_edits": 47,
+      "oasr_ref_len": 2881,
+      "oasr_wer": 0.016313779937521693,
+      "legacy_whisper_edits": 71,
+      "legacy_whisper_ref_len": 2881,
+      "legacy_whisper_wer": 0.02464422075668171,
+      "frost_edits": 140,
+      "frost_ref_len": 2898,
+      "frost_wer": 0.04830917874396135
+     },
+     {
+      "parent_id": "4482968",
+      "duration_s": 1343.92,
+      "oasr_ins": 37,
+      "oasr_del": 77,
+      "oasr_sub": 168,
+      "oasr_edits": 282,
+      "oasr_ref_len": 3332,
+      "oasr_wer": 0.08463385354141657,
+      "legacy_whisper_edits": 299,
+      "legacy_whisper_ref_len": 3332,
+      "legacy_whisper_wer": 0.0897358943577431,
+      "frost_edits": 518,
+      "frost_ref_len": 3518,
+      "frost_wer": 0.14724275156338829
+     },
+     {
+      "parent_id": "4483046",
+      "duration_s": 1193.01,
+      "oasr_ins": 40,
+      "oasr_del": 127,
+      "oasr_sub": 138,
+      "oasr_edits": 305,
+      "oasr_ref_len": 2688,
+      "oasr_wer": 0.1134672619047619,
+      "legacy_whisper_edits": 305,
+      "legacy_whisper_ref_len": 2688,
+      "legacy_whisper_wer": 0.1134672619047619,
+      "frost_edits": 413,
+      "frost_ref_len": 2871,
+      "frost_wer": 0.14385231626610936
+     }
+    ]
+   },
+   "digit_acronym": {
+    "label": "digit_acronym",
+    "n_parents": 6,
+    "n_chunks": 341,
+    "audio_s": 6900.9376250000005,
+    "oasr_official": {
+     "pooled_wer": 0.0715120810600156,
+     "total_edits": 1101,
+     "ins": 132,
+     "del": 334,
+     "sub": 635,
+     "ref_len": 15396,
+     "duration_weighted_wer": 0.07169715304700897
+    },
+    "legacy_whisper_naive": {
+     "pooled_wer": 0.07488958170953494,
+     "duration_weighted_wer": 0.07495735475687319,
+     "edits": 1153,
+     "ref_words": 15396
+    },
+    "frost_wer": {
+     "pooled_wer": 0.13627721557804354,
+     "duration_weighted_wer": 0.13586672875521075,
+     "edits": 2222,
+     "ref_words": 16305
+    },
+    "per_parent": [
+     {
+      "parent_id": "4468919_trimmed",
+      "duration_s": 985.0,
+      "oasr_ins": 9,
+      "oasr_del": 21,
+      "oasr_sub": 96,
+      "oasr_edits": 126,
+      "oasr_ref_len": 2128,
+      "oasr_wer": 0.05921052631578947,
+      "legacy_whisper_edits": 128,
+      "legacy_whisper_ref_len": 2128,
+      "legacy_whisper_wer": 0.06015037593984962,
+      "frost_edits": 291,
+      "frost_ref_len": 2193,
+      "frost_wer": 0.1326949384404925
+     },
+     {
+      "parent_id": "4471586",
+      "duration_s": 1259.64,
+      "oasr_ins": 27,
+      "oasr_del": 82,
+      "oasr_sub": 91,
+      "oasr_edits": 200,
+      "oasr_ref_len": 2648,
+      "oasr_wer": 0.0755287009063444,
+      "legacy_whisper_edits": 207,
+      "legacy_whisper_ref_len": 2648,
+      "legacy_whisper_wer": 0.07817220543806647,
+      "frost_edits": 586,
+      "frost_ref_len": 3026,
+      "frost_wer": 0.19365499008592202
+     },
+     {
+      "parent_id": "4474955",
+      "duration_s": 874.73,
+      "oasr_ins": 16,
+      "oasr_del": 19,
+      "oasr_sub": 108,
+      "oasr_edits": 143,
+      "oasr_ref_len": 1719,
+      "oasr_wer": 0.08318789994182664,
+      "legacy_whisper_edits": 145,
+      "legacy_whisper_ref_len": 1719,
+      "legacy_whisper_wer": 0.08435136707388016,
+      "frost_edits": 276,
+      "frost_ref_len": 1799,
+      "frost_wer": 0.15341856586992775
+     },
+     {
+      "parent_id": "4475604",
+      "duration_s": 1244.64,
+      "oasr_ins": 3,
+      "oasr_del": 8,
+      "oasr_sub": 34,
+      "oasr_edits": 45,
+      "oasr_ref_len": 2881,
+      "oasr_wer": 0.015619576535925026,
+      "legacy_whisper_edits": 69,
+      "legacy_whisper_ref_len": 2881,
+      "legacy_whisper_wer": 0.02395001735508504,
+      "frost_edits": 138,
+      "frost_ref_len": 2898,
+      "frost_wer": 0.047619047619047616
+     },
+     {
+      "parent_id": "4482968",
+      "duration_s": 1343.92,
+      "oasr_ins": 37,
+      "oasr_del": 77,
+      "oasr_sub": 168,
+      "oasr_edits": 282,
+      "oasr_ref_len": 3332,
+      "oasr_wer": 0.08463385354141657,
+      "legacy_whisper_edits": 299,
+      "legacy_whisper_ref_len": 3332,
+      "legacy_whisper_wer": 0.0897358943577431,
+      "frost_edits": 518,
+      "frost_ref_len": 3518,
+      "frost_wer": 0.14724275156338829
+     },
+     {
+      "parent_id": "4483046",
+      "duration_s": 1193.01,
+      "oasr_ins": 40,
+      "oasr_del": 127,
+      "oasr_sub": 138,
+      "oasr_edits": 305,
+      "oasr_ref_len": 2688,
+      "oasr_wer": 0.1134672619047619,
+      "legacy_whisper_edits": 305,
+      "legacy_whisper_ref_len": 2688,
+      "legacy_whisper_wer": 0.1134672619047619,
+      "frost_edits": 413,
+      "frost_ref_len": 2871,
+      "frost_wer": 0.14385231626610936
+     }
+    ]
+   },
+   "digit_ticker": {
+    "label": "digit_ticker",
+    "n_parents": 6,
+    "n_chunks": 341,
+    "audio_s": 6900.9376250000005,
+    "oasr_official": {
+     "pooled_wer": 0.07164198493115095,
+     "total_edits": 1103,
+     "ins": 136,
+     "del": 334,
+     "sub": 633,
+     "ref_len": 15396,
+     "duration_weighted_wer": 0.0718362111112742
+    },
+    "legacy_whisper_naive": {
+     "pooled_wer": 0.0750194855806703,
+     "duration_weighted_wer": 0.07509641282113841,
+     "edits": 1155,
+     "ref_words": 15396
+    },
+    "frost_wer": {
+     "pooled_wer": 0.13627721557804354,
+     "duration_weighted_wer": 0.13587087606683465,
+     "edits": 2222,
+     "ref_words": 16305
+    },
+    "per_parent": [
+     {
+      "parent_id": "4468919_trimmed",
+      "duration_s": 985.0,
+      "oasr_ins": 9,
+      "oasr_del": 21,
+      "oasr_sub": 96,
+      "oasr_edits": 126,
+      "oasr_ref_len": 2128,
+      "oasr_wer": 0.05921052631578947,
+      "legacy_whisper_edits": 128,
+      "legacy_whisper_ref_len": 2128,
+      "legacy_whisper_wer": 0.06015037593984962,
+      "frost_edits": 291,
+      "frost_ref_len": 2193,
+      "frost_wer": 0.1326949384404925
+     },
+     {
+      "parent_id": "4471586",
+      "duration_s": 1259.64,
+      "oasr_ins": 29,
+      "oasr_del": 82,
+      "oasr_sub": 92,
+      "oasr_edits": 203,
+      "oasr_ref_len": 2648,
+      "oasr_wer": 0.07666163141993958,
+      "legacy_whisper_edits": 210,
+      "legacy_whisper_ref_len": 2648,
+      "legacy_whisper_wer": 0.07930513595166164,
+      "frost_edits": 587,
+      "frost_ref_len": 3026,
+      "frost_wer": 0.19398545935228023
+     },
+     {
+      "parent_id": "4474955",
+      "duration_s": 874.73,
+      "oasr_ins": 16,
+      "oasr_del": 19,
+      "oasr_sub": 108,
+      "oasr_edits": 143,
+      "oasr_ref_len": 1719,
+      "oasr_wer": 0.08318789994182664,
+      "legacy_whisper_edits": 145,
+      "legacy_whisper_ref_len": 1719,
+      "legacy_whisper_wer": 0.08435136707388016,
+      "frost_edits": 276,
+      "frost_ref_len": 1799,
+      "frost_wer": 0.15341856586992775
+     },
+     {
+      "parent_id": "4475604",
+      "duration_s": 1244.64,
+      "oasr_ins": 5,
+      "oasr_del": 8,
+      "oasr_sub": 34,
+      "oasr_edits": 47,
+      "oasr_ref_len": 2881,
+      "oasr_wer": 0.016313779937521693,
+      "legacy_whisper_edits": 71,
+      "legacy_whisper_ref_len": 2881,
+      "legacy_whisper_wer": 0.02464422075668171,
+      "frost_edits": 140,
+      "frost_ref_len": 2898,
+      "frost_wer": 0.04830917874396135
+     },
+     {
+      "parent_id": "4482968",
+      "duration_s": 1343.92,
+      "oasr_ins": 37,
+      "oasr_del": 77,
+      "oasr_sub": 168,
+      "oasr_edits": 282,
+      "oasr_ref_len": 3332,
+      "oasr_wer": 0.08463385354141657,
+      "legacy_whisper_edits": 299,
+      "legacy_whisper_ref_len": 3332,
+      "legacy_whisper_wer": 0.0897358943577431,
+      "frost_edits": 518,
+      "frost_ref_len": 3518,
+      "frost_wer": 0.14724275156338829
+     },
+     {
+      "parent_id": "4483046",
+      "duration_s": 1193.01,
+      "oasr_ins": 40,
+      "oasr_del": 127,
+      "oasr_sub": 135,
+      "oasr_edits": 302,
+      "oasr_ref_len": 2688,
+      "oasr_wer": 0.11235119047619048,
+      "legacy_whisper_edits": 302,
+      "legacy_whisper_ref_len": 2688,
+      "legacy_whisper_wer": 0.11235119047619048,
+      "frost_edits": 410,
+      "frost_ref_len": 2871,
+      "frost_wer": 0.14280738418669453
+     }
+    ]
+   },
+   "digit_boundary": {
+    "label": "digit_boundary",
+    "n_parents": 6,
+    "n_chunks": 341,
+    "audio_s": 6900.9376250000005,
+    "oasr_official": {
+     "pooled_wer": 0.07164198493115095,
+     "total_edits": 1103,
+     "ins": 134,
+     "del": 334,
+     "sub": 635,
+     "ref_len": 15396,
+     "duration_weighted_wer": 0.07182793066085814
+    },
+    "legacy_whisper_naive": {
+     "pooled_wer": 0.0750194855806703,
+     "duration_weighted_wer": 0.07508813237072236,
+     "edits": 1155,
+     "ref_words": 15396
+    },
+    "frost_wer": {
+     "pooled_wer": 0.13646120821833793,
+     "duration_weighted_wer": 0.1360515206167352,
+     "edits": 2225,
+     "ref_words": 16305
+    },
+    "per_parent": [
+     {
+      "parent_id": "4468919_trimmed",
+      "duration_s": 985.0,
+      "oasr_ins": 7,
+      "oasr_del": 21,
+      "oasr_sub": 95,
+      "oasr_edits": 123,
+      "oasr_ref_len": 2128,
+      "oasr_wer": 0.05780075187969925,
+      "legacy_whisper_edits": 125,
+      "legacy_whisper_ref_len": 2128,
+      "legacy_whisper_wer": 0.0587406015037594,
+      "frost_edits": 291,
+      "frost_ref_len": 2193,
+      "frost_wer": 0.1326949384404925
+     },
+     {
+      "parent_id": "4471586",
+      "duration_s": 1259.64,
+      "oasr_ins": 29,
+      "oasr_del": 82,
+      "oasr_sub": 92,
+      "oasr_edits": 203,
+      "oasr_ref_len": 2648,
+      "oasr_wer": 0.07666163141993958,
+      "legacy_whisper_edits": 210,
+      "legacy_whisper_ref_len": 2648,
+      "legacy_whisper_wer": 0.07930513595166164,
+      "frost_edits": 587,
+      "frost_ref_len": 3026,
+      "frost_wer": 0.19398545935228023
+     },
+     {
+      "parent_id": "4474955",
+      "duration_s": 874.73,
+      "oasr_ins": 16,
+      "oasr_del": 19,
+      "oasr_sub": 108,
+      "oasr_edits": 143,
+      "oasr_ref_len": 1719,
+      "oasr_wer": 0.08318789994182664,
+      "legacy_whisper_edits": 145,
+      "legacy_whisper_ref_len": 1719,
+      "legacy_whisper_wer": 0.08435136707388016,
+      "frost_edits": 276,
+      "frost_ref_len": 1799,
+      "frost_wer": 0.15341856586992775
+     },
+     {
+      "parent_id": "4475604",
+      "duration_s": 1244.64,
+      "oasr_ins": 5,
+      "oasr_del": 8,
+      "oasr_sub": 34,
+      "oasr_edits": 47,
+      "oasr_ref_len": 2881,
+      "oasr_wer": 0.016313779937521693,
+      "legacy_whisper_edits": 71,
+      "legacy_whisper_ref_len": 2881,
+      "legacy_whisper_wer": 0.02464422075668171,
+      "frost_edits": 140,
+      "frost_ref_len": 2898,
+      "frost_wer": 0.04830917874396135
+     },
+     {
+      "parent_id": "4482968",
+      "duration_s": 1343.92,
+      "oasr_ins": 37,
+      "oasr_del": 77,
+      "oasr_sub": 168,
+      "oasr_edits": 282,
+      "oasr_ref_len": 3332,
+      "oasr_wer": 0.08463385354141657,
+      "legacy_whisper_edits": 299,
+      "legacy_whisper_ref_len": 3332,
+      "legacy_whisper_wer": 0.0897358943577431,
+      "frost_edits": 518,
+      "frost_ref_len": 3518,
+      "frost_wer": 0.14724275156338829
+     },
+     {
+      "parent_id": "4483046",
+      "duration_s": 1193.01,
+      "oasr_ins": 40,
+      "oasr_del": 127,
+      "oasr_sub": 138,
+      "oasr_edits": 305,
+      "oasr_ref_len": 2688,
+      "oasr_wer": 0.1134672619047619,
+      "legacy_whisper_edits": 305,
+      "legacy_whisper_ref_len": 2688,
+      "legacy_whisper_wer": 0.1134672619047619,
+      "frost_edits": 413,
+      "frost_ref_len": 2871,
+      "frost_wer": 0.14385231626610936
+     }
+    ]
+   },
+   "digit_combined": {
+    "label": "digit_combined",
+    "n_parents": 6,
+    "n_chunks": 341,
+    "audio_s": 6900.9376250000005,
+    "oasr_official": {
+     "pooled_wer": 0.0711223694466095,
+     "total_edits": 1095,
+     "ins": 130,
+     "del": 334,
+     "sub": 631,
+     "ref_len": 15396,
+     "duration_weighted_wer": 0.07130298680584556
+    },
+    "legacy_whisper_naive": {
+     "pooled_wer": 0.07449987009612886,
+     "duration_weighted_wer": 0.07456318851570978,
+     "edits": 1147,
+     "ref_words": 15396
+    },
+    "frost_wer": {
+     "pooled_wer": 0.13609322293774917,
+     "duration_weighted_wer": 0.1356860842053102,
+     "edits": 2219,
+     "ref_words": 16305
+    },
+    "per_parent": [
+     {
+      "parent_id": "4468919_trimmed",
+      "duration_s": 985.0,
+      "oasr_ins": 7,
+      "oasr_del": 21,
+      "oasr_sub": 95,
+      "oasr_edits": 123,
+      "oasr_ref_len": 2128,
+      "oasr_wer": 0.05780075187969925,
+      "legacy_whisper_edits": 125,
+      "legacy_whisper_ref_len": 2128,
+      "legacy_whisper_wer": 0.0587406015037594,
+      "frost_edits": 291,
+      "frost_ref_len": 2193,
+      "frost_wer": 0.1326949384404925
+     },
+     {
+      "parent_id": "4471586",
+      "duration_s": 1259.64,
+      "oasr_ins": 27,
+      "oasr_del": 82,
+      "oasr_sub": 91,
+      "oasr_edits": 200,
+      "oasr_ref_len": 2648,
+      "oasr_wer": 0.0755287009063444,
+      "legacy_whisper_edits": 207,
+      "legacy_whisper_ref_len": 2648,
+      "legacy_whisper_wer": 0.07817220543806647,
+      "frost_edits": 586,
+      "frost_ref_len": 3026,
+      "frost_wer": 0.19365499008592202
+     },
+     {
+      "parent_id": "4474955",
+      "duration_s": 874.73,
+      "oasr_ins": 16,
+      "oasr_del": 19,
+      "oasr_sub": 108,
+      "oasr_edits": 143,
+      "oasr_ref_len": 1719,
+      "oasr_wer": 0.08318789994182664,
+      "legacy_whisper_edits": 145,
+      "legacy_whisper_ref_len": 1719,
+      "legacy_whisper_wer": 0.08435136707388016,
+      "frost_edits": 276,
+      "frost_ref_len": 1799,
+      "frost_wer": 0.15341856586992775
+     },
+     {
+      "parent_id": "4475604",
+      "duration_s": 1244.64,
+      "oasr_ins": 3,
+      "oasr_del": 8,
+      "oasr_sub": 34,
+      "oasr_edits": 45,
+      "oasr_ref_len": 2881,
+      "oasr_wer": 0.015619576535925026,
+      "legacy_whisper_edits": 69,
+      "legacy_whisper_ref_len": 2881,
+      "legacy_whisper_wer": 0.02395001735508504,
+      "frost_edits": 138,
+      "frost_ref_len": 2898,
+      "frost_wer": 0.047619047619047616
+     },
+     {
+      "parent_id": "4482968",
+      "duration_s": 1343.92,
+      "oasr_ins": 37,
+      "oasr_del": 77,
+      "oasr_sub": 168,
+      "oasr_edits": 282,
+      "oasr_ref_len": 3332,
+      "oasr_wer": 0.08463385354141657,
+      "legacy_whisper_edits": 299,
+      "legacy_whisper_ref_len": 3332,
+      "legacy_whisper_wer": 0.0897358943577431,
+      "frost_edits": 518,
+      "frost_ref_len": 3518,
+      "frost_wer": 0.14724275156338829
+     },
+     {
+      "parent_id": "4483046",
+      "duration_s": 1193.01,
+      "oasr_ins": 40,
+      "oasr_del": 127,
+      "oasr_sub": 135,
+      "oasr_edits": 302,
+      "oasr_ref_len": 2688,
+      "oasr_wer": 0.11235119047619048,
+      "legacy_whisper_edits": 302,
+      "legacy_whisper_ref_len": 2688,
+      "legacy_whisper_wer": 0.11235119047619048,
+      "frost_edits": 410,
+      "frost_ref_len": 2871,
+      "frost_wer": 0.14280738418669453
+     }
+    ]
+   }
+  },
+  "comparisons_vs_raw_digit": {
+   "raw": {
+    "oasr_pooled_wer_pct": 7.18368,
+    "oasr_dw_wer_pct": 7.20292,
+    "oasr_edits": 1106,
+    "oasr_ins": 136,
+    "oasr_del": 334,
+    "oasr_sub": 636,
+    "oasr_ref_len": 15396,
+    "oasr_delta_edits": 0,
+    "oasr_pooled_delta_pp": 0.0,
+    "oasr_dw_delta_pp": 0.0,
+    "legacy_pooled_wer_pct": 7.52143,
+    "legacy_dw_wer_pct": 7.52894,
+    "legacy_edits": 1158,
+    "legacy_delta_edits": 0,
+    "legacy_pooled_delta_pp": 0.0,
+    "legacy_dw_delta_pp": 0.0,
+    "frost_pooled_wer_pct": 13.64612,
+    "frost_dw_wer_pct": 13.60515,
+    "frost_edits": 2225,
+    "frost_delta_edits": 0,
+    "frost_pooled_delta_pp": 0.0,
+    "frost_dw_delta_pp": 0.0,
+    "per_parent": {
+     "4468919_trimmed": {
+      "ref_oasr_edits": 126,
+      "oasr_edits": 126,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 5.92105,
+      "oasr_wer_pct": 5.92105,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     },
+     "4471586": {
+      "ref_oasr_edits": 203,
+      "oasr_edits": 203,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 7.66616,
+      "oasr_wer_pct": 7.66616,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     },
+     "4474955": {
+      "ref_oasr_edits": 143,
+      "oasr_edits": 143,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 8.31879,
+      "oasr_wer_pct": 8.31879,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     },
+     "4475604": {
+      "ref_oasr_edits": 47,
+      "oasr_edits": 47,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 1.63138,
+      "oasr_wer_pct": 1.63138,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     },
+     "4482968": {
+      "ref_oasr_edits": 282,
+      "oasr_edits": 282,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 8.46339,
+      "oasr_wer_pct": 8.46339,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     },
+     "4483046": {
+      "ref_oasr_edits": 305,
+      "oasr_edits": 305,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 11.34673,
+      "oasr_wer_pct": 11.34673,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     }
+    },
+    "parents_worse": [],
+    "parents_better": [],
+    "any_parent_worse": false,
+    "no_parent_worse": true
+   },
+   "acronym": {
+    "oasr_pooled_wer_pct": 7.15121,
+    "oasr_dw_wer_pct": 7.16972,
+    "oasr_edits": 1101,
+    "oasr_ins": 132,
+    "oasr_del": 334,
+    "oasr_sub": 635,
+    "oasr_ref_len": 15396,
+    "oasr_delta_edits": -5,
+    "oasr_pooled_delta_pp": -0.03248,
+    "oasr_dw_delta_pp": -0.0332,
+    "legacy_pooled_wer_pct": 7.48896,
+    "legacy_dw_wer_pct": 7.49574,
+    "legacy_edits": 1153,
+    "legacy_delta_edits": -5,
+    "legacy_pooled_delta_pp": -0.03248,
+    "legacy_dw_delta_pp": -0.0332,
+    "frost_pooled_wer_pct": 13.62772,
+    "frost_dw_wer_pct": 13.58667,
+    "frost_edits": 2222,
+    "frost_delta_edits": -3,
+    "frost_pooled_delta_pp": -0.0184,
+    "frost_dw_delta_pp": -0.01848,
+    "per_parent": {
+     "4468919_trimmed": {
+      "ref_oasr_edits": 126,
+      "oasr_edits": 126,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 5.92105,
+      "oasr_wer_pct": 5.92105,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     },
+     "4471586": {
+      "ref_oasr_edits": 203,
+      "oasr_edits": 200,
+      "oasr_edits_delta": -3,
+      "ref_oasr_wer_pct": 7.66616,
+      "oasr_wer_pct": 7.55287,
+      "oasr_wer_delta_pp": -0.11329,
+      "legacy_whisper_edits_delta": -3,
+      "frost_edits_delta": -1
+     },
+     "4474955": {
+      "ref_oasr_edits": 143,
+      "oasr_edits": 143,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 8.31879,
+      "oasr_wer_pct": 8.31879,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     },
+     "4475604": {
+      "ref_oasr_edits": 47,
+      "oasr_edits": 45,
+      "oasr_edits_delta": -2,
+      "ref_oasr_wer_pct": 1.63138,
+      "oasr_wer_pct": 1.56196,
+      "oasr_wer_delta_pp": -0.06942,
+      "legacy_whisper_edits_delta": -2,
+      "frost_edits_delta": -2
+     },
+     "4482968": {
+      "ref_oasr_edits": 282,
+      "oasr_edits": 282,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 8.46339,
+      "oasr_wer_pct": 8.46339,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     },
+     "4483046": {
+      "ref_oasr_edits": 305,
+      "oasr_edits": 305,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 11.34673,
+      "oasr_wer_pct": 11.34673,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     }
+    },
+    "parents_worse": [],
+    "parents_better": [
+     "4471586",
+     "4475604"
+    ],
+    "any_parent_worse": false,
+    "no_parent_worse": true
+   },
+   "ticker": {
+    "oasr_pooled_wer_pct": 7.1642,
+    "oasr_dw_wer_pct": 7.18362,
+    "oasr_edits": 1103,
+    "oasr_ins": 136,
+    "oasr_del": 334,
+    "oasr_sub": 633,
+    "oasr_ref_len": 15396,
+    "oasr_delta_edits": -3,
+    "oasr_pooled_delta_pp": -0.01949,
+    "oasr_dw_delta_pp": -0.01929,
+    "legacy_pooled_wer_pct": 7.50195,
+    "legacy_dw_wer_pct": 7.50964,
+    "legacy_edits": 1155,
+    "legacy_delta_edits": -3,
+    "legacy_pooled_delta_pp": -0.01949,
+    "legacy_dw_delta_pp": -0.01929,
+    "frost_pooled_wer_pct": 13.62772,
+    "frost_dw_wer_pct": 13.58709,
+    "frost_edits": 2222,
+    "frost_delta_edits": -3,
+    "frost_pooled_delta_pp": -0.0184,
+    "frost_dw_delta_pp": -0.01806,
+    "per_parent": {
+     "4468919_trimmed": {
+      "ref_oasr_edits": 126,
+      "oasr_edits": 126,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 5.92105,
+      "oasr_wer_pct": 5.92105,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     },
+     "4471586": {
+      "ref_oasr_edits": 203,
+      "oasr_edits": 203,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 7.66616,
+      "oasr_wer_pct": 7.66616,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     },
+     "4474955": {
+      "ref_oasr_edits": 143,
+      "oasr_edits": 143,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 8.31879,
+      "oasr_wer_pct": 8.31879,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     },
+     "4475604": {
+      "ref_oasr_edits": 47,
+      "oasr_edits": 47,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 1.63138,
+      "oasr_wer_pct": 1.63138,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     },
+     "4482968": {
+      "ref_oasr_edits": 282,
+      "oasr_edits": 282,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 8.46339,
+      "oasr_wer_pct": 8.46339,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     },
+     "4483046": {
+      "ref_oasr_edits": 305,
+      "oasr_edits": 302,
+      "oasr_edits_delta": -3,
+      "ref_oasr_wer_pct": 11.34673,
+      "oasr_wer_pct": 11.23512,
+      "oasr_wer_delta_pp": -0.11161,
+      "legacy_whisper_edits_delta": -3,
+      "frost_edits_delta": -3
+     }
+    },
+    "parents_worse": [],
+    "parents_better": [
+     "4483046"
+    ],
+    "any_parent_worse": false,
+    "no_parent_worse": true
+   },
+   "boundary": {
+    "oasr_pooled_wer_pct": 7.1642,
+    "oasr_dw_wer_pct": 7.18279,
+    "oasr_edits": 1103,
+    "oasr_ins": 134,
+    "oasr_del": 334,
+    "oasr_sub": 635,
+    "oasr_ref_len": 15396,
+    "oasr_delta_edits": -3,
+    "oasr_pooled_delta_pp": -0.01949,
+    "oasr_dw_delta_pp": -0.02012,
+    "legacy_pooled_wer_pct": 7.50195,
+    "legacy_dw_wer_pct": 7.50881,
+    "legacy_edits": 1155,
+    "legacy_delta_edits": -3,
+    "legacy_pooled_delta_pp": -0.01949,
+    "legacy_dw_delta_pp": -0.02012,
+    "frost_pooled_wer_pct": 13.64612,
+    "frost_dw_wer_pct": 13.60515,
+    "frost_edits": 2225,
+    "frost_delta_edits": 0,
+    "frost_pooled_delta_pp": 0.0,
+    "frost_dw_delta_pp": 0.0,
+    "per_parent": {
+     "4468919_trimmed": {
+      "ref_oasr_edits": 126,
+      "oasr_edits": 123,
+      "oasr_edits_delta": -3,
+      "ref_oasr_wer_pct": 5.92105,
+      "oasr_wer_pct": 5.78008,
+      "oasr_wer_delta_pp": -0.14098,
+      "legacy_whisper_edits_delta": -3,
+      "frost_edits_delta": 0
+     },
+     "4471586": {
+      "ref_oasr_edits": 203,
+      "oasr_edits": 203,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 7.66616,
+      "oasr_wer_pct": 7.66616,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     },
+     "4474955": {
+      "ref_oasr_edits": 143,
+      "oasr_edits": 143,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 8.31879,
+      "oasr_wer_pct": 8.31879,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     },
+     "4475604": {
+      "ref_oasr_edits": 47,
+      "oasr_edits": 47,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 1.63138,
+      "oasr_wer_pct": 1.63138,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     },
+     "4482968": {
+      "ref_oasr_edits": 282,
+      "oasr_edits": 282,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 8.46339,
+      "oasr_wer_pct": 8.46339,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     },
+     "4483046": {
+      "ref_oasr_edits": 305,
+      "oasr_edits": 305,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 11.34673,
+      "oasr_wer_pct": 11.34673,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     }
+    },
+    "parents_worse": [],
+    "parents_better": [
+     "4468919_trimmed"
+    ],
+    "any_parent_worse": false,
+    "no_parent_worse": true
+   },
+   "combined": {
+    "oasr_pooled_wer_pct": 7.11224,
+    "oasr_dw_wer_pct": 7.1303,
+    "oasr_edits": 1095,
+    "oasr_ins": 130,
+    "oasr_del": 334,
+    "oasr_sub": 631,
+    "oasr_ref_len": 15396,
+    "oasr_delta_edits": -11,
+    "oasr_pooled_delta_pp": -0.07145,
+    "oasr_dw_delta_pp": -0.07262,
+    "legacy_pooled_wer_pct": 7.44999,
+    "legacy_dw_wer_pct": 7.45632,
+    "legacy_edits": 1147,
+    "legacy_delta_edits": -11,
+    "legacy_pooled_delta_pp": -0.07145,
+    "legacy_dw_delta_pp": -0.07262,
+    "frost_pooled_wer_pct": 13.60932,
+    "frost_dw_wer_pct": 13.56861,
+    "frost_edits": 2219,
+    "frost_delta_edits": -6,
+    "frost_pooled_delta_pp": -0.0368,
+    "frost_dw_delta_pp": -0.03654,
+    "per_parent": {
+     "4468919_trimmed": {
+      "ref_oasr_edits": 126,
+      "oasr_edits": 123,
+      "oasr_edits_delta": -3,
+      "ref_oasr_wer_pct": 5.92105,
+      "oasr_wer_pct": 5.78008,
+      "oasr_wer_delta_pp": -0.14098,
+      "legacy_whisper_edits_delta": -3,
+      "frost_edits_delta": 0
+     },
+     "4471586": {
+      "ref_oasr_edits": 203,
+      "oasr_edits": 200,
+      "oasr_edits_delta": -3,
+      "ref_oasr_wer_pct": 7.66616,
+      "oasr_wer_pct": 7.55287,
+      "oasr_wer_delta_pp": -0.11329,
+      "legacy_whisper_edits_delta": -3,
+      "frost_edits_delta": -1
+     },
+     "4474955": {
+      "ref_oasr_edits": 143,
+      "oasr_edits": 143,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 8.31879,
+      "oasr_wer_pct": 8.31879,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     },
+     "4475604": {
+      "ref_oasr_edits": 47,
+      "oasr_edits": 45,
+      "oasr_edits_delta": -2,
+      "ref_oasr_wer_pct": 1.63138,
+      "oasr_wer_pct": 1.56196,
+      "oasr_wer_delta_pp": -0.06942,
+      "legacy_whisper_edits_delta": -2,
+      "frost_edits_delta": -2
+     },
+     "4482968": {
+      "ref_oasr_edits": 282,
+      "oasr_edits": 282,
+      "oasr_edits_delta": 0,
+      "ref_oasr_wer_pct": 8.46339,
+      "oasr_wer_pct": 8.46339,
+      "oasr_wer_delta_pp": 0.0,
+      "legacy_whisper_edits_delta": 0,
+      "frost_edits_delta": 0
+     },
+     "4483046": {
+      "ref_oasr_edits": 305,
+      "oasr_edits": 302,
+      "oasr_edits_delta": -3,
+      "ref_oasr_wer_pct": 11.34673,
+      "oasr_wer_pct": 11.23512,
+      "oasr_wer_delta_pp": -0.11161,
+      "legacy_whisper_edits_delta": -3,
+      "frost_edits_delta": -3
+     }
+    },
+    "parents_worse": [],
+    "parents_better": [
+     "4468919_trimmed",
+     "4471586",
+     "4475604",
+     "4483046"
+    ],
+    "any_parent_worse": false,
+    "no_parent_worse": true
+   }
+  },
+  "verdict": {
+   "digit_raw_oasr_pooled_pct": 7.18368,
+   "digit_raw_oasr_dw_pct": 7.20292,
+   "digit_raw_oasr_edits": 1106,
+   "digit_plus_views_oasr_pooled_pct": 7.11224,
+   "digit_plus_views_oasr_dw_pct": 7.1303,
+   "digit_plus_views_oasr_edits": 1095,
+   "oasr_delta_edits": -11,
+   "oasr_pooled_delta_pp": -0.07145,
+   "oasr_dw_delta_pp": -0.07262,
+   "combined_improves_over_digit": true,
+   "any_parent_worse": false,
+   "parents_worse": [],
+   "parents_better": [
+    "4468919_trimmed",
+    "4471586",
+    "4475604",
+    "4483046"
+   ],
+   "fires_acronym_chunks": 3,
+   "fires_ticker_chunks": 8,
+   "fires_boundary_chunks": 1,
+   "fires_combined_chunks": 12,
+   "overlapping_fire_chunks": 0
+  }
+ },
+ "baseline_crosscheck": {
+  "inputs": {
+   "chunks": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\results\\regression\\earnings22_aa_v1\\chunks.jsonl.gz",
+   "n_chunks": 341,
+   "n_parents": 6
+  },
+  "fires": {
+   "acronym": {
+    "changed_chunks": 3,
+    "changed_chunk_keys": [
+     [
+      "4471586",
+      41
+     ],
+     [
+      "4475604",
+      0
+     ],
+     [
+      "4475604",
+      7
+     ]
+    ],
+    "changed_text_sources": {
+     "streaming": 3
+    },
+    "occurrences_total": 3,
+    "details": [
+     {
+      "parent_id": "4471586",
+      "chunk_index": 41,
+      "text_source": "streaming",
+      "char_diff": [
+       {
+        "tag": "replace",
+        "old_pos": [
+         95,
+         100
+        ],
+        "new_pos": [
+         95,
+         96
+        ],
+        "old": " and ",
+        "new": "&",
+        "old_snippet": "there and uh the brunt of cost inflation will be uh felt through the P and L. But again, that is offset by the uh by the optimization initiatives",
+        "new_snippet": "there and uh the brunt of cost inflation will be uh felt through the P&L. But again, that is offset by the uh by the optimization initiatives"
+       }
+      ],
+      "occurrences": [
+       {
+        "old": "P and L",
+        "new": "P&L",
+        "span": [
+         94,
+         101
+        ]
+       }
+      ],
+      "n_occurrences": 1
+     },
+     {
+      "parent_id": "4475604",
+      "chunk_index": 0,
+      "text_source": "streaming",
+      "char_diff": [
+       {
+        "tag": "replace",
+        "old_pos": [
+         394,
+         399
+        ],
+        "new_pos": [
+         394,
+         395
+        ],
+        "old": " and ",
+        "new": "&",
+        "old_snippet": " Please note that listeners that would like to ask a question in the Q and A session will need to dial in.",
+        "new_snippet": " Please note that listeners that would like to ask a question in the Q&A session will need to dial in."
+       }
+      ],
+      "occurrences": [
+       {
+        "old": "Q and A",
+        "new": "Q&A",
+        "span": [
+         393,
+         400
+        ]
+       }
+      ],
+      "n_occurrences": 1
+     },
+     {
+      "parent_id": "4475604",
+      "chunk_index": 7,
+      "text_source": "streaming",
+      "char_diff": [
+       {
+        "tag": "replace",
+        "old_pos": [
+         253,
+         258
+        ],
+        "new_pos": [
+         253,
+         254
+        ],
+        "old": " and ",
+        "new": "&",
+        "old_snippet": " not a lot of new information. So I want to leave plenty of time for Q and A on business model and outlook. Before I begin, I would like to ackno",
+        "new_snippet": " not a lot of new information. So I want to leave plenty of time for Q&A on business model and outlook. Before I begin, I would like to ackno"
+       }
+      ],
+      "occurrences": [
+       {
+        "old": "Q and A",
+        "new": "Q&A",
+        "span": [
+         252,
+         259
+        ]
+       }
+      ],
+      "n_occurrences": 1
+     }
+    ],
+    "changed_chunks_per_parent": {
+     "4471586": 1,
+     "4475604": 2
+    }
+   },
+   "ticker": {
+    "changed_chunks": 3,
+    "changed_chunk_keys": [
+     [
+      "4468919_trimmed",
+      5
+     ],
+     [
+      "4483046",
+      26
+     ],
+     [
+      "4483046",
+      27
+     ]
+    ],
+    "changed_text_sources": {
+     "fallback_whole": 1,
+     "streaming": 2
+    },
+    "occurrences_total": 4,
+    "details": [
+     {
+      "parent_id": "4468919_trimmed",
+      "chunk_index": 5,
+      "text_source": "streaming",
+      "char_diff": [
+       {
+        "tag": "replace",
+        "old_pos": [
+         184,
+         185
+        ],
+        "new_pos": [
+         184,
+         185
+        ],
+        "old": "A",
+        "new": "D",
+        "old_snippet": "cumstances. This conference call will also include discussion on non-GAP financial measures, the full reconciliation to the corresponding fin",
+        "new_snippet": "cumstances. This conference call will also include discussion on non-GDP financial measures, the full reconciliation to the corresponding fin"
+       }
+      ],
+      "occurrences": [
+       {
+        "old": "GAP",
+        "new": "GDP"
+       }
+      ],
+      "n_occurrences": 1
+     },
+     {
+      "parent_id": "4483046",
+      "chunk_index": 26,
+      "text_source": "streaming",
+      "char_diff": [
+       {
+        "tag": "delete",
+        "old_pos": [
+         212,
+         214
+        ],
+        "new_pos": [
+         212,
+         212
+        ],
+        "old": "IN",
+        "new": "",
+        "old_snippet": " So in substance this segment was able to secure growth in profit. HDDIN had several demand for data centers has been firm. Neoline HDDIN has ",
+        "new_snippet": " So in substance this segment was able to secure growth in profit. HDD had several demand for data centers has been firm. Neoline HDD has gr"
+       },
+       {
+        "tag": "delete",
+        "old_pos": [
+         277,
+         279
+        ],
+        "new_pos": [
+         275,
+         275
+        ],
+        "old": "IN",
+        "new": "",
+        "old_snippet": ". HDDIN had several demand for data centers has been firm. Neoline HDDIN has grown 1.8 times in volume.",
+        "new_snippet": "it. HDD had several demand for data centers has been firm. Neoline HDD has grown 1.8 times in volume."
+       }
+      ],
+      "occurrences": [
+       {
+        "old": "HDDIN",
+        "new": "HDD"
+       },
+       {
+        "old": "HDDIN",
+        "new": "HDD"
+       }
+      ],
+      "n_occurrences": 2
+     },
+     {
+      "parent_id": "4483046",
+      "chunk_index": 27,
+      "text_source": "fallback_whole",
+      "char_diff": [
+       {
+        "tag": "delete",
+        "old_pos": [
+         13,
+         14
+        ],
+        "new_pos": [
+         13,
+         13
+        ],
+        "old": "N",
+        "new": "",
+        "old_snippet": "The total HDDN had become profitable with its volume growing twenty-eight per cent.",
+        "new_snippet": "The total HDD had become profitable with its volume growing twenty-eight per cent."
+       }
+      ],
+      "occurrences": [
+       {
+        "old": "HDDN",
+        "new": "HDD"
+       }
+      ],
+      "n_occurrences": 1
+     }
+    ],
+    "changed_chunks_per_parent": {
+     "4468919_trimmed": 1,
+     "4483046": 2
+    }
+   },
+   "boundary": {
+    "changed_chunks": 1,
+    "changed_chunk_keys": [
+     [
+      "4468919_trimmed",
+      33
+     ]
+    ],
+    "changed_text_sources": {
+     "fallback_whole": 1
+    },
+    "occurrences_total": 1,
+    "details": [
+     {
+      "parent_id": "4468919_trimmed",
+      "chunk_index": 33,
+      "text_source": "fallback_whole",
+      "char_diff": [
+       {
+        "tag": "delete",
+        "old_pos": [
+         373,
+         375
+        ],
+        "new_pos": [
+         373,
+         373
+        ],
+        "old": "s.",
+        "new": "",
+        "old_snippet": "ition of four point three billion pesos and a total debt of four points.",
+        "new_snippet": "ition of four point three billion pesos and a total debt of four point"
+       }
+      ],
+      "next_chunk_index": 34,
+      "old_prev_tail": "er with a cash position of four point three billion pesos and a total debt of four points.",
+      "new_prev_tail": "rter with a cash position of four point three billion pesos and a total debt of four point",
+      "next_head": "zero billion pesos. Consequently, our net debt to a BTA ratio stood at minus zero point ze",
+      "n_occurrences": 1
+     }
+    ],
+    "changed_chunks_per_parent": {
+     "4468919_trimmed": 1
+    }
+   },
+   "combined": {
+    "changed_chunks": 7,
+    "changed_chunk_keys": [
+     [
+      "4468919_trimmed",
+      5
+     ],
+     [
+      "4468919_trimmed",
+      33
+     ],
+     [
+      "4471586",
+      41
+     ],
+     [
+      "4475604",
+      0
+     ],
+     [
+      "4475604",
+      7
+     ],
+     [
+      "4483046",
+      26
+     ],
+     [
+      "4483046",
+      27
+     ]
+    ],
+    "changed_text_sources": {
+     "fallback_whole": 2,
+     "streaming": 5
+    },
+    "occurrences_total": 8,
+    "details": [
+     {
+      "parent_id": "4468919_trimmed",
+      "chunk_index": 5,
+      "text_source": "streaming",
+      "views": [
+       "ticker"
+      ],
+      "n_occurrences": 1,
+      "char_diff": [
+       {
+        "tag": "replace",
+        "old_pos": [
+         184,
+         185
+        ],
+        "new_pos": [
+         184,
+         185
+        ],
+        "old": "A",
+        "new": "D",
+        "old_snippet": "cumstances. This conference call will also include discussion on non-GAP financial measures, the full reconciliation to the corresponding fin",
+        "new_snippet": "cumstances. This conference call will also include discussion on non-GDP financial measures, the full reconciliation to the corresponding fin"
+       }
+      ]
+     },
+     {
+      "parent_id": "4468919_trimmed",
+      "chunk_index": 33,
+      "text_source": "fallback_whole",
+      "views": [
+       "boundary"
+      ],
+      "n_occurrences": 1,
+      "char_diff": [
+       {
+        "tag": "delete",
+        "old_pos": [
+         373,
+         375
+        ],
+        "new_pos": [
+         373,
+         373
+        ],
+        "old": "s.",
+        "new": "",
+        "old_snippet": "ition of four point three billion pesos and a total debt of four points.",
+        "new_snippet": "ition of four point three billion pesos and a total debt of four point"
+       }
+      ]
+     },
+     {
+      "parent_id": "4471586",
+      "chunk_index": 41,
+      "text_source": "streaming",
+      "views": [
+       "acronym"
+      ],
+      "n_occurrences": 1,
+      "char_diff": [
+       {
+        "tag": "replace",
+        "old_pos": [
+         95,
+         100
+        ],
+        "new_pos": [
+         95,
+         96
+        ],
+        "old": " and ",
+        "new": "&",
+        "old_snippet": "there and uh the brunt of cost inflation will be uh felt through the P and L. But again, that is offset by the uh by the optimization initiatives",
+        "new_snippet": "there and uh the brunt of cost inflation will be uh felt through the P&L. But again, that is offset by the uh by the optimization initiatives"
+       }
+      ]
+     },
+     {
+      "parent_id": "4475604",
+      "chunk_index": 0,
+      "text_source": "streaming",
+      "views": [
+       "acronym"
+      ],
+      "n_occurrences": 1,
+      "char_diff": [
+       {
+        "tag": "replace",
+        "old_pos": [
+         394,
+         399
+        ],
+        "new_pos": [
+         394,
+         395
+        ],
+        "old": " and ",
+        "new": "&",
+        "old_snippet": " Please note that listeners that would like to ask a question in the Q and A session will need to dial in.",
+        "new_snippet": " Please note that listeners that would like to ask a question in the Q&A session will need to dial in."
+       }
+      ]
+     },
+     {
+      "parent_id": "4475604",
+      "chunk_index": 7,
+      "text_source": "streaming",
+      "views": [
+       "acronym"
+      ],
+      "n_occurrences": 1,
+      "char_diff": [
+       {
+        "tag": "replace",
+        "old_pos": [
+         253,
+         258
+        ],
+        "new_pos": [
+         253,
+         254
+        ],
+        "old": " and ",
+        "new": "&",
+        "old_snippet": " not a lot of new information. So I want to leave plenty of time for Q and A on business model and outlook. Before I begin, I would like to ackno",
+        "new_snippet": " not a lot of new information. So I want to leave plenty of time for Q&A on business model and outlook. Before I begin, I would like to ackno"
+       }
+      ]
+     },
+     {
+      "parent_id": "4483046",
+      "chunk_index": 26,
+      "text_source": "streaming",
+      "views": [
+       "ticker"
+      ],
+      "n_occurrences": 2,
+      "char_diff": [
+       {
+        "tag": "delete",
+        "old_pos": [
+         212,
+         214
+        ],
+        "new_pos": [
+         212,
+         212
+        ],
+        "old": "IN",
+        "new": "",
+        "old_snippet": " So in substance this segment was able to secure growth in profit. HDDIN had several demand for data centers has been firm. Neoline HDDIN has ",
+        "new_snippet": " So in substance this segment was able to secure growth in profit. HDD had several demand for data centers has been firm. Neoline HDD has gr"
+       },
+       {
+        "tag": "delete",
+        "old_pos": [
+         277,
+         279
+        ],
+        "new_pos": [
+         275,
+         275
+        ],
+        "old": "IN",
+        "new": "",
+        "old_snippet": ". HDDIN had several demand for data centers has been firm. Neoline HDDIN has grown 1.8 times in volume.",
+        "new_snippet": "it. HDD had several demand for data centers has been firm. Neoline HDD has grown 1.8 times in volume."
+       }
+      ]
+     },
+     {
+      "parent_id": "4483046",
+      "chunk_index": 27,
+      "text_source": "fallback_whole",
+      "views": [
+       "ticker"
+      ],
+      "n_occurrences": 1,
+      "char_diff": [
+       {
+        "tag": "delete",
+        "old_pos": [
+         13,
+         14
+        ],
+        "new_pos": [
+         13,
+         13
+        ],
+        "old": "N",
+        "new": "",
+        "old_snippet": "The total HDDN had become profitable with its volume growing twenty-eight per cent.",
+        "new_snippet": "The total HDD had become profitable with its volume growing twenty-eight per cent."
+       }
+      ]
+     }
+    ],
+    "changed_chunks_per_parent": {
+     "4468919_trimmed": 2,
+     "4471586": 1,
+     "4475604": 2,
+     "4483046": 2
+    }
+   },
+   "overlaps": {
+    "n_chunks_changed_by_multiple_views": 0,
+    "chunks": [],
+    "combined_equals_union_of_single_view_changes": true,
+    "union_minus_combined": [],
+    "combined_minus_union": []
+   },
+   "order_checks": {
+    "combined_plan_equals_acronym_then_ticker_then_boundary": true,
+    "ticker_after_acronym_equals_acronym_after_ticker": true,
+    "parents_with_combined_order_mismatch": [],
+    "combined_plan_order": "chunk_boundary_view([finance_acronym_view(t) for t in ticker_consensus_view(texts)])",
+    "combined_alt_order": "chunk_boundary_view(ticker_consensus_view([finance_acronym_view(t) for t in texts]))"
+   }
+  },
+  "scores": {
+   "baseline_raw": {
+    "label": "baseline_raw",
+    "n_parents": 6,
+    "n_chunks": 341,
+    "audio_s": 6900.9376250000005,
+    "oasr_official": {
+     "pooled_wer": 0.07644842816315926,
+     "total_edits": 1177,
+     "ins": 159,
+     "del": 323,
+     "sub": 695,
+     "ref_len": 15396,
+     "duration_weighted_wer": 0.0766276986718447
+    },
+    "legacy_whisper_naive": {
+     "pooled_wer": 0.08060535203949078,
+     "duration_weighted_wer": 0.08064474143181251,
+     "edits": 1241,
+     "ref_words": 15396
+    },
+    "frost_wer": {
+     "pooled_wer": 0.13124808340999694,
+     "duration_weighted_wer": 0.13043617946027528,
+     "edits": 2140,
+     "ref_words": 16305
+    },
+    "per_parent": [
+     {
+      "parent_id": "4468919_trimmed",
+      "duration_s": 985.0,
+      "oasr_ins": 12,
+      "oasr_del": 20,
+      "oasr_sub": 116,
+      "oasr_edits": 148,
+      "oasr_ref_len": 2128,
+      "oasr_wer": 0.06954887218045112,
+      "legacy_whisper_edits": 154,
+      "legacy_whisper_ref_len": 2128,
+      "legacy_whisper_wer": 0.07236842105263158,
+      "frost_edits": 278,
+      "frost_ref_len": 2193,
+      "frost_wer": 0.12676698586411309
+     },
+     {
+      "parent_id": "4471586",
+      "duration_s": 1259.64,
+      "oasr_ins": 33,
+      "oasr_del": 82,
+      "oasr_sub": 91,
+      "oasr_edits": 206,
+      "oasr_ref_len": 2648,
+      "oasr_wer": 0.07779456193353475,
+      "legacy_whisper_edits": 215,
+      "legacy_whisper_ref_len": 2648,
+      "legacy_whisper_wer": 0.08119335347432025,
+      "frost_edits": 545,
+      "frost_ref_len": 3026,
+      "frost_wer": 0.18010575016523464
+     },
+     {
+      "parent_id": "4474955",
+      "duration_s": 874.73,
+      "oasr_ins": 16,
+      "oasr_del": 20,
+      "oasr_sub": 114,
+      "oasr_edits": 150,
+      "oasr_ref_len": 1719,
+      "oasr_wer": 0.08726003490401396,
+      "legacy_whisper_edits": 152,
+      "legacy_whisper_ref_len": 1719,
+      "legacy_whisper_wer": 0.08842350203606748,
+      "frost_edits": 238,
+      "frost_ref_len": 1799,
+      "frost_wer": 0.13229571984435798
+     },
+     {
+      "parent_id": "4475604",
+      "duration_s": 1244.64,
+      "oasr_ins": 5,
+      "oasr_del": 9,
+      "oasr_sub": 38,
+      "oasr_edits": 52,
+      "oasr_ref_len": 2881,
+      "oasr_wer": 0.018049288441513364,
+      "legacy_whisper_edits": 76,
+      "legacy_whisper_ref_len": 2881,
+      "legacy_whisper_wer": 0.026379729260673376,
+      "frost_edits": 125,
+      "frost_ref_len": 2898,
+      "frost_wer": 0.04313319530710835
+     },
+     {
+      "parent_id": "4482968",
+      "duration_s": 1343.92,
+      "oasr_ins": 42,
+      "oasr_del": 78,
+      "oasr_sub": 179,
+      "oasr_edits": 299,
+      "oasr_ref_len": 3332,
+      "oasr_wer": 0.0897358943577431,
+      "legacy_whisper_edits": 322,
+      "legacy_whisper_ref_len": 3332,
+      "legacy_whisper_wer": 0.09663865546218488,
+      "frost_edits": 520,
+      "frost_ref_len": 3518,
+      "frost_wer": 0.14781125639567935
+     },
+     {
+      "parent_id": "4483046",
+      "duration_s": 1193.01,
+      "oasr_ins": 51,
+      "oasr_del": 114,
+      "oasr_sub": 157,
+      "oasr_edits": 322,
+      "oasr_ref_len": 2688,
+      "oasr_wer": 0.11979166666666667,
+      "legacy_whisper_edits": 322,
+      "legacy_whisper_ref_len": 2688,
+      "legacy_whisper_wer": 0.11979166666666667,
+      "frost_edits": 434,
+      "frost_ref_len": 2871,
+      "frost_wer": 0.15116684082201323
+     }
+    ]
+   },
+   "baseline_combined": {
+    "label": "baseline_combined",
+    "n_parents": 6,
+    "n_chunks": 341,
+    "audio_s": 6900.9376250000005,
+    "oasr_official": {
+     "pooled_wer": 0.07573395687191478,
+     "total_edits": 1166,
+     "ins": 153,
+     "del": 323,
+     "sub": 690,
+     "ref_len": 15396,
+     "duration_weighted_wer": 0.07590153147104235
+    },
+    "legacy_whisper_naive": {
+     "pooled_wer": 0.0798908807482463,
+     "duration_weighted_wer": 0.07991857423101016,
+     "edits": 1230,
+     "ref_words": 15396
+    },
+    "frost_wer": {
+     "pooled_wer": 0.13088009812940815,
+     "duration_weighted_wer": 0.13007074304885022,
+     "edits": 2134,
+     "ref_words": 16305
+    },
+    "per_parent": [
+     {
+      "parent_id": "4468919_trimmed",
+      "duration_s": 985.0,
+      "oasr_ins": 10,
+      "oasr_del": 20,
+      "oasr_sub": 115,
+      "oasr_edits": 145,
+      "oasr_ref_len": 2128,
+      "oasr_wer": 0.0681390977443609,
+      "legacy_whisper_edits": 151,
+      "legacy_whisper_ref_len": 2128,
+      "legacy_whisper_wer": 0.07095864661654136,
+      "frost_edits": 278,
+      "frost_ref_len": 2193,
+      "frost_wer": 0.12676698586411309
+     },
+     {
+      "parent_id": "4471586",
+      "duration_s": 1259.64,
+      "oasr_ins": 31,
+      "oasr_del": 82,
+      "oasr_sub": 90,
+      "oasr_edits": 203,
+      "oasr_ref_len": 2648,
+      "oasr_wer": 0.07666163141993958,
+      "legacy_whisper_edits": 212,
+      "legacy_whisper_ref_len": 2648,
+      "legacy_whisper_wer": 0.08006042296072508,
+      "frost_edits": 544,
+      "frost_ref_len": 3026,
+      "frost_wer": 0.1797752808988764
+     },
+     {
+      "parent_id": "4474955",
+      "duration_s": 874.73,
+      "oasr_ins": 16,
+      "oasr_del": 20,
+      "oasr_sub": 114,
+      "oasr_edits": 150,
+      "oasr_ref_len": 1719,
+      "oasr_wer": 0.08726003490401396,
+      "legacy_whisper_edits": 152,
+      "legacy_whisper_ref_len": 1719,
+      "legacy_whisper_wer": 0.08842350203606748,
+      "frost_edits": 238,
+      "frost_ref_len": 1799,
+      "frost_wer": 0.13229571984435798
+     },
+     {
+      "parent_id": "4475604",
+      "duration_s": 1244.64,
+      "oasr_ins": 3,
+      "oasr_del": 9,
+      "oasr_sub": 38,
+      "oasr_edits": 50,
+      "oasr_ref_len": 2881,
+      "oasr_wer": 0.017355085039916694,
+      "legacy_whisper_edits": 74,
+      "legacy_whisper_ref_len": 2881,
+      "legacy_whisper_wer": 0.02568552585907671,
+      "frost_edits": 123,
+      "frost_ref_len": 2898,
+      "frost_wer": 0.042443064182194616
+     },
+     {
+      "parent_id": "4482968",
+      "duration_s": 1343.92,
+      "oasr_ins": 42,
+      "oasr_del": 78,
+      "oasr_sub": 179,
+      "oasr_edits": 299,
+      "oasr_ref_len": 3332,
+      "oasr_wer": 0.0897358943577431,
+      "legacy_whisper_edits": 322,
+      "legacy_whisper_ref_len": 3332,
+      "legacy_whisper_wer": 0.09663865546218488,
+      "frost_edits": 520,
+      "frost_ref_len": 3518,
+      "frost_wer": 0.14781125639567935
+     },
+     {
+      "parent_id": "4483046",
+      "duration_s": 1193.01,
+      "oasr_ins": 51,
+      "oasr_del": 114,
+      "oasr_sub": 154,
+      "oasr_edits": 319,
+      "oasr_ref_len": 2688,
+      "oasr_wer": 0.11867559523809523,
+      "legacy_whisper_edits": 319,
+      "legacy_whisper_ref_len": 2688,
+      "legacy_whisper_wer": 0.11867559523809523,
+      "frost_edits": 431,
+      "frost_ref_len": 2871,
+      "frost_wer": 0.1501219087425984
+     }
+    ]
+   }
+  },
+  "raw": {
+   "oasr_pooled_wer_pct": 7.64484,
+   "oasr_dw_wer_pct": 7.66277,
+   "oasr_edits": 1177,
+   "oasr_ins": 159,
+   "oasr_del": 323,
+   "oasr_sub": 695,
+   "oasr_ref_len": 15396,
+   "oasr_delta_edits": 0,
+   "oasr_pooled_delta_pp": 0.0,
+   "oasr_dw_delta_pp": 0.0,
+   "legacy_pooled_wer_pct": 8.06054,
+   "legacy_dw_wer_pct": 8.06447,
+   "legacy_edits": 1241,
+   "legacy_delta_edits": 0,
+   "legacy_pooled_delta_pp": 0.0,
+   "legacy_dw_delta_pp": 0.0,
+   "frost_pooled_wer_pct": 13.12481,
+   "frost_dw_wer_pct": 13.04362,
+   "frost_edits": 2140,
+   "frost_delta_edits": 0,
+   "frost_pooled_delta_pp": 0.0,
+   "frost_dw_delta_pp": 0.0,
+   "per_parent": {
+    "4468919_trimmed": {
+     "ref_oasr_edits": 148,
+     "oasr_edits": 148,
+     "oasr_edits_delta": 0,
+     "ref_oasr_wer_pct": 6.95489,
+     "oasr_wer_pct": 6.95489,
+     "oasr_wer_delta_pp": 0.0,
+     "legacy_whisper_edits_delta": 0,
+     "frost_edits_delta": 0
+    },
+    "4471586": {
+     "ref_oasr_edits": 206,
+     "oasr_edits": 206,
+     "oasr_edits_delta": 0,
+     "ref_oasr_wer_pct": 7.77946,
+     "oasr_wer_pct": 7.77946,
+     "oasr_wer_delta_pp": 0.0,
+     "legacy_whisper_edits_delta": 0,
+     "frost_edits_delta": 0
+    },
+    "4474955": {
+     "ref_oasr_edits": 150,
+     "oasr_edits": 150,
+     "oasr_edits_delta": 0,
+     "ref_oasr_wer_pct": 8.726,
+     "oasr_wer_pct": 8.726,
+     "oasr_wer_delta_pp": 0.0,
+     "legacy_whisper_edits_delta": 0,
+     "frost_edits_delta": 0
+    },
+    "4475604": {
+     "ref_oasr_edits": 52,
+     "oasr_edits": 52,
+     "oasr_edits_delta": 0,
+     "ref_oasr_wer_pct": 1.80493,
+     "oasr_wer_pct": 1.80493,
+     "oasr_wer_delta_pp": 0.0,
+     "legacy_whisper_edits_delta": 0,
+     "frost_edits_delta": 0
+    },
+    "4482968": {
+     "ref_oasr_edits": 299,
+     "oasr_edits": 299,
+     "oasr_edits_delta": 0,
+     "ref_oasr_wer_pct": 8.97359,
+     "oasr_wer_pct": 8.97359,
+     "oasr_wer_delta_pp": 0.0,
+     "legacy_whisper_edits_delta": 0,
+     "frost_edits_delta": 0
+    },
+    "4483046": {
+     "ref_oasr_edits": 322,
+     "oasr_edits": 322,
+     "oasr_edits_delta": 0,
+     "ref_oasr_wer_pct": 11.97917,
+     "oasr_wer_pct": 11.97917,
+     "oasr_wer_delta_pp": 0.0,
+     "legacy_whisper_edits_delta": 0,
+     "frost_edits_delta": 0
+    }
+   },
+   "parents_worse": [],
+   "parents_better": [],
+   "any_parent_worse": false,
+   "no_parent_worse": true
+  },
+  "combined_vs_raw": {
+   "oasr_pooled_wer_pct": 7.5734,
+   "oasr_dw_wer_pct": 7.59015,
+   "oasr_edits": 1166,
+   "oasr_ins": 153,
+   "oasr_del": 323,
+   "oasr_sub": 690,
+   "oasr_ref_len": 15396,
+   "oasr_delta_edits": -11,
+   "oasr_pooled_delta_pp": -0.07145,
+   "oasr_dw_delta_pp": -0.07262,
+   "legacy_pooled_wer_pct": 7.98909,
+   "legacy_dw_wer_pct": 7.99186,
+   "legacy_edits": 1230,
+   "legacy_delta_edits": -11,
+   "legacy_pooled_delta_pp": -0.07145,
+   "legacy_dw_delta_pp": -0.07262,
+   "frost_pooled_wer_pct": 13.08801,
+   "frost_dw_wer_pct": 13.00707,
+   "frost_edits": 2134,
+   "frost_delta_edits": -6,
+   "frost_pooled_delta_pp": -0.0368,
+   "frost_dw_delta_pp": -0.03654,
+   "per_parent": {
+    "4468919_trimmed": {
+     "ref_oasr_edits": 148,
+     "oasr_edits": 145,
+     "oasr_edits_delta": -3,
+     "ref_oasr_wer_pct": 6.95489,
+     "oasr_wer_pct": 6.81391,
+     "oasr_wer_delta_pp": -0.14098,
+     "legacy_whisper_edits_delta": -3,
+     "frost_edits_delta": 0
+    },
+    "4471586": {
+     "ref_oasr_edits": 206,
+     "oasr_edits": 203,
+     "oasr_edits_delta": -3,
+     "ref_oasr_wer_pct": 7.77946,
+     "oasr_wer_pct": 7.66616,
+     "oasr_wer_delta_pp": -0.11329,
+     "legacy_whisper_edits_delta": -3,
+     "frost_edits_delta": -1
+    },
+    "4474955": {
+     "ref_oasr_edits": 150,
+     "oasr_edits": 150,
+     "oasr_edits_delta": 0,
+     "ref_oasr_wer_pct": 8.726,
+     "oasr_wer_pct": 8.726,
+     "oasr_wer_delta_pp": 0.0,
+     "legacy_whisper_edits_delta": 0,
+     "frost_edits_delta": 0
+    },
+    "4475604": {
+     "ref_oasr_edits": 52,
+     "oasr_edits": 50,
+     "oasr_edits_delta": -2,
+     "ref_oasr_wer_pct": 1.80493,
+     "oasr_wer_pct": 1.73551,
+     "oasr_wer_delta_pp": -0.06942,
+     "legacy_whisper_edits_delta": -2,
+     "frost_edits_delta": -2
+    },
+    "4482968": {
+     "ref_oasr_edits": 299,
+     "oasr_edits": 299,
+     "oasr_edits_delta": 0,
+     "ref_oasr_wer_pct": 8.97359,
+     "oasr_wer_pct": 8.97359,
+     "oasr_wer_delta_pp": 0.0,
+     "legacy_whisper_edits_delta": 0,
+     "frost_edits_delta": 0
+    },
+    "4483046": {
+     "ref_oasr_edits": 322,
+     "oasr_edits": 319,
+     "oasr_edits_delta": -3,
+     "ref_oasr_wer_pct": 11.97917,
+     "oasr_wer_pct": 11.86756,
+     "oasr_wer_delta_pp": -0.11161,
+     "legacy_whisper_edits_delta": -3,
+     "frost_edits_delta": -3
+    }
+   },
+   "parents_worse": [],
+   "parents_better": [
+    "4468919_trimmed",
+    "4471586",
+    "4475604",
+    "4483046"
+   ],
+   "any_parent_worse": false,
+   "no_parent_worse": true
+  },
+  "known_anchors": {
+   "raw": {
+    "oasr_pooled_pct": 7.6448,
+    "oasr_dw_pct": 7.6628,
+    "oasr_edits": 1177
+   },
+   "combined": {
+    "oasr_pooled_pct": 7.5734,
+    "oasr_dw_pct": 7.5902,
+    "oasr_edits": 1166
+   }
+  },
+  "matches_known_combined_7.5734_7.5902": true
+ }
+}

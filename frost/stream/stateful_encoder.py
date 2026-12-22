@@ -2166,6 +2166,11 @@ class RunningNormalizer(Normalizer):
     full LibriSpeech test splits (see docs/LIBRI_FULL_BENCH_REPORT.md), whereas
     the previous per-frame inclusive Welford collapsed the first frames to ~0
     and degraded WER badly on short read-speech utterances.
+
+    :meth:`set_encoder_geometry` generalizes the schedule to any ``(Q, A)``
+    geometry (legacy U24/U20H/U22H/M8/U8 schedules stay bit-identical), and
+    :meth:`preview_normalize` applies the current spine statistics to a raw
+    mel tail without mutating any state (read-only ephemeral view for MT-KV).
     """
 
     name = "running"
@@ -2179,23 +2184,72 @@ class RunningNormalizer(Normalizer):
         self.eps = float(eps)
         self._align_boundaries = self._ALIGN_BOUNDARIES
         self._align_base = self._ALIGN_BASE
+        self._align_block = self._BLOCK
         self.reset()
 
-    def set_encoder_geometry(self, core_q: int, lookahead: int) -> None:
-        """Align early Welford block ends to the encoder's first full window (Q+A frames).
+    @staticmethod
+    def geometry_schedule(core_q: int, lookahead: int) -> tuple[tuple[int, ...], int, int]:
+        """Return ``(early_boundaries, base, block)`` for encoder geometry ``(Q, A)``.
 
-        Stock schedule 128,192,256,320 fits U24 (Q=16, A=24 -> 320 mel) and M8/U8 (192).
-        U20H/U22H first windows need 288/304 mel; waiting for 320 would add +0.32 s / +0.16 s
-        first-chunk delay with no WER benefit (wave-12 normalizer test: identical WER/tokens).
-        Only the early boundary tuple changes; steady blocks stay every 128 mel frames.
+        Encoder subsampling is :data:`SUBSAMPLE` = 8 mel frames per encoder frame,
+        so chunk ``c`` (0-based) needs normalized mel up to::
+
+            end_mel(c) = 8 * ((c + 1) * Q + A)
+                       = T0 + c * (8 * Q)
+            T0         = 8 * (Q + A)    # first full window (cache_len == 0)
+            stride     = 8 * Q          # steady-state chunk cadence in mel frames
+
+        The normalizer releases whole blocks only at boundaries.  To get zero
+        added wait (``delta_norm(c) == 0`` for every chunk) every ``end_mel(c)``
+        must be a release boundary.  We set ``base = T0`` and choose a steady
+        block size dividing the cadence ``stride``::
+
+            block = gcd(8 * Q, 128)
+
+        (128 is the historical block size), so ``base + k * block`` hits
+        ``base + c * (8 * Q)`` exactly for every chunk ``c``.  For the supported
+        Q values ``block in {16, 32, 64, 128}`` (Q=24 -> 64, Q=32 -> 128, ...).
+
+        The exact historical schedules are preserved for the validated configs
+        U24 (16,24), U20H/U20M (16,20), U22H (16,22) and the provisional M8/U8
+        presets (16,8), so their normalized output stays bit-identical.  For any
+        other geometry the historical early anchors ``(128, 192, 256, 320)``
+        below ``base`` are kept, followed by the ``block`` grid aligned at
+        ``base`` (ending with ``base`` itself).
         """
         q, a = int(core_q), int(lookahead)
-        if q == 16 and a == 20:
-            self._align_boundaries, self._align_base = (128, 192, 256, 288), 288
-        elif q == 16 and a == 22:
-            self._align_boundaries, self._align_base = (128, 192, 256, 304), 304
-        else:
-            self._align_boundaries, self._align_base = self._ALIGN_BOUNDARIES, self._ALIGN_BASE
+        if q < 1 or a < 0:
+            raise ValueError(f"invalid encoder geometry core_q={q}, lookahead={a}")
+        # Exact legacy schedules (bit-exact normalized output for existing configs).
+        if q == 16 and a == 24:      # U24 / U24H / U24M
+            return (128, 192, 256, 320), 320, 128
+        if q == 16 and a == 20:      # U20H / U20M
+            return (128, 192, 256, 288), 288, 128
+        if q == 16 and a == 22:      # U22H
+            return (128, 192, 256, 304), 304, 128
+        if q == 16 and a == 8:       # M8 / U8 provisional presets
+            return (128, 192, 256, 320), 320, 128
+        base = SUBSAMPLE * (q + a)
+        block = math.gcd(SUBSAMPLE * q, 128)
+        anchors = [b for b in (128, 192, 256, 320) if b < base]
+        grid_start = anchors[-1] if anchors else 0
+        # Aligned grid points strictly between grid_start and base, ascending.
+        n_grid = (base - grid_start - 1) // block if base > grid_start else 0
+        grid = [base - k * block for k in range(n_grid, 0, -1)]
+        boundaries = tuple(anchors + grid + [base])
+        return boundaries, base, block
+
+    def set_encoder_geometry(self, core_q: int, lookahead: int) -> None:
+        """Align Welford block boundaries to any encoder geometry ``(Q, A)``.
+
+        Uses :meth:`geometry_schedule`: first boundary = ``8 * (Q + A)`` mel
+        frames (the first full encoder window), steady block = ``gcd(8 * Q, 128)``
+        which divides the chunk cadence ``8 * Q``, giving ``delta_norm(c) == 0``
+        for every chunk.  Legacy schedules for U24/U20H/U22H/M8/U8 are preserved
+        exactly (stock early boundaries ``128,192,256,320`` / ``...288`` /
+        ``...304`` and 128-mel steady blocks).
+        """
+        self._align_boundaries, self._align_base, self._align_block = self.geometry_schedule(core_q, lookahead)
 
     def reset(self) -> None:
         self.count = 0
@@ -2211,7 +2265,7 @@ class RunningNormalizer(Normalizer):
         for b in self._align_boundaries:
             if pos < b:
                 return b
-        return self._align_base + ((pos - self._align_base) // self._BLOCK + 1) * self._BLOCK
+        return self._align_base + ((pos - self._align_base) // self._align_block + 1) * self._align_block
 
     def _process_block(self, block: np.ndarray) -> np.ndarray:
         blk = np.asarray(block, dtype=np.float64)
@@ -2263,6 +2317,79 @@ class RunningNormalizer(Normalizer):
         blk = self._pending
         self._pending = np.zeros((N_MELS, 0), dtype=np.float32)
         return self._process_block(blk)
+
+    def stats_snapshot(self) -> dict:
+        """Return read-only copies of the current cumulative Welford statistics.
+
+        Keys: ``count`` (int), ``mean``, ``m2`` and ``var`` (float64 arrays of
+        shape ``[128]``).  Arrays are copies, so callers may mutate them freely.
+        """
+        return {
+            "count": int(self.count),
+            "mean": self.mean.copy(),
+            "m2": self.m2.copy(),
+            "var": self.var.copy(),
+        }
+
+    def preview_normalize(self, raw_mel_tail: np.ndarray, *, blend_tail: bool = False) -> np.ndarray:
+        """Read-only ephemeral normalization of a raw mel tail with spine stats.
+
+        Parameters
+        ----------
+        raw_mel_tail : array_like
+            Raw (unnormalized) log-mel frames ``[128, n]``, same convention as
+            :meth:`update`.
+        blend_tail : bool, default False
+            * ``False``: normalize the tail with the frozen current spine
+              statistics ``(count, mean, m2)``.
+            * ``True``: compute a local copy of the cumulative Welford update
+              including the tail's block stats (same parallel-Welford math as
+              :meth:`_process_block`) and normalize the tail with those locally
+              blended statistics.
+
+        Returns
+        -------
+        np.ndarray
+            ``float32 [128, n]`` normalized frames (``[128, 0]`` for an empty
+            tail).  Per-feature formula matches :meth:`_process_block`::
+
+                y = (x - mean) / (sqrt(max(var, 0)) + eps)
+
+            evaluated in float64 and cast to float32.
+
+        Notes
+        -----
+        Never mutates ``count``, ``mean``, ``m2``, ``_pending`` or geometry
+        fields (safe for MT-KV probe ticks).  When ``count == 0`` and
+        ``blend_tail=False`` the prior is mean 0 / variance 1, so an
+        uninitialized normalizer returns ``x / (1 + eps)``.
+        """
+        raw = np.asarray(raw_mel_tail)
+        if raw.ndim != 2 or raw.shape[0] != N_MELS:
+            raise ValueError(f"raw_mel_tail must be [128, n], got {raw.shape}")
+        if raw.shape[1] == 0:
+            return np.zeros((N_MELS, 0), dtype=np.float32)
+        blk = np.asarray(raw, dtype=np.float64)
+        if blend_tail:
+            n0 = int(self.count)
+            mean = self.mean.copy()
+            m2 = self.m2.copy()
+            m = int(blk.shape[1])
+            bmean = blk.mean(axis=1)
+            bm2 = ((blk - bmean[:, None]) ** 2).sum(axis=1)
+            n1 = n0 + m
+            delta = bmean - mean
+            mean = mean + delta * (m / n1)
+            m2 = m2 + bm2 + delta * delta * (n0 * m / n1)
+            var = m2 / n1
+        elif self.count > 0:
+            mean = self.mean
+            var = self.m2 / self.count
+        else:
+            mean = np.zeros(N_MELS, dtype=np.float64)
+            var = np.ones(N_MELS, dtype=np.float64)
+        denom = np.sqrt(np.maximum(var, 0.0))[:, None] + self.eps
+        return ((blk - mean[:, None]) / denom).astype(np.float32)
 
 
 class UtteranceNormalizer(Normalizer):

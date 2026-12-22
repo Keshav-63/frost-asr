@@ -1,0 +1,127 @@
+{
+ "digit": {
+  "label": "digit",
+  "n_parents": 6,
+  "n_chunks": 341,
+  "audio_s": 6900.9376250000005,
+  "oasr_official": {
+   "pooled_wer": 0.07183684073785399,
+   "total_edits": 1106,
+   "ins": 136,
+   "del": 334,
+   "sub": 636,
+   "ref_len": 15396,
+   "duration_weighted_wer": 0.07202915400664787
+  },
+  "legacy_whisper_naive": {
+   "pooled_wer": 0.07521434138737335,
+   "duration_weighted_wer": 0.0752893557165121,
+   "edits": 1158,
+   "ref_words": 15396
+  },
+  "frost_wer": {
+   "pooled_wer": 0.13646120821833793,
+   "duration_weighted_wer": 0.1360515206167352,
+   "edits": 2225,
+   "ref_words": 16305
+  },
+  "per_parent": [
+   {
+    "parent_id": "4468919_trimmed",
+    "duration_s": 985.0,
+    "oasr_ins": 9,
+    "oasr_del": 21,
+    "oasr_sub": 96,
+    "oasr_edits": 126,
+    "oasr_ref_len": 2128,
+    "oasr_wer": 0.05921052631578947,
+    "legacy_whisper_edits": 128,
+    "legacy_whisper_ref_len": 2128,
+    "legacy_whisper_wer": 0.06015037593984962,
+    "frost_edits": 291,
+    "frost_ref_len": 2193,
+    "frost_wer": 0.1326949384404925
+   },
+   {
+    "parent_id": "4471586",
+    "duration_s": 1259.64,
+    "oasr_ins": 29,
+    "oasr_del": 82,
+    "oasr_sub": 92,
+    "oasr_edits": 203,
+    "oasr_ref_len": 2648,
+    "oasr_wer": 0.07666163141993958,
+    "legacy_whisper_edits": 210,
+    "legacy_whisper_ref_len": 2648,
+    "legacy_whisper_wer": 0.07930513595166164,
+    "frost_edits": 587,
+    "frost_ref_len": 3026,
+    "frost_wer": 0.19398545935228023
+   },
+   {
+    "parent_id": "4474955",
+    "duration_s": 874.73,
+    "oasr_ins": 16,
+    "oasr_del": 19,
+    "oasr_sub": 108,
+    "oasr_edits": 143,
+    "oasr_ref_len": 1719,
+    "oasr_wer": 0.08318789994182664,
+    "legacy_whisper_edits": 145,
+    "legacy_whisper_ref_len": 1719,
+    "legacy_whisper_wer": 0.08435136707388016,
+    "frost_edits": 276,
+    "frost_ref_len": 1799,
+    "frost_wer": 0.15341856586992775
+   },
+   {
+    "parent_id": "4475604",
+    "duration_s": 1244.64,
+    "oasr_ins": 5,
+    "oasr_del": 8,
+    "oasr_sub": 34,
+    "oasr_edits": 47,
+    "oasr_ref_len": 2881,
+    "oasr_wer": 0.016313779937521693,
+    "legacy_whisper_edits": 71,
+    "legacy_whisper_ref_len": 2881,
+    "legacy_whisper_wer": 0.02464422075668171,
+    "frost_edits": 140,
+    "frost_ref_len": 2898,
+    "frost_wer": 0.04830917874396135
+   },
+   {
+    "parent_id": "4482968",
+    "duration_s": 1343.92,
+    "oasr_ins": 37,
+    "oasr_del": 77,
+    "oasr_sub": 168,
+    "oasr_edits": 282,
+    "oasr_ref_len": 3332,
+    "oasr_wer": 0.08463385354141657,
+    "legacy_whisper_edits": 299,
+    "legacy_whisper_ref_len": 3332,
+    "legacy_whisper_wer": 0.0897358943577431,
+    "frost_edits": 518,
+    "frost_ref_len": 3518,
+    "frost_wer": 0.14724275156338829
+   },
+   {
+    "parent_id": "4483046",
+    "duration_s": 1193.01,
+    "oasr_ins": 40,
+    "oasr_del": 127,
+    "oasr_sub": 138,
+    "oasr_edits": 305,
+    "oasr_ref_len": 2688,
+    "oasr_wer": 0.1134672619047619,
+    "legacy_whisper_edits": 305,
+    "legacy_whisper_ref_len": 2688,
+    "legacy_whisper_wer": 0.1134672619047619,
+    "frost_edits": 413,
+    "frost_ref_len": 2871,
+    "frost_wer": 0.14385231626610936
+   }
+  ]
+ }
+}
