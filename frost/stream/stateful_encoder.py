@@ -179,13 +179,14 @@ Caveats
   ``StepResult`` fields and ``on_chunk`` callback.  ``feed_mel`` mode has no
   raw mel/audio, so the detector is inactive there.
 * **Final pass toggle** (wave-10): ``StatefulParakeetSession(...,
-  final_pass="off"|"auto"|"always")``.  At ``finish()`` (audio mode, using the
+  final_pass="off"|"auto"|"always"|"smart"|"digit")``.  At ``finish()`` (audio mode, using the
   buffered utterance audio -> ``mel_frontend`` -> ``single_shot_encode`` ->
   ``batch_tdt``, the same code path as the collapse fallback):
   ``off`` = no extra refinement (collapse fallback safety always active);
   ``auto`` = refine when the utterance was collapse-flagged OR utterance
   duration >= 6.0 s (``FINAL_PASS_AUTO_MIN_DUR_S``); ``always`` = refine every
-  utterance.  A collapse-flagged utterance is refined once by the fallback and
+  utterance; ``smart`` = digits OR duration >= 6.0 s; ``digit`` = digits only
+  (finance/long-chunk Earnings22 profile).  A collapse-flagged utterance is refined once by the fallback and
   never refined a second time.  Refined results have ``text_source=
   "final_pass_whole"`` (or ``"fallback_whole"`` for collapse), ``provisional_text``
   keeps the streaming text, the structural view / exports are rebuilt from the
@@ -412,14 +413,17 @@ FIN_RATE = 0.3              # finish belt: tokens per speech-second below this f
 #   smart  : refine when collapse-flagged OR the streaming text contains digits OR duration >= 6 s
 #            (Frost-native accuracy router; Earnings22 ~7.53-7.59% vs 8.06% streaming at 47-90% refine,
 #            Libri90 2.460% at ~50% utts / 74% audio)
+#   digit  : refine when collapse-flagged OR the streaming text contains digits (no duration arm;
+#            finance/long-chunk profile: official OASR components on Earnings22 rescue=off baseline
+#            7.645/7.663% -> 7.184/7.203% pooled/dw at 161/341 passes, better than always-refine 7.281%)
 #   always : refine every utterance (audio mode only; feed_mel mode has no buffered audio)
-FINAL_PASS_MODES = ("off", "auto", "always", "smart")
+FINAL_PASS_MODES = ("off", "auto", "always", "smart", "digit")
 DEFAULT_FINAL_PASS = "off"           # session/CLI default preserves the reference streaming-only behavior
 FINAL_PASS_AUTO_MIN_DUR_S = 6.0
 
 
 def normalize_final_pass(mode) -> str:
-    """Validate a final-pass mode: ``"off" | "auto" | "always"`` (case-insensitive; None -> default)."""
+    """Validate a final-pass mode: ``"off" | "auto" | "always" | "smart" | "digit"`` (case-insensitive; None -> default)."""
     if mode is None:
         return DEFAULT_FINAL_PASS
     if isinstance(mode, bool) or not isinstance(mode, str):
@@ -3219,10 +3223,10 @@ class StatefulParakeetSession:
       then return the fallback transcript (replacing, not concatenating, the
       provisional text); :attr:`provisional_text` / :attr:`stream_text` keep
       the streaming text.
-    * Final pass (``final_pass="off"|"auto"|"always"``, default ``"off"``):
+    * Final pass (``final_pass="off"|"auto"|"always"|"smart"|"digit"``, default ``"off"``):
       see the module docstring; a collapse-flagged utterance is refined once by
       the fallback and never refined a second time, else auto (duration >= 6.0 s)
-      / always run the same whole-file code path with ``text_source=
+      / smart (digits or duration >= 6.0 s) / digit (digits only) / always run the same whole-file code path with ``text_source=
       "final_pass_whole"``.  ``finish(defer_refinement=True)`` + :meth:`apply_pending_refinement`
       split streaming finish from refinement (used by the live server).
     """
@@ -4238,7 +4242,8 @@ class StatefulParakeetSession:
 
         Collapse-flagged utterances always refine once (fallback safety, even with final_pass="off" and
         no second pass when final_pass is auto/always).  Otherwise: off -> "off"; auto -> refine when
-        ``audio_s >= FINAL_PASS_AUTO_MIN_DUR_S`` (6.0 s); always -> refine every utterance.  feed_mel mode
+        ``audio_s >= FINAL_PASS_AUTO_MIN_DUR_S`` (6.0 s); smart -> digits or duration >= 6.0 s;
+        digit -> digits only; always -> refine every utterance.  feed_mel mode
         has no buffered audio -> "no_audio".
         """
         if self._collapse_alert is not None and self._mode == "audio" and self._audio_buf:
@@ -4258,6 +4263,11 @@ class StatefulParakeetSession:
             return "no_audio"
         if mode == "always":
             return "always"
+        if mode == "digit":
+            text = self.tdt.text or ""
+            if any(ch.isdigit() for ch in text):
+                return "digit_gate"
+            return "digit_skip"
         if mode == "smart":
             text = self.tdt.text or ""
             if any(ch.isdigit() for ch in text):
@@ -4335,7 +4345,8 @@ class StatefulParakeetSession:
           "fallback_whole"``) even with ``final_pass="off"``; it runs once and is never refined again by
           the final pass;
         * else ``final_pass="auto"`` -> refine when utterance duration >= 6.0 s (``text_source=
-          "final_pass_whole"``); ``"always"`` -> refine every utterance; ``"off"`` -> no refinement.
+          "final_pass_whole"``); ``"smart"`` -> digits or duration >= 6.0 s; ``"digit"`` -> digits only;
+          ``"always"`` -> refine every utterance; ``"off"`` -> no refinement.
         With ``defer_refinement=True`` the streaming part finishes immediately and, if a whole-file
         refinement is due, it is queued (:attr:`refinement_pending`) until :meth:`apply_pending_refinement`
         is called (live server: emits the streaming ``final`` first, then refines asynchronously).
@@ -4435,7 +4446,7 @@ class StatefulParakeetSession:
         reason = self._refinement_reason()
         self._pending_refinement = False
         self._pending_refinement_reason = None
-        will_refine = reason in ("collapse_fallback", "auto_duration", "always", "smart_digit")
+        will_refine = reason in ("collapse_fallback", "zero_output_guard", "auto_duration", "always", "smart_digit", "digit_gate")
         if defer_refinement and will_refine:
             self._pending_refinement = True
             self._pending_refinement_reason = reason

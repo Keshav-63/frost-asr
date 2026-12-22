@@ -1,0 +1,23 @@
+{
+  "task": "H01 onset-gated pre-emptive halo + H02 head-targeted quarantine",
+  "date": "2026-12-22",
+  "verdict": "H01 KILL (detector fails recall/FP gate; oracle onset replay does not beat Wave-14 Z1 rescue). H02 NOT RUN (worker usage limit; prior all-head result 0/47 exists, per-head variant not tested).",
+  "stageA_feature_dump": {
+    "n": 282, "n_fallback": 31, "n_nonfallback": 251, "elapsed_s": 451.2,
+    "gate_frozen": "r_t<0.85, ntok_t <= max(2,0.5*median prior), >=5 prior tokens, chunks 3..9",
+    "tp_exact": 5, "tp_pm1": 11, "tp_anyfire": 15, "fn_exact": 26,
+    "fp_utts": 40, "tn_utts": 211,
+    "gate_targets": "pass recall >=26/31, FP <=2; kill recall <22/31",
+    "verdict": "FAIL (recall 5/11/15 << 22; FP 40 >> 2)"
+  },
+  "stageB_onset_replay_31keys": {
+    "ref_words": 1139,
+    "onset_mean2": {"edits": 57, "rescued_val_tzr_lt2": 30, "strict_tzr0": 21, "collapsed_flags": 2},
+    "onset_tg2": {"edits": 59, "rescued_val": 28, "strict": 21, "collapsed_flags": 4},
+    "onset_tg_rest": {"edits": 64, "rescued_val": 28, "strict": 21, "collapsed_flags": 5},
+    "reference_wave14_z1_R2_rest_mean": {"edits": 54, "rescued_val": 30, "strict": 22, "collapsed_flags": 2},
+    "verdict": "onset replay 57-64 edits vs 54 for Wave-14-style Z1 rescue; no improvement"
+  },
+  "fp_replay": {"n_fp_total": 40, "n_replayed": 8, "sum_delta_edits": 0, "changed": [], "note": "sampled false triggers caused no edit change but wasted halo replay compute"},
+  "h02": {"status": "not run", "prior_context": "all-head mask_tail4_L18_23 rescues 0/47 (WAVE11_COLLAPSE); per-head targeted mask graph not built"}
+}

@@ -1,0 +1,133 @@
+{
+ "task": "H17 Earnings22 text audits (acronym + ticker consensus + boundary)",
+ "date": "2026-12-22",
+ "baseline": {
+  "oasr_pooled_pct": 7.6448,
+  "oasr_dw_pct": 7.6628,
+  "oasr_edits": 1177,
+  "legacy_edits": 1241
+ },
+ "acronym": {
+  "oasr_pooled_pct": 7.6124,
+  "oasr_dw_pct": 7.6296,
+  "oasr_edits": 1172,
+  "legacy_edits": 1236,
+  "changed_parents": null,
+  "fires_chunks": 3,
+  "libri_fires": 0,
+  "verdict": "PASS (integrated view already existed; now OASR-verified)"
+ },
+ "ticker": {
+  "oasr_pooled_pct": 7.6254,
+  "oasr_dw_pct": 7.6435,
+  "oasr_edits": 1174,
+  "legacy_edits": 1238,
+  "fires_chunks": 3,
+  "fires": [
+   "HDDIN->HDD x2",
+   "HDDN->HDD x1 (parent 4483046)"
+  ],
+  "libri_fires": 0,
+  "verdict": "PASS (new ticker_consensus_view in frost/view/itn.py)"
+ },
+ "boundary": {
+  "points_split": {
+   "oasr_pooled_pct": 7.6254,
+   "oasr_dw_pct": 7.6426,
+   "oasr_edits": 1174,
+   "legacy_edits": 1238,
+   "changed_parents": [
+    "4468919_trimmed"
+   ],
+   "fires": [
+    {
+     "from_chunk": 33,
+     "to_chunk": 34,
+     "prev_tail": "d a total debt of four points.",
+     "next_head": "zero billion pesos. Consequent",
+     "parent_id": "4468919_trimmed"
+    }
+   ],
+   "verdict": "PASS (new chunk_boundary_view)"
+  },
+  "dup_n2": {
+   "oasr_edits": 1179,
+   "fires": [
+    {
+     "from_chunk": 59,
+     "to_chunk": 60,
+     "n": 2,
+     "removed": "Thank you",
+     "parent_id": "4475604"
+    }
+   ],
+   "verdict": "KILL (removes legit Thank-you repeat, +2 edits)"
+  },
+  "dup_n3": {
+   "oasr_edits": 1177,
+   "fires": 0,
+   "verdict": "no-op"
+  }
+ },
+ "combined_acronym_ticker": {
+  "oasr_pooled_pct": 7.5929,
+  "oasr_dw_pct": 7.6103,
+  "oasr_edits": 1169,
+  "legacy_edits": 1233,
+  "parents_worse": []
+ },
+ "combined_all_three": {
+  "oasr_pooled_pct": 7.5734,
+  "oasr_dw_pct": 7.5902,
+  "oasr_edits": 1166,
+  "legacy_edits": 1230,
+  "per_parent_delta": {
+   "4468919_trimmed": -3,
+   "4471586": -3,
+   "4474955": 0,
+   "4475604": -2,
+   "4482968": 0,
+   "4483046": -3
+  },
+  "parents_worse": [],
+  "libri_fires": 0
+ },
+ "rare_consensus": {
+  "rare_d1_len5_k3_maj": {
+   "oasr_edits": 1182,
+   "fires_chunks": 6,
+   "libri_fires": 2
+  },
+  "rare_d1_len5_k5_maj": {
+   "oasr_edits": 1180,
+   "fires_chunks": 8,
+   "libri_fires": 2
+  },
+  "rare_d1_len5_target_k3_canon_open_samefirst": {
+   "oasr_edits": 1179,
+   "fires_chunks": 14,
+   "libri_fires": 2
+  },
+  "rare_morph_len4_k8_maj": {
+   "oasr_edits": 1183,
+   "fires_chunks": 9,
+   "libri_fires": 1
+  },
+  "rare_comp_len4_k5_maj": {
+   "oasr_edits": 1180,
+   "fires_chunks": 16,
+   "libri_fires": 2
+  },
+  "ticker_comp_len3_k25_maj": {
+   "oasr_edits": 1174,
+   "fires_chunks": 2,
+   "libri_fires": 0
+  },
+  "ticker_comp_len3_k25_maj_uppermaj": {
+   "oasr_edits": 1174,
+   "fires_chunks": 4,
+   "libri_fires": 0
+  }
+ },
+ "rare_verdict": "KILL all rare/morph/component variants (wrong majorities; +2..+6 edits except ticker-only component which passes as ticker_consensus_view)"
+}

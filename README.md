@@ -85,8 +85,12 @@ Chunked streaming through `StatefulParakeetSession.feed_audio` (unpaced), `U24` 
 |---|---:|---:|---:|---:|
 | **U24 baseline (`rescue=off`, fallback)** | **7.645%** | **7.663%** | 8.061% | 64 |
 | U24 baseline pure streaming (`stream_text`) | 8.496% | 8.519% | 8.879% | — |
+| **U24 + `final_pass="digit"` (`rescue=off`, end-to-end)** | **7.184%** | **7.203%** | 7.521% | 64 (161/341 total passes; 54.6% audio) |
 | U24 wave-14 rescue (`rescue=auto`, full run) | 7.762% | 7.792% | 8.164% | **20** |
 | Same-model offline per-chunk (whole-file) | **7.281%** | **7.294%** | 7.573% | 0 |
+
+- **New finance/long-chunk profile (`final_pass="digit"`, opt-in):** refines only digit-bearing streaming utterances (plus collapse fallback). Full end-to-end run (`results/earnings22_aa_digit_v1.json`, `earnings22_aa_digit_official.json`) gives **7.184% / 7.203% OASR** vs 7.645% / 7.663% baseline and beats always-refine 7.281%; text sources streaming 180 / digit-refined 97 / collapse-fallback 64. On full LibriSpeech stored rows digit-only is a safe no-op (30 utts, −4 edits); `smart` remains the Libri profile.
+- **Stop-time text views:** applying `finance_acronym_view` + `ticker_consensus_view` + `chunk_boundary_view` to baseline chunk texts gives **7.573% / 7.590% OASR** (1166 edits, −11, no parent worse, 0 Libri fires). Combined digit+views not measured.
 
 - **For Earnings22 effective accuracy keep `rescue="off"`** — baseline 7.645% pooled / 7.663% duration-weighted OASR, i.e. +0.36 pp pooled / +0.37 pp duration-weighted over its own offline per-chunk 7.281% / 7.294% in OASR terms (legacy Whisper proxy 8.061% vs offline 7.573%, +0.48 pp).
 - **Wave-14 rescue full run (`results/earnings22_aa_rescue_v1.json`):** triggered on exactly the 64 baseline collapse chunks (0 false triggers); 44 accepted rescues (41 one-stage, 3 two-stage), 20 failed validation and fell back whole-file (trailing zero run 2–7). Fallbacks 64 → 20 and streaming error improves 8.496% → 7.762% OASR pooled, but **effective WER is +0.117 pp worse** (+0.129 pp duration-weighted) than the fallback baseline because rescued streaming output is less accurate than whole-file fallback on hard 20–30 s chunks (regression concentrated in parent `4474955`: 8.726% → 9.424%).
@@ -315,6 +319,8 @@ web_ui/                        browser page + audio worklet for the live server
 Key documents:
 
 - [`docs/CHECKPOINT_STATE.md`](docs/CHECKPOINT_STATE.md) — current defaults, baseline numbers, rollback
+- [`docs/FROST_ASR_COMPLETE_RESEARCH_COMPENDIUM.md`](docs/FROST_ASR_COMPLETE_RESEARCH_COMPENDIUM.md) — complete project compendium (architecture, all waves, benchmarks, negative ledger, roadmap)
+- [`docs/WAVE13_WORK_REPORT.md`](docs/WAVE13_WORK_REPORT.md) — 2026-12-22 Wave-13 sprint results (digit gate, text views, H04/H15/BO-CMVN/H01 outcomes)
 - [`docs/LIBRI_FULL_BENCH_REPORT.md`](docs/LIBRI_FULL_BENCH_REPORT.md) — full LibriSpeech benchmark details (`final_pass=off` baseline)
 - [`docs/LIBRI_FULL_BENCH_SMART_REPORT.md`](docs/LIBRI_FULL_BENCH_SMART_REPORT.md) — full LibriSpeech with `final_pass="smart"` (2.535% effective WER, timing caveats, paired check)
 - [`docs/WAVE14_RESCUE_REPORT.md`](docs/WAVE14_RESCUE_REPORT.md) — wave-14 online collapse rescue (local rewind + conv-halo; real-audio validation, statistics, full-Libri projection)

@@ -1,0 +1,34 @@
+{
+  "task": "H15 corrected frame-synchronous TDT beam at stop-time + TDT-SAFE duration logging",
+  "date": "2026-12-22",
+  "status": "KILL / CLOSE beam line (fails >=3% relative gate)",
+  "greedy_anchors": {
+    "libri90": {"edits": 42, "ref_words": 1739, "wer_pct": 2.4152, "joins": 3979, "decoder_calls": 3556, "empties": 0, "loops": 0, "plain_greedy_wall_s": 1.78, "plain_greedy_rtf": 0.00284},
+    "whole117": {"edits": 63, "ref_words": 2889, "wer_pct": 2.1807, "joins": 6571, "empties": 0, "loops": 0}
+  },
+  "parity_B1": {
+    "argmaxd_B1_top1": {"exact_text_match": "90/90", "edits": 42, "verdict": "exact greedy reproduction"},
+    "semimarkov_B1_top1": {"exact_text_match": "82/90", "edits": 44, "verdict": "all-duration scoring is a different decoder; reported separately"}
+  },
+  "beam_results": [
+    {"dataset": "libri90", "B": 2, "raw_edits": 41, "anchored_best_edits": 41, "rel_cut_vs_greedy_pct": 2.38, "empties_raw": 0, "loops": 0, "gate": "FAIL (<3%)"},
+    {"dataset": "libri90", "B": 4, "raw_edits": 108, "anchored_best_edits": 42, "rel_cut_vs_greedy_pct": 0.0, "empties_raw": 2, "loops": 0, "gate": "FAIL"},
+    {"dataset": "libri90", "B": 8, "raw_edits": 111, "anchored_best_edits": 44, "rel_cut_vs_greedy_pct": -4.76, "empties_raw": 2, "loops": 0, "gate": "FAIL"},
+    {"dataset": "whole117", "B": 2, "raw_edits": 63, "anchored_best_edits": 63, "rel_cut_vs_greedy_pct": 0.0, "empties_raw": 0, "loops": 0, "gate": "FAIL"},
+    {"dataset": "whole117", "B": 4, "raw_edits": 64, "anchored_best_edits": 64, "rel_cut_vs_greedy_pct": -1.59, "empties_raw": 0, "loops": 0, "gate": "FAIL"}
+  ],
+  "empty_diagnosis": {
+    "test-clean:1720": {"B4_raw_best_empty": true, "B4_raw_best_score": -2.5047, "greedy_finished_score": -3.7124, "greedy_path_semimarkov": -16.3919},
+    "test-other:2813": {"B4_raw_best_empty": true, "B4_raw_best_score": -2.4526, "greedy_finished_score": -3.0618, "greedy_path_semimarkov": -10.5604},
+    "note": "At B=4/8 raw-score comparison prefers the empty hypothesis; length rules only recover ties. B=2 has no empties."
+  },
+  "tdt_safe": {
+    "libri90": {"high_entropy_frac_H_gt_0.55": 0.0455, "frontier_triggers": 27, "trigger_fraction": 0.0068, "forced_arms_edits": 42, "changed_utts": 0, "join_growth_pct": 0.30},
+    "whole117": {"frontier_triggers": 51, "trigger_fraction": 0.0078, "forced_arms_edits": 63, "changed_utts": 0, "join_growth_pct": 0.20},
+    "duration_argmax_hist_libri90": {"0": 27, "1": 1161, "2": 1872, "3": 701, "4": 218},
+    "verdict": "no-op (0 edits, 0 changed utts) — close as standalone lever"
+  },
+  "wall_s_libri90_threads1_contended": {"greedy_plain": 1.78, "B2": 51.6, "B4": 75.8, "B8": 155.6},
+  "metric_note": "Legacy Whisper edits on stored LibriSpeech frames (libri90 U24 streaming frames; whole117 whole-file frames). No OASR LibriSpeech run exists; beam was not run on Earnings22 frames.",
+  "recommendation": "No streaming or stop-time beam integration. Literature beam gains are low-resource/LM-concentrated; in-domain high-resource TDT beam-only upside is near zero, confirmed here."
+}

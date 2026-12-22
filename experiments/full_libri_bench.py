@@ -250,7 +250,7 @@ def main(argv=None) -> int:
     ap.add_argument("--config", default="U24", help="stream config preset (U24, U20H, U22H, U24H, U20M, U24M, ...)")
     ap.add_argument("--conv-halo", default=None,
                     help="override conv halo mode: none | mean | mean_tailgate (default: from config)")
-    ap.add_argument("--final-pass", default="off", choices=["off", "auto", "always", "smart"],
+    ap.add_argument("--final-pass", default="off", choices=["off", "auto", "always", "smart", "digit"],
                     help="whole-file refinement mode at finish (default off = pure streaming + collapse fallback)")
     ap.add_argument("--rescue", default="auto", choices=["auto", "off", "rewind"],
                     help="wave-14 online collapse rescue mode (default auto = rewind when the encoder graph has "

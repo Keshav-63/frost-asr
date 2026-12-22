@@ -1490,11 +1490,11 @@ class TestGraphTransformsAndFinalPassHelpers(unittest.TestCase):
         self.assertEqual(s._rescue_validate_final(), (False, "zero_tokens"))
 
     def test_final_pass_mode_normalization(self):
-        self.assertEqual(se.FINAL_PASS_MODES, ("off", "auto", "always", "smart"))
+        self.assertEqual(se.FINAL_PASS_MODES, ("off", "auto", "always", "smart", "digit"))
         self.assertEqual(se.DEFAULT_FINAL_PASS, "off")
         self.assertEqual(se.FINAL_PASS_AUTO_MIN_DUR_S, 6.0)
         self.assertEqual(se.normalize_final_pass(None), "off")
-        for val, exp in (("off", "off"), ("AUTO", "auto"), (" always ", "always"), ("Smart", "smart")):
+        for val, exp in (("off", "off"), ("AUTO", "auto"), (" always ", "always"), ("Smart", "smart"), ("DIGIT", "digit")):
             self.assertEqual(se.normalize_final_pass(val), exp)
         # aligned Welford block schedules for U20H/U22H first windows
         r = se.RunningNormalizer()
@@ -1520,6 +1520,12 @@ class TestGraphTransformsAndFinalPassHelpers(unittest.TestCase):
         self.assertEqual(s._refinement_reason(), "smart_digit")
         s.tdt = SimpleNamespace(text="hello world"); s.audio_s = 6.5
         self.assertEqual(s._refinement_reason(), "auto_duration")
+        # digit gate: digits only, no duration arm (finance/long-chunk profile)
+        s.final_pass = "digit"
+        s.tdt = SimpleNamespace(text="hello world"); s.audio_s = 20.0
+        self.assertEqual(s._refinement_reason(), "digit_skip")
+        s.tdt = SimpleNamespace(text="revenue rose 5 percent")
+        self.assertEqual(s._refinement_reason(), "digit_gate")
         s.final_pass = "off"
         self.assertEqual(s._refinement_reason(), "off")
         for bad in ("on", "", "sometimes", True, False, 1, 0, [], {}):
@@ -2473,7 +2479,7 @@ class TestStatefulEncoderModel(_ModelTestBase):
                 self._session("U24", "running", final_pass=bad)
         self.assertEqual(se.normalize_final_pass("ALWAYS"), "always")
         self.assertEqual(se.normalize_final_pass(None), se.DEFAULT_FINAL_PASS)
-        self.assertEqual(se.FINAL_PASS_MODES, ("off", "auto", "always", "smart"))
+        self.assertEqual(se.FINAL_PASS_MODES, ("off", "auto", "always", "smart", "digit"))
         self.assertEqual(se.FINAL_PASS_AUTO_MIN_DUR_S, 6.0)
         # reference streaming transcript (5 s, off) and whole-file reference transcripts
         stream5 = s_def.text

@@ -116,13 +116,13 @@ def read_audio(path: Path) -> np.ndarray:
     return np.ascontiguousarray(x, dtype=np.float32)
 
 
-def _run_signature(cfg, cfg_name: str, halo_mode: str, encoder, rescue: str = "off") -> dict:
+def _run_signature(cfg, cfg_name: str, halo_mode: str, encoder, rescue: str = "off", final_pass: str = "off") -> dict:
     """Identity of a benchmark run; stored in the checkpoint dir to prevent mixing configs/halo modes."""
     return {
         "config": str(cfg_name), "config_resolved": str(cfg.name), "conv_halo": str(halo_mode),
         "lookahead": int(encoder.lookahead), "core_q": int(encoder.core_q),
         "left_cache": encoder.left_cache, "cache_window": encoder.cache_window,
-        "graph_opts": list(encoder.graph_opts), "normalizer": "running", "final_pass": "off",
+        "graph_opts": list(encoder.graph_opts), "normalizer": "running", "final_pass": str(final_pass),
         "rescue": str(rescue), "provisional": False, "structure": False,
     }
 
@@ -190,6 +190,8 @@ def main(argv=None) -> int:
                     help="override conv halo mode: none | mean | mean_tailgate (default: from config)")
     ap.add_argument("--rescue", default="auto", choices=["auto", "off", "rewind"],
                     help="wave-14 online collapse rescue mode (default auto = rewind when graph has conv_halo)")
+    ap.add_argument("--final-pass", default="off", choices=["off", "auto", "always", "smart", "digit"],
+                    help="stop-time whole-file refinement gate (default off; digit = finance/long-chunk profile)")
     args = ap.parse_args(argv)
     cfg = get_stream_config(args.config)   # validate before any download
     if args.conv_halo is not None:
@@ -217,11 +219,11 @@ def main(argv=None) -> int:
     whisper_norm = get_whisper_normalizer()
     t_load = time.perf_counter()
     sess = StatefulParakeetSession.from_pretrained(
-        config=cfg, normalizer="running", threads=args.threads, final_pass="off",
+        config=cfg, normalizer="running", threads=args.threads, final_pass=args.final_pass,
         provisional_enabled=False, structure_enabled=False, conv_halo=args.conv_halo, rescue=args.rescue,
     )
     halo_mode = normalize_halo_mode(sess.encoder.conv_halo)
-    sig = _run_signature(cfg, args.config, halo_mode, sess.encoder, sess.rescue_mode)
+    sig = _run_signature(cfg, args.config, halo_mode, sess.encoder, sess.rescue_mode, final_pass=args.final_pass)
     _check_ckpt_signature(ckpt_dir, sig)
     print(f"[earn22] model loaded in {time.perf_counter()-t_load:.2f}s "
           f"(config={cfg.name} Q={sess.encoder.core_q} A={sess.encoder.lookahead} "
@@ -335,7 +337,7 @@ def main(argv=None) -> int:
         "method": (f"Per AA methodology: chunk transcripts concatenated per parent call, WER/CER vs parent cleaned "
                    f"transcript, audio-duration-weighted across parent calls; Whisper EnglishTextNormalizer (HF "
                    f"open_asr_leaderboard vendored); per-chunk independent streaming; config={cfg.name} "
-                   f"conv_halo={halo_mode} running norm final_pass=off collapse fallback + zero-output guard active."),
+                   f"conv_halo={halo_mode} running norm final_pass={args.final_pass} collapse fallback + zero-output guard active."),
         "config": {
             "config_name": cfg.name,
             "engine": (f"StatefulParakeetSession config={cfg.name} (Q={sess.encoder.core_q}, "
@@ -344,7 +346,7 @@ def main(argv=None) -> int:
             "conv_halo": halo_mode,
             "graph_opts": list(sess.encoder.graph_opts), "normalizer": "running (block-causal aligned Welford)",
             "rescue": f"{sess.rescue_mode} (wave-14 online local rewind + conv-halo quarantine)",
-            "final_pass": "off", "threads": args.threads, "precision": "int8 ONNX + greedy TDT",
+            "final_pass": args.final_pass, "threads": args.threads, "precision": "int8 ONNX + greedy TDT",
             "hardware": "Intel Core i3-1115G4 (2 cores/4 threads), 8 GB RAM, no GPU, Windows",
         },
         "n_chunks": len(rows), "n_parents": len(parent_results),
