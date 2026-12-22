@@ -192,6 +192,10 @@ def main(argv=None) -> int:
                     help="wave-14 online collapse rescue mode (default auto = rewind when graph has conv_halo)")
     ap.add_argument("--final-pass", default="off", choices=["off", "auto", "always", "smart", "digit"],
                     help="stop-time whole-file refinement gate (default off; digit = finance/long-chunk profile)")
+    ap.add_argument("--feature-dump", default=None, metavar="PATH",
+                    help="optional per-chunk feature dump JSONL sidecar (default None = off, zero behavior change). "
+                         "Meta/done sidecars are written next to PATH; use a wave15/ path, e.g. "
+                         "%%LOCALAPPDATA%%/Temp/opencode/wave15/task04_earnings22_features.jsonl")
     args = ap.parse_args(argv)
     cfg = get_stream_config(args.config)   # validate before any download
     if args.conv_halo is not None:
@@ -225,6 +229,17 @@ def main(argv=None) -> int:
     halo_mode = normalize_halo_mode(sess.encoder.conv_halo)
     sig = _run_signature(cfg, args.config, halo_mode, sess.encoder, sess.rescue_mode, final_pass=args.final_pass)
     _check_ckpt_signature(ckpt_dir, sig)
+    dumper = None
+    if args.feature_dump:
+        from frost.stream.feature_dump import FeatureDumper
+        dumper = FeatureDumper(
+            args.feature_dump, benchmark="earnings22_aa_bench", run_signature=sig, stats_enabled=True,
+            meta_extra={"config_name": cfg.name, "conv_halo": halo_mode, "threads": args.threads,
+                        "final_pass": args.final_pass, "rescue": sess.rescue_mode,
+                        "limit": args.limit or None})
+        dumper.attach(sess, collect_join_stats=True)
+        print(f"[earn22] feature dump -> {dumper.path} (meta {dumper.meta_path.name}, "
+              f"done {dumper.done_path.name}; tdt_join_stats=True)", flush=True)
     print(f"[earn22] model loaded in {time.perf_counter()-t_load:.2f}s "
           f"(config={cfg.name} Q={sess.encoder.core_q} A={sess.encoder.lookahead} "
           f"L={sess.encoder.left_cache} W={sess.encoder.cache_window} conv_halo={halo_mode} "
@@ -244,11 +259,19 @@ def main(argv=None) -> int:
                 continue
             x = read_audio(audio_paths[c["file_name"]])
             sess.reset()
+            if dumper is not None:
+                dumper.begin_utterance(utt_id=c["id"],
+                                       utt_key=f"{c['parent_id']}:{int(c['chunk_index'])}",
+                                       idx=int(c["chunk_index"]), parent_id=c["parent_id"],
+                                       extra={"ordinal": int(ordn)})
             ts = time.perf_counter()
             res = sess.feed_audio(x)
             fin = sess.finish()
             wall = time.perf_counter() - ts
             chunks_res = list(res.chunks) + list(fin.chunks)
+            if dumper is not None:
+                # append rows + done marker BEFORE the checkpoint row (resume-safe, no duplicates)
+                dumper.end_utterance(chunks_res)
             rec = {
                 "chunk_ordinal": ordn,
                 "id": c["id"],
@@ -371,10 +394,20 @@ def main(argv=None) -> int:
         "pooled_ref_words": tot_w,
         "parents": parent_results,
     }
+    if dumper is not None:
+        summary["feature_dump"] = {
+            "path": str(dumper.path), "meta_path": str(dumper.meta_path),
+            "done_path": str(dumper.done_path), "n_rows_written_this_run": int(dumper.n_rows_written),
+            "tdt_join_stats": True,
+            "note": ("optional per-chunk feature sidecar; checkpoint run_signature is unchanged and "
+                     "default decoding is bit-identical (stats read from existing joiner logits)"),
+        }
     out_json.parent.mkdir(parents=True, exist_ok=True)
     tmpf = out_json.with_suffix(out_json.suffix + ".tmp")
     tmpf.write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     os.replace(tmpf, out_json)
+    if dumper is not None:
+        dumper.close()
 
     print("\n[earn22] ===== Earnings22-Cleaned-AA-chunked results =====", flush=True)
     for p in parent_results:

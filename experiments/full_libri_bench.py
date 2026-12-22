@@ -255,6 +255,10 @@ def main(argv=None) -> int:
     ap.add_argument("--rescue", default="auto", choices=["auto", "off", "rewind"],
                     help="wave-14 online collapse rescue mode (default auto = rewind when the encoder graph has "
                          "conv_halo; local rewind+halo replay, no whole-file fallback unless rescue fails)")
+    ap.add_argument("--feature-dump", default=None, metavar="PATH",
+                    help="optional per-chunk feature dump JSONL sidecar (default None = off, zero behavior change). "
+                         "Meta/done sidecars are written next to PATH; use a wave15/ path, e.g. "
+                         "%%LOCALAPPDATA%%/Temp/opencode/wave15/task04_full_libri_features.jsonl")
     ap.add_argument("--progress-every", type=int, default=25)
     args = ap.parse_args(argv)
 
@@ -278,6 +282,17 @@ def main(argv=None) -> int:
     halo_mode = normalize_halo_mode(sess.encoder.conv_halo)
     sig = _run_signature(cfg, args.config, halo_mode, sess.encoder, args.final_pass, sess.rescue_mode)
     _check_ckpt_signature(ckpt_dir, sig)
+    dumper = None
+    if args.feature_dump:
+        from frost.stream.feature_dump import FeatureDumper
+        dumper = FeatureDumper(
+            args.feature_dump, benchmark="full_libri_bench", run_signature=sig, stats_enabled=True,
+            meta_extra={"config_name": cfg.name, "conv_halo": halo_mode, "threads": args.threads,
+                        "final_pass": args.final_pass, "rescue": sess.rescue_mode,
+                        "splits": want_splits, "limit": args.limit or None})
+        dumper.attach(sess, collect_join_stats=True)
+        print(f"[bench] feature dump -> {dumper.path} (meta {dumper.meta_path.name}, "
+              f"done {dumper.done_path.name}; tdt_join_stats=True)", flush=True)
     print(f"[bench] model loaded in {time.perf_counter() - t_load0:.2f}s "
           f"(config={cfg.name} Q={sess.encoder.core_q} A={sess.encoder.lookahead} "
           f"L={sess.encoder.left_cache} W={sess.encoder.cache_window} conv_halo={halo_mode} "
@@ -297,11 +312,15 @@ def main(argv=None) -> int:
         def _rss_mb() -> int:
             return -1
 
-    def _run_one_utt(x):
+    def _run_one_utt(x, uid=None, idx=None, split=None):
         """feed_audio+finish for one utterance; retry from a clean session state on MemoryError."""
         last_err = None
         for attempt in range(3):
             sess.reset()
+            if dumper is not None:
+                # fresh buffer per attempt; rows are only flushed by end_utterance() after success
+                dumper.begin_utterance(utt_id=uid, utt_key=f"{split}:{idx}", idx=int(idx),
+                                       parent_id=None, extra={"split": split})
             try:
                 r = sess.feed_audio(x)
                 f = sess.finish()
@@ -330,11 +349,15 @@ def main(argv=None) -> int:
                     continue
                 x = _decode_audio(raw_audio)
                 t0 = time.perf_counter()
-                res, fin, n_attempts = _run_one_utt(x)
+                res, fin, n_attempts = _run_one_utt(x, uid, idx, split)
                 wall = time.perf_counter() - t0
                 if n_attempts:
                     print(f"[bench] {split} idx={idx} recovered from MemoryError after {n_attempts} retries", flush=True)
                 chunks = list(res.chunks) + list(fin.chunks)
+                if dumper is not None:
+                    # append rows + done marker BEFORE the checkpoint row: a crash in between
+                    # re-runs this utterance on resume and the done marker prevents duplicates
+                    dumper.end_utterance(chunks)
                 enc_s = float(sum(c.enc_s for c in chunks))
                 dec_s = float(sum(c.dec_s for c in chunks))
                 rec = {
@@ -452,11 +475,21 @@ def main(argv=None) -> int:
               f"{tm['final_pass_utts']} utts {tm['final_pass_elapsed_s']/60:.1f} min {100*(tm['final_pass_wall_frac'] or 0):.1f}% wall) | "
               f"total wall {tm['wall_s']/60:.1f} min audio {tm['audio_s']/3600:.2f} h", flush=True)
 
+    if dumper is not None:
+        summary["feature_dump"] = {
+            "path": str(dumper.path), "meta_path": str(dumper.meta_path),
+            "done_path": str(dumper.done_path), "n_rows_written_this_run": int(dumper.n_rows_written),
+            "tdt_join_stats": True,
+            "note": ("optional per-chunk feature sidecar; checkpoint run_signature is unchanged and "
+                     "default decoding is bit-identical (stats read from existing joiner logits)"),
+        }
     out_json.parent.mkdir(parents=True, exist_ok=True)
     tmp = out_json.with_suffix(out_json.suffix + ".tmp")
     tmp.write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     os.replace(tmp, out_json)
     print(f"[bench] wrote {out_json} (elapsed { (time.perf_counter()-t_all0)/60:.1f} min)", flush=True)
+    if dumper is not None:
+        dumper.close()
     return 0
 
 

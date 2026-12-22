@@ -1816,13 +1816,24 @@ class IncrementalTDT:
     ``index`` (0-based token index), ``frame`` (global encoder frame),
     ``token`` (vocab id), ``piece`` (raw sentencepiece piece, '▁' = space),
     ``t_s`` (audio end time of the frame = ``(frame + 1) * 0.08``).
+
+    Optional read-only join statistics (default off, bit-identical decode):
+    when ``collect_join_stats=True``, :meth:`feed` additionally records
+    :attr:`last_join_stats` from the *already computed* joiner logits without
+    any extra ORT call or change to token selection:
+    ``p_blank_mean`` (mean softmax P(blank) over the 1025-way vocab head across
+    all joins in the feed), ``token_logprob_mean`` (mean log softmax probability
+    of emitted tokens; ``None`` when no token was emitted), ``token_logprob_min``
+    and ``n_tokens``.  Default ``False`` keeps :attr:`last_join_stats` ``None``
+    and the decode path exactly as before (see ``tests/test_feature_dump.py``).
     """
 
-    def __init__(self, tdt: TDTDecoder):
+    def __init__(self, tdt: TDTDecoder, *, collect_join_stats: bool = False):
         self.decoder = tdt          # original TDTDecoder (kept for the whole-file fallback's batch_tdt)
         self._run_dec = tdt.run_dec
         self._join = tdt.join
         self._tokens = tdt.tokens
+        self.collect_join_stats = bool(collect_join_stats)
         self.reset()
 
     def reset(self) -> None:
@@ -1836,6 +1847,7 @@ class IncrementalTDT:
         self.pieces: list[str] = []
         self.trace: list[dict] = []
         self.last_feed_stats: Optional[dict] = None
+        self.last_join_stats: Optional[dict] = None
 
     def snapshot_state(self) -> dict:
         """Capture lightweight incremental-TDT state for a wave-14 rewind rescue.
@@ -1860,6 +1872,7 @@ class IncrementalTDT:
         del self.pieces[int(state["n_pieces"]):]
         del self.trace[int(state["n_trace"]):]
         self.last_feed_stats = None
+        self.last_join_stats = None
 
     def feed(self, frames: np.ndarray) -> list[dict]:
         frames = np.ascontiguousarray(frames, dtype=np.float32)
@@ -1871,11 +1884,25 @@ class IncrementalTDT:
         joins0 = self.joins
         next0 = self.next_frame
         blanks = 0
+        collect = bool(self.collect_join_stats)
+        pb_sum = 0.0
+        pb_n = 0
+        lp_sum = 0.0
+        lp_min: Optional[float] = None
+        lp_n = 0
         while self.next_frame < self.n_frames:
             t = self.next_frame
             enc_f = np.ascontiguousarray(frames[t - start].reshape(1, ENC_DIM, 1))
             logits = self._join(enc_f, self.dec_out)
             self.joins += 1
+            if collect:
+                # read-only statistics from the logits already computed for greedy decode;
+                # no mutation of ``logits`` and no change to the argmax decisions below.
+                lv = logits[:TDTDecoder.VOCAB]
+                m = float(lv.max())
+                lse = m + math.log(float(np.exp(lv - m).sum(dtype=np.float64)))
+                pb_sum += math.exp(float(lv[TDTDecoder.BLANK]) - lse)
+                pb_n += 1
             y = int(np.argmax(logits[:TDTDecoder.VOCAB]))
             skip = int(np.argmax(logits[TDTDecoder.VOCAB:TDTDecoder.VOCAB + TDTDecoder.N_DUR]))
             if y == TDTDecoder.BLANK:
@@ -1887,6 +1914,11 @@ class IncrementalTDT:
                 rec = {"index": idx, "frame": t, "token": y, "piece": piece, "t_s": (t + 1) * FRAME_S}
                 self.trace.append(rec)
                 emitted.append(rec)
+                if collect:
+                    lp = float(lv[y]) - lse
+                    lp_sum += lp
+                    lp_n += 1
+                    lp_min = lp if lp_min is None or lp < lp_min else lp_min
                 self.dec_out, self.states = self._run_dec(y, self.states)
                 self.tf += 1
             if skip > 0:
@@ -1900,6 +1932,17 @@ class IncrementalTDT:
             self.next_frame = t + skip
         self.last_feed_stats = {"n_joins": self.joins - joins0, "n_blank_joins": blanks,
                                 "frames_advanced": self.next_frame - next0}
+        if collect:
+            self.last_join_stats = {
+                "n_joins": pb_n,
+                "n_blank_joins": blanks,
+                "p_blank_mean": (pb_sum / pb_n) if pb_n else None,
+                "n_tokens": lp_n,
+                "token_logprob_mean": (lp_sum / lp_n) if lp_n else None,
+                "token_logprob_min": lp_min,
+            }
+        else:
+            self.last_join_stats = None
         return emitted
 
     @property
@@ -2472,6 +2515,7 @@ class ChunkResult:
     tokens_cumulative: int = 0    # streaming tokens emitted up to and including this chunk
     joiner: Optional[dict] = None  # {"n_joins", "n_blank_joins", "frames_advanced"} (diagnostics)
     conv_halo_scale: float = 0.0  # halo_scale fed to the encoder graph (0 = zero pad / no halo)
+    join_stats: Optional[dict] = None  # optional IncrementalTDT.last_join_stats (None unless collect_join_stats=True)
 
     # -- convenience accessors (collapse-detector / reporting hooks) ----------
     @property
@@ -4257,6 +4301,8 @@ class StatefulParakeetSession:
             ch.tokens_cumulative = len(self.tokens)
             ch.raw_mel_max = self._chunk_raw_mel_max(ch)
             ch.joiner = dict(self.tdt.last_feed_stats) if self.tdt.last_feed_stats is not None else None
+            if self.tdt.last_join_stats is not None:
+                ch.join_stats = dict(self.tdt.last_join_stats)
             self._chunks.append(ch)
             if self._rescue_count == 0:
                 # wave-14: on a rescued/replayed timeline the CollapseDetector is bypassed; post-rescue
@@ -4301,6 +4347,8 @@ class StatefulParakeetSession:
             ch.raw_mel_max = self._chunk_raw_mel_max(ch)
             ch.joiner = (dict(self._provisional_tdt.last_feed_stats)
                          if self._provisional_tdt.last_feed_stats is not None else None)
+            if self._provisional_tdt.last_join_stats is not None:
+                ch.join_stats = dict(self._provisional_tdt.last_join_stats)
             self._provisional_chunks.append(ch)
             p_chunks.append(ch)
             alert = self.provisional_detector.update(ch)
