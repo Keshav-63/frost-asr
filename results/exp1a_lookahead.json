@@ -1,0 +1,146 @@
+{
+ "experiment_id": "exp1a_lookahead_u24",
+ "track": "A",
+ "timestamp_iso": "2026-12-23T14:40:46+0530",
+ "git_sha": "cc77140c302e972202dbcb3ebfeec037178a4157",
+ "git_dirty": true,
+ "runtime": {
+  "ort_version": "1.22.0",
+  "ep": "CPUExecutionProvider",
+  "threads": 2,
+  "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "contention_flag": false
+ },
+ "config": {
+  "q_tick": null,
+  "q_commit": 16,
+  "a_commit": 24,
+  "a_min": null,
+  "L": 128,
+  "W": 128,
+  "normalizer": "running",
+  "boundary_fix": "none",
+  "rescue": "off",
+  "final_pass": "off",
+  "horizons": [
+   0,
+   2,
+   4,
+   6,
+   8,
+   12,
+   16,
+   20,
+   23
+  ],
+  "with_offline": true
+ },
+ "dataset": {
+  "name": "libri90,long27,tv,canaries",
+  "n_utts": 121,
+  "audio_s": 1129.46,
+  "scorer": "whisper_proxy"
+ },
+ "accuracy": {
+  "offline_anchor_wer": null,
+  "spine_pure_wer": 5.6952,
+  "spine_effective_wer": null,
+  "mutable_wer_by_h": {
+   "0": 19.09,
+   "2": 18.9628,
+   "4": 23.1626,
+   "6": 20.49,
+   "8": 16.5129,
+   "12": 10.945,
+   "16": 8.0178,
+   "20": 6.6497
+  },
+  "token_survival_by_h": {
+   "0": 0.65294,
+   "2": 0.667592,
+   "4": 0.713278,
+   "6": 0.799503,
+   "8": 0.908583,
+   "12": 0.985403,
+   "16": 0.986329,
+   "20": 0.989958
+  },
+  "token_survival_vs_next_chunk_by_h": {
+   "0": 0.911917,
+   "2": 0.911887,
+   "4": 0.911443,
+   "6": 0.910007,
+   "8": 0.908222,
+   "12": 0.985147,
+   "16": 0.986329,
+   "20": 0.989958,
+   "23": 0.986301
+  },
+  "flicker_edits_per_100w": null,
+  "fallback_count": 0,
+  "rescue_count": 0,
+  "empty_count": 0,
+  "loop_4gram_count": 0,
+  "commit_exact_vs_u24": null
+ },
+ "latency_s": {
+  "tick_s": null,
+  "ttft_p50": null,
+  "mutable_lag_p50": null,
+  "mutable_lag_p95": null,
+  "spine_lag_p50": null,
+  "spine_lag_p95": null,
+  "eos_finalize_p50": null
+ },
+ "compute": {
+  "e2e_rtf": 0.1479,
+  "enc_rtf": 0.13463,
+  "probe_rtf": null,
+  "dec_rtf": null,
+  "verify_rtf": null,
+  "chunk_ms_mean": 161.594,
+  "chunk_ms_p50": null,
+  "chunk_ms_p95": null,
+  "chunk_ms_max": null,
+  "extra_spec_dec_ms_per_chunk": 5.6109,
+  "peak_rss_mb": null,
+  "steady_rss_mb": null,
+  "cold_start_s": 5.3
+ },
+ "gate_verdict": "DIAGNOSTIC",
+ "notes": "run_rows=121 resumed_rows=0; WER in percent (whisper_proxy)",
+ "diagnostics": {
+  "wer_by_h_percent": {
+   "0": 19.09,
+   "2": 18.9628,
+   "4": 23.1626,
+   "6": 20.49,
+   "8": 16.5129,
+   "12": 10.945,
+   "16": 8.0178,
+   "20": 6.6497,
+   "23": 6.0452
+  },
+  "token_survival_vs_committed_by_h": {
+   "0": 0.65294,
+   "2": 0.667592,
+   "4": 0.713278,
+   "6": 0.799503,
+   "8": 0.908583,
+   "12": 0.985403,
+   "16": 0.986329,
+   "20": 0.989958,
+   "23": 0.986301
+  },
+  "tile_definition": "WER(h): frame-ownership tiled transcript; earliest earlier-chunk speculative tokens with horizon>=h (local_j <= T_new_d-1-h) cover the core segment, covered frames otherwise use committed core tokens; h=23 is nearly committed, h=8 = previous chunk rows 16..31, h<8 includes two-chunks-early rows 32..39-h.",
+  "lock_wait_s": 0.002,
+  "spec_dec_ms_per_chunk_stats": {
+   "mean": 6.33,
+   "p50": 5.839,
+   "p95": 13.075,
+   "max": 26.06,
+   "n": 941
+  }
+ },
+ "ckpt_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave15\\exp1a_ckpt"
+}

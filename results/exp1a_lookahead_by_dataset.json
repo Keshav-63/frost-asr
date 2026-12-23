@@ -1,0 +1,222 @@
+{
+ "libri90": {
+  "n_rows": 90,
+  "wer_by_h": {
+   "0": {
+    "edits": 272,
+    "words": 1739,
+    "wer_pct": 15.6412
+   },
+   "2": {
+    "edits": 260,
+    "words": 1739,
+    "wer_pct": 14.9511
+   },
+   "4": {
+    "edits": 316,
+    "words": 1739,
+    "wer_pct": 18.1714
+   },
+   "6": {
+    "edits": 291,
+    "words": 1739,
+    "wer_pct": 16.7338
+   },
+   "8": {
+    "edits": 220,
+    "words": 1739,
+    "wer_pct": 12.6509
+   },
+   "12": {
+    "edits": 131,
+    "words": 1739,
+    "wer_pct": 7.5331
+   },
+   "16": {
+    "edits": 88,
+    "words": 1739,
+    "wer_pct": 5.0604
+   },
+   "20": {
+    "edits": 57,
+    "words": 1739,
+    "wer_pct": 3.2777
+   },
+   "23": {
+    "edits": 51,
+    "words": 1739,
+    "wer_pct": 2.9327
+   },
+   "committed": {
+    "edits": 44,
+    "words": 1739,
+    "wer_pct": 2.5302
+   }
+  }
+ },
+ "long27": {
+  "n_rows": 27,
+  "wer_by_h": {
+   "0": {
+    "edits": 234,
+    "words": 1150,
+    "wer_pct": 20.3478
+   },
+   "2": {
+    "edits": 255,
+    "words": 1150,
+    "wer_pct": 22.1739
+   },
+   "4": {
+    "edits": 326,
+    "words": 1150,
+    "wer_pct": 28.3478
+   },
+   "6": {
+    "edits": 280,
+    "words": 1150,
+    "wer_pct": 24.3478
+   },
+   "8": {
+    "edits": 237,
+    "words": 1150,
+    "wer_pct": 20.6087
+   },
+   "12": {
+    "edits": 150,
+    "words": 1150,
+    "wer_pct": 13.0435
+   },
+   "16": {
+    "edits": 103,
+    "words": 1150,
+    "wer_pct": 8.9565
+   },
+   "20": {
+    "edits": 88,
+    "words": 1150,
+    "wer_pct": 7.6522
+   },
+   "23": {
+    "edits": 77,
+    "words": 1150,
+    "wer_pct": 6.6957
+   },
+   "committed": {
+    "edits": 74,
+    "words": 1150,
+    "wer_pct": 6.4348
+   }
+  }
+ },
+ "tv": {
+  "n_rows": 1,
+  "wer_by_h": {
+   "0": {
+    "edits": 43,
+    "words": 167,
+    "wer_pct": 25.7485
+   },
+   "2": {
+    "edits": 34,
+    "words": 167,
+    "wer_pct": 20.3593
+   },
+   "4": {
+    "edits": 36,
+    "words": 167,
+    "wer_pct": 21.5569
+   },
+   "6": {
+    "edits": 24,
+    "words": 167,
+    "wer_pct": 14.3713
+   },
+   "8": {
+    "edits": 13,
+    "words": 167,
+    "wer_pct": 7.7844
+   },
+   "12": {
+    "edits": 11,
+    "words": 167,
+    "wer_pct": 6.5868
+   },
+   "16": {
+    "edits": 6,
+    "words": 167,
+    "wer_pct": 3.5928
+   },
+   "20": {
+    "edits": 8,
+    "words": 167,
+    "wer_pct": 4.7904
+   },
+   "23": {
+    "edits": 5,
+    "words": 167,
+    "wer_pct": 2.994
+   },
+   "committed": {
+    "edits": 4,
+    "words": 167,
+    "wer_pct": 2.3952
+   }
+  }
+ },
+ "canaries": {
+  "n_rows": 3,
+  "wer_by_h": {
+   "0": {
+    "edits": 51,
+    "words": 87,
+    "wer_pct": 58.6207
+   },
+   "2": {
+    "edits": 47,
+    "words": 87,
+    "wer_pct": 54.023
+   },
+   "4": {
+    "edits": 50,
+    "words": 87,
+    "wer_pct": 57.4713
+   },
+   "6": {
+    "edits": 49,
+    "words": 87,
+    "wer_pct": 56.3218
+   },
+   "8": {
+    "edits": 49,
+    "words": 87,
+    "wer_pct": 56.3218
+   },
+   "12": {
+    "edits": 52,
+    "words": 87,
+    "wer_pct": 59.7701
+   },
+   "16": {
+    "edits": 55,
+    "words": 87,
+    "wer_pct": 63.2184
+   },
+   "20": {
+    "edits": 56,
+    "words": 87,
+    "wer_pct": 64.3678
+   },
+   "23": {
+    "edits": 57,
+    "words": 87,
+    "wer_pct": 65.5172
+   },
+   "committed": {
+    "edits": 57,
+    "words": 87,
+    "wer_pct": 65.5172
+   }
+  }
+ }
+}
