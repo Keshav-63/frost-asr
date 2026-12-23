@@ -247,7 +247,8 @@ def main(argv=None) -> int:
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--limit", type=int, default=0, help="limit utterances per split (smoke test only)")
     ap.add_argument("--splits", default="test-clean,test-other")
-    ap.add_argument("--config", default="U24", help="stream config preset (U24, U20H, U22H, U24H, U20M, U24M, ...)")
+    ap.add_argument("--config", default="U24",
+                    help="stream config preset (U24, U24H14, U20H, U22H, U24H, U20M, U24M, ...)")
     ap.add_argument("--conv-halo", default=None,
                     help="override conv halo mode: none | mean | mean_tailgate (default: from config)")
     ap.add_argument("--final-pass", default="off", choices=["off", "auto", "always", "smart", "digit"],

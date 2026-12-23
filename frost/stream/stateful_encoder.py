@@ -486,6 +486,9 @@ class StreamConfig:
     calls (``None`` = unbounded; the effective bound is ``max(W, L)`` when the
     mask is windowed, so slicing never drops keys the mask would still allow).
     ``experimental=True`` marks presets that are not validated for general use.
+    ``chunk0_lookahead`` / ``chunk0_conv_halo`` optionally override only the
+    first chunk; the normalizer remains aligned to the steady ``(core_q,
+    lookahead)`` geometry.  Both are ``None`` for every legacy preset.
     """
     name: str
     core_q: int
@@ -497,6 +500,8 @@ class StreamConfig:
     conv_halo: str = DEFAULT_HALO_MODE
     experimental: bool = False
     notes: str = ""
+    chunk0_lookahead: Optional[int] = None
+    chunk0_conv_halo: Optional[str] = None
 
     @property
     def left_window(self) -> Optional[int]:
@@ -526,6 +531,14 @@ STREAM_CONFIGS = {
     "U20M": StreamConfig("U20M", core_q=16, lookahead=20, left_cache=128, cache_window=128,
                          conv_halo="mean",
                          notes="A=20 + all-chunk mean conv halo (no tail gate)"),
+    # Wave-15 H14 candidate (experiments/exp2e_negative_control.py): exactly chunk 0 Q16/A16
+    # + mean halo, then steady Q16/A24 + zero pad.  RunningNormalizer deliberately stays on the
+    # steady Q16/A24 schedule (128/192/256/320/448/...), including across the chunk-0 ramp.
+    "U24H14": StreamConfig(
+        "U24H14", core_q=16, lookahead=24, left_cache=128, cache_window=128,
+        conv_halo="none", experimental=True, chunk0_lookahead=16, chunk0_conv_halo="mean",
+        notes="opt-in H14 candidate: chunk 0 A16 + mean halo, then A24 + zero pad; "
+              "Libri90 2.3577% vs U24 2.5302%, 0 collapses; full-Libri validation pending"),
     # LEGACY / EXPERIMENTAL / UNRELIABLE: A=16 lookahead collapses on several 10-20 s clips even
     # with L=128 / unlimited cache (needs A>=20).  Kept only to reproduce old experiments; emits a
     # warning from StatefulParakeetEncoder and is rejected by the live server.
@@ -2767,7 +2780,9 @@ class StatefulParakeetEncoder:
                  mask_mode: str = "chunk_full", hide_lookahead_keys: bool = False,
                  use_iobinding: bool = True,
                  conv_halo: str = DEFAULT_HALO_MODE,
-                 relpos_single_max: bool = False):
+                 relpos_single_max: bool = False,
+                 chunk0_lookahead: Optional[int] = None,
+                 chunk0_conv_halo: Optional[str] = None):
         self.session = session
         self.in_names = [i.name for i in session.get_inputs()]
         self.out_names = [o.name for o in session.get_outputs()]
@@ -2780,9 +2795,13 @@ class StatefulParakeetEncoder:
         if self.use_linpos and any(f"linear_pos_{k}" not in self.in_names for k in range(NL)):
             raise ValueError("encoder session is missing one or more linear_pos_k inputs")
         self.conv_halo = normalize_halo_mode(conv_halo)
-        if self.conv_halo != "none" and not self._has_halo_graph:
+        self.chunk0_conv_halo = (None if chunk0_conv_halo is None
+                                 else normalize_halo_mode(chunk0_conv_halo))
+        if ((self.conv_halo != "none" or self.chunk0_conv_halo not in (None, "none"))
+                and not self._has_halo_graph):
             raise ValueError(
-                f"conv_halo={self.conv_halo!r} requires an encoder session built with the 'conv_halo' graph option "
+                f"conv_halo={self.conv_halo!r}, chunk0_conv_halo={self.chunk0_conv_halo!r} requires an encoder "
+                "session built with the 'conv_halo' graph option "
                 "(e.g. graph_opts=('linpos_cache','linpos_pt','dw_exact','nomask','pre_nomask','conv_halo') or "
                 "StatefulParakeetSession.from_pretrained(..., conv_halo=...))")
         self.graph_opts = tuple(getattr(session, "_frost_graph_opts", ()) or ())
@@ -2815,8 +2834,11 @@ class StatefulParakeetEncoder:
                              f"got core_q={core_q}. Rebuild with lookahead_q={core_q}.")
         self.core_q = int(core_q)
         self.lookahead = int(lookahead)
+        self.chunk0_lookahead = None if chunk0_lookahead is None else int(chunk0_lookahead)
         if self.core_q < 1 or self.lookahead < 0:
             raise ValueError(f"invalid core_q/lookahead {core_q}/{lookahead}")
+        if self.chunk0_lookahead is not None and self.chunk0_lookahead < 0:
+            raise ValueError(f"invalid chunk0_lookahead {chunk0_lookahead}")
         if self.lookahead < MIN_SAFE_LOOKAHEAD:
             warnings.warn(
                 f"lookahead={self.lookahead} (< {MIN_SAFE_LOOKAHEAD}) is experimental/unreliable: A=16 lookahead "
@@ -2940,8 +2962,22 @@ class StatefulParakeetEncoder:
             raise TypeError("halo policy must be callable or None")
         self._chunk_halo_policy = fn
 
+    def _lookahead_for_chunk(self, chunk_index: Optional[int] = None) -> int:
+        """Lookahead for ``chunk_index`` (default: the next chunk).
+
+        H14 overrides only chunk 0; all legacy configs have
+        ``chunk0_lookahead=None`` and therefore take the original fixed-A path.
+        Deriving the ramp from ``n_chunks`` also makes rescue snapshot/restore
+        select the correct geometry when it rewinds to chunk 0.
+        """
+        ci = int(self.n_chunks if chunk_index is None else chunk_index)
+        if ci == 0 and self.chunk0_lookahead is not None:
+            return int(self.chunk0_lookahead)
+        return int(self.lookahead)
+
     def _halo_mode_for_chunk(self) -> str:
-        mode = self.conv_halo
+        mode = (self.chunk0_conv_halo
+                if self.n_chunks == 0 and self.chunk0_conv_halo is not None else self.conv_halo)
         if self._chunk_halo_policy is not None:
             m = self._chunk_halo_policy(int(self.n_chunks))
             if m is not None:
@@ -3020,7 +3056,7 @@ class StatefulParakeetEncoder:
         return (self.n_mel + SUBSAMPLE - 1) // SUBSAMPLE
 
     def _full_window_ready(self) -> bool:
-        return self.n_mel >= SUBSAMPLE * (self.cache_len + self.core_q + self.lookahead)
+        return self.n_mel >= SUBSAMPLE * (self.cache_len + self.core_q + self._lookahead_for_chunk())
 
     # -- public API ----------------------------------------------------------
     def feed_mel(self, mel_new: np.ndarray) -> list[ChunkResult]:
@@ -3147,13 +3183,14 @@ class StatefulParakeetEncoder:
     def _run_chunk(self, T_expected: Optional[int]) -> ChunkResult:
         from frost.frontend.sherpa_mel import N_FFT
 
+        lookahead = self._lookahead_for_chunk()
         emitted_before = self.cache_len
         pos_core = SUBSAMPLE * emitted_before
         if emitted_before == 0:
             start_mel, sub_start = 0, 0
         else:
             start_mel, sub_start = pos_core - SUBSAMPLE, 1   # prepend 8-frame raw-mel cache
-        end_mel = min(self.n_mel, pos_core + SUBSAMPLE * (self.core_q + self.lookahead))
+        end_mel = min(self.n_mel, pos_core + SUBSAMPLE * (self.core_q + lookahead))
         a = start_mel - self._mel_start
         b = end_mel - self._mel_start
         if a < 0 or b > self._mel.shape[1] or b <= a:
@@ -3195,7 +3232,7 @@ class StatefulParakeetEncoder:
                 # tail gate: halo on full-lookahead windows; exact zero pad on truncated tail windows
                 # (finish() chunks where the window does not reach a+Q+A), matching wave-11 tiny report
                 halo_scale = 0.0 if (T_expected is not None
-                                     and (emitted_before + self.core_q + self.lookahead > T_expected)) else 1.0
+                                     and (emitted_before + self.core_q + lookahead > T_expected)) else 1.0
             # conv_halo="none" with a halo-capable graph -> 0.0 (bit-exact zero pad)
             feeds["halo_scale"] = np.array(halo_scale, dtype=np.float32)
         feeds.update(self._conv_state)
@@ -3596,9 +3633,12 @@ class StatefulParakeetSession:
         if cfg.experimental and cfg.lookahead >= MIN_SAFE_LOOKAHEAD:
             warnings.warn(f"config {cfg.name} is experimental/unreliable: {cfg.notes}", UserWarning, stacklevel=2)
         halo_mode = normalize_halo_mode(cfg.conv_halo if conv_halo is None else conv_halo)
+        chunk0_halo = (None if cfg.chunk0_conv_halo is None
+                       else normalize_halo_mode(cfg.chunk0_conv_halo))
         rescue_req = normalize_rescue(rescue)
         gopts = _normalize_graph_opts(graph_opts)
-        if halo_mode != "none" and "conv_halo" not in gopts:
+        if ((halo_mode != "none" or chunk0_halo not in (None, "none"))
+                and "conv_halo" not in gopts):
             gopts = _normalize_graph_opts(tuple(gopts) + ("conv_halo",))
         # wave-14: rescue='rewind' (and the default 'auto') needs the conv-halo graph input so a triggered
         # chunk can feed halo_scale=1.0; halo_scale=0.0 remains bit-exact zero-pad U24.  The transform
@@ -3618,7 +3658,8 @@ class StatefulParakeetSession:
         encoder = StatefulParakeetEncoder(
             sess, core_q=cfg.core_q, lookahead=cfg.lookahead, left_cache=cfg.left_cache,
             cache_window=cfg.cache_window, mask_mode=cfg.mask_mode,
-            hide_lookahead_keys=cfg.hide_lookahead_keys, conv_halo=halo_mode)
+            hide_lookahead_keys=cfg.hide_lookahead_keys, conv_halo=halo_mode,
+            chunk0_lookahead=cfg.chunk0_lookahead, chunk0_conv_halo=chunk0_halo)
         return cls(encoder, tdt, normalizer=normalizer, on_chunk=on_chunk,
                    provisional_enabled=provisional_enabled, provisional_config=provisional_config,
                    on_provisional_chunk=on_provisional_chunk,
@@ -4216,8 +4257,8 @@ class StatefulParakeetSession:
         enc = self.encoder
         hist = self._rescue_hist
         Q = int(enc.core_q)
-        A = int(enc.lookahead)
         while not enc._finished:
+            A = enc._lookahead_for_chunk()
             total = int(hist.shape[1])
             need_end = SUBSAMPLE * (int(enc.cache_len) + Q + A)
             if enc._full_window_ready():

@@ -292,7 +292,7 @@ class TestFrontendNormalizersMask(unittest.TestCase):
         self.assertTrue(u8.experimental)
         # provisional presets are separate from committed STREAM_CONFIGS / get_stream_config
         self.assertEqual(set(se.STREAM_CONFIGS),
-                         {"U24", "U16", "U24H", "U22H", "U20H", "U24M", "U20M"})
+                         {"U24", "U16", "U24H14", "U24H", "U22H", "U20H", "U24M", "U20M"})
         with self.assertRaises(ValueError):
             se.get_stream_config("M8")
         with self.assertRaises(ValueError):
@@ -768,7 +768,8 @@ class _ModelTestBase(unittest.TestCase):
         enc = se.StatefulParakeetEncoder(
             self.enc_sess, core_q=cfg.core_q, lookahead=cfg.lookahead, left_cache=cfg.left_cache,
             cache_window=cfg.cache_window, mask_mode=cfg.mask_mode, hide_lookahead_keys=cfg.hide_lookahead_keys,
-            use_iobinding=use_iobinding, conv_halo=cfg.conv_halo)
+            use_iobinding=use_iobinding, conv_halo=cfg.conv_halo,
+            chunk0_lookahead=cfg.chunk0_lookahead, chunk0_conv_halo=cfg.chunk0_conv_halo)
         kw = {} if final_pass is None else {"final_pass": final_pass}
         return se.StatefulParakeetSession(
             enc, self.tdt, normalizer=normalizer, on_chunk=on_chunk,
