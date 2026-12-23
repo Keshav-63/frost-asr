@@ -239,6 +239,7 @@ from typing import Callable, Optional, Sequence, Union
 
 import numpy as np
 
+from .relpos_slice_cache import MIN_BIT_EXACT_T_TOTAL, RelPosSliceCache
 from ..view.structure import (
     StreamingStructuredView, StructureConfig, blocks_to_json, blocks_to_markdown, blocks_to_srt,
     blocks_to_txt, blocks_to_vtt, build_structure, exports_from_blocks, is_stable_prefix,
@@ -2765,7 +2766,8 @@ class StatefulParakeetEncoder:
                  cache_window: Optional[int] = DEFAULT_CACHE_WINDOW,
                  mask_mode: str = "chunk_full", hide_lookahead_keys: bool = False,
                  use_iobinding: bool = True,
-                 conv_halo: str = DEFAULT_HALO_MODE):
+                 conv_halo: str = DEFAULT_HALO_MODE,
+                 relpos_single_max: bool = False):
         self.session = session
         self.in_names = [i.name for i in session.get_inputs()]
         self.out_names = [o.name for o in session.get_outputs()]
@@ -2829,6 +2831,19 @@ class StatefulParakeetEncoder:
                 # never slice away keys the windowed mask would still attend to
                 cache_window = max(cache_window, self.left_cache)
         self.cache_window = cache_window   # effective W: max KV frames kept as past (None = unbounded)
+        # Exp 1D.1: opt-in single-max rel-pos source.  One P_max is acquired lazily;
+        # smaller T_total feeds are exact used-prefix slices instead of new prefix runs.
+        self._relpos_single_max = bool(relpos_single_max)
+        self._relpos_slice_cache = None
+        self._relpos_slice_tmax = None
+        if self._relpos_single_max:
+            if not self.linpos_pretransposed:
+                raise ValueError("relpos_single_max=True requires linpos_cache+linpos_pt (4-D linear_pos inputs)")
+            if self.cache_window is None:
+                raise ValueError("relpos_single_max=True requires a bounded cache_window so T_max is known")
+            self._relpos_slice_tmax = int(self.cache_window + self.core_q + self.lookahead)
+            if self._relpos_slice_tmax < MIN_BIT_EXACT_T_TOTAL:
+                raise ValueError(f"relpos_single_max T_max={self._relpos_slice_tmax} is below the bit-exact floor 8")
         self.mask_mode = mask_mode
         self.hide_lookahead_keys = bool(hide_lookahead_keys)
         if "nomask" in self.graph_opts:
@@ -2896,6 +2911,17 @@ class StatefulParakeetEncoder:
         d = dict(trimmer.stats)
         d.update({"enabled": True, "trim_ratio": trimmer.trim_ratio,
                   "max_arrays": trimmer.max_arrays, "cache_bytes": trimmer.cache_bytes()})
+        return d
+
+    @property
+    def relpos_slice_stats(self) -> dict:
+        """Exp 1D.1 single-max counters (empty/default-off unless explicitly enabled)."""
+        if not self._relpos_single_max:
+            return {"enabled": False}
+        if self._relpos_slice_cache is None:
+            return {"enabled": True, "initialized": False, "T_max": self._relpos_slice_tmax}
+        d = self._relpos_slice_cache.stats()
+        d.update({"enabled": True, "initialized": True, "T_max": self._relpos_slice_tmax})
         return d
 
     @property
@@ -3177,12 +3203,26 @@ class StatefulParakeetEncoder:
         feeds.update(self._past_value)
         prefix_s = 0.0
         if self.linpos_cache is not None:
-            # bit-exact cached relative-position projection for this T_total (0 ms on cache hit;
-            # a miss runs the tiny prefix session once for a new T_total and is counted in enc_s)
-            lpo, prefix_s = self.linpos_cache.get_with_timing(T_total)
+            # Default path is unchanged: direct full P_T, then the wave-12 used-prefix trimmer.
             T_rel = 2 * T_total - 1
             want = (1, 8, 128, T_rel) if self.linpos_pretransposed else (1, T_rel, 1024)
             trimmer = self._relpos_trimmer if self._relpos_trim_enabled else None
+            lpo = None
+            if (self._relpos_single_max and MIN_BIT_EXACT_T_TOTAL <= T_total <= self._relpos_slice_tmax):
+                if self._relpos_slice_cache is None:
+                    # The only prefix compute in the single-max path.  P_168 (U24/W128)
+                    # covers every warmup, ramp, steady, and EOS geometry with T_total >= 8.
+                    pmax, prefix_s = self.linpos_cache.get_with_timing(self._relpos_slice_tmax)
+                    self._relpos_slice_cache = RelPosSliceCache(pmax, max_entries=4)
+                sliced, direct_compute = self._relpos_slice_cache.get_with_status(E, T_total)
+                if not direct_compute:
+                    lpo = sliced
+                    want = (1, 8, 128, T_total + E - 1)
+                    trimmer = None  # RelPosSliceCache already returned the contiguous used prefix.
+            if lpo is None:
+                # Default-off path, plus exact direct fallback for T=6/7 or T_total>T_max.
+                lpo, direct_s = self.linpos_cache.get_with_timing(T_total)
+                prefix_s += direct_s
             for k in range(NL):
                 arr = lpo[k]
                 if tuple(arr.shape) != want:
