@@ -1,0 +1,806 @@
+{
+ "experiment_id": "wave16_offline_window_curve",
+ "label": "MEASURED",
+ "timestamp": "2026-12-23T22:21:45+0530",
+ "utterance": {
+  "uid": "6930-75918-0001",
+  "split": "test-clean",
+  "idx": 1,
+  "dur_s": 14.225
+ },
+ "config": {
+  "reps": 10,
+  "warmups": 3,
+  "path": "mel_frontend(utterance norm) -> single_shot_encode -> batch_tdt (greedy)",
+  "precision": "int8 ONNX parakeet-tdt-0.6b-v2",
+  "hardware": "i3-1115G4 2C/4T",
+  "ort_version": "1.22.0"
+ },
+ "rows": [
+  {
+   "threads": 2,
+   "dur_s": 0.64,
+   "mel_frames": 65,
+   "enc_frames": 9,
+   "wall_ms": {
+    "n": 10,
+    "mean": 106.9701,
+    "p50": 104.478,
+    "p95": 129.2116,
+    "min": 91.188,
+    "max": 129.2116
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 99.8523,
+    "p50": 98.8954,
+    "p95": 122.2424,
+    "min": 86.8404,
+    "max": 122.2424
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 7.1178,
+    "p50": 6.6439,
+    "p95": 13.3372,
+    "min": 4.3476,
+    "max": 13.3372
+   },
+   "rtf_median": 0.161998,
+   "hyp_preview": "The English"
+  },
+  {
+   "threads": 2,
+   "dur_s": 0.96,
+   "mel_frames": 97,
+   "enc_frames": 13,
+   "wall_ms": {
+    "n": 10,
+    "mean": 125.6697,
+    "p50": 125.1807,
+    "p95": 162.0628,
+    "min": 108.8891,
+    "max": 162.0628
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 117.6236,
+    "p50": 117.1584,
+    "p95": 149.9162,
+    "min": 101.4528,
+    "max": 149.9162
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 8.046,
+    "p50": 7.5844,
+    "p95": 12.1466,
+    "min": 4.6239,
+    "max": 12.1466
+   },
+   "rtf_median": 0.12964,
+   "hyp_preview": "The English"
+  },
+  {
+   "threads": 2,
+   "dur_s": 1.28,
+   "mel_frames": 129,
+   "enc_frames": 17,
+   "wall_ms": {
+    "n": 10,
+    "mean": 133.9172,
+    "p50": 129.6591,
+    "p95": 151.537,
+    "min": 121.5787,
+    "max": 151.537
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 124.1708,
+    "p50": 121.0987,
+    "p95": 140.9357,
+    "min": 113.1942,
+    "max": 140.9357
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 9.7464,
+    "p50": 9.8625,
+    "p95": 14.0002,
+    "min": 7.8511,
+    "max": 14.0002
+   },
+   "rtf_median": 0.101262,
+   "hyp_preview": "The English voted"
+  },
+  {
+   "threads": 2,
+   "dur_s": 1.6,
+   "mel_frames": 161,
+   "enc_frames": 21,
+   "wall_ms": {
+    "n": 10,
+    "mean": 161.4492,
+    "p50": 160.5758,
+    "p95": 184.3976,
+    "min": 137.1469,
+    "max": 184.3976
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 147.7463,
+    "p50": 148.9797,
+    "p95": 168.6683,
+    "min": 129.4758,
+    "max": 168.6683
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 13.7029,
+    "p50": 15.3372,
+    "p95": 18.0184,
+    "min": 7.6711,
+    "max": 18.0184
+   },
+   "rtf_median": 0.099873,
+   "hyp_preview": "The English forwarded to the"
+  },
+  {
+   "threads": 2,
+   "dur_s": 2.0,
+   "mel_frames": 201,
+   "enc_frames": 26,
+   "wall_ms": {
+    "n": 10,
+    "mean": 164.8626,
+    "p50": 166.9129,
+    "p95": 183.9526,
+    "min": 148.6736,
+    "max": 183.9526
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 150.2987,
+    "p50": 151.0292,
+    "p95": 169.4931,
+    "min": 133.7764,
+    "max": 169.4931
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 14.5639,
+    "p50": 14.7047,
+    "p95": 18.1313,
+    "min": 12.1503,
+    "max": 18.1313
+   },
+   "rtf_median": 0.082309,
+   "hyp_preview": "The English forwarded to the French"
+  },
+  {
+   "threads": 2,
+   "dur_s": 2.56,
+   "mel_frames": 257,
+   "enc_frames": 33,
+   "wall_ms": {
+    "n": 10,
+    "mean": 196.3215,
+    "p50": 200.5229,
+    "p95": 208.3291,
+    "min": 180.217,
+    "max": 208.3291
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 172.9992,
+    "p50": 171.1419,
+    "p95": 186.2511,
+    "min": 162.3143,
+    "max": 186.2511
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 23.3223,
+    "p50": 22.078,
+    "p95": 36.8909,
+    "min": 17.9027,
+    "max": 36.8909
+   },
+   "rtf_median": 0.076603,
+   "hyp_preview": "The English forwarded to the French baskets of the fire."
+  },
+  {
+   "threads": 2,
+   "dur_s": 3.2,
+   "mel_frames": 321,
+   "enc_frames": 41,
+   "wall_ms": {
+    "n": 10,
+    "mean": 193.6893,
+    "p50": 191.4361,
+    "p95": 212.5007,
+    "min": 179.5386,
+    "max": 212.5007
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 180.7684,
+    "p50": 179.0763,
+    "p95": 201.5168,
+    "min": 169.3964,
+    "max": 201.5168
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 12.9208,
+    "p50": 12.0067,
+    "p95": 21.0034,
+    "min": 10.1422,
+    "max": 21.0034
+   },
+   "rtf_median": 0.059635,
+   "hyp_preview": "The English forwarded to the French baskets of flowers"
+  },
+  {
+   "threads": 2,
+   "dur_s": 4.0,
+   "mel_frames": 401,
+   "enc_frames": 51,
+   "wall_ms": {
+    "n": 10,
+    "mean": 210.9886,
+    "p50": 206.1511,
+    "p95": 263.0382,
+    "min": 173.388,
+    "max": 263.0382
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 194.9097,
+    "p50": 192.3598,
+    "p95": 248.7305,
+    "min": 159.3216,
+    "max": 248.7305
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 16.0789,
+    "p50": 14.3077,
+    "p95": 27.1088,
+    "min": 12.1109,
+    "max": 27.1088
+   },
+   "rtf_median": 0.050936,
+   "hyp_preview": "The English forwarded to the French baskets of flowers of which they had"
+  },
+  {
+   "threads": 2,
+   "dur_s": 4.8,
+   "mel_frames": 481,
+   "enc_frames": 61,
+   "wall_ms": {
+    "n": 10,
+    "mean": 249.4292,
+    "p50": 249.5036,
+    "p95": 274.4229,
+    "min": 228.5773,
+    "max": 274.4229
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 232.4054,
+    "p50": 231.1296,
+    "p95": 257.8314,
+    "min": 212.1293,
+    "max": 257.8314
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 17.0238,
+    "p50": 16.6554,
+    "p95": 21.0303,
+    "min": 15.4145,
+    "max": 21.0303
+   },
+   "rtf_median": 0.0518,
+   "hyp_preview": "The English forwarded to the French baskets of flowers of which they had made a "
+  },
+  {
+   "threads": 2,
+   "dur_s": 6.4,
+   "mel_frames": 641,
+   "enc_frames": 81,
+   "wall_ms": {
+    "n": 10,
+    "mean": 332.5959,
+    "p50": 337.7401,
+    "p95": 370.0158,
+    "min": 270.1889,
+    "max": 370.0158
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 307.1021,
+    "p50": 310.9736,
+    "p95": 347.1982,
+    "min": 244.487,
+    "max": 347.1982
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 25.4938,
+    "p50": 23.7663,
+    "p95": 42.3267,
+    "min": 21.1537,
+    "max": 42.3267
+   },
+   "rtf_median": 0.052315,
+   "hyp_preview": "The English forwarded to the French baskets of flowers of which they had made a "
+  },
+  {
+   "threads": 2,
+   "dur_s": 8.0,
+   "mel_frames": 801,
+   "enc_frames": 101,
+   "wall_ms": {
+    "n": 10,
+    "mean": 407.7053,
+    "p50": 447.9589,
+    "p95": 466.0449,
+    "min": 311.7377,
+    "max": 466.0449
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 380.1254,
+    "p50": 419.7972,
+    "p95": 440.1283,
+    "min": 283.9953,
+    "max": 440.1283
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 27.5799,
+    "p50": 27.092,
+    "p95": 35.5926,
+    "min": 23.4872,
+    "max": 35.5926
+   },
+   "rtf_median": 0.053289,
+   "hyp_preview": "the English forwarded to the French baskets of flowers of which they had made a "
+  },
+  {
+   "threads": 2,
+   "dur_s": 10.0,
+   "mel_frames": 1001,
+   "enc_frames": 126,
+   "wall_ms": {
+    "n": 10,
+    "mean": 480.0033,
+    "p50": 497.5151,
+    "p95": 559.2223,
+    "min": 412.0118,
+    "max": 559.2223
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 445.4022,
+    "p50": 461.3207,
+    "p95": 527.2706,
+    "min": 376.3813,
+    "max": 527.2706
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 34.6011,
+    "p50": 34.9551,
+    "p95": 39.2022,
+    "min": 30.4966,
+    "max": 39.2022
+   },
+   "rtf_median": 0.047769,
+   "hyp_preview": "The English forwarded to the French baskets of flowers, of which they had made a"
+  },
+  {
+   "threads": 2,
+   "model_load_s": 6.832,
+   "rss_before_load_mb": 106.0,
+   "rss_after_load_mb": 1412.6,
+   "rss_peak_mb": 1528.3,
+   "summary_for_threads": true
+  },
+  {
+   "threads": 1,
+   "dur_s": 0.64,
+   "mel_frames": 65,
+   "enc_frames": 9,
+   "wall_ms": {
+    "n": 10,
+    "mean": 76.7747,
+    "p50": 74.9166,
+    "p95": 92.1275,
+    "min": 71.5015,
+    "max": 92.1275
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 72.4265,
+    "p50": 70.6807,
+    "p95": 87.7411,
+    "min": 67.4832,
+    "max": 87.7411
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 4.3482,
+    "p50": 4.3913,
+    "p95": 4.8834,
+    "min": 3.8004,
+    "max": 4.8834
+   },
+   "rtf_median": 0.11673,
+   "hyp_preview": "The English"
+  },
+  {
+   "threads": 1,
+   "dur_s": 0.96,
+   "mel_frames": 97,
+   "enc_frames": 13,
+   "wall_ms": {
+    "n": 10,
+    "mean": 112.9186,
+    "p50": 116.3886,
+    "p95": 137.0528,
+    "min": 88.3539,
+    "max": 137.0528
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 107.1534,
+    "p50": 110.5536,
+    "p95": 128.909,
+    "min": 83.4137,
+    "max": 128.909
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 5.7652,
+    "p50": 5.6582,
+    "p95": 8.1438,
+    "min": 4.3996,
+    "max": 8.1438
+   },
+   "rtf_median": 0.121214,
+   "hyp_preview": "The English"
+  },
+  {
+   "threads": 1,
+   "dur_s": 1.28,
+   "mel_frames": 129,
+   "enc_frames": 17,
+   "wall_ms": {
+    "n": 10,
+    "mean": 149.6623,
+    "p50": 138.4547,
+    "p95": 209.4494,
+    "min": 118.3258,
+    "max": 209.4494
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 140.4831,
+    "p50": 131.9184,
+    "p95": 186.6843,
+    "min": 112.4994,
+    "max": 186.6843
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 9.1792,
+    "p50": 8.3374,
+    "p95": 22.7651,
+    "min": 5.5738,
+    "max": 22.7651
+   },
+   "rtf_median": 0.106803,
+   "hyp_preview": "The English voted"
+  },
+  {
+   "threads": 1,
+   "dur_s": 1.6,
+   "mel_frames": 161,
+   "enc_frames": 21,
+   "wall_ms": {
+    "n": 10,
+    "mean": 143.6411,
+    "p50": 137.4877,
+    "p95": 191.2261,
+    "min": 121.8408,
+    "max": 191.2261
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 135.7894,
+    "p50": 131.395,
+    "p95": 181.847,
+    "min": 115.4174,
+    "max": 181.847
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 7.8517,
+    "p50": 8.0041,
+    "p95": 9.5028,
+    "min": 6.0927,
+    "max": 9.5028
+   },
+   "rtf_median": 0.083697,
+   "hyp_preview": "The English forwarded to the"
+  },
+  {
+   "threads": 1,
+   "dur_s": 2.0,
+   "mel_frames": 201,
+   "enc_frames": 26,
+   "wall_ms": {
+    "n": 10,
+    "mean": 222.8087,
+    "p50": 209.4185,
+    "p95": 416.8409,
+    "min": 149.9948,
+    "max": 416.8409
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 206.7661,
+    "p50": 184.8214,
+    "p95": 401.4062,
+    "min": 141.7429,
+    "max": 401.4062
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 16.0427,
+    "p50": 13.3384,
+    "p95": 46.7295,
+    "min": 8.2519,
+    "max": 46.7295
+   },
+   "rtf_median": 0.101227,
+   "hyp_preview": "The English forwarded to the French"
+  },
+  {
+   "threads": 1,
+   "dur_s": 2.56,
+   "mel_frames": 257,
+   "enc_frames": 33,
+   "wall_ms": {
+    "n": 10,
+    "mean": 229.2161,
+    "p50": 222.5655,
+    "p95": 352.0089,
+    "min": 181.0644,
+    "max": 352.0089
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 203.4332,
+    "p50": 204.9612,
+    "p95": 242.7134,
+    "min": 168.6479,
+    "max": 242.7134
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 25.783,
+    "p50": 17.6043,
+    "p95": 109.2955,
+    "min": 12.4165,
+    "max": 109.2955
+   },
+   "rtf_median": 0.086405,
+   "hyp_preview": "The English forwarded to the French baskets of the fire."
+  },
+  {
+   "threads": 1,
+   "dur_s": 3.2,
+   "mel_frames": 321,
+   "enc_frames": 41,
+   "wall_ms": {
+    "n": 10,
+    "mean": 207.5595,
+    "p50": 207.3399,
+    "p95": 218.0536,
+    "min": 203.7818,
+    "max": 218.0536
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 195.7937,
+    "p50": 195.5344,
+    "p95": 205.5762,
+    "min": 192.105,
+    "max": 205.5762
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 11.7658,
+    "p50": 11.8495,
+    "p95": 12.7061,
+    "min": 11.0393,
+    "max": 12.7061
+   },
+   "rtf_median": 0.064478,
+   "hyp_preview": "The English forwarded to the French baskets of flowers"
+  },
+  {
+   "threads": 1,
+   "dur_s": 4.0,
+   "mel_frames": 401,
+   "enc_frames": 51,
+   "wall_ms": {
+    "n": 10,
+    "mean": 255.8094,
+    "p50": 256.6069,
+    "p95": 267.0829,
+    "min": 250.1777,
+    "max": 267.0829
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 241.2992,
+    "p50": 240.9552,
+    "p95": 252.2788,
+    "min": 236.6947,
+    "max": 252.2788
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 14.5102,
+    "p50": 14.2868,
+    "p95": 16.935,
+    "min": 13.483,
+    "max": 16.935
+   },
+   "rtf_median": 0.06383,
+   "hyp_preview": "The English forwarded to the French baskets of flowers of which they had"
+  },
+  {
+   "threads": 1,
+   "dur_s": 4.8,
+   "mel_frames": 481,
+   "enc_frames": 61,
+   "wall_ms": {
+    "n": 10,
+    "mean": 296.1461,
+    "p50": 296.8178,
+    "p95": 299.3365,
+    "min": 292.549,
+    "max": 299.3365
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 278.88,
+    "p50": 278.9287,
+    "p95": 282.1941,
+    "min": 276.557,
+    "max": 282.1941
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 17.2661,
+    "p50": 17.2709,
+    "p95": 19.9497,
+    "min": 15.7453,
+    "max": 19.9497
+   },
+   "rtf_median": 0.061755,
+   "hyp_preview": "The English forwarded to the French baskets of flowers of which they had made a "
+  },
+  {
+   "threads": 1,
+   "dur_s": 6.4,
+   "mel_frames": 641,
+   "enc_frames": 81,
+   "wall_ms": {
+    "n": 10,
+    "mean": 400.3771,
+    "p50": 402.0372,
+    "p95": 413.3733,
+    "min": 391.8226,
+    "max": 413.3733
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 376.425,
+    "p50": 375.2201,
+    "p95": 389.359,
+    "min": 368.4793,
+    "max": 389.359
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 23.9521,
+    "p50": 23.7229,
+    "p95": 27.2428,
+    "min": 22.5217,
+    "max": 27.2428
+   },
+   "rtf_median": 0.062336,
+   "hyp_preview": "The English forwarded to the French baskets of flowers of which they had made a "
+  },
+  {
+   "threads": 1,
+   "dur_s": 8.0,
+   "mel_frames": 801,
+   "enc_frames": 101,
+   "wall_ms": {
+    "n": 10,
+    "mean": 491.3693,
+    "p50": 489.3373,
+    "p95": 500.5444,
+    "min": 484.9749,
+    "max": 500.5444
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 461.5133,
+    "p50": 460.3456,
+    "p95": 468.9491,
+    "min": 456.8695,
+    "max": 468.9491
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 29.8561,
+    "p50": 28.1163,
+    "p95": 40.2404,
+    "min": 26.1275,
+    "max": 40.2404
+   },
+   "rtf_median": 0.061165,
+   "hyp_preview": "the English forwarded to the French baskets of flowers of which they had made a "
+  },
+  {
+   "threads": 1,
+   "dur_s": 10.0,
+   "mel_frames": 1001,
+   "enc_frames": 126,
+   "wall_ms": {
+    "n": 10,
+    "mean": 611.6641,
+    "p50": 610.2372,
+    "p95": 621.0124,
+    "min": 604.3195,
+    "max": 621.0124
+   },
+   "enc_ms": {
+    "n": 10,
+    "mean": 578.3156,
+    "p50": 575.7126,
+    "p95": 588.3112,
+    "min": 573.151,
+    "max": 588.3112
+   },
+   "dec_ms": {
+    "n": 10,
+    "mean": 33.3485,
+    "p50": 32.7237,
+    "p95": 40.1552,
+    "min": 31.1685,
+    "max": 40.1552
+   },
+   "rtf_median": 0.060927,
+   "hyp_preview": "The English forwarded to the French baskets of flowers, of which they had made a"
+  },
+  {
+   "threads": 1,
+   "model_load_s": 2.879,
+   "rss_before_load_mb": 150.6,
+   "rss_after_load_mb": 1418.3,
+   "rss_peak_mb": 1525.7,
+   "summary_for_threads": true
+  }
+ ],
+ "notes": "wall/enc/dec are per whole-prefix call; RTF = wall/dur_s; steady vs peak RSS per thread block."
+}
