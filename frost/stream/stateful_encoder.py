@@ -1500,8 +1500,13 @@ def _extract_linpos_params_from_file(src: Path):
 def _build_patched_encoder_bundle(encoder_path: Union[str, Path, None] = None, *,
                                   lookahead_q: int = 16, cache_dir: Union[str, Path, None] = None,
                                   verbose: bool = False, check: bool = True,
-                                  graph_opts=DEFAULT_GRAPH_OPTS):
-    """Build (or load from cache) patched encoder bytes and return ``(bytes, extras)``."""
+                                  graph_opts=DEFAULT_GRAPH_OPTS, direct_path: bool = False):
+    """Build/load the patched encoder and return ``(bytes_or_cache_path, extras)``.
+
+    ``direct_path`` affects only an already-valid cache hit: return its path
+    instead of reading the ONNX into a second ~586 MB byte string.  Cache misses
+    still build, check and cache the exact same in-memory serialized bytes.
+    """
     paths = resolve_model_paths()
     src = Path(encoder_path) if encoder_path is not None else paths.encoder
     if not src.exists():
@@ -1514,7 +1519,7 @@ def _build_patched_encoder_bundle(encoder_path: Union[str, Path, None] = None, *
         cpath = _cache_file(cache_dir, lookahead_q, src, opts)
         ppath = cpath.with_suffix(".linpos.npz")
         if cpath.exists() and cpath.stat().st_size > 10_000_000:
-            b = cpath.read_bytes()
+            model = cpath if direct_path else cpath.read_bytes()
             extras = {"graph_opts": opts, "linpos_params": None, "lookahead_q": lookahead_q}
             if "linpos_cache" in opts:
                 if ppath.exists() and ppath.stat().st_size > 1_000_000:
@@ -1524,7 +1529,7 @@ def _build_patched_encoder_bundle(encoder_path: Union[str, Path, None] = None, *
             if verbose:
                 print(f"[build] using cached patched encoder {cpath} ({cpath.stat().st_size / 1e6:.1f} MB, "
                       f"graph_opts={opts})", flush=True)
-            return b, extras
+            return model, extras
     t0 = time.time()
     # NOTE: check the serialized bytes *after* releasing the ModelProto: checking the proto makes onnx
     # serialize a second ~590 MB copy internally, which pushed startup peak working set to ~2.75 GB.
@@ -1603,7 +1608,12 @@ def build_encoder_session(encoder_path: Union[str, Path, None] = None, *, lookah
                           threads: int = 2, arena: bool = True,
                           cache_dir: Union[str, Path, None] = None, verbose: bool = False,
                           check: bool = True, graph_opts=DEFAULT_GRAPH_OPTS):
-    """Build patched encoder bytes in memory and return the ORT session.
+    """Build the patched encoder and return the ORT session.
+
+    With ``cache_dir``, an existing patched ONNX cache is passed directly to
+    ORT by path, avoiding the legacy ``read_bytes()`` copy.  A cache miss (and
+    every call without ``cache_dir``) retains the in-memory serialized-bytes
+    path exactly, including cache creation for subsequent runs.
 
     The returned session carries ``_frost_core_q = lookahead_q`` so
     :class:`StatefulParakeetEncoder` refuses a mismatched ``core_q``,
@@ -1624,10 +1634,10 @@ def build_encoder_session(encoder_path: Union[str, Path, None] = None, *, lookah
     One encoder session at a time is recommended on 8 GB machines.
     """
     opts = _normalize_graph_opts(graph_opts)
-    b, extras = _build_patched_encoder_bundle(encoder_path, lookahead_q=lookahead_q, cache_dir=cache_dir,
-                                              verbose=verbose, check=check, graph_opts=opts)
-    sess = create_ort_session(b, threads=threads, arena=arena)
-    del b
+    model, extras = _build_patched_encoder_bundle(encoder_path, lookahead_q=lookahead_q, cache_dir=cache_dir,
+                                                  verbose=verbose, check=check, graph_opts=opts, direct_path=True)
+    sess = create_ort_session(str(model) if isinstance(model, Path) else model, threads=threads, arena=arena)
+    del model
     gc.collect()
     cache = None
     if extras.get("linpos_params") is not None:
