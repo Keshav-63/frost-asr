@@ -9,7 +9,7 @@ description = "FROST-ASR: training-free state-cached streaming inference for Par
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
-dependencies = ["numpy", "onnxruntime", "onnx"]
+dependencies = ["numpy", "onnxruntime==1.22.0", "onnx"]  # ORT pin: issue #34035 regresses Parakeet INT8 ~1.75x on 1.25-1.27
 
 [project.optional-dependencies]
 app = ["soundfile", "scipy"]
