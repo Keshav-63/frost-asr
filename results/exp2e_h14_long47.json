@@ -1,0 +1,177 @@
+{
+ "experiment_id": "exp2e_negative_control_tinyq_h14",
+ "track": "A",
+ "timestamp_iso": "2026-12-23T18:12:43+0530",
+ "git_sha": "1cd57065b367636320e67f99c258510dbdec06c5",
+ "git_dirty": true,
+ "runtime": {
+  "ort_version": "1.22.0",
+  "ep": "CPUExecutionProvider",
+  "threads": 2,
+  "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "contention_flag": false,
+  "cold_start_s": 110.116
+ },
+ "config": {
+  "q_tick": 4,
+  "q_commit": 16,
+  "a_commit": 24,
+  "a_min": 6,
+  "L": 128,
+  "W": 128,
+  "normalizer": "running_aligned_tiny_and_two_view_mtkv",
+  "boundary_fix": "per_arm",
+  "rescue": "off",
+  "final_pass": "off",
+  "arms": [
+   "h14"
+  ],
+  "arm_geometry": {
+   "h14": {
+    "kind": "h14",
+    "Q": 16,
+    "A": 24,
+    "halo": "chunk0_mean"
+   }
+  },
+  "h14": "chunk0_A16_mean_then_A24_zero",
+  "graph_opts": [
+   "linpos_cache",
+   "linpos_pt",
+   "dw_exact",
+   "nomask",
+   "pre_nomask",
+   "conv_halo"
+  ]
+ },
+ "dataset": {
+  "name": "long47",
+  "n_utts": 47,
+  "audio_s": 692.84,
+  "scorer": "whisper_proxy"
+ },
+ "accuracy": {
+  "offline_anchor_wer": null,
+  "spine_pure_wer": null,
+  "spine_effective_wer": null,
+  "mutable_wer_by_h": {
+   "4": null,
+   "6": null,
+   "8": null,
+   "12": null
+  },
+  "token_survival_by_h": {
+   "4": null,
+   "6": null,
+   "8": null,
+   "12": null
+  },
+  "flicker_edits_per_100w": null,
+  "fallback_count": 0,
+  "rescue_count": 0,
+  "empty_count": 0,
+  "loop_4gram_count": 0,
+  "commit_exact_vs_u24": null,
+  "negative_control_q4a4_zero_wer": null,
+  "negative_control_q4a4_zero_collapse_rate": null
+ },
+ "latency_s": {
+  "tick_s": null,
+  "ttft_p50": null,
+  "mutable_lag_p50": null,
+  "mutable_lag_p95": null,
+  "spine_lag_p50": null,
+  "spine_lag_p95": null,
+  "eos_finalize_p50": null
+ },
+ "compute": {
+  "e2e_rtf": 0.150705,
+  "enc_rtf": 0.13965,
+  "probe_rtf": null,
+  "dec_rtf": 0.004267,
+  "verify_rtf": null,
+  "chunk_ms_mean": 177.738,
+  "chunk_ms_p50": 174.354,
+  "chunk_ms_p95": 239.769,
+  "chunk_ms_max": 392.167,
+  "peak_rss_mb": null,
+  "steady_rss_mb": null,
+  "cold_start_s": 110.116
+ },
+ "gate_verdict": "DIAGNOSTIC",
+ "notes": "Expected negative controls; tiny-Q collapse is measured, not rescued. WER values are percent.",
+ "diagnostics": {
+  "label": "MEASURED",
+  "arms": {
+   "h14": {
+    "arm": "h14",
+    "kind": "h14",
+    "Q": 16,
+    "A": 24,
+    "halo_policy": "chunk0_mean",
+    "n_utts": 47,
+    "audio_s": 692.84,
+    "evaluation_kind": "committed",
+    "wer_percent": 2.41851,
+    "spine_wer_percent": 2.41851,
+    "collapse_count": 1,
+    "collapse_rate": 0.021277,
+    "detector_collapse_count": 1,
+    "detector_collapse_rate": 0.021277,
+    "empty_count": 0,
+    "loop_4gram_count": 0,
+    "chunk_metrics": {
+     "n_chunks": 561,
+     "n_tokens": 3835,
+     "n_joins": 4260,
+     "n_blank_joins": 425,
+     "blank_join_fraction": 0.099765,
+     "tokens_per_chunk": 6.836007,
+     "zero_token_chunks": 9,
+     "speech_active_zero_token_chunks": 6,
+     "max_speech_active_zero_run": 1,
+     "p_blank_mean_join_weighted": 0.10088662
+    },
+    "chunk_ms_stats": {
+     "mean": 177.738,
+     "p50": 174.354,
+     "p95": 239.769,
+     "max": 392.167,
+     "n": 561
+    },
+    "enc_s": 96.7549,
+    "dec_s": 2.95635,
+    "diagnostic_dec_s": 0.0,
+    "wall_s": 104.41454,
+    "enc_rtf": 0.13965,
+    "e2e_rtf": 0.150705,
+    "by_dataset": {
+     "long47": {
+      "n_utts": 47,
+      "wer_percent": 2.41851,
+      "collapse_rate": 0.021277
+     }
+    },
+    "collapse_reason_counts": {
+     "zero_speech_tail_cancelled": 1
+    },
+    "gate_verdict": "FAIL"
+   }
+  },
+  "exact_h6_comparisons": {},
+  "h14_kill_keys": [
+   "known:1008",
+   "known:1533"
+  ],
+  "h14_kill_events": [],
+  "error": null,
+  "lock_wait_s": 0.002,
+  "checkpoint_rows": 47,
+  "run_rows": 47,
+  "resumed_rows": 0,
+  "mtkv_h_policy": "Earliest-coverage h=6 probe, spine fallback. h=4/8/12 are null: probes decode only a_min=6 rows.",
+  "collapse_definition": "Z1/finish detector OR empty transcript OR repeated 4-gram loop; per-arm rates are not clip-unique across arms.",
+  "timing_note": "MT-KV diagnostic decoder replay is reported separately and excluded from wall_s/e2e_rtf."
+ },
+ "ckpt_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave15\\exp2e_h14_long47_ckpt"
+}
