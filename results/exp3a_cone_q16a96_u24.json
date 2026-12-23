@@ -1,0 +1,409 @@
+{
+ "experiment_id": "exp3a_exact_cone_spine",
+ "track": "A",
+ "timestamp_iso": "2026-12-23T18:37:05+0530",
+ "git_sha": "8744f93aaea16ca093eee2189f123f50bcec662b",
+ "git_dirty": true,
+ "runtime": {
+  "ort_version": "1.22.0",
+  "ep": "CPUExecutionProvider",
+  "threads": 2,
+  "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "contention_flag": false,
+  "cold_start_s": 201.913
+ },
+ "config": {
+  "q_tick": null,
+  "q_commit": 16,
+  "a_commit": 96,
+  "a_min": null,
+  "L": 128,
+  "W": 128,
+  "normalizer": "running_aligned_per_geometry",
+  "boundary_fix": "zero_pad",
+  "rescue": "off",
+  "final_pass": "off",
+  "geometries": [
+   "q16a96",
+   "u24"
+  ],
+  "geometry_specs": {
+   "q16a96": {
+    "Q": 16,
+    "A": 96,
+    "E": 112,
+    "T_max": 240,
+    "rtf_ceiling": 0.36
+   },
+   "u24": {
+    "Q": 16,
+    "A": 24,
+    "E": 40,
+    "T_max": 168,
+    "rtf_ceiling": null
+   }
+  },
+  "graph_opts": [
+   "linpos_cache",
+   "linpos_pt",
+   "dw_exact",
+   "nomask",
+   "pre_nomask"
+  ],
+  "relpos": "single_max_no_pins_tail1_slice1",
+  "with_offline": true
+ },
+ "dataset": {
+  "name": "canaries,long27,libri90",
+  "n_utts": 69,
+  "audio_s": 792.27,
+  "scorer": "whisper_proxy"
+ },
+ "accuracy": {
+  "offline_anchor_wer": 2.447066826655077,
+  "spine_pure_wer": 2.481273,
+  "spine_effective_wer": 2.481273,
+  "mutable_wer_by_h": {
+   "4": null,
+   "6": null,
+   "8": null,
+   "12": null
+  },
+  "token_survival_by_h": {
+   "4": null,
+   "6": null,
+   "8": null,
+   "12": null
+  },
+  "flicker_edits_per_100w": null,
+  "fallback_count": 0,
+  "rescue_count": 0,
+  "empty_count": 0,
+  "loop_4gram_count": 0,
+  "commit_exact_vs_u24": false,
+  "stream_minus_same_mel_offline_pp": 0.140449
+ },
+ "latency_s": {
+  "tick_s": null,
+  "ttft_p50": null,
+  "mutable_lag_p50": null,
+  "mutable_lag_p95": null,
+  "spine_lag_p50": 6.196,
+  "spine_lag_p95": 8.726,
+  "eos_finalize_p50": null
+ },
+ "compute": {
+  "e2e_rtf": 0.259637,
+  "enc_rtf": 0.245261,
+  "probe_rtf": null,
+  "dec_rtf": 0.003625,
+  "verify_rtf": 0.05237,
+  "chunk_ms_mean": 301.967726,
+  "chunk_ms_p50": 318.994,
+  "chunk_ms_p95": 477.364,
+  "chunk_ms_max": 2487.495,
+  "peak_rss_mb": 2641.5,
+  "steady_rss_mb": 2300.5,
+  "cold_start_s": 201.913
+ },
+ "gate_verdict": "KILL",
+ "notes": "Scoped selected-clip Exp 3A gate. No rescue/fallback/final pass; WER values are percent.",
+ "diagnostics": {
+  "label": "MEASURED",
+  "primary_geometry": "q16a96",
+  "geometries": {
+   "q16a96": {
+    "geometry": "q16a96",
+    "Q": 16,
+    "A": 96,
+    "role": "variant",
+    "n_utts": 69,
+    "audio_s": 792.27,
+    "wer_percent": 2.481273,
+    "control_wer_percent": 8.567416,
+    "wer_drift_vs_u24_pp": -6.086143,
+    "paired_control_n": 69,
+    "paired_control_complete": true,
+    "collapse_count": 1,
+    "control_collapse_count_paired": 6,
+    "new_collapse_count_vs_u24": -5,
+    "known_collapse_clip_coverage": 2,
+    "known_collapse_clip_identities": [
+     [
+      "test-clean",
+      1455
+     ],
+     [
+      "test-clean",
+      1790
+     ]
+    ],
+    "known_collapse_count": 0,
+    "known_rows": [
+     {
+      "dataset": "canaries",
+      "key": "known:1455",
+      "collapsed": false,
+      "reasons": []
+     },
+     {
+      "dataset": "long27",
+      "key": "known:1455",
+      "collapsed": false,
+      "reasons": []
+     },
+     {
+      "dataset": "canaries",
+      "key": "known:1790",
+      "collapsed": false,
+      "reasons": []
+     },
+     {
+      "dataset": "long27",
+      "key": "test-clean_long:1790",
+      "collapsed": false,
+      "reasons": []
+     }
+    ],
+    "empty_count": 0,
+    "loop_4gram_count": 0,
+    "n_exact_cone_full_chunks": 234,
+    "n_full_lookahead_chunks": 234,
+    "enc_rtf": 0.245261,
+    "dec_rtf": 0.003625,
+    "e2e_rtf": 0.259637,
+    "verify_rtf": 0.05237,
+    "enc_s": 194.31328,
+    "dec_s": 2.87164,
+    "wall_s": 205.70282,
+    "dec_plus_python_s": 8.51789,
+    "chunk_ms": {
+     "mean": 301.967726,
+     "p50": 318.994,
+     "p95": 477.364,
+     "max": 2487.495,
+     "n": 653
+    },
+    "whole_n": 69,
+    "whole_wer_percent": 2.340824,
+    "stream_minus_whole_wer_pp": 0.140449,
+    "offline_goal_0pp_met": false,
+    "whole_token_exact_rate": 0.536232,
+    "hidden_all": {
+     "n_rows": 9944,
+     "cosine_mean": 0.9215961428791598,
+     "cosine_min": 0.05083281398040442,
+     "rel_l2_mean": 0.3039319923196572,
+     "rel_l2_max": 1.9868723506872508,
+     "max_abs": 0.7018167674541473
+    },
+    "hidden_known_collapse_clips": {
+     "n_rows": 882,
+     "cosine_mean": 0.926749590085941,
+     "cosine_min": 0.18930097654326725,
+     "rel_l2_mean": 0.3324278678064517,
+     "rel_l2_max": 1.604649077899805,
+     "max_abs": 0.5428525060415268
+    },
+    "known_hidden_clip_coverage": 2,
+    "rtf_ceiling": 0.36,
+    "rtf_gate_source": "PLAN_DERIVED_BUDGET: Q16/A96 enc RTF 0.314..0.360",
+    "chunk_metrics": {
+     "n_chunks": 653,
+     "n_tokens": 4420,
+     "n_joins": 4882,
+     "n_blank_joins": 462,
+     "blank_join_fraction": 0.09463335,
+     "tokens_per_chunk": 6.76876,
+     "zero_token_chunks": 18,
+     "speech_active_zero_token_chunks": 13,
+     "max_speech_active_zero_run": 2,
+     "p_blank_mean_join_weighted": 0.09671404
+    },
+    "peak_rss_mb": 2641.5,
+    "steady_rss_mb": 2300.5,
+    "gate": {
+     "gate_verdict": "KILL",
+     "pass_criteria": {
+      "paired_u24_control_complete": true,
+      "known_collapse_clips_covered_2of2": true,
+      "known_collapse_clips_zero": true,
+      "no_new_collapse_vs_u24": true,
+      "wer_drift_vs_u24_le_0_08pp": true,
+      "enc_rtf_ceiling": true,
+      "full_cone_chunks_observed": true,
+      "u5_final_cos_ge_0_96_on_known_clips": false,
+      "q32_offline_gap_le_0_08pp": true
+     },
+     "kill_criteria": {
+      "known_collapse_clip_collapsed": false,
+      "new_collapse_vs_u24": false,
+      "wer_drift_vs_u24_gt_0_08pp": false,
+      "enc_rtf_above_ceiling": false,
+      "u5_final_cos_below_0_96": true,
+      "q32_offline_gap_above_0_08pp": false
+     },
+     "scope": "selected-clip harness gate; not the plan's full 0/47 + Libri90 + Earnings22 claim. WER drift <=0.08 pp vs U24 is a conservative harness budget derived from the plan's Q32 offline-gap allowance, not a separately stated plan threshold.",
+     "rtf_gate_source": "PLAN_DERIVED_BUDGET: Q16/A96 enc RTF 0.314..0.360"
+    },
+    "gate_verdict": "KILL"
+   },
+   "u24": {
+    "geometry": "u24",
+    "Q": 16,
+    "A": 24,
+    "role": "control",
+    "n_utts": 69,
+    "audio_s": 792.27,
+    "wer_percent": 8.567416,
+    "control_wer_percent": 8.567416,
+    "wer_drift_vs_u24_pp": 0.0,
+    "paired_control_n": 69,
+    "paired_control_complete": true,
+    "collapse_count": 6,
+    "control_collapse_count_paired": 6,
+    "new_collapse_count_vs_u24": 0,
+    "known_collapse_clip_coverage": 2,
+    "known_collapse_clip_identities": [
+     [
+      "test-clean",
+      1455
+     ],
+     [
+      "test-clean",
+      1790
+     ]
+    ],
+    "known_collapse_count": 2,
+    "known_rows": [
+     {
+      "dataset": "canaries",
+      "key": "known:1455",
+      "collapsed": true,
+      "reasons": [
+       "zero_speech_tail_cancelled"
+      ]
+     },
+     {
+      "dataset": "long27",
+      "key": "known:1455",
+      "collapsed": true,
+      "reasons": [
+       "zero_speech_tail_cancelled"
+      ]
+     },
+     {
+      "dataset": "canaries",
+      "key": "known:1790",
+      "collapsed": true,
+      "reasons": [
+       "zero_speech_tail_cancelled"
+      ]
+     },
+     {
+      "dataset": "long27",
+      "key": "test-clean_long:1790",
+      "collapsed": true,
+      "reasons": [
+       "zero_speech_tail_cancelled"
+      ]
+     }
+    ],
+    "empty_count": 0,
+    "loop_4gram_count": 0,
+    "n_exact_cone_full_chunks": 0,
+    "n_full_lookahead_chunks": 492,
+    "enc_rtf": 0.149935,
+    "dec_rtf": 0.007143,
+    "e2e_rtf": 0.16682,
+    "verify_rtf": 0.069272,
+    "enc_s": 118.78921,
+    "dec_s": 5.65915,
+    "wall_s": 132.16679,
+    "dec_plus_python_s": 7.71842,
+    "chunk_ms": {
+     "mean": 190.579469,
+     "p50": 169.125,
+     "p95": 338.31,
+     "max": 1042.475,
+     "n": 653
+    },
+    "whole_n": 69,
+    "whole_wer_percent": 2.294007,
+    "stream_minus_whole_wer_pp": 6.273409,
+    "offline_goal_0pp_met": false,
+    "whole_token_exact_rate": 0.376812,
+    "hidden_all": {
+     "n_rows": 9944,
+     "cosine_mean": 0.8529471151743788,
+     "cosine_min": -0.09961717607165314,
+     "rel_l2_mean": 0.4623612676985524,
+     "rel_l2_max": 2.046843910531591,
+     "max_abs": 0.6811321675777435
+    },
+    "hidden_known_collapse_clips": {
+     "n_rows": 882,
+     "cosine_mean": 0.8480331445389577,
+     "cosine_min": -0.05867001953642334,
+     "rel_l2_mean": 0.4713778048967069,
+     "rel_l2_max": 1.4978073349660186,
+     "max_abs": 0.5863654017448425
+    },
+    "known_hidden_clip_coverage": 2,
+    "rtf_ceiling": null,
+    "rtf_gate_source": "",
+    "chunk_metrics": {
+     "n_chunks": 653,
+     "n_tokens": 4184,
+     "n_joins": 4832,
+     "n_blank_joins": 648,
+     "blank_join_fraction": 0.13410596,
+     "tokens_per_chunk": 6.407351,
+     "zero_token_chunks": 54,
+     "speech_active_zero_token_chunks": 49,
+     "max_speech_active_zero_run": 10,
+     "p_blank_mean_join_weighted": 0.13552008
+    },
+    "peak_rss_mb": 2327.6,
+    "steady_rss_mb": 1907.3,
+    "gate": {
+     "gate_verdict": "DIAGNOSTIC",
+     "role": "U24_CONTROL",
+     "pass_criteria": {},
+     "kill_criteria": {},
+     "reason": "paired control; no independent promotion verdict"
+    },
+    "gate_verdict": "DIAGNOSTIC"
+   }
+  },
+  "error": null,
+  "offline_anchor": {
+   "path": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\results\\libri_full_offline_int8.json",
+   "combined_whisper_proxy_wer_percent": 2.447066826655077,
+   "test_clean_whisper_proxy_wer_percent": 1.6943396226415095,
+   "test_other_whisper_proxy_wer_percent": 3.2020590072103103,
+   "normalizer": "utterance",
+   "scope": "full 5559-utterance LibriSpeech; reference only, not a paired subset score"
+  },
+  "offline_anchor_error": null,
+  "lock_wait_s": 0.0,
+  "run_rows": 69,
+  "resumed_rows": 69,
+  "checkpoint_rows": 138,
+  "ckpt_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave15\\exp3a_ckpt_la16",
+  "known_collapse_identities": [
+   [
+    "test-clean",
+    1790
+   ],
+   [
+    "test-other",
+    1455
+   ]
+  ],
+  "coverage_warning": "PASS is scoped to the selected clips. Full plan promotion still needs 0/47 and Libri90 + Earnings22 evidence; this canaries/long27/Libri90-subset harness does not claim them.",
+  "timing_note": "Unpaced raw-mel replay. enc_rtf excludes decode; dec_rtf times IncrementalTDT.feed per chunk. dec_plus_python_s=wall_s-enc_s-dec_s captures frontend/Python overhead. Whole-file encode/decode are timed separately. No fake paced TTFT is reported.",
+  "offline_comparison_note": "--with-offline uses the same aligned-running mel for stream and whole-file, isolating geometry. The full-Libri anchor uses utterance normalization and is not paired.",
+  "q24_scope": "Q24/A48 has only 12 conv-clean layers from the input; it is a partial-cone comparator, not U5 exact."
+ }
+}
