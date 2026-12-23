@@ -1,0 +1,620 @@
+{
+ "experiment_id": "exp2e_negative_control_tinyq_h14",
+ "track": "A",
+ "timestamp_iso": "2026-12-23T18:00:20+0530",
+ "git_sha": "e5e0fa61db72ab322b9c90326aaee8bd55da5782",
+ "git_dirty": true,
+ "runtime": {
+  "ort_version": "1.22.0",
+  "ep": "CPUExecutionProvider",
+  "threads": 2,
+  "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "contention_flag": false,
+  "cold_start_s": 108.115
+ },
+ "config": {
+  "q_tick": 4,
+  "q_commit": 16,
+  "a_commit": 24,
+  "a_min": 6,
+  "L": 128,
+  "W": 128,
+  "normalizer": "running_aligned_tiny_and_two_view_mtkv",
+  "boundary_fix": "per_arm",
+  "rescue": "off",
+  "final_pass": "off",
+  "arms": [
+   "q4a4_zero",
+   "q4a4_halo",
+   "q4a6_zero",
+   "q4a6_halo",
+   "q8a6_zero",
+   "q8a6_halo",
+   "mtkv_a6"
+  ],
+  "arm_geometry": {
+   "q4a4_zero": {
+    "kind": "tiny",
+    "Q": 4,
+    "A": 4,
+    "halo": "none"
+   },
+   "q4a4_halo": {
+    "kind": "tiny",
+    "Q": 4,
+    "A": 4,
+    "halo": "mean"
+   },
+   "q4a6_zero": {
+    "kind": "tiny",
+    "Q": 4,
+    "A": 6,
+    "halo": "none"
+   },
+   "q4a6_halo": {
+    "kind": "tiny",
+    "Q": 4,
+    "A": 6,
+    "halo": "mean"
+   },
+   "q8a6_zero": {
+    "kind": "tiny",
+    "Q": 8,
+    "A": 6,
+    "halo": "none"
+   },
+   "q8a6_halo": {
+    "kind": "tiny",
+    "Q": 8,
+    "A": 6,
+    "halo": "mean"
+   },
+   "mtkv_a6": {
+    "kind": "mtkv",
+    "Q": 16,
+    "A": 24,
+    "halo": "mtkv_protocol"
+   }
+  },
+  "h14": "chunk0_A16_mean_then_A24_zero",
+  "graph_opts": [
+   "linpos_cache",
+   "linpos_pt",
+   "dw_exact",
+   "nomask",
+   "pre_nomask",
+   "conv_halo"
+  ]
+ },
+ "dataset": {
+  "name": "canaries",
+  "n_utts": 12,
+  "audio_s": 171.685,
+  "scorer": "whisper_proxy"
+ },
+ "accuracy": {
+  "offline_anchor_wer": null,
+  "spine_pure_wer": 22.19626,
+  "spine_effective_wer": null,
+  "mutable_wer_by_h": {
+   "4": null,
+   "6": 27.57009,
+   "8": null,
+   "12": null
+  },
+  "token_survival_by_h": {
+   "4": null,
+   "6": null,
+   "8": null,
+   "12": null
+  },
+  "flicker_edits_per_100w": null,
+  "fallback_count": 0,
+  "rescue_count": 0,
+  "empty_count": 0,
+  "loop_4gram_count": 0,
+  "commit_exact_vs_u24": null,
+  "negative_control_q4a4_zero_wer": 82.94393,
+  "negative_control_q4a4_zero_collapse_rate": 0.916667
+ },
+ "latency_s": {
+  "tick_s": null,
+  "ttft_p50": null,
+  "mutable_lag_p50": null,
+  "mutable_lag_p95": null,
+  "spine_lag_p50": null,
+  "spine_lag_p95": null,
+  "eos_finalize_p50": null
+ },
+ "compute": {
+  "e2e_rtf": 0.275851,
+  "enc_rtf": 0.252051,
+  "probe_rtf": null,
+  "dec_rtf": 0.005922,
+  "verify_rtf": null,
+  "chunk_ms_mean": 83.562,
+  "chunk_ms_p50": 76.704,
+  "chunk_ms_p95": 142.547,
+  "chunk_ms_max": 280.443,
+  "peak_rss_mb": null,
+  "steady_rss_mb": null,
+  "cold_start_s": 108.115
+ },
+ "gate_verdict": "DIAGNOSTIC",
+ "notes": "Expected negative controls; tiny-Q collapse is measured, not rescued. WER values are percent.",
+ "diagnostics": {
+  "label": "MEASURED",
+  "arms": {
+   "q4a4_zero": {
+    "arm": "q4a4_zero",
+    "kind": "tiny",
+    "Q": 4,
+    "A": 4,
+    "halo_policy": "none",
+    "n_utts": 12,
+    "audio_s": 171.685,
+    "evaluation_kind": "committed",
+    "wer_percent": 82.94393,
+    "spine_wer_percent": 82.94393,
+    "collapse_count": 11,
+    "collapse_rate": 0.916667,
+    "detector_collapse_count": 11,
+    "detector_collapse_rate": 0.916667,
+    "empty_count": 0,
+    "loop_4gram_count": 0,
+    "chunk_metrics": {
+     "n_chunks": 544,
+     "n_tokens": 200,
+     "n_joins": 984,
+     "n_blank_joins": 784,
+     "blank_join_fraction": 0.796748,
+     "tokens_per_chunk": 0.367647,
+     "zero_token_chunks": 441,
+     "speech_active_zero_token_chunks": 430,
+     "max_speech_active_zero_run": 53,
+     "p_blank_mean_join_weighted": 0.7634764
+    },
+    "chunk_ms_stats": {
+     "mean": 76.307,
+     "p50": 72.799,
+     "p95": 103.035,
+     "max": 206.046,
+     "n": 544
+    },
+    "enc_s": 41.02202,
+    "dec_s": 0.48912,
+    "diagnostic_dec_s": 0.0,
+    "wall_s": 45.28473,
+    "enc_rtf": 0.238938,
+    "e2e_rtf": 0.263766,
+    "by_dataset": {
+     "canaries": {
+      "n_utts": 12,
+      "wer_percent": 82.94393,
+      "collapse_rate": 0.916667
+     }
+    },
+    "collapse_reason_counts": {
+     "zero_speech_tail_cancelled": 11
+    },
+    "gate_verdict": "FAIL"
+   },
+   "q4a4_halo": {
+    "arm": "q4a4_halo",
+    "kind": "tiny",
+    "Q": 4,
+    "A": 4,
+    "halo_policy": "mean",
+    "n_utts": 12,
+    "audio_s": 171.685,
+    "evaluation_kind": "committed",
+    "wer_percent": 19.62617,
+    "spine_wer_percent": 19.62617,
+    "collapse_count": 12,
+    "collapse_rate": 1.0,
+    "detector_collapse_count": 12,
+    "detector_collapse_rate": 1.0,
+    "empty_count": 0,
+    "loop_4gram_count": 0,
+    "chunk_metrics": {
+     "n_chunks": 544,
+     "n_tokens": 748,
+     "n_joins": 1110,
+     "n_blank_joins": 362,
+     "blank_join_fraction": 0.326126,
+     "tokens_per_chunk": 1.375,
+     "zero_token_chunks": 141,
+     "speech_active_zero_token_chunks": 131,
+     "max_speech_active_zero_run": 16,
+     "p_blank_mean_join_weighted": 0.30657756
+    },
+    "chunk_ms_stats": {
+     "mean": 76.187,
+     "p50": 72.333,
+     "p95": 103.962,
+     "max": 183.531,
+     "n": 544
+    },
+    "enc_s": 40.40364,
+    "dec_s": 1.04212,
+    "diagnostic_dec_s": 0.0,
+    "wall_s": 44.83127,
+    "enc_rtf": 0.235336,
+    "e2e_rtf": 0.261125,
+    "by_dataset": {
+     "canaries": {
+      "n_utts": 12,
+      "wer_percent": 19.62617,
+      "collapse_rate": 1.0
+     }
+    },
+    "collapse_reason_counts": {
+     "zero_speech_tail_cancelled": 12
+    },
+    "gate_verdict": "FAIL"
+   },
+   "q4a6_zero": {
+    "arm": "q4a6_zero",
+    "kind": "tiny",
+    "Q": 4,
+    "A": 6,
+    "halo_policy": "none",
+    "n_utts": 12,
+    "audio_s": 171.685,
+    "evaluation_kind": "committed",
+    "wer_percent": 51.63551,
+    "spine_wer_percent": 51.63551,
+    "collapse_count": 11,
+    "collapse_rate": 0.916667,
+    "detector_collapse_count": 11,
+    "detector_collapse_rate": 0.916667,
+    "empty_count": 0,
+    "loop_4gram_count": 0,
+    "chunk_metrics": {
+     "n_chunks": 544,
+     "n_tokens": 481,
+     "n_joins": 1100,
+     "n_blank_joins": 619,
+     "blank_join_fraction": 0.562727,
+     "tokens_per_chunk": 0.884191,
+     "zero_token_chunks": 288,
+     "speech_active_zero_token_chunks": 277,
+     "max_speech_active_zero_run": 45,
+     "p_blank_mean_join_weighted": 0.53971867
+    },
+    "chunk_ms_stats": {
+     "mean": 77.909,
+     "p50": 74.373,
+     "p95": 106.789,
+     "max": 152.692,
+     "n": 544
+    },
+    "enc_s": 41.76889,
+    "dec_s": 0.61352,
+    "diagnostic_dec_s": 0.0,
+    "wall_s": 45.60595,
+    "enc_rtf": 0.243288,
+    "e2e_rtf": 0.265637,
+    "by_dataset": {
+     "canaries": {
+      "n_utts": 12,
+      "wer_percent": 51.63551,
+      "collapse_rate": 0.916667
+     }
+    },
+    "collapse_reason_counts": {
+     "zero_speech_tail_cancelled": 11
+    },
+    "gate_verdict": "FAIL"
+   },
+   "q4a6_halo": {
+    "arm": "q4a6_halo",
+    "kind": "tiny",
+    "Q": 4,
+    "A": 6,
+    "halo_policy": "mean",
+    "n_utts": 12,
+    "audio_s": 171.685,
+    "evaluation_kind": "committed",
+    "wer_percent": 19.85981,
+    "spine_wer_percent": 19.85981,
+    "collapse_count": 12,
+    "collapse_rate": 1.0,
+    "detector_collapse_count": 12,
+    "detector_collapse_rate": 1.0,
+    "empty_count": 0,
+    "loop_4gram_count": 0,
+    "chunk_metrics": {
+     "n_chunks": 544,
+     "n_tokens": 735,
+     "n_joins": 1047,
+     "n_blank_joins": 312,
+     "blank_join_fraction": 0.297994,
+     "tokens_per_chunk": 1.351103,
+     "zero_token_chunks": 153,
+     "speech_active_zero_token_chunks": 142,
+     "max_speech_active_zero_run": 41,
+     "p_blank_mean_join_weighted": 0.28905884
+    },
+    "chunk_ms_stats": {
+     "mean": 76.837,
+     "p50": 74.461,
+     "p95": 98.747,
+     "max": 202.737,
+     "n": 544
+    },
+    "enc_s": 40.96845,
+    "dec_s": 0.83077,
+    "diagnostic_dec_s": 0.0,
+    "wall_s": 45.0344,
+    "enc_rtf": 0.238626,
+    "e2e_rtf": 0.262308,
+    "by_dataset": {
+     "canaries": {
+      "n_utts": 12,
+      "wer_percent": 19.85981,
+      "collapse_rate": 1.0
+     }
+    },
+    "collapse_reason_counts": {
+     "zero_speech_tail_cancelled": 12
+    },
+    "gate_verdict": "FAIL"
+   },
+   "q8a6_zero": {
+    "arm": "q8a6_zero",
+    "kind": "tiny",
+    "Q": 8,
+    "A": 6,
+    "halo_policy": "none",
+    "n_utts": 12,
+    "audio_s": 171.685,
+    "evaluation_kind": "committed",
+    "wer_percent": 41.58879,
+    "spine_wer_percent": 41.58879,
+    "collapse_count": 9,
+    "collapse_rate": 0.75,
+    "detector_collapse_count": 9,
+    "detector_collapse_rate": 0.75,
+    "empty_count": 0,
+    "loop_4gram_count": 0,
+    "chunk_metrics": {
+     "n_chunks": 276,
+     "n_tokens": 627,
+     "n_joins": 1125,
+     "n_blank_joins": 498,
+     "blank_join_fraction": 0.442667,
+     "tokens_per_chunk": 2.271739,
+     "zero_token_chunks": 106,
+     "speech_active_zero_token_chunks": 102,
+     "max_speech_active_zero_run": 16,
+     "p_blank_mean_join_weighted": 0.43074669
+    },
+    "chunk_ms_stats": {
+     "mean": 90.63,
+     "p50": 86.531,
+     "p95": 124.339,
+     "max": 189.585,
+     "n": 276
+    },
+    "enc_s": 24.4036,
+    "dec_s": 0.61033,
+    "diagnostic_dec_s": 0.0,
+    "wall_s": 26.82203,
+    "enc_rtf": 0.142142,
+    "e2e_rtf": 0.156228,
+    "by_dataset": {
+     "canaries": {
+      "n_utts": 12,
+      "wer_percent": 41.58879,
+      "collapse_rate": 0.75
+     }
+    },
+    "collapse_reason_counts": {
+     "zero_speech_tail_cancelled": 9
+    },
+    "gate_verdict": "FAIL"
+   },
+   "q8a6_halo": {
+    "arm": "q8a6_halo",
+    "kind": "tiny",
+    "Q": 8,
+    "A": 6,
+    "halo_policy": "mean",
+    "n_utts": 12,
+    "audio_s": 171.685,
+    "evaluation_kind": "committed",
+    "wer_percent": 7.94393,
+    "spine_wer_percent": 7.94393,
+    "collapse_count": 5,
+    "collapse_rate": 0.416667,
+    "detector_collapse_count": 5,
+    "detector_collapse_rate": 0.416667,
+    "empty_count": 0,
+    "loop_4gram_count": 0,
+    "chunk_metrics": {
+     "n_chunks": 276,
+     "n_tokens": 841,
+     "n_joins": 1026,
+     "n_blank_joins": 185,
+     "blank_join_fraction": 0.180312,
+     "tokens_per_chunk": 3.047101,
+     "zero_token_chunks": 28,
+     "speech_active_zero_token_chunks": 25,
+     "max_speech_active_zero_run": 10,
+     "p_blank_mean_join_weighted": 0.17579224
+    },
+    "chunk_ms_stats": {
+     "mean": 91.763,
+     "p50": 89.23,
+     "p95": 123.47,
+     "max": 167.536,
+     "n": 276
+    },
+    "enc_s": 24.6353,
+    "dec_s": 0.69127,
+    "diagnostic_dec_s": 0.0,
+    "wall_s": 27.09767,
+    "enc_rtf": 0.143491,
+    "e2e_rtf": 0.157834,
+    "by_dataset": {
+     "canaries": {
+      "n_utts": 12,
+      "wer_percent": 7.94393,
+      "collapse_rate": 0.416667
+     }
+    },
+    "collapse_reason_counts": {
+     "zero_speech_tail_cancelled": 5
+    },
+    "gate_verdict": "FAIL"
+   },
+   "mtkv_a6": {
+    "arm": "mtkv_a6",
+    "kind": "mtkv",
+    "Q": 16,
+    "A": 24,
+    "halo_policy": "mtkv_protocol",
+    "n_utts": 12,
+    "audio_s": 171.685,
+    "evaluation_kind": "mtkv_probe_earliest_h6",
+    "wer_percent": 27.57009,
+    "spine_wer_percent": 22.19626,
+    "collapse_count": 4,
+    "collapse_rate": 0.333333,
+    "detector_collapse_count": 4,
+    "detector_collapse_rate": 0.333333,
+    "empty_count": 0,
+    "loop_4gram_count": 0,
+    "chunk_metrics": {
+     "n_chunks": 139,
+     "n_tokens": 757,
+     "n_joins": 968,
+     "n_blank_joins": 211,
+     "blank_join_fraction": 0.217975,
+     "tokens_per_chunk": 5.446043,
+     "zero_token_chunks": 25,
+     "speech_active_zero_token_chunks": 25,
+     "max_speech_active_zero_run": 10,
+     "p_blank_mean_join_weighted": 0.21774005
+    },
+    "chunk_ms_stats": {
+     "mean": 158.939,
+     "p50": 159.507,
+     "p95": 203.247,
+     "max": 280.443,
+     "n": 139
+    },
+    "enc_s": 89.71173,
+    "dec_s": 2.84025,
+    "diagnostic_dec_s": 0.45378,
+    "wall_s": 96.84,
+    "enc_rtf": 0.522537,
+    "e2e_rtf": 0.564056,
+    "by_dataset": {
+     "canaries": {
+      "n_utts": 12,
+      "wer_percent": 27.57009,
+      "collapse_rate": 0.333333
+     }
+    },
+    "collapse_reason_counts": {
+     "zero_speech_tail_cancelled": 4
+    },
+    "gate_verdict": "FAIL"
+   }
+  },
+  "exact_h6_comparisons": {
+   "q4a6_zero": {
+    "arm": "q4a6_zero",
+    "clean_arm": "mtkv_a6",
+    "horizon": 6,
+    "n_paired": 12,
+    "tiny_wer_percent": 51.63551,
+    "mtkv_probe_wer_percent": 27.57009,
+    "tiny_minus_mtkv_wer_pp": 24.06542,
+    "tiny_collapse_rate": 0.916667,
+    "mtkv_spine_collapse_rate": 0.333333,
+    "tiny_minus_mtkv_collapse_rate": 0.583333,
+    "token_lcs": 368,
+    "tiny_tokens": 481,
+    "mtkv_probe_tokens": 794,
+    "lcs_over_tiny": 0.765073,
+    "lcs_over_mtkv_probe": 0.463476,
+    "exact_text_rate": 0.0,
+    "policy": "tiny committed vs MT-KV earliest-coverage h=6 probe on paired clips"
+   },
+   "q4a6_halo": {
+    "arm": "q4a6_halo",
+    "clean_arm": "mtkv_a6",
+    "horizon": 6,
+    "n_paired": 12,
+    "tiny_wer_percent": 19.85981,
+    "mtkv_probe_wer_percent": 27.57009,
+    "tiny_minus_mtkv_wer_pp": -7.71028,
+    "tiny_collapse_rate": 1.0,
+    "mtkv_spine_collapse_rate": 0.333333,
+    "tiny_minus_mtkv_collapse_rate": 0.666667,
+    "token_lcs": 602,
+    "tiny_tokens": 735,
+    "mtkv_probe_tokens": 794,
+    "lcs_over_tiny": 0.819048,
+    "lcs_over_mtkv_probe": 0.758186,
+    "exact_text_rate": 0.0,
+    "policy": "tiny committed vs MT-KV earliest-coverage h=6 probe on paired clips"
+   },
+   "q8a6_zero": {
+    "arm": "q8a6_zero",
+    "clean_arm": "mtkv_a6",
+    "horizon": 6,
+    "n_paired": 12,
+    "tiny_wer_percent": 41.58879,
+    "mtkv_probe_wer_percent": 27.57009,
+    "tiny_minus_mtkv_wer_pp": 14.0187,
+    "tiny_collapse_rate": 0.75,
+    "mtkv_spine_collapse_rate": 0.333333,
+    "tiny_minus_mtkv_collapse_rate": 0.416667,
+    "token_lcs": 467,
+    "tiny_tokens": 627,
+    "mtkv_probe_tokens": 794,
+    "lcs_over_tiny": 0.744817,
+    "lcs_over_mtkv_probe": 0.588161,
+    "exact_text_rate": 0.0,
+    "policy": "tiny committed vs MT-KV earliest-coverage h=6 probe on paired clips"
+   },
+   "q8a6_halo": {
+    "arm": "q8a6_halo",
+    "clean_arm": "mtkv_a6",
+    "horizon": 6,
+    "n_paired": 12,
+    "tiny_wer_percent": 7.94393,
+    "mtkv_probe_wer_percent": 27.57009,
+    "tiny_minus_mtkv_wer_pp": -19.62616,
+    "tiny_collapse_rate": 0.416667,
+    "mtkv_spine_collapse_rate": 0.333333,
+    "tiny_minus_mtkv_collapse_rate": 0.083333,
+    "token_lcs": 675,
+    "tiny_tokens": 841,
+    "mtkv_probe_tokens": 794,
+    "lcs_over_tiny": 0.802616,
+    "lcs_over_mtkv_probe": 0.850126,
+    "exact_text_rate": 0.0,
+    "policy": "tiny committed vs MT-KV earliest-coverage h=6 probe on paired clips"
+   }
+  },
+  "h14_kill_keys": [
+   "known:1008",
+   "known:1533"
+  ],
+  "h14_kill_events": [],
+  "error": null,
+  "lock_wait_s": 0.0,
+  "checkpoint_rows": 84,
+  "run_rows": 12,
+  "resumed_rows": 72,
+  "mtkv_h_policy": "Earliest-coverage h=6 probe, spine fallback. h=4/8/12 are null: probes decode only a_min=6 rows.",
+  "collapse_definition": "Z1/finish detector OR empty transcript OR repeated 4-gram loop; per-arm rates are not clip-unique across arms.",
+  "timing_note": "MT-KV diagnostic decoder replay is reported separately and excluded from wall_s/e2e_rtf."
+ },
+ "ckpt_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave15\\exp2e_tiny_ckpt"
+}
