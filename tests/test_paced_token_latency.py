@@ -191,7 +191,12 @@ class TestPreflightCheckpointAndSchema(unittest.TestCase):
                 paced.disk_space_preflight(
                     target, usage=lambda _p: SimpleNamespace(free=paced.MIN_FREE_BYTES - 1))
             with self.assertRaises(ValueError):
-                paced.disk_space_preflight(target, min_free_bytes=paced.MIN_FREE_BYTES - 1)
+                paced.disk_space_preflight(target, min_free_bytes=paced.MIN_FREE_CACHED_BYTES - 1)
+            cached = paced.disk_space_preflight(
+                target, min_free_bytes=paced.MIN_FREE_CACHED_BYTES,
+                usage=lambda _p: SimpleNamespace(free=paced.MIN_FREE_CACHED_BYTES))
+            self.assertTrue(cached["ok"])
+            self.assertEqual(cached["required_free_bytes"], 256 * 1024**2)
 
     def test_checkpoint_resume_signature_and_truncated_tail(self):
         with tempfile.TemporaryDirectory() as td:

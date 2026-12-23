@@ -57,7 +57,8 @@ if str(ROOT) not in sys.path:
 TMP = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local"))) / "Temp" / "opencode"
 WAVE15 = TMP / "wave15"
 HEAVY_LOCK = TMP / "heavy_eval.lock"
-MIN_FREE_BYTES = 1024**3  # hard floor: 1.0 GiB
+MIN_FREE_BYTES = 1024**3  # default floor when a new ~0.6 GB patched graph must be written
+MIN_FREE_CACHED_BYTES = 256 * 1024**2  # cache-hit floor: only small JSON/JSONL outputs are written
 MEL_FRAME_S = 0.01
 ENC_FRAME_S = 0.08
 
@@ -149,6 +150,15 @@ class DiskPreflightError(RuntimeError):
     pass
 
 
+def _graph_cache_hit(cache_dir) -> bool:
+    """True when the la16 patched graph already exists on disk (no ~0.6 GB rewrite needed)."""
+    cache = Path(cache_dir) if cache_dir else (TMP / "wave12" / "rewind_onnx_cache")
+    try:
+        return any(p.stat().st_size > 10_000_000 for p in cache.glob("stateful_encoder_la16_*.onnx"))
+    except OSError:
+        return False
+
+
 def _existing_parent(path: Path) -> Path:
     p = Path(path).expanduser().resolve()
     if p.exists() and p.is_file():
@@ -163,10 +173,14 @@ def _existing_parent(path: Path) -> Path:
 
 def disk_space_preflight(path: str | Path, *, min_free_bytes: int = MIN_FREE_BYTES,
                          usage=shutil.disk_usage) -> dict:
-    """Return free-space evidence or refuse to start below the 1.0 GiB hard floor."""
+    """Return free-space evidence or refuse to start below the required floor.
+
+    Default floor is 1.0 GiB (room for a fresh patched graph); a cache-hit run may pass an
+    explicit smaller ``min_free_bytes`` down to the absolute 256 MiB output-only floor.
+    """
     required = int(min_free_bytes)
-    if required < MIN_FREE_BYTES:
-        raise ValueError(f"minimum cannot be lowered below {MIN_FREE_BYTES} bytes (1.0 GiB)")
+    if required < MIN_FREE_CACHED_BYTES:
+        raise ValueError(f"minimum cannot be lowered below {MIN_FREE_CACHED_BYTES} bytes (256 MiB)")
     target = Path(path)
     probe = _existing_parent(target)
     free = int(usage(str(probe)).free)
@@ -970,7 +984,8 @@ def main(argv=None) -> int:
             raise ValueError("--late-tolerance-ms must be finite and >= 0")
         if args.limit < 0 or (args.libri90_limit is not None and args.libri90_limit < 0):
             raise ValueError("dataset limits must be >= 0")
-        preflight = [disk_space_preflight(p) for p in (WAVE15, out_path, ckpt_path) if p is not None]
+        required = MIN_FREE_CACHED_BYTES if _graph_cache_hit(args.cache_dir) else MIN_FREE_BYTES
+        preflight = [disk_space_preflight(p, min_free_bytes=required) for p in (WAVE15, out_path, ckpt_path) if p is not None]
         work = load_work_items(args)
         if not work:
             raise ValueError("no utterances selected")
