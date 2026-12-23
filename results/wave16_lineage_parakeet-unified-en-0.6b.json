@@ -1,0 +1,5893 @@
+{
+ "experiment_id": "exp21_lineage_probe",
+ "step": "2.1",
+ "timestamp_iso": "2026-12-24T00:39:17+0530",
+ "anchor": {
+  "repo": "nvidia/parakeet-tdt-0.6b-v2",
+  "local_int8": "models-native/parakeet06b-v2",
+  "weight_source": "local int8 ONNX for cosines/activations; remote random-access .nemo only for tokenizer/shapes and tiny raw DWConv tensors"
+ },
+ "sibling": {
+  "requested": "nvidia/parakeet-unified-en-0.6b",
+  "search_used": null,
+  "resolved": "nvidia/parakeet-unified-en-0.6b",
+  "sha": "fe53cd885760c96b6a5f51a0bfd362cb4584a98b",
+  "api_verified": true,
+  "files": [
+   {
+    "name": ".gitattributes",
+    "size": 1675
+   },
+   {
+    "name": "README.md",
+    "size": 17800
+   },
+   {
+    "name": "bias.md",
+    "size": 1008
+   },
+   {
+    "name": "explainability.md",
+    "size": 2428
+   },
+   {
+    "name": "figures/wer_comparison.png",
+    "size": 402185
+   },
+   {
+    "name": "parakeet-unified-en-0.6b.nemo",
+    "size": 2474055680
+   },
+   {
+    "name": "privacy.md",
+    "size": 4066
+   },
+   {
+    "name": "safety.md",
+    "size": 782
+   }
+  ],
+  "provided_onnx_files": []
+ },
+ "runtime": {
+  "torch_available": false,
+  "weight_reader": "safe read-only pickle metadata + PyTorch ZIP tensor bytes; no NeMo/torch import"
+ },
+ "disk": {
+  "free_gib_before_download": 2.8090476989746094,
+  "rule_gib": 3.5,
+  "source_mode": "remote_random_access_no_checkpoint_file",
+  "remote_mode_min_free_gib_for_one_derived_onnx": 0.9,
+  "checkpoint_file_written": false
+ },
+ "activation": {
+  "status": "NOT_MEASURED",
+  "reason": "not run yet"
+ },
+ "tokenizer": {
+  "status": "MEASURED",
+  "source": "tokenizer.model SentencePiece id_to_piece",
+  "anchor_sha256": "5a3a82c48998709f9bc9f5db2924d99a899d20bf82550ca52272da7c7557b0a0",
+  "sibling_sha256": "07d4e5a63840a53ab2d4d106d2874768143fb3fbdd47938b3910d2da05bfb0a9",
+  "tokenizer_files_byte_identical": false,
+  "ids": [
+   0,
+   1023
+  ],
+  "n_compared": 1024,
+  "n_exact": 20,
+  "exact_match_pct": 1.953125,
+  "piece_inventory_match_pct": 65.917969,
+  "same_piece_inventory": false,
+  "mismatches": [
+   {
+    "id": 10,
+    "anchor": "at",
+    "sibling": "er"
+   },
+   {
+    "id": 11,
+    "anchor": "ou",
+    "sibling": "at"
+   },
+   {
+    "id": 12,
+    "anchor": "er",
+    "sibling": "ou"
+   },
+   {
+    "id": 14,
+    "anchor": "▁i",
+    "sibling": "it"
+   },
+   {
+    "id": 15,
+    "anchor": "▁b",
+    "sibling": "is"
+   },
+   {
+    "id": 16,
+    "anchor": "▁c",
+    "sibling": "▁h"
+   },
+   {
+    "id": 17,
+    "anchor": "on",
+    "sibling": "▁b"
+   },
+   {
+    "id": 18,
+    "anchor": "▁h",
+    "sibling": "on"
+   },
+   {
+    "id": 19,
+    "anchor": "ing",
+    "sibling": "▁c"
+   },
+   {
+    "id": 20,
+    "anchor": "▁to",
+    "sibling": "ing"
+   },
+   {
+    "id": 21,
+    "anchor": "▁m",
+    "sibling": "en"
+   },
+   {
+    "id": 22,
+    "anchor": "en",
+    "sibling": "▁to"
+   },
+   {
+    "id": 23,
+    "anchor": "▁f",
+    "sibling": "▁m"
+   },
+   {
+    "id": 24,
+    "anchor": "▁p",
+    "sibling": "▁f"
+   },
+   {
+    "id": 25,
+    "anchor": "an",
+    "sibling": "▁p"
+   },
+   {
+    "id": 26,
+    "anchor": "▁d",
+    "sibling": "or"
+   },
+   {
+    "id": 27,
+    "anchor": "es",
+    "sibling": "an"
+   },
+   {
+    "id": 28,
+    "anchor": "or",
+    "sibling": "es"
+   },
+   {
+    "id": 29,
+    "anchor": "ll",
+    "sibling": "▁of"
+   },
+   {
+    "id": 30,
+    "anchor": "▁of",
+    "sibling": "▁d"
+   },
+   {
+    "id": 31,
+    "anchor": "▁and",
+    "sibling": "ed"
+   },
+   {
+    "id": 32,
+    "anchor": "▁y",
+    "sibling": "ll"
+   },
+   {
+    "id": 33,
+    "anchor": "▁l",
+    "sibling": "▁and"
+   },
+   {
+    "id": 35,
+    "anchor": "it",
+    "sibling": "▁in"
+   },
+   {
+    "id": 36,
+    "anchor": "▁in",
+    "sibling": "▁l"
+   },
+   {
+    "id": 37,
+    "anchor": "is",
+    "sibling": "ar"
+   },
+   {
+    "id": 38,
+    "anchor": "ed",
+    "sibling": "▁y"
+   },
+   {
+    "id": 40,
+    "anchor": "▁you",
+    "sibling": "as"
+   },
+   {
+    "id": 41,
+    "anchor": "ar",
+    "sibling": "▁you"
+   },
+   {
+    "id": 42,
+    "anchor": "▁that",
+    "sibling": "om"
+   },
+   {
+    "id": 43,
+    "anchor": "om",
+    "sibling": "▁n"
+   },
+   {
+    "id": 44,
+    "anchor": "as",
+    "sibling": "ic"
+   },
+   {
+    "id": 45,
+    "anchor": "▁n",
+    "sibling": "ve"
+   },
+   {
+    "id": 46,
+    "anchor": "ve",
+    "sibling": "al"
+   },
+   {
+    "id": 47,
+    "anchor": "us",
+    "sibling": "ion"
+   },
+   {
+    "id": 48,
+    "anchor": "ic",
+    "sibling": "us"
+   },
+   {
+    "id": 49,
+    "anchor": "ow",
+    "sibling": "▁be"
+   },
+   {
+    "id": 50,
+    "anchor": "al",
+    "sibling": "ow"
+   },
+   {
+    "id": 51,
+    "anchor": "▁it",
+    "sibling": "le"
+   },
+   {
+    "id": 52,
+    "anchor": "▁be",
+    "sibling": "▁wh"
+   },
+   {
+    "id": 53,
+    "anchor": "▁wh",
+    "sibling": "▁e"
+   },
+   {
+    "id": 54,
+    "anchor": "le",
+    "sibling": "ot"
+   },
+   {
+    "id": 55,
+    "anchor": "ion",
+    "sibling": "ut"
+   },
+   {
+    "id": 56,
+    "anchor": "ut",
+    "sibling": "▁it"
+   },
+   {
+    "id": 57,
+    "anchor": "ot",
+    "sibling": "▁is"
+   },
+   {
+    "id": 59,
+    "anchor": "▁is",
+    "sibling": "▁T"
+   },
+   {
+    "id": 60,
+    "anchor": "▁e",
+    "sibling": "▁re"
+   },
+   {
+    "id": 62,
+    "anchor": "ay",
+    "sibling": "▁A"
+   },
+   {
+    "id": 63,
+    "anchor": "▁re",
+    "sibling": "ent"
+   },
+   {
+    "id": 65,
+    "anchor": "▁T",
+    "sibling": "▁ha"
+   },
+   {
+    "id": 66,
+    "anchor": "▁A",
+    "sibling": "ay"
+   },
+   {
+    "id": 67,
+    "anchor": "▁ha",
+    "sibling": "▁S"
+   },
+   {
+    "id": 68,
+    "anchor": "ent",
+    "sibling": "ct"
+   },
+   {
+    "id": 69,
+    "anchor": "ke",
+    "sibling": "▁Th"
+   },
+   {
+    "id": 70,
+    "anchor": "ct",
+    "sibling": "ver"
+   },
+   {
+    "id": 71,
+    "anchor": "▁S",
+    "sibling": "id"
+   },
+   {
+    "id": 73,
+    "anchor": "ver",
+    "sibling": "im"
+   },
+   {
+    "id": 74,
+    "anchor": "▁Th",
+    "sibling": "ro"
+   },
+   {
+    "id": 75,
+    "anchor": "all",
+    "sibling": "▁for"
+   },
+   {
+    "id": 76,
+    "anchor": "id",
+    "sibling": "ly"
+   },
+   {
+    "id": 77,
+    "anchor": "▁for",
+    "sibling": "▁he"
+   },
+   {
+    "id": 78,
+    "anchor": "ro",
+    "sibling": "ke"
+   },
+   {
+    "id": 79,
+    "anchor": "▁he",
+    "sibling": "ld"
+   },
+   {
+    "id": 81,
+    "anchor": "▁this",
+    "sibling": "st"
+   },
+   {
+    "id": 82,
+    "anchor": "ld",
+    "sibling": "ch"
+   },
+   {
+    "id": 83,
+    "anchor": "ly",
+    "sibling": "▁st"
+   },
+   {
+    "id": 84,
+    "anchor": "▁go",
+    "sibling": "all"
+   },
+   {
+    "id": 85,
+    "anchor": "▁k",
+    "sibling": "ce"
+   },
+   {
+    "id": 86,
+    "anchor": "▁st",
+    "sibling": "ur"
+   },
+   {
+    "id": 87,
+    "anchor": "st",
+    "sibling": "ith"
+   },
+   {
+    "id": 88,
+    "anchor": "ch",
+    "sibling": "am"
+   },
+   {
+    "id": 89,
+    "anchor": "▁li",
+    "sibling": "if"
+   },
+   {
+    "id": 90,
+    "anchor": "▁u",
+    "sibling": "ir"
+   },
+   {
+    "id": 91,
+    "anchor": "am",
+    "sibling": "▁go"
+   },
+   {
+    "id": 92,
+    "anchor": "ur",
+    "sibling": "▁u"
+   },
+   {
+    "id": 93,
+    "anchor": "ce",
+    "sibling": "▁as"
+   },
+   {
+    "id": 94,
+    "anchor": "ith",
+    "sibling": "▁was"
+   },
+   {
+    "id": 95,
+    "anchor": "im",
+    "sibling": "ad"
+   },
+   {
+    "id": 96,
+    "anchor": "▁so",
+    "sibling": "▁W"
+   },
+   {
+    "id": 97,
+    "anchor": "▁have",
+    "sibling": "▁k"
+   },
+   {
+    "id": 98,
+    "anchor": "▁do",
+    "sibling": "▁an"
+   },
+   {
+    "id": 101,
+    "anchor": "▁an",
+    "sibling": "▁r"
+   },
+   {
+    "id": 102,
+    "anchor": "▁with",
+    "sibling": "▁are"
+   },
+   {
+    "id": 103,
+    "anchor": "ad",
+    "sibling": "ere"
+   },
+   {
+    "id": 104,
+    "anchor": "▁r",
+    "sibling": "▁se"
+   },
+   {
+    "id": 105,
+    "anchor": "ir",
+    "sibling": "▁do"
+   },
+   {
+    "id": 106,
+    "anchor": "▁was",
+    "sibling": "▁B"
+   },
+   {
+    "id": 107,
+    "anchor": "▁as",
+    "sibling": "▁so"
+   },
+   {
+    "id": 108,
+    "anchor": "▁W",
+    "sibling": "▁sh"
+   },
+   {
+    "id": 109,
+    "anchor": "▁are",
+    "sibling": "▁not"
+   },
+   {
+    "id": 110,
+    "anchor": "ust",
+    "sibling": "▁li"
+   },
+   {
+    "id": 111,
+    "anchor": "ally",
+    "sibling": "od"
+   },
+   {
+    "id": 112,
+    "anchor": "▁j",
+    "sibling": "▁C"
+   },
+   {
+    "id": 113,
+    "anchor": "▁se",
+    "sibling": "ust"
+   },
+   {
+    "id": 114,
+    "anchor": "ation",
+    "sibling": "ill"
+   },
+   {
+    "id": 115,
+    "anchor": "od",
+    "sibling": "ight"
+   },
+   {
+    "id": 116,
+    "anchor": "ere",
+    "sibling": "ally"
+   },
+   {
+    "id": 117,
+    "anchor": "▁like",
+    "sibling": "▁And"
+   },
+   {
+    "id": 118,
+    "anchor": "▁not",
+    "sibling": "ter"
+   },
+   {
+    "id": 119,
+    "anchor": "▁kn",
+    "sibling": "▁or"
+   },
+   {
+    "id": 120,
+    "anchor": "ight",
+    "sibling": "▁me"
+   },
+   {
+    "id": 121,
+    "anchor": "▁B",
+    "sibling": "▁M"
+   },
+   {
+    "id": 122,
+    "anchor": "▁they",
+    "sibling": "ome"
+   },
+   {
+    "id": 123,
+    "anchor": "▁And",
+    "sibling": "op"
+   },
+   {
+    "id": 124,
+    "anchor": "▁know",
+    "sibling": "▁at"
+   },
+   {
+    "id": 125,
+    "anchor": "ome",
+    "sibling": "il"
+   },
+   {
+    "id": 126,
+    "anchor": "op",
+    "sibling": "▁The"
+   },
+   {
+    "id": 127,
+    "anchor": "▁can",
+    "sibling": "ould"
+   },
+   {
+    "id": 128,
+    "anchor": "▁or",
+    "sibling": "▁j"
+   },
+   {
+    "id": 129,
+    "anchor": "▁sh",
+    "sibling": "ant"
+   },
+   {
+    "id": 130,
+    "anchor": "▁me",
+    "sibling": "▁So"
+   },
+   {
+    "id": 131,
+    "anchor": "ill",
+    "sibling": "▁H"
+   },
+   {
+    "id": 132,
+    "anchor": "ant",
+    "sibling": "ol"
+   },
+   {
+    "id": 133,
+    "anchor": "ck",
+    "sibling": "ain"
+   },
+   {
+    "id": 134,
+    "anchor": "▁what",
+    "sibling": "▁can"
+   },
+   {
+    "id": 135,
+    "anchor": "▁at",
+    "sibling": "▁de"
+   },
+   {
+    "id": 136,
+    "anchor": "▁ab",
+    "sibling": "▁ne"
+   },
+   {
+    "id": 137,
+    "anchor": "ould",
+    "sibling": "ore"
+   },
+   {
+    "id": 138,
+    "anchor": "ol",
+    "sibling": "▁con"
+   },
+   {
+    "id": 139,
+    "anchor": "▁So",
+    "sibling": "▁kn"
+   },
+   {
+    "id": 140,
+    "anchor": "▁C",
+    "sibling": "ck"
+   },
+   {
+    "id": 141,
+    "anchor": "use",
+    "sibling": "ul"
+   },
+   {
+    "id": 142,
+    "anchor": "ter",
+    "sibling": "▁fr"
+   },
+   {
+    "id": 143,
+    "anchor": "il",
+    "sibling": "▁ab"
+   },
+   {
+    "id": 144,
+    "anchor": "▁but",
+    "sibling": "ers"
+   },
+   {
+    "id": 145,
+    "anchor": "▁just",
+    "sibling": "ess"
+   },
+   {
+    "id": 146,
+    "anchor": "▁ne",
+    "sibling": "ge"
+   },
+   {
+    "id": 147,
+    "anchor": "▁de",
+    "sibling": "▁pro"
+   },
+   {
+    "id": 148,
+    "anchor": "ra",
+    "sibling": "pe"
+   },
+   {
+    "id": 149,
+    "anchor": "ore",
+    "sibling": "ate"
+   },
+   {
+    "id": 150,
+    "anchor": "▁there",
+    "sibling": "▁su"
+   },
+   {
+    "id": 151,
+    "anchor": "ul",
+    "sibling": "▁com"
+   },
+   {
+    "id": 152,
+    "anchor": "out",
+    "sibling": "▁but"
+   },
+   {
+    "id": 153,
+    "anchor": "▁con",
+    "sibling": "▁all"
+   },
+   {
+    "id": 154,
+    "anchor": "▁all",
+    "sibling": "est"
+   },
+   {
+    "id": 155,
+    "anchor": "▁The",
+    "sibling": "qu"
+   },
+   {
+    "id": 156,
+    "anchor": "ers",
+    "sibling": "▁ex"
+   },
+   {
+    "id": 157,
+    "anchor": "▁H",
+    "sibling": "▁al"
+   },
+   {
+    "id": 158,
+    "anchor": "▁fr",
+    "sibling": "ra"
+   },
+   {
+    "id": 159,
+    "anchor": "▁pro",
+    "sibling": "▁O"
+   },
+   {
+    "id": 160,
+    "anchor": "ge",
+    "sibling": "out"
+   },
+   {
+    "id": 161,
+    "anchor": "ea",
+    "sibling": "use"
+   },
+   {
+    "id": 162,
+    "anchor": "▁Y",
+    "sibling": "very"
+   },
+   {
+    "id": 163,
+    "anchor": "▁O",
+    "sibling": "pp"
+   },
+   {
+    "id": 164,
+    "anchor": "▁M",
+    "sibling": "▁Y"
+   },
+   {
+    "id": 165,
+    "anchor": "pp",
+    "sibling": "▁ch"
+   },
+   {
+    "id": 166,
+    "anchor": "▁com",
+    "sibling": "ri"
+   },
+   {
+    "id": 167,
+    "anchor": "ess",
+    "sibling": "ist"
+   },
+   {
+    "id": 168,
+    "anchor": "▁ch",
+    "sibling": "▁v"
+   },
+   {
+    "id": 169,
+    "anchor": "▁al",
+    "sibling": "▁lo"
+   },
+   {
+    "id": 170,
+    "anchor": "est",
+    "sibling": "ment"
+   },
+   {
+    "id": 171,
+    "anchor": "ate",
+    "sibling": "art"
+   },
+   {
+    "id": 172,
+    "anchor": "qu",
+    "sibling": "▁P"
+   },
+   {
+    "id": 173,
+    "anchor": "▁lo",
+    "sibling": "nt"
+   },
+   {
+    "id": 174,
+    "anchor": "▁ex",
+    "sibling": "ab"
+   },
+   {
+    "id": 175,
+    "anchor": "very",
+    "sibling": "▁one"
+   },
+   {
+    "id": 176,
+    "anchor": "▁su",
+    "sibling": "▁N"
+   },
+   {
+    "id": 177,
+    "anchor": "ain",
+    "sibling": "ive"
+   },
+   {
+    "id": 178,
+    "anchor": "▁one",
+    "sibling": "▁wor"
+   },
+   {
+    "id": 179,
+    "anchor": "ca",
+    "sibling": "ions"
+   },
+   {
+    "id": 180,
+    "anchor": "art",
+    "sibling": "ort"
+   },
+   {
+    "id": 181,
+    "anchor": "ist",
+    "sibling": "▁L"
+   },
+   {
+    "id": 182,
+    "anchor": "if",
+    "sibling": "▁by"
+   },
+   {
+    "id": 183,
+    "anchor": "ive",
+    "sibling": "ich"
+   },
+   {
+    "id": 184,
+    "anchor": "▁if",
+    "sibling": "▁my"
+   },
+   {
+    "id": 185,
+    "anchor": "ink",
+    "sibling": "ity"
+   },
+   {
+    "id": 186,
+    "anchor": "nt",
+    "sibling": "ok"
+   },
+   {
+    "id": 187,
+    "anchor": "ab",
+    "sibling": "▁G"
+   },
+   {
+    "id": 188,
+    "anchor": "▁about",
+    "sibling": "res"
+   },
+   {
+    "id": 189,
+    "anchor": "▁going",
+    "sibling": "▁up"
+   },
+   {
+    "id": 190,
+    "anchor": "▁v",
+    "sibling": "un"
+   },
+   {
+    "id": 191,
+    "anchor": "▁wor",
+    "sibling": "um"
+   },
+   {
+    "id": 192,
+    "anchor": "um",
+    "sibling": "ea"
+   },
+   {
+    "id": 193,
+    "anchor": "ok",
+    "sibling": "ind"
+   },
+   {
+    "id": 194,
+    "anchor": "▁your",
+    "sibling": "and"
+   },
+   {
+    "id": 195,
+    "anchor": "▁my",
+    "sibling": "ink"
+   },
+   {
+    "id": 196,
+    "anchor": "ind",
+    "sibling": "el"
+   },
+   {
+    "id": 197,
+    "anchor": "▁get",
+    "sibling": "▁D"
+   },
+   {
+    "id": 198,
+    "anchor": "cause",
+    "sibling": "em"
+   },
+   {
+    "id": 199,
+    "anchor": "▁from",
+    "sibling": "▁E"
+   },
+   {
+    "id": 200,
+    "anchor": "▁don",
+    "sibling": "os"
+   },
+   {
+    "id": 201,
+    "anchor": "ri",
+    "sibling": "oug"
+   },
+   {
+    "id": 202,
+    "anchor": "pe",
+    "sibling": "▁if"
+   },
+   {
+    "id": 203,
+    "anchor": "un",
+    "sibling": "ca"
+   },
+   {
+    "id": 204,
+    "anchor": "ity",
+    "sibling": "▁out"
+   },
+   {
+    "id": 205,
+    "anchor": "▁up",
+    "sibling": "▁int"
+   },
+   {
+    "id": 206,
+    "anchor": "▁P",
+    "sibling": "ie"
+   },
+   {
+    "id": 207,
+    "anchor": "▁out",
+    "sibling": "▁F"
+   },
+   {
+    "id": 208,
+    "anchor": "ort",
+    "sibling": "▁It"
+   },
+   {
+    "id": 209,
+    "anchor": "▁L",
+    "sibling": "▁his"
+   },
+   {
+    "id": 210,
+    "anchor": "ment",
+    "sibling": "ard"
+   },
+   {
+    "id": 211,
+    "anchor": "el",
+    "sibling": "▁had"
+   },
+   {
+    "id": 212,
+    "anchor": "▁N",
+    "sibling": "▁tr"
+   },
+   {
+    "id": 213,
+    "anchor": "▁some",
+    "sibling": "her"
+   },
+   {
+    "id": 214,
+    "anchor": "ich",
+    "sibling": "our"
+   },
+   {
+    "id": 215,
+    "anchor": "and",
+    "sibling": "ies"
+   },
+   {
+    "id": 216,
+    "anchor": "▁think",
+    "sibling": "ake"
+   },
+   {
+    "id": 217,
+    "anchor": "em",
+    "sibling": "▁R"
+   },
+   {
+    "id": 218,
+    "anchor": "oug",
+    "sibling": "▁We"
+   },
+   {
+    "id": 219,
+    "anchor": "▁G",
+    "sibling": "▁get"
+   },
+   {
+    "id": 220,
+    "anchor": "os",
+    "sibling": "▁don"
+   },
+   {
+    "id": 221,
+    "anchor": "▁D",
+    "sibling": "▁us"
+   },
+   {
+    "id": 222,
+    "anchor": "res",
+    "sibling": "ak"
+   },
+   {
+    "id": 223,
+    "anchor": "▁because",
+    "sibling": "▁pl"
+   },
+   {
+    "id": 224,
+    "anchor": "▁by",
+    "sibling": "ect"
+   },
+   {
+    "id": 225,
+    "anchor": "ake",
+    "sibling": "ure"
+   },
+   {
+    "id": 226,
+    "anchor": "▁int",
+    "sibling": "ame"
+   },
+   {
+    "id": 227,
+    "anchor": "ie",
+    "sibling": "ast"
+   },
+   {
+    "id": 228,
+    "anchor": "▁us",
+    "sibling": "▁who"
+   },
+   {
+    "id": 229,
+    "anchor": "▁tr",
+    "sibling": "ack"
+   },
+   {
+    "id": 230,
+    "anchor": "▁then",
+    "sibling": "▁le"
+   },
+   {
+    "id": 231,
+    "anchor": "ack",
+    "sibling": "▁sa"
+   },
+   {
+    "id": 232,
+    "anchor": "▁pl",
+    "sibling": "iv"
+   },
+   {
+    "id": 233,
+    "anchor": "▁here",
+    "sibling": "ci"
+   },
+   {
+    "id": 234,
+    "anchor": "▁pe",
+    "sibling": "ide"
+   },
+   {
+    "id": 235,
+    "anchor": "her",
+    "sibling": "▁tim"
+   },
+   {
+    "id": 236,
+    "anchor": "▁will",
+    "sibling": "▁our"
+   },
+   {
+    "id": 237,
+    "anchor": "▁F",
+    "sibling": "ound"
+   },
+   {
+    "id": 238,
+    "anchor": "▁which",
+    "sibling": "ous"
+   },
+   {
+    "id": 239,
+    "anchor": "ard",
+    "sibling": "▁co"
+   },
+   {
+    "id": 240,
+    "anchor": "▁right",
+    "sibling": "▁pe"
+   },
+   {
+    "id": 241,
+    "anchor": "▁thing",
+    "sibling": "ose"
+   },
+   {
+    "id": 242,
+    "anchor": "▁want",
+    "sibling": "ud"
+   },
+   {
+    "id": 243,
+    "anchor": "ies",
+    "sibling": "▁see"
+   },
+   {
+    "id": 244,
+    "anchor": "ople",
+    "sibling": "ough"
+   },
+   {
+    "id": 245,
+    "anchor": "▁It",
+    "sibling": "▁man"
+   },
+   {
+    "id": 246,
+    "anchor": "▁them",
+    "sibling": "▁qu"
+   },
+   {
+    "id": 247,
+    "anchor": "ame",
+    "sibling": "▁You"
+   },
+   {
+    "id": 248,
+    "anchor": "▁We",
+    "sibling": "so"
+   },
+   {
+    "id": 249,
+    "anchor": "our",
+    "sibling": "ople"
+   },
+   {
+    "id": 250,
+    "anchor": "▁say",
+    "sibling": "▁Wh"
+   },
+   {
+    "id": 251,
+    "anchor": "▁R",
+    "sibling": "ong"
+   },
+   {
+    "id": 252,
+    "anchor": "▁people",
+    "sibling": "ap"
+   },
+   {
+    "id": 253,
+    "anchor": "▁see",
+    "sibling": "ther"
+   },
+   {
+    "id": 254,
+    "anchor": "▁who",
+    "sibling": "▁J"
+   },
+   {
+    "id": 255,
+    "anchor": "ast",
+    "sibling": "are"
+   },
+   {
+    "id": 256,
+    "anchor": "ure",
+    "sibling": "ine"
+   },
+   {
+    "id": 257,
+    "anchor": "ect",
+    "sibling": "▁say"
+   },
+   {
+    "id": 258,
+    "anchor": "ear",
+    "sibling": "▁im"
+   },
+   {
+    "id": 259,
+    "anchor": "▁tim",
+    "sibling": "▁But"
+   },
+   {
+    "id": 260,
+    "anchor": "▁E",
+    "sibling": "ings"
+   },
+   {
+    "id": 261,
+    "anchor": "▁You",
+    "sibling": "▁has"
+   },
+   {
+    "id": 262,
+    "anchor": "▁would",
+    "sibling": "▁ag"
+   },
+   {
+    "id": 263,
+    "anchor": "▁when",
+    "sibling": "ff"
+   },
+   {
+    "id": 264,
+    "anchor": "ven",
+    "sibling": "▁her"
+   },
+   {
+    "id": 265,
+    "anchor": "▁our",
+    "sibling": "itt"
+   },
+   {
+    "id": 266,
+    "anchor": "ci",
+    "sibling": "one"
+   },
+   {
+    "id": 267,
+    "anchor": "▁really",
+    "sibling": "▁en"
+   },
+   {
+    "id": 268,
+    "anchor": "▁more",
+    "sibling": "▁ar"
+   },
+   {
+    "id": 269,
+    "anchor": "ound",
+    "sibling": "▁fe"
+   },
+   {
+    "id": 270,
+    "anchor": "ose",
+    "sibling": "ven"
+   },
+   {
+    "id": 271,
+    "anchor": "ak",
+    "sibling": "▁any"
+   },
+   {
+    "id": 272,
+    "anchor": "▁co",
+    "sibling": "▁mo"
+   },
+   {
+    "id": 273,
+    "anchor": "ide",
+    "sibling": "reat"
+   },
+   {
+    "id": 274,
+    "anchor": "ough",
+    "sibling": "ag"
+   },
+   {
+    "id": 275,
+    "anchor": "▁had",
+    "sibling": "▁how"
+   },
+   {
+    "id": 276,
+    "anchor": "so",
+    "sibling": "▁cl"
+   },
+   {
+    "id": 277,
+    "anchor": "▁qu",
+    "sibling": "pt"
+   },
+   {
+    "id": 278,
+    "anchor": "eah",
+    "sibling": "▁now"
+   },
+   {
+    "id": 279,
+    "anchor": "▁were",
+    "sibling": "own"
+   },
+   {
+    "id": 280,
+    "anchor": "ine",
+    "sibling": "ber"
+   },
+   {
+    "id": 281,
+    "anchor": "▁act",
+    "sibling": "▁him"
+   },
+   {
+    "id": 282,
+    "anchor": "ther",
+    "sibling": "▁act"
+   },
+   {
+    "id": 283,
+    "anchor": "▁these",
+    "sibling": "hing"
+   },
+   {
+    "id": 284,
+    "anchor": "▁how",
+    "sibling": "ice"
+   },
+   {
+    "id": 285,
+    "anchor": "▁now",
+    "sibling": "▁no"
+   },
+   {
+    "id": 286,
+    "anchor": "▁sa",
+    "sibling": "ans"
+   },
+   {
+    "id": 287,
+    "anchor": "ud",
+    "sibling": "iz"
+   },
+   {
+    "id": 288,
+    "anchor": "▁Wh",
+    "sibling": "▁fa"
+   },
+   {
+    "id": 289,
+    "anchor": "▁man",
+    "sibling": "per"
+   },
+   {
+    "id": 290,
+    "anchor": "ous",
+    "sibling": "pl"
+   },
+   {
+    "id": 291,
+    "anchor": "one",
+    "sibling": "▁te"
+   },
+   {
+    "id": 292,
+    "anchor": "pt",
+    "sibling": "▁ad"
+   },
+   {
+    "id": 293,
+    "anchor": "ff",
+    "sibling": "age"
+   },
+   {
+    "id": 294,
+    "anchor": "ong",
+    "sibling": "ree"
+   },
+   {
+    "id": 295,
+    "anchor": "▁has",
+    "sibling": "▁tw"
+   },
+   {
+    "id": 296,
+    "anchor": "▁any",
+    "sibling": "ank"
+   },
+   {
+    "id": 297,
+    "anchor": "▁very",
+    "sibling": "▁He"
+   },
+   {
+    "id": 298,
+    "anchor": "▁But",
+    "sibling": "ple"
+   },
+   {
+    "id": 299,
+    "anchor": "▁look",
+    "sibling": "ite"
+   },
+   {
+    "id": 300,
+    "anchor": "iv",
+    "sibling": "ry"
+   },
+   {
+    "id": 301,
+    "anchor": "itt",
+    "sibling": "▁U"
+   },
+   {
+    "id": 302,
+    "anchor": "▁time",
+    "sibling": "ish"
+   },
+   {
+    "id": 303,
+    "anchor": "▁mo",
+    "sibling": "ire"
+   },
+   {
+    "id": 304,
+    "anchor": "▁ar",
+    "sibling": "ue"
+   },
+   {
+    "id": 305,
+    "anchor": "hing",
+    "sibling": "▁In"
+   },
+   {
+    "id": 306,
+    "anchor": "▁le",
+    "sibling": "▁she"
+   },
+   {
+    "id": 307,
+    "anchor": "▁work",
+    "sibling": "ble"
+   },
+   {
+    "id": 308,
+    "anchor": "▁their",
+    "sibling": "cc"
+   },
+   {
+    "id": 309,
+    "anchor": "are",
+    "sibling": "nder"
+   },
+   {
+    "id": 310,
+    "anchor": "▁his",
+    "sibling": "▁way"
+   },
+   {
+    "id": 311,
+    "anchor": "per",
+    "sibling": "▁pr"
+   },
+   {
+    "id": 312,
+    "anchor": "ions",
+    "sibling": "ear"
+   },
+   {
+    "id": 313,
+    "anchor": "▁im",
+    "sibling": "▁did"
+   },
+   {
+    "id": 314,
+    "anchor": "▁ag",
+    "sibling": "▁po"
+   },
+   {
+    "id": 315,
+    "anchor": "▁J",
+    "sibling": "eah"
+   },
+   {
+    "id": 316,
+    "anchor": "▁no",
+    "sibling": "▁un"
+   },
+   {
+    "id": 317,
+    "anchor": "▁en",
+    "sibling": "omet"
+   },
+   {
+    "id": 318,
+    "anchor": "▁got",
+    "sibling": "ence"
+   },
+   {
+    "id": 319,
+    "anchor": "ag",
+    "sibling": "ep"
+   },
+   {
+    "id": 320,
+    "anchor": "▁sp",
+    "sibling": "uch"
+   },
+   {
+    "id": 321,
+    "anchor": "ans",
+    "sibling": "▁sp"
+   },
+   {
+    "id": 322,
+    "anchor": "act",
+    "sibling": "ach"
+   },
+   {
+    "id": 323,
+    "anchor": "▁te",
+    "sibling": "og"
+   },
+   {
+    "id": 324,
+    "anchor": "▁also",
+    "sibling": "ance"
+   },
+   {
+    "id": 325,
+    "anchor": "iz",
+    "sibling": "able"
+   },
+   {
+    "id": 326,
+    "anchor": "ice",
+    "sibling": "iff"
+   },
+   {
+    "id": 327,
+    "anchor": "▁That",
+    "sibling": "sel"
+   },
+   {
+    "id": 328,
+    "anchor": "▁cl",
+    "sibling": "▁got"
+   },
+   {
+    "id": 329,
+    "anchor": "▁been",
+    "sibling": "way"
+   },
+   {
+    "id": 330,
+    "anchor": "▁way",
+    "sibling": "▁gr"
+   },
+   {
+    "id": 331,
+    "anchor": "▁fe",
+    "sibling": "alk"
+   },
+   {
+    "id": 332,
+    "anchor": "▁did",
+    "sibling": "▁res"
+   },
+   {
+    "id": 333,
+    "anchor": "ple",
+    "sibling": "ated"
+   },
+   {
+    "id": 334,
+    "anchor": "ually",
+    "sibling": "irst"
+   },
+   {
+    "id": 335,
+    "anchor": "▁other",
+    "sibling": "ick"
+   },
+   {
+    "id": 336,
+    "anchor": "▁U",
+    "sibling": "ass"
+   },
+   {
+    "id": 337,
+    "anchor": "ite",
+    "sibling": "▁two"
+   },
+   {
+    "id": 338,
+    "anchor": "age",
+    "sibling": "▁dis"
+   },
+   {
+    "id": 339,
+    "anchor": "omet",
+    "sibling": "ord"
+   },
+   {
+    "id": 340,
+    "anchor": "ber",
+    "sibling": "▁pre"
+   },
+   {
+    "id": 341,
+    "anchor": "reat",
+    "sibling": "ount"
+   },
+   {
+    "id": 342,
+    "anchor": "ree",
+    "sibling": "ase"
+   },
+   {
+    "id": 343,
+    "anchor": "▁into",
+    "sibling": "ip"
+   },
+   {
+    "id": 344,
+    "anchor": "own",
+    "sibling": "ult"
+   },
+   {
+    "id": 345,
+    "anchor": "▁tw",
+    "sibling": "ical"
+   },
+   {
+    "id": 346,
+    "anchor": "▁part",
+    "sibling": "orm"
+   },
+   {
+    "id": 347,
+    "anchor": "alk",
+    "sibling": "ary"
+   },
+   {
+    "id": 348,
+    "anchor": "▁where",
+    "sibling": "ace"
+   },
+   {
+    "id": 349,
+    "anchor": "▁need",
+    "sibling": "▁spe"
+   },
+   {
+    "id": 350,
+    "anchor": "▁every",
+    "sibling": "▁Ch"
+   },
+   {
+    "id": 351,
+    "anchor": "pl",
+    "sibling": "▁thr"
+   },
+   {
+    "id": 352,
+    "anchor": "▁ad",
+    "sibling": "▁imp"
+   },
+   {
+    "id": 353,
+    "anchor": "ry",
+    "sibling": "int"
+   },
+   {
+    "id": 354,
+    "anchor": "▁over",
+    "sibling": "▁am"
+   },
+   {
+    "id": 355,
+    "anchor": "ble",
+    "sibling": "▁off"
+   },
+   {
+    "id": 356,
+    "anchor": "ap",
+    "sibling": "act"
+   },
+   {
+    "id": 357,
+    "anchor": "ue",
+    "sibling": "ia"
+   },
+   {
+    "id": 358,
+    "anchor": "▁kind",
+    "sibling": "▁ro"
+   },
+   {
+    "id": 359,
+    "anchor": "▁po",
+    "sibling": "ress"
+   },
+   {
+    "id": 360,
+    "anchor": "▁back",
+    "sibling": "▁per"
+   },
+   {
+    "id": 361,
+    "anchor": "▁cont",
+    "sibling": "▁fo"
+   },
+   {
+    "id": 362,
+    "anchor": "iff",
+    "sibling": "▁br"
+   },
+   {
+    "id": 363,
+    "anchor": "▁somet",
+    "sibling": "▁K"
+   },
+   {
+    "id": 364,
+    "anchor": "▁pr",
+    "sibling": "vel"
+   },
+   {
+    "id": 365,
+    "anchor": "nder",
+    "sibling": "▁gu"
+   },
+   {
+    "id": 366,
+    "anchor": "ire",
+    "sibling": "▁bo"
+   },
+   {
+    "id": 367,
+    "anchor": "▁good",
+    "sibling": "ang"
+   },
+   {
+    "id": 368,
+    "anchor": "▁than",
+    "sibling": "kay"
+   },
+   {
+    "id": 369,
+    "anchor": "ace",
+    "sibling": "ub"
+   },
+   {
+    "id": 370,
+    "anchor": "▁gu",
+    "sibling": "ign"
+   },
+   {
+    "id": 371,
+    "anchor": "ep",
+    "sibling": "▁may"
+   },
+   {
+    "id": 372,
+    "anchor": "og",
+    "sibling": "ving"
+   },
+   {
+    "id": 373,
+    "anchor": "ick",
+    "sibling": "ces"
+   },
+   {
+    "id": 374,
+    "anchor": "way",
+    "sibling": "ens"
+   },
+   {
+    "id": 375,
+    "anchor": "▁lot",
+    "sibling": "cl"
+   },
+   {
+    "id": 376,
+    "anchor": "▁un",
+    "sibling": "▁lot"
+   },
+   {
+    "id": 377,
+    "anchor": "▁things",
+    "sibling": "ru"
+   },
+   {
+    "id": 378,
+    "anchor": "▁In",
+    "sibling": "ade"
+   },
+   {
+    "id": 379,
+    "anchor": "ish",
+    "sibling": "▁bet"
+   },
+   {
+    "id": 380,
+    "anchor": "kay",
+    "sibling": "▁bl"
+   },
+   {
+    "id": 381,
+    "anchor": "▁well",
+    "sibling": "▁let"
+   },
+   {
+    "id": 382,
+    "anchor": "▁could",
+    "sibling": "fore"
+   },
+   {
+    "id": 383,
+    "anchor": "▁pre",
+    "sibling": "co"
+   },
+   {
+    "id": 384,
+    "anchor": "▁two",
+    "sibling": "ild"
+   },
+   {
+    "id": 385,
+    "anchor": "irst",
+    "sibling": "ning"
+   },
+   {
+    "id": 386,
+    "anchor": "▁diff",
+    "sibling": "xt"
+   },
+   {
+    "id": 387,
+    "anchor": "ach",
+    "sibling": "ile"
+   },
+   {
+    "id": 388,
+    "anchor": "cc",
+    "sibling": "ark"
+   },
+   {
+    "id": 389,
+    "anchor": "ittle",
+    "sibling": "self"
+   },
+   {
+    "id": 390,
+    "anchor": "int",
+    "sibling": "▁app"
+   },
+   {
+    "id": 391,
+    "anchor": "▁He",
+    "sibling": "ory"
+   },
+   {
+    "id": 392,
+    "anchor": "▁those",
+    "sibling": "du"
+   },
+   {
+    "id": 393,
+    "anchor": "ence",
+    "sibling": "▁day"
+   },
+   {
+    "id": 394,
+    "anchor": "ip",
+    "sibling": "▁St"
+   },
+   {
+    "id": 395,
+    "anchor": "ase",
+    "sibling": "ater"
+   },
+   {
+    "id": 396,
+    "anchor": "▁him",
+    "sibling": "▁use"
+   },
+   {
+    "id": 397,
+    "anchor": "▁make",
+    "sibling": "ys"
+   },
+   {
+    "id": 398,
+    "anchor": "▁little",
+    "sibling": "fter"
+   },
+   {
+    "id": 399,
+    "anchor": "ical",
+    "sibling": "▁new"
+   },
+   {
+    "id": 400,
+    "anchor": "▁gr",
+    "sibling": "ious"
+   },
+   {
+    "id": 401,
+    "anchor": "▁year",
+    "sibling": "ial"
+   },
+   {
+    "id": 402,
+    "anchor": "ass",
+    "sibling": "he"
+   },
+   {
+    "id": 403,
+    "anchor": "▁thr",
+    "sibling": "wn"
+   },
+   {
+    "id": 404,
+    "anchor": "uch",
+    "sibling": "ved"
+   },
+   {
+    "id": 405,
+    "anchor": "ated",
+    "sibling": "red"
+   },
+   {
+    "id": 406,
+    "anchor": "▁This",
+    "sibling": "▁fl"
+   },
+   {
+    "id": 407,
+    "anchor": "▁off",
+    "sibling": "iss"
+   },
+   {
+    "id": 408,
+    "anchor": "▁res",
+    "sibling": "ody"
+   },
+   {
+    "id": 409,
+    "anchor": "ac",
+    "sibling": "form"
+   },
+   {
+    "id": 410,
+    "anchor": "ance",
+    "sibling": "ian"
+   },
+   {
+    "id": 411,
+    "anchor": "▁actually",
+    "sibling": "tain"
+   },
+   {
+    "id": 412,
+    "anchor": "▁talk",
+    "sibling": "▁bu"
+   },
+   {
+    "id": 413,
+    "anchor": "ult",
+    "sibling": "▁V"
+   },
+   {
+    "id": 414,
+    "anchor": "able",
+    "sibling": "▁rec"
+   },
+   {
+    "id": 415,
+    "anchor": "orm",
+    "sibling": "ty"
+   },
+   {
+    "id": 416,
+    "anchor": "▁dis",
+    "sibling": "be"
+   },
+   {
+    "id": 417,
+    "anchor": "▁first",
+    "sibling": "▁sc"
+   },
+   {
+    "id": 418,
+    "anchor": "ations",
+    "sibling": "ors"
+   },
+   {
+    "id": 419,
+    "anchor": "▁something",
+    "sibling": "vers"
+   },
+   {
+    "id": 420,
+    "anchor": "▁she",
+    "sibling": "▁put"
+   },
+   {
+    "id": 421,
+    "anchor": "sel",
+    "sibling": "ife"
+   },
+   {
+    "id": 422,
+    "anchor": "▁let",
+    "sibling": "▁If"
+   },
+   {
+    "id": 423,
+    "anchor": "ord",
+    "sibling": "we"
+   },
+   {
+    "id": 424,
+    "anchor": "▁may",
+    "sibling": "te"
+   },
+   {
+    "id": 425,
+    "anchor": "ia",
+    "sibling": "ject"
+   },
+   {
+    "id": 426,
+    "anchor": "▁am",
+    "sibling": "ath"
+   },
+   {
+    "id": 427,
+    "anchor": "▁her",
+    "sibling": "ting"
+   },
+   {
+    "id": 428,
+    "anchor": "▁said",
+    "sibling": "▁rem"
+   },
+   {
+    "id": 429,
+    "anchor": "▁bo",
+    "sibling": "▁acc"
+   },
+   {
+    "id": 430,
+    "anchor": "be",
+    "sibling": "ull"
+   },
+   {
+    "id": 431,
+    "anchor": "ount",
+    "sibling": "ons"
+   },
+   {
+    "id": 432,
+    "anchor": "▁much",
+    "sibling": "▁ind"
+   },
+   {
+    "id": 433,
+    "anchor": "▁per",
+    "sibling": "▁ser"
+   },
+   {
+    "id": 434,
+    "anchor": "▁even",
+    "sibling": "▁ke"
+   },
+   {
+    "id": 435,
+    "anchor": "▁differe",
+    "sibling": "ates"
+   },
+   {
+    "id": 436,
+    "anchor": "vel",
+    "sibling": "ves"
+   },
+   {
+    "id": 437,
+    "anchor": "ary",
+    "sibling": "na"
+   },
+   {
+    "id": 438,
+    "anchor": "▁app",
+    "sibling": "lic"
+   },
+   {
+    "id": 439,
+    "anchor": "ving",
+    "sibling": "▁des"
+   },
+   {
+    "id": 440,
+    "anchor": "▁comm",
+    "sibling": "▁its"
+   },
+   {
+    "id": 441,
+    "anchor": "▁imp",
+    "sibling": "ful"
+   },
+   {
+    "id": 442,
+    "anchor": "ys",
+    "sibling": "ents"
+   },
+   {
+    "id": 443,
+    "anchor": "▁again",
+    "sibling": "erm"
+   },
+   {
+    "id": 444,
+    "anchor": "ress",
+    "sibling": "ac"
+   },
+   {
+    "id": 445,
+    "anchor": "▁yeah",
+    "sibling": "ered"
+   },
+   {
+    "id": 446,
+    "anchor": "▁down",
+    "sibling": "ise"
+   },
+   {
+    "id": 447,
+    "anchor": "ang",
+    "sibling": "▁sy"
+   },
+   {
+    "id": 448,
+    "anchor": "▁mean",
+    "sibling": "urn"
+   },
+   {
+    "id": 449,
+    "anchor": "na",
+    "sibling": "▁em"
+   },
+   {
+    "id": 450,
+    "anchor": "ens",
+    "sibling": "oth"
+   },
+   {
+    "id": 451,
+    "anchor": "▁does",
+    "sibling": "ual"
+   },
+   {
+    "id": 452,
+    "anchor": "▁fo",
+    "sibling": "ne"
+   },
+   {
+    "id": 453,
+    "anchor": "▁comp",
+    "sibling": "ward"
+   },
+   {
+    "id": 454,
+    "anchor": "▁ro",
+    "sibling": "ib"
+   },
+   {
+    "id": 455,
+    "anchor": "▁bl",
+    "sibling": "▁try"
+   },
+   {
+    "id": 456,
+    "anchor": "ody",
+    "sibling": "▁pos"
+   },
+   {
+    "id": 457,
+    "anchor": "▁K",
+    "sibling": "nds"
+   },
+   {
+    "id": 458,
+    "anchor": "▁through",
+    "sibling": "ft"
+   },
+   {
+    "id": 459,
+    "anchor": "▁start",
+    "sibling": "get"
+   },
+   {
+    "id": 460,
+    "anchor": "uct",
+    "sibling": "ph"
+   },
+   {
+    "id": 461,
+    "anchor": "▁only",
+    "sibling": "▁ob"
+   },
+   {
+    "id": 462,
+    "anchor": "▁bet",
+    "sibling": "ady"
+   },
+   {
+    "id": 463,
+    "anchor": "▁under",
+    "sibling": "igh"
+   },
+   {
+    "id": 464,
+    "anchor": "▁br",
+    "sibling": "ood"
+   },
+   {
+    "id": 465,
+    "anchor": "▁take",
+    "sibling": "▁rel"
+   },
+   {
+    "id": 466,
+    "anchor": "ning",
+    "sibling": "▁wr"
+   },
+   {
+    "id": 467,
+    "anchor": "▁bu",
+    "sibling": "ug"
+   },
+   {
+    "id": 468,
+    "anchor": "▁use",
+    "sibling": "ears"
+   },
+   {
+    "id": 469,
+    "anchor": "▁Ch",
+    "sibling": "ail"
+   },
+   {
+    "id": 470,
+    "anchor": "xt",
+    "sibling": "▁Now"
+   },
+   {
+    "id": 471,
+    "anchor": "co",
+    "sibling": "▁bit"
+   },
+   {
+    "id": 472,
+    "anchor": "ory",
+    "sibling": "ng"
+   },
+   {
+    "id": 473,
+    "anchor": "ild",
+    "sibling": "▁Oh"
+   },
+   {
+    "id": 474,
+    "anchor": "▁put",
+    "sibling": "▁hel"
+   },
+   {
+    "id": 475,
+    "anchor": "▁call",
+    "sibling": "ange"
+   },
+   {
+    "id": 476,
+    "anchor": "▁new",
+    "sibling": "▁reg"
+   },
+   {
+    "id": 477,
+    "anchor": "other",
+    "sibling": "▁rep"
+   },
+   {
+    "id": 478,
+    "anchor": "ting",
+    "sibling": "▁bel"
+   },
+   {
+    "id": 479,
+    "anchor": "▁happ",
+    "sibling": "▁sm"
+   },
+   {
+    "id": 480,
+    "anchor": "ater",
+    "sibling": "ost"
+   },
+   {
+    "id": 481,
+    "anchor": "▁inc",
+    "sibling": "tern"
+   },
+   {
+    "id": 482,
+    "anchor": "ition",
+    "sibling": "gr"
+   },
+   {
+    "id": 483,
+    "anchor": "▁different",
+    "sibling": "▁own"
+   },
+   {
+    "id": 484,
+    "anchor": "▁should",
+    "sibling": "▁end"
+   },
+   {
+    "id": 485,
+    "anchor": "ade",
+    "sibling": "pect"
+   },
+   {
+    "id": 486,
+    "anchor": "ign",
+    "sibling": "ily"
+   },
+   {
+    "id": 487,
+    "anchor": "thing",
+    "sibling": "day"
+   },
+   {
+    "id": 488,
+    "anchor": "▁day",
+    "sibling": "ied"
+   },
+   {
+    "id": 489,
+    "anchor": "fore",
+    "sibling": "ific"
+   },
+   {
+    "id": 490,
+    "anchor": "▁Yeah",
+    "sibling": "ower"
+   },
+   {
+    "id": 491,
+    "anchor": "ark",
+    "sibling": "▁add"
+   },
+   {
+    "id": 492,
+    "anchor": "ile",
+    "sibling": "cess"
+   },
+   {
+    "id": 493,
+    "anchor": "ial",
+    "sibling": "ict"
+   },
+   {
+    "id": 494,
+    "anchor": "▁come",
+    "sibling": "ible"
+   },
+   {
+    "id": 495,
+    "anchor": "▁They",
+    "sibling": "▁bas"
+   },
+   {
+    "id": 496,
+    "anchor": "▁being",
+    "sibling": "▁i"
+   },
+   {
+    "id": 497,
+    "anchor": "▁try",
+    "sibling": "▁op"
+   },
+   {
+    "id": 498,
+    "anchor": "ious",
+    "sibling": "cial"
+   },
+   {
+    "id": 499,
+    "anchor": "▁sc",
+    "sibling": "ular"
+   },
+   {
+    "id": 500,
+    "anchor": "▁bit",
+    "sibling": "▁Be"
+   },
+   {
+    "id": 501,
+    "anchor": "▁spe",
+    "sibling": "ced"
+   },
+   {
+    "id": 502,
+    "anchor": "ub",
+    "sibling": "▁too"
+   },
+   {
+    "id": 503,
+    "anchor": "fe",
+    "sibling": "ks"
+   },
+   {
+    "id": 504,
+    "anchor": "▁doing",
+    "sibling": "ew"
+   },
+   {
+    "id": 505,
+    "anchor": "▁St",
+    "sibling": "mer"
+   },
+   {
+    "id": 506,
+    "anchor": "vers",
+    "sibling": "▁ph"
+   },
+   {
+    "id": 507,
+    "anchor": "av",
+    "sibling": "ob"
+   },
+   {
+    "id": 508,
+    "anchor": "ty",
+    "sibling": "=="
+   },
+   {
+    "id": 509,
+    "anchor": "ian",
+    "sibling": "▁la"
+   },
+   {
+    "id": 510,
+    "anchor": "onna",
+    "sibling": "▁set"
+   },
+   {
+    "id": 511,
+    "anchor": "red",
+    "sibling": "▁min"
+   },
+   {
+    "id": 512,
+    "anchor": "wn",
+    "sibling": "▁sub"
+   },
+   {
+    "id": 513,
+    "anchor": "▁ke",
+    "sibling": "▁gen"
+   },
+   {
+    "id": 514,
+    "anchor": "form",
+    "sibling": "atch"
+   },
+   {
+    "id": 515,
+    "anchor": "ors",
+    "sibling": ".."
+   },
+   {
+    "id": 516,
+    "anchor": "▁fl",
+    "sibling": "▁inv"
+   },
+   {
+    "id": 517,
+    "anchor": "fter",
+    "sibling": "▁As"
+   },
+   {
+    "id": 518,
+    "anchor": "ail",
+    "sibling": "▁nat"
+   },
+   {
+    "id": 519,
+    "anchor": "ents",
+    "sibling": "▁sl"
+   },
+   {
+    "id": 520,
+    "anchor": "▁gonna",
+    "sibling": "▁num"
+   },
+   {
+    "id": 521,
+    "anchor": "▁point",
+    "sibling": "av"
+   },
+   {
+    "id": 522,
+    "anchor": "ces",
+    "sibling": "ways"
+   },
+   {
+    "id": 523,
+    "anchor": "▁There",
+    "sibling": "▁God"
+   },
+   {
+    "id": 524,
+    "anchor": "self",
+    "sibling": "stem"
+   },
+   {
+    "id": 525,
+    "anchor": "▁many",
+    "sibling": "▁ac"
+   },
+   {
+    "id": 526,
+    "anchor": "▁If",
+    "sibling": "▁att"
+   },
+   {
+    "id": 527,
+    "anchor": "▁same",
+    "sibling": "▁ev"
+   },
+   {
+    "id": 528,
+    "anchor": "▁sy",
+    "sibling": "▁def"
+   },
+   {
+    "id": 529,
+    "anchor": "▁quest",
+    "sibling": "llow"
+   },
+   {
+    "id": 530,
+    "anchor": "▁most",
+    "sibling": "▁str"
+   },
+   {
+    "id": 531,
+    "anchor": "▁great",
+    "sibling": "lect"
+   },
+   {
+    "id": 532,
+    "anchor": "▁What",
+    "sibling": "ars"
+   },
+   {
+    "id": 533,
+    "anchor": "▁fu",
+    "sibling": "▁cr"
+   },
+   {
+    "id": 534,
+    "anchor": "ug",
+    "sibling": "▁Is"
+   },
+   {
+    "id": 535,
+    "anchor": "▁show",
+    "sibling": "olog"
+   },
+   {
+    "id": 536,
+    "anchor": "we",
+    "sibling": "les"
+   },
+   {
+    "id": 537,
+    "anchor": "ual",
+    "sibling": "oy"
+   },
+   {
+    "id": 538,
+    "anchor": "ons",
+    "sibling": "▁ask"
+   },
+   {
+    "id": 539,
+    "anchor": "▁Be",
+    "sibling": "▁inc"
+   },
+   {
+    "id": 540,
+    "anchor": "ically",
+    "sibling": "body"
+   },
+   {
+    "id": 541,
+    "anchor": "▁ser",
+    "sibling": "▁ent"
+   },
+   {
+    "id": 542,
+    "anchor": "▁rem",
+    "sibling": "▁pol"
+   },
+   {
+    "id": 543,
+    "anchor": "▁ind",
+    "sibling": "ness"
+   },
+   {
+    "id": 544,
+    "anchor": "▁pers",
+    "sibling": "ix"
+   },
+   {
+    "id": 545,
+    "anchor": "▁V",
+    "sibling": "▁why"
+   },
+   {
+    "id": 546,
+    "anchor": "he",
+    "sibling": "onna"
+   },
+   {
+    "id": 547,
+    "anchor": "▁str",
+    "sibling": "▁ear"
+   },
+   {
+    "id": 548,
+    "anchor": "ved",
+    "sibling": "▁tak"
+   },
+   {
+    "id": 549,
+    "anchor": "▁still",
+    "sibling": "▁Un"
+   },
+   {
+    "id": 550,
+    "anchor": "ank",
+    "sibling": "ited"
+   },
+   {
+    "id": 551,
+    "anchor": "▁rec",
+    "sibling": "mun"
+   },
+   {
+    "id": 552,
+    "anchor": "▁wr",
+    "sibling": "li"
+   },
+   {
+    "id": 553,
+    "anchor": "ought",
+    "sibling": "ute"
+   },
+   {
+    "id": 554,
+    "anchor": "day",
+    "sibling": "ract"
+   },
+   {
+    "id": 555,
+    "anchor": "ath",
+    "sibling": "▁dec"
+   },
+   {
+    "id": 556,
+    "anchor": "▁end",
+    "sibling": "uro"
+   },
+   {
+    "id": 557,
+    "anchor": "▁bas",
+    "sibling": "▁mak"
+   },
+   {
+    "id": 558,
+    "anchor": "ft",
+    "sibling": "▁fin"
+   },
+   {
+    "id": 559,
+    "anchor": "erm",
+    "sibling": "ween"
+   },
+   {
+    "id": 560,
+    "anchor": "body",
+    "sibling": "▁No"
+   },
+   {
+    "id": 561,
+    "anchor": "ph",
+    "sibling": "arch"
+   },
+   {
+    "id": 562,
+    "anchor": "ject",
+    "sibling": "▁bec"
+   },
+   {
+    "id": 563,
+    "anchor": "ict",
+    "sibling": "gan"
+   },
+   {
+    "id": 564,
+    "anchor": "▁play",
+    "sibling": "old"
+   },
+   {
+    "id": 565,
+    "anchor": "▁Is",
+    "sibling": "cy"
+   },
+   {
+    "id": 566,
+    "anchor": "ates",
+    "sibling": "▁big"
+   },
+   {
+    "id": 567,
+    "anchor": "▁ph",
+    "sibling": "▁For"
+   },
+   {
+    "id": 568,
+    "anchor": "oth",
+    "sibling": "ren"
+   },
+   {
+    "id": 569,
+    "anchor": "▁acc",
+    "sibling": "als"
+   },
+   {
+    "id": 570,
+    "anchor": "get",
+    "sibling": "und"
+   },
+   {
+    "id": 571,
+    "anchor": "▁years",
+    "sibling": "▁Al"
+   },
+   {
+    "id": 572,
+    "anchor": "▁em",
+    "sibling": "▁All"
+   },
+   {
+    "id": 573,
+    "anchor": "▁id",
+    "sibling": "ss"
+   },
+   {
+    "id": 574,
+    "anchor": "▁Oh",
+    "sibling": "ows"
+   },
+   {
+    "id": 575,
+    "anchor": "ves",
+    "sibling": "▁mod"
+   },
+   {
+    "id": 576,
+    "anchor": "ever",
+    "sibling": "ock"
+   },
+   {
+    "id": 577,
+    "anchor": "▁inter",
+    "sibling": "▁id"
+   },
+   {
+    "id": 578,
+    "anchor": "▁rel",
+    "sibling": "ism"
+   },
+   {
+    "id": 579,
+    "anchor": "▁before",
+    "sibling": "cus"
+   },
+   {
+    "id": 580,
+    "anchor": "▁feel",
+    "sibling": "▁gl"
+   },
+   {
+    "id": 581,
+    "anchor": "igh",
+    "sibling": "ably"
+   },
+   {
+    "id": 582,
+    "anchor": "▁three",
+    "sibling": "▁ass"
+   },
+   {
+    "id": 583,
+    "anchor": "iss",
+    "sibling": "▁car"
+   },
+   {
+    "id": 584,
+    "anchor": "▁des",
+    "sibling": "ata"
+   },
+   {
+    "id": 585,
+    "anchor": "ne",
+    "sibling": "ppen"
+   },
+   {
+    "id": 586,
+    "anchor": "▁why",
+    "sibling": "led"
+   },
+   {
+    "id": 587,
+    "anchor": "▁uh",
+    "sibling": "▁sim"
+   },
+   {
+    "id": 588,
+    "anchor": "▁To",
+    "sibling": "▁mon"
+   },
+   {
+    "id": 589,
+    "anchor": "▁cons",
+    "sibling": "ics"
+   },
+   {
+    "id": 590,
+    "anchor": "▁hel",
+    "sibling": "▁giv"
+   },
+   {
+    "id": 591,
+    "anchor": "▁after",
+    "sibling": "cept"
+   },
+   {
+    "id": 592,
+    "anchor": "ower",
+    "sibling": "▁Mr"
+   },
+   {
+    "id": 593,
+    "anchor": "urn",
+    "sibling": "pan"
+   },
+   {
+    "id": 594,
+    "anchor": "▁okay",
+    "sibling": "▁pub"
+   },
+   {
+    "id": 595,
+    "anchor": "▁long",
+    "sibling": "▁eff"
+   },
+   {
+    "id": 596,
+    "anchor": "▁bel",
+    "sibling": "▁How"
+   },
+   {
+    "id": 597,
+    "anchor": "▁around",
+    "sibling": "ps"
+   },
+   {
+    "id": 598,
+    "anchor": "ful",
+    "sibling": "vern"
+   },
+   {
+    "id": 599,
+    "anchor": "te",
+    "sibling": "end"
+   },
+   {
+    "id": 600,
+    "anchor": "ise",
+    "sibling": "hip"
+   },
+   {
+    "id": 601,
+    "anchor": "▁ob",
+    "sibling": "iew"
+   },
+   {
+    "id": 602,
+    "anchor": "▁supp",
+    "sibling": "ope"
+   },
+   {
+    "id": 603,
+    "anchor": "ady",
+    "sibling": "▁An"
+   },
+   {
+    "id": 604,
+    "anchor": "ange",
+    "sibling": "▁She"
+   },
+   {
+    "id": 605,
+    "anchor": "aking",
+    "sibling": "▁Com"
+   },
+   {
+    "id": 606,
+    "anchor": "▁pos",
+    "sibling": "ee"
+   },
+   {
+    "id": 607,
+    "anchor": "atch",
+    "sibling": "ures"
+   },
+   {
+    "id": 608,
+    "anchor": "▁tra",
+    "sibling": "ell"
+   },
+   {
+    "id": 609,
+    "anchor": "gr",
+    "sibling": "ouse"
+   },
+   {
+    "id": 610,
+    "anchor": "▁might",
+    "sibling": "cond"
+   },
+   {
+    "id": 611,
+    "anchor": "ert",
+    "sibling": "king"
+   },
+   {
+    "id": 612,
+    "anchor": "▁help",
+    "sibling": "oc"
+   },
+   {
+    "id": 613,
+    "anchor": "ost",
+    "sibling": "ues"
+   },
+   {
+    "id": 614,
+    "anchor": "▁too",
+    "sibling": "ever"
+   },
+   {
+    "id": 615,
+    "anchor": "cial",
+    "sibling": "▁To"
+   },
+   {
+    "id": 616,
+    "anchor": "▁world",
+    "sibling": "clud"
+   },
+   {
+    "id": 617,
+    "anchor": "▁give",
+    "sibling": "▁ins"
+   },
+   {
+    "id": 618,
+    "anchor": "ike",
+    "sibling": "▁exp"
+   },
+   {
+    "id": 619,
+    "anchor": "▁Okay",
+    "sibling": "▁old"
+   },
+   {
+    "id": 620,
+    "anchor": "ways",
+    "sibling": "▁mem"
+   },
+   {
+    "id": 621,
+    "anchor": "▁min",
+    "sibling": "▁ref"
+   },
+   {
+    "id": 622,
+    "anchor": "ward",
+    "sibling": "▁tra"
+   },
+   {
+    "id": 623,
+    "anchor": "ily",
+    "sibling": "▁far"
+   },
+   {
+    "id": 624,
+    "anchor": "▁gen",
+    "sibling": "ave"
+   },
+   {
+    "id": 625,
+    "anchor": "▁find",
+    "sibling": "rat"
+   },
+   {
+    "id": 626,
+    "anchor": "▁dec",
+    "sibling": "▁sur"
+   },
+   {
+    "id": 627,
+    "anchor": "ular",
+    "sibling": "ruct"
+   },
+   {
+    "id": 628,
+    "anchor": "ob",
+    "sibling": "rib"
+   },
+   {
+    "id": 629,
+    "anchor": "▁tell",
+    "sibling": "duct"
+   },
+   {
+    "id": 630,
+    "anchor": "▁Now",
+    "sibling": "uff"
+   },
+   {
+    "id": 631,
+    "anchor": "▁sm",
+    "sibling": "▁met"
+   },
+   {
+    "id": 632,
+    "anchor": "▁cour",
+    "sibling": "▁sch"
+   },
+   {
+    "id": 633,
+    "anchor": "▁real",
+    "sibling": "ince"
+   },
+   {
+    "id": 634,
+    "anchor": "cess",
+    "sibling": "▁run"
+   },
+   {
+    "id": 635,
+    "anchor": "nds",
+    "sibling": "ense"
+   },
+   {
+    "id": 636,
+    "anchor": "▁big",
+    "sibling": "▁cle"
+   },
+   {
+    "id": 637,
+    "anchor": "▁num",
+    "sibling": "▁=="
+   },
+   {
+    "id": 638,
+    "anchor": "ction",
+    "sibling": "mon"
+   },
+   {
+    "id": 639,
+    "anchor": "▁add",
+    "sibling": "ize"
+   },
+   {
+    "id": 640,
+    "anchor": "▁set",
+    "sibling": "▁ord"
+   },
+   {
+    "id": 641,
+    "anchor": "▁um",
+    "sibling": "blem"
+   },
+   {
+    "id": 642,
+    "anchor": "ood",
+    "sibling": "tin"
+   },
+   {
+    "id": 643,
+    "anchor": "ible",
+    "sibling": "▁Let"
+   },
+   {
+    "id": 644,
+    "anchor": "▁own",
+    "sibling": "ner"
+   },
+   {
+    "id": 645,
+    "anchor": "▁life",
+    "sibling": "ond"
+   },
+   {
+    "id": 646,
+    "anchor": "ities",
+    "sibling": "its"
+   },
+   {
+    "id": 647,
+    "anchor": "▁its",
+    "sibling": "▁cor"
+   },
+   {
+    "id": 648,
+    "anchor": "▁God",
+    "sibling": "land"
+   },
+   {
+    "id": 649,
+    "anchor": "pect",
+    "sibling": "▁cur"
+   },
+   {
+    "id": 650,
+    "anchor": "▁didn",
+    "sibling": "▁Re"
+   },
+   {
+    "id": 651,
+    "anchor": "stem",
+    "sibling": "▁bus"
+   },
+   {
+    "id": 652,
+    "anchor": "les",
+    "sibling": "▁uh"
+   },
+   {
+    "id": 653,
+    "anchor": "uc",
+    "sibling": "air"
+   },
+   {
+    "id": 654,
+    "anchor": "ib",
+    "sibling": "ote"
+   },
+   {
+    "id": 655,
+    "anchor": "ating",
+    "sibling": "ants"
+   },
+   {
+    "id": 656,
+    "anchor": "olog",
+    "sibling": "ason"
+   },
+   {
+    "id": 657,
+    "anchor": "▁person",
+    "sibling": "ric"
+   },
+   {
+    "id": 658,
+    "anchor": "▁inv",
+    "sibling": "▁el"
+   },
+   {
+    "id": 659,
+    "anchor": "ably",
+    "sibling": "▁cer"
+   },
+   {
+    "id": 660,
+    "anchor": "▁sure",
+    "sibling": "nce"
+   },
+   {
+    "id": 661,
+    "anchor": "▁reg",
+    "sibling": "▁fam"
+   },
+   {
+    "id": 662,
+    "anchor": "lic",
+    "sibling": "▁cap"
+   },
+   {
+    "id": 663,
+    "anchor": "▁stu",
+    "sibling": "uck"
+   },
+   {
+    "id": 664,
+    "anchor": "▁cr",
+    "sibling": "ool"
+   },
+   {
+    "id": 665,
+    "anchor": "▁ev",
+    "sibling": "ried"
+   },
+   {
+    "id": 666,
+    "anchor": "ments",
+    "sibling": "▁cou"
+   },
+   {
+    "id": 667,
+    "anchor": "▁another",
+    "sibling": "▁fun"
+   },
+   {
+    "id": 668,
+    "anchor": "▁la",
+    "sibling": "▁wom"
+   },
+   {
+    "id": 669,
+    "anchor": "▁last",
+    "sibling": "▁hum"
+   },
+   {
+    "id": 670,
+    "anchor": "▁sub",
+    "sibling": "▁ty"
+   },
+   {
+    "id": 671,
+    "anchor": "▁att",
+    "sibling": "▁ap"
+   },
+   {
+    "id": 672,
+    "anchor": "▁op",
+    "sibling": "ike"
+   },
+   {
+    "id": 673,
+    "anchor": "▁inst",
+    "sibling": "▁few"
+   },
+   {
+    "id": 674,
+    "anchor": "▁sl",
+    "sibling": "oney"
+   },
+   {
+    "id": 675,
+    "anchor": "▁happen",
+    "sibling": "▁inf"
+   },
+   {
+    "id": 676,
+    "anchor": "▁rep",
+    "sibling": "ont"
+   },
+   {
+    "id": 677,
+    "anchor": "▁import",
+    "sibling": "ese"
+   },
+   {
+    "id": 678,
+    "anchor": "ific",
+    "sibling": "ook"
+   },
+   {
+    "id": 679,
+    "anchor": "ix",
+    "sibling": "gy"
+   },
+   {
+    "id": 680,
+    "anchor": "▁made",
+    "sibling": "uth"
+   },
+   {
+    "id": 681,
+    "anchor": "▁ear",
+    "sibling": "ulat"
+   },
+   {
+    "id": 682,
+    "anchor": "▁ac",
+    "sibling": "ieve"
+   },
+   {
+    "id": 683,
+    "anchor": "▁def",
+    "sibling": "ized"
+   },
+   {
+    "id": 684,
+    "anchor": "ute",
+    "sibling": "ross"
+   },
+   {
+    "id": 685,
+    "anchor": "▁next",
+    "sibling": "▁ple"
+   },
+   {
+    "id": 686,
+    "anchor": "ative",
+    "sibling": "▁um"
+   },
+   {
+    "id": 687,
+    "anchor": "▁form",
+    "sibling": "▁val"
+   },
+   {
+    "id": 688,
+    "anchor": "▁guys",
+    "sibling": "▁equ"
+   },
+   {
+    "id": 689,
+    "anchor": "▁system",
+    "sibling": "▁lea"
+   },
+   {
+    "id": 690,
+    "anchor": "ew",
+    "sibling": "▁lar"
+   },
+   {
+    "id": 691,
+    "anchor": "▁able",
+    "sibling": "ah"
+   },
+   {
+    "id": 692,
+    "anchor": "ied",
+    "sibling": "eral"
+   },
+   {
+    "id": 693,
+    "anchor": "▁always",
+    "sibling": "▁ed"
+   },
+   {
+    "id": 694,
+    "anchor": "ren",
+    "sibling": "ared"
+   },
+   {
+    "id": 695,
+    "anchor": "erest",
+    "sibling": "lish"
+   },
+   {
+    "id": 696,
+    "anchor": "▁As",
+    "sibling": "arn"
+   },
+   {
+    "id": 697,
+    "anchor": "▁mod",
+    "sibling": "ds"
+   },
+   {
+    "id": 698,
+    "anchor": "▁done",
+    "sibling": "esn"
+   },
+   {
+    "id": 699,
+    "anchor": "ings",
+    "sibling": "▁iss"
+   },
+   {
+    "id": 700,
+    "anchor": "▁love",
+    "sibling": "▁ca"
+   },
+   {
+    "id": 701,
+    "anchor": "ism",
+    "sibling": "ted"
+   },
+   {
+    "id": 702,
+    "anchor": "▁ask",
+    "sibling": "ices"
+   },
+   {
+    "id": 703,
+    "anchor": "old",
+    "sibling": "▁wee"
+   },
+   {
+    "id": 704,
+    "anchor": "ered",
+    "sibling": "ash"
+   },
+   {
+    "id": 705,
+    "anchor": "▁trans",
+    "sibling": "▁top"
+   },
+   {
+    "id": 706,
+    "anchor": "▁count",
+    "sibling": "ten"
+   },
+   {
+    "id": 707,
+    "anchor": "ility",
+    "sibling": "up"
+   },
+   {
+    "id": 708,
+    "anchor": "▁high",
+    "sibling": "ts"
+   },
+   {
+    "id": 709,
+    "anchor": "▁fin",
+    "sibling": "gin"
+   },
+   {
+    "id": 710,
+    "anchor": "▁prob",
+    "sibling": "con"
+   },
+   {
+    "id": 711,
+    "anchor": "▁pol",
+    "sibling": "ari"
+   },
+   {
+    "id": 712,
+    "anchor": "▁exam",
+    "sibling": "▁opp"
+   },
+   {
+    "id": 713,
+    "anchor": "▁pres",
+    "sibling": "osed"
+   },
+   {
+    "id": 714,
+    "anchor": "▁maybe",
+    "sibling": "▁eas"
+   },
+   {
+    "id": 715,
+    "anchor": "ell",
+    "sibling": "▁ext"
+   },
+   {
+    "id": 716,
+    "anchor": "▁stud",
+    "sibling": "gg"
+   },
+   {
+    "id": 717,
+    "anchor": "▁prod",
+    "sibling": "az"
+   },
+   {
+    "id": 718,
+    "anchor": "▁car",
+    "sibling": "▁Fr"
+   },
+   {
+    "id": 719,
+    "anchor": "ock",
+    "sibling": "ideo"
+   },
+   {
+    "id": 720,
+    "anchor": "▁used",
+    "sibling": "izat"
+   },
+   {
+    "id": 721,
+    "anchor": "oy",
+    "sibling": "▁men"
+   },
+   {
+    "id": 722,
+    "anchor": "stand",
+    "sibling": "▁mom"
+   },
+   {
+    "id": 723,
+    "anchor": "▁No",
+    "sibling": "▁ret"
+   },
+   {
+    "id": 724,
+    "anchor": "▁mon",
+    "sibling": "tty"
+   },
+   {
+    "id": 725,
+    "anchor": "ks",
+    "sibling": "rist"
+   },
+   {
+    "id": 726,
+    "anchor": "▁interest",
+    "sibling": "▁gra"
+   },
+   {
+    "id": 727,
+    "anchor": "▁ent",
+    "sibling": "alth"
+   },
+   {
+    "id": 728,
+    "anchor": "ited",
+    "sibling": "ef"
+   },
+   {
+    "id": 729,
+    "anchor": "▁sort",
+    "sibling": "▁det"
+   },
+   {
+    "id": 730,
+    "anchor": "▁For",
+    "sibling": "ax"
+   },
+   {
+    "id": 731,
+    "anchor": "▁today",
+    "sibling": "▁mat"
+   },
+   {
+    "id": 732,
+    "anchor": "ics",
+    "sibling": "chn"
+   },
+   {
+    "id": 733,
+    "anchor": "▁vide",
+    "sibling": "ern"
+   },
+   {
+    "id": 734,
+    "anchor": "▁bec",
+    "sibling": "peri"
+   },
+   {
+    "id": 735,
+    "anchor": "▁Well",
+    "sibling": "▁bre"
+   },
+   {
+    "id": 736,
+    "anchor": "▁Al",
+    "sibling": "▁Sh"
+   },
+   {
+    "id": 737,
+    "anchor": "▁important",
+    "sibling": "sw"
+   },
+   {
+    "id": 738,
+    "anchor": "▁such",
+    "sibling": "erat"
+   },
+   {
+    "id": 739,
+    "anchor": "▁run",
+    "sibling": "▁sit"
+   },
+   {
+    "id": 740,
+    "anchor": "▁keep",
+    "sibling": "ters"
+   },
+   {
+    "id": 741,
+    "anchor": "▁fact",
+    "sibling": "ale"
+   },
+   {
+    "id": 742,
+    "anchor": "ata",
+    "sibling": "man"
+   },
+   {
+    "id": 743,
+    "anchor": "ss",
+    "sibling": "▁sol"
+   },
+   {
+    "id": 744,
+    "anchor": "▁never",
+    "sibling": "ork"
+   },
+   {
+    "id": 745,
+    "anchor": "ween",
+    "sibling": "▁adv"
+   },
+   {
+    "id": 746,
+    "anchor": "▁stuff",
+    "sibling": "ety"
+   },
+   {
+    "id": 747,
+    "anchor": "ract",
+    "sibling": "▁vis"
+   },
+   {
+    "id": 748,
+    "anchor": "▁question",
+    "sibling": "▁med"
+   },
+   {
+    "id": 749,
+    "anchor": "als",
+    "sibling": "uc"
+   },
+   {
+    "id": 750,
+    "anchor": "▁sim",
+    "sibling": "less"
+   },
+   {
+    "id": 751,
+    "anchor": "vern",
+    "sibling": "▁unt"
+   },
+   {
+    "id": 752,
+    "anchor": "ather",
+    "sibling": "gram"
+   },
+   {
+    "id": 753,
+    "anchor": "▁course",
+    "sibling": "ets"
+   },
+   {
+    "id": 754,
+    "anchor": "▁Of",
+    "sibling": "ists"
+   },
+   {
+    "id": 755,
+    "anchor": "oc",
+    "sibling": "▁ey"
+   },
+   {
+    "id": 756,
+    "anchor": "ness",
+    "sibling": "▁col"
+   },
+   {
+    "id": 757,
+    "anchor": "arch",
+    "sibling": "imes"
+   },
+   {
+    "id": 758,
+    "anchor": "ize",
+    "sibling": "▁law"
+   },
+   {
+    "id": 759,
+    "anchor": "▁All",
+    "sibling": "▁pri"
+   },
+   {
+    "id": 760,
+    "anchor": "ense",
+    "sibling": "sid"
+   },
+   {
+    "id": 761,
+    "anchor": "blem",
+    "sibling": "▁On"
+   },
+   {
+    "id": 762,
+    "anchor": "▁probably",
+    "sibling": "▁mot"
+   },
+   {
+    "id": 763,
+    "anchor": "hip",
+    "sibling": "ield"
+   },
+   {
+    "id": 764,
+    "anchor": "▁number",
+    "sibling": "▁Do"
+   },
+   {
+    "id": 765,
+    "anchor": "ention",
+    "sibling": "▁At"
+   },
+   {
+    "id": 766,
+    "anchor": "▁saying",
+    "sibling": "ages"
+   },
+   {
+    "id": 767,
+    "anchor": "▁commun",
+    "sibling": "amp"
+   },
+   {
+    "id": 768,
+    "anchor": "▁An",
+    "sibling": "▁art"
+   },
+   {
+    "id": 769,
+    "anchor": "akes",
+    "sibling": "miss"
+   },
+   {
+    "id": 770,
+    "anchor": "▁belie",
+    "sibling": "▁sk"
+   },
+   {
+    "id": 771,
+    "anchor": "▁between",
+    "sibling": "alf"
+   },
+   {
+    "id": 772,
+    "anchor": "▁better",
+    "sibling": "pr"
+   },
+   {
+    "id": 773,
+    "anchor": "cus",
+    "sibling": "ier"
+   },
+   {
+    "id": 774,
+    "anchor": "▁place",
+    "sibling": "▁beh"
+   },
+   {
+    "id": 775,
+    "anchor": "▁gener",
+    "sibling": "▁Yes"
+   },
+   {
+    "id": 776,
+    "anchor": "▁ca",
+    "sibling": "ural"
+   },
+   {
+    "id": 777,
+    "anchor": "▁ins",
+    "sibling": "ime"
+   },
+   {
+    "id": 778,
+    "anchor": "▁ass",
+    "sibling": "▁wa"
+   },
+   {
+    "id": 779,
+    "anchor": "cond",
+    "sibling": "oks"
+   },
+   {
+    "id": 780,
+    "anchor": "cept",
+    "sibling": "bers"
+   },
+   {
+    "id": 781,
+    "anchor": "ull",
+    "sibling": "ger"
+   },
+   {
+    "id": 782,
+    "anchor": "▁understand",
+    "sibling": "ient"
+   },
+   {
+    "id": 783,
+    "anchor": "▁fun",
+    "sibling": "ries"
+   },
+   {
+    "id": 784,
+    "anchor": "▁thought",
+    "sibling": "..."
+   },
+   {
+    "id": 785,
+    "anchor": "gan",
+    "sibling": "▁che"
+   },
+   {
+    "id": 786,
+    "anchor": "iew",
+    "sibling": "▁Br"
+   },
+   {
+    "id": 787,
+    "anchor": "cy",
+    "sibling": "ird"
+   },
+   {
+    "id": 788,
+    "anchor": "ution",
+    "sibling": "▁Ar"
+   },
+   {
+    "id": 789,
+    "anchor": "ope",
+    "sibling": "▁war"
+   },
+   {
+    "id": 790,
+    "anchor": "ason",
+    "sibling": "inat"
+   },
+   {
+    "id": 791,
+    "anchor": "▁problem",
+    "sibling": "▁My"
+   },
+   {
+    "id": 792,
+    "anchor": "▁doesn",
+    "sibling": "ital"
+   },
+   {
+    "id": 793,
+    "anchor": "ational",
+    "sibling": "wh"
+   },
+   {
+    "id": 794,
+    "anchor": "▁read",
+    "sibling": "med"
+   },
+   {
+    "id": 795,
+    "anchor": "▁trying",
+    "sibling": "▁pur"
+   },
+   {
+    "id": 796,
+    "anchor": "▁sch",
+    "sibling": "ully"
+   },
+   {
+    "id": 797,
+    "anchor": "▁el",
+    "sibling": "▁One"
+   },
+   {
+    "id": 798,
+    "anchor": "ah",
+    "sibling": "▁rat"
+   },
+   {
+    "id": 799,
+    "anchor": "atter",
+    "sibling": "ines"
+   },
+   {
+    "id": 800,
+    "anchor": "▁exper",
+    "sibling": "▁Of"
+   },
+   {
+    "id": 801,
+    "anchor": "▁four",
+    "sibling": "io"
+   },
+   {
+    "id": 802,
+    "anchor": "▁ele",
+    "sibling": "▁loc"
+   },
+   {
+    "id": 803,
+    "anchor": "▁cou",
+    "sibling": "ret"
+   },
+   {
+    "id": 804,
+    "anchor": "ont",
+    "sibling": "ctor"
+   },
+   {
+    "id": 805,
+    "anchor": "▁called",
+    "sibling": "▁leg"
+   },
+   {
+    "id": 806,
+    "anchor": "▁partic",
+    "sibling": "stit"
+   },
+   {
+    "id": 807,
+    "anchor": "▁open",
+    "sibling": "ined"
+   },
+   {
+    "id": 808,
+    "anchor": "▁gl",
+    "sibling": "ught"
+   },
+   {
+    "id": 809,
+    "anchor": "▁everything",
+    "sibling": "▁dur"
+   },
+   {
+    "id": 810,
+    "anchor": "▁eff",
+    "sibling": "▁es"
+   },
+   {
+    "id": 811,
+    "anchor": "▁getting",
+    "sibling": "vent"
+   },
+   {
+    "id": 812,
+    "anchor": "▁ty",
+    "sibling": "aj"
+   },
+   {
+    "id": 813,
+    "anchor": "▁Am",
+    "sibling": "▁bro"
+   },
+   {
+    "id": 814,
+    "anchor": "▁Because",
+    "sibling": "▁saw"
+   },
+   {
+    "id": 815,
+    "anchor": "ave",
+    "sibling": "▁sec"
+   },
+   {
+    "id": 816,
+    "anchor": "▁met",
+    "sibling": "ream"
+   },
+   {
+    "id": 817,
+    "anchor": "▁Like",
+    "sibling": "▁pop"
+   },
+   {
+    "id": 818,
+    "anchor": "oney",
+    "sibling": "reen"
+   },
+   {
+    "id": 819,
+    "anchor": "▁",
+    "sibling": "▁Ind"
+   },
+   {
+    "id": 820,
+    "anchor": "e",
+    "sibling": "els"
+   },
+   {
+    "id": 821,
+    "anchor": "t",
+    "sibling": "▁yet"
+   },
+   {
+    "id": 822,
+    "anchor": "o",
+    "sibling": "ired"
+   },
+   {
+    "id": 823,
+    "anchor": "a",
+    "sibling": "▁sw"
+   },
+   {
+    "id": 824,
+    "anchor": "n",
+    "sibling": "tro"
+   },
+   {
+    "id": 825,
+    "anchor": "i",
+    "sibling": "oup"
+   },
+   {
+    "id": 826,
+    "anchor": "s",
+    "sibling": "most"
+   },
+   {
+    "id": 827,
+    "anchor": "h",
+    "sibling": "pean"
+   },
+   {
+    "id": 828,
+    "anchor": "r",
+    "sibling": "eds"
+   },
+   {
+    "id": 829,
+    "anchor": "l",
+    "sibling": "ush"
+   },
+   {
+    "id": 830,
+    "anchor": "d",
+    "sibling": "oh"
+   },
+   {
+    "id": 831,
+    "anchor": "u",
+    "sibling": "▁Se"
+   },
+   {
+    "id": 832,
+    "anchor": "c",
+    "sibling": "▁tea"
+   },
+   {
+    "id": 833,
+    "anchor": "y",
+    "sibling": "ann"
+   },
+   {
+    "id": 834,
+    "anchor": "m",
+    "sibling": "ilit"
+   },
+   {
+    "id": 835,
+    "anchor": "g",
+    "sibling": "err"
+   },
+   {
+    "id": 836,
+    "anchor": "w",
+    "sibling": "pend"
+   },
+   {
+    "id": 837,
+    "anchor": "f",
+    "sibling": "ton"
+   },
+   {
+    "id": 838,
+    "anchor": "p",
+    "sibling": "ased"
+   },
+   {
+    "id": 839,
+    "anchor": ",",
+    "sibling": "▁aff"
+   },
+   {
+    "id": 840,
+    "anchor": "b",
+    "sibling": "▁mor"
+   },
+   {
+    "id": 841,
+    "anchor": ".",
+    "sibling": "▁dra"
+   },
+   {
+    "id": 842,
+    "anchor": "k",
+    "sibling": "put"
+   },
+   {
+    "id": 843,
+    "anchor": "v",
+    "sibling": "▁dr"
+   },
+   {
+    "id": 844,
+    "anchor": "'",
+    "sibling": "ins"
+   },
+   {
+    "id": 845,
+    "anchor": "I",
+    "sibling": "uat"
+   },
+   {
+    "id": 846,
+    "anchor": "T",
+    "sibling": "nect"
+   },
+   {
+    "id": 847,
+    "anchor": "A",
+    "sibling": "cri"
+   },
+   {
+    "id": 848,
+    "anchor": "S",
+    "sibling": "outh"
+   },
+   {
+    "id": 849,
+    "anchor": "j",
+    "sibling": "▁ra"
+   },
+   {
+    "id": 850,
+    "anchor": "x",
+    "sibling": "▁pay"
+   },
+   {
+    "id": 851,
+    "anchor": "W",
+    "sibling": "ms"
+   },
+   {
+    "id": 852,
+    "anchor": "B",
+    "sibling": "▁av"
+   },
+   {
+    "id": 853,
+    "anchor": "C",
+    "sibling": "bs"
+   },
+   {
+    "id": 854,
+    "anchor": "?",
+    "sibling": "ling"
+   },
+   {
+    "id": 855,
+    "anchor": "0",
+    "sibling": "▁De"
+   },
+   {
+    "id": 856,
+    "anchor": "O",
+    "sibling": "▁Or"
+   },
+   {
+    "id": 857,
+    "anchor": "-",
+    "sibling": "ove"
+   },
+   {
+    "id": 858,
+    "anchor": "M",
+    "sibling": "▁Can"
+   },
+   {
+    "id": 859,
+    "anchor": "H",
+    "sibling": "▁eng"
+   },
+   {
+    "id": 860,
+    "anchor": "Y",
+    "sibling": "ames"
+   },
+   {
+    "id": 861,
+    "anchor": "q",
+    "sibling": "ided"
+   },
+   {
+    "id": 862,
+    "anchor": "1",
+    "sibling": "▁Go"
+   },
+   {
+    "id": 863,
+    "anchor": "P",
+    "sibling": "mitt"
+   },
+   {
+    "id": 864,
+    "anchor": "z",
+    "sibling": "ode"
+   },
+   {
+    "id": 865,
+    "anchor": "L",
+    "sibling": "▁cre"
+   },
+   {
+    "id": 866,
+    "anchor": "D",
+    "sibling": "par"
+   },
+   {
+    "id": 867,
+    "anchor": "N",
+    "sibling": "ides"
+   },
+   {
+    "id": 868,
+    "anchor": "G",
+    "sibling": "pos"
+   },
+   {
+    "id": 869,
+    "anchor": "F",
+    "sibling": "▁fav"
+   },
+   {
+    "id": 870,
+    "anchor": "R",
+    "sibling": "▁air"
+   },
+   {
+    "id": 871,
+    "anchor": "E",
+    "sibling": "▁New"
+   },
+   {
+    "id": 872,
+    "anchor": "2",
+    "sibling": "▁bad"
+   },
+   {
+    "id": 873,
+    "anchor": "J",
+    "sibling": "▁six"
+   },
+   {
+    "id": 874,
+    "anchor": "U",
+    "sibling": "vat"
+   },
+   {
+    "id": 875,
+    "anchor": ":",
+    "sibling": "▁pat"
+   },
+   {
+    "id": 876,
+    "anchor": "5",
+    "sibling": "not"
+   },
+   {
+    "id": 877,
+    "anchor": "9",
+    "sibling": "▁di"
+   },
+   {
+    "id": 878,
+    "anchor": "3",
+    "sibling": "rop"
+   },
+   {
+    "id": 879,
+    "anchor": "K",
+    "sibling": "ral"
+   },
+   {
+    "id": 880,
+    "anchor": "4",
+    "sibling": "orn"
+   },
+   {
+    "id": 881,
+    "anchor": "V",
+    "sibling": "▁par"
+   },
+   {
+    "id": 882,
+    "anchor": "8",
+    "sibling": "cing"
+   },
+   {
+    "id": 883,
+    "anchor": "6",
+    "sibling": "▁aw"
+   },
+   {
+    "id": 884,
+    "anchor": "7",
+    "sibling": "orts"
+   },
+   {
+    "id": 885,
+    "anchor": "!",
+    "sibling": "ox"
+   },
+   {
+    "id": 886,
+    "anchor": "%",
+    "sibling": "▁yes"
+   },
+   {
+    "id": 887,
+    "anchor": "Q",
+    "sibling": "cuss"
+   },
+   {
+    "id": 888,
+    "anchor": "$",
+    "sibling": "eng"
+   },
+   {
+    "id": 889,
+    "anchor": "Z",
+    "sibling": "ives"
+   },
+   {
+    "id": 890,
+    "anchor": "X",
+    "sibling": "erms"
+   },
+   {
+    "id": 891,
+    "anchor": "é",
+    "sibling": "▁job"
+   },
+   {
+    "id": 892,
+    "anchor": "/",
+    "sibling": "mand"
+   },
+   {
+    "id": 893,
+    "anchor": "í",
+    "sibling": "ying"
+   },
+   {
+    "id": 894,
+    "anchor": "á",
+    "sibling": "▁occ"
+   },
+   {
+    "id": 895,
+    "anchor": "£",
+    "sibling": "aps"
+   },
+   {
+    "id": 896,
+    "anchor": "ó",
+    "sibling": "ases"
+   },
+   {
+    "id": 897,
+    "anchor": "ā",
+    "sibling": "▁Not"
+   },
+   {
+    "id": 898,
+    "anchor": "ü",
+    "sibling": "rent"
+   },
+   {
+    "id": 899,
+    "anchor": "ñ",
+    "sibling": "ency"
+   },
+   {
+    "id": 900,
+    "anchor": "ö",
+    "sibling": "att"
+   },
+   {
+    "id": 901,
+    "anchor": "è",
+    "sibling": "ised"
+   },
+   {
+    "id": 902,
+    "anchor": "ç",
+    "sibling": "vice"
+   },
+   {
+    "id": 903,
+    "anchor": "à",
+    "sibling": "▁Eng"
+   },
+   {
+    "id": 904,
+    "anchor": "¿",
+    "sibling": "▁est"
+   },
+   {
+    "id": 905,
+    "anchor": "μ",
+    "sibling": "oked"
+   },
+   {
+    "id": 906,
+    "anchor": "π",
+    "sibling": "▁Q"
+   },
+   {
+    "id": 907,
+    "anchor": "ä",
+    "sibling": "iron"
+   },
+   {
+    "id": 908,
+    "anchor": "ú",
+    "sibling": "idd"
+   },
+   {
+    "id": 909,
+    "anchor": "θ",
+    "sibling": "me"
+   },
+   {
+    "id": 910,
+    "anchor": "ã",
+    "sibling": "unch"
+   },
+   {
+    "id": 911,
+    "anchor": "φ",
+    "sibling": "ane"
+   },
+   {
+    "id": 912,
+    "anchor": "ī",
+    "sibling": "▁z"
+   },
+   {
+    "id": 913,
+    "anchor": "σ",
+    "sibling": "br"
+   },
+   {
+    "id": 914,
+    "anchor": "ê",
+    "sibling": "arts"
+   },
+   {
+    "id": 915,
+    "anchor": "ρ",
+    "sibling": "▁fat"
+   },
+   {
+    "id": 916,
+    "anchor": "â",
+    "sibling": "ery"
+   },
+   {
+    "id": 917,
+    "anchor": "ô",
+    "sibling": "anks"
+   },
+   {
+    "id": 918,
+    "anchor": "^",
+    "sibling": "▁jo"
+   },
+   {
+    "id": 919,
+    "anchor": "€",
+    "sibling": "▁mar"
+   },
+   {
+    "id": 920,
+    "anchor": "É",
+    "sibling": "aw"
+   },
+   {
+    "id": 921,
+    "anchor": "ū",
+    "sibling": "ott"
+   },
+   {
+    "id": 922,
+    "anchor": "Δ",
+    "sibling": "ards"
+   },
+   {
+    "id": 923,
+    "anchor": "λ",
+    "sibling": "▁oh"
+   },
+   {
+    "id": 924,
+    "anchor": "α",
+    "sibling": "ians"
+   },
+   {
+    "id": 925,
+    "anchor": "τ",
+    "sibling": "▁sci"
+   },
+   {
+    "id": 926,
+    "anchor": "æ",
+    "sibling": "row"
+   },
+   {
+    "id": 927,
+    "anchor": "а",
+    "sibling": "unt"
+   },
+   {
+    "id": 928,
+    "anchor": "о",
+    "sibling": "ury"
+   },
+   {
+    "id": 929,
+    "anchor": "ν",
+    "sibling": "▁abs"
+   },
+   {
+    "id": 930,
+    "anchor": "î",
+    "sibling": "ergy"
+   },
+   {
+    "id": 931,
+    "anchor": "γ",
+    "sibling": "▁Z"
+   },
+   {
+    "id": 932,
+    "anchor": "ψ",
+    "sibling": "ump"
+   },
+   {
+    "id": 933,
+    "anchor": "ē",
+    "sibling": "▁Am"
+   },
+   {
+    "id": 934,
+    "anchor": "т",
+    "sibling": "ened"
+   },
+   {
+    "id": 935,
+    "anchor": "ß",
+    "sibling": "angu"
+   },
+   {
+    "id": 936,
+    "anchor": "ω",
+    "sibling": "▁Pro"
+   },
+   {
+    "id": 937,
+    "anchor": "ï",
+    "sibling": "icat"
+   },
+   {
+    "id": 938,
+    "anchor": "ć",
+    "sibling": "itch"
+   },
+   {
+    "id": 939,
+    "anchor": "č",
+    "sibling": "▁dri"
+   },
+   {
+    "id": 940,
+    "anchor": "ε",
+    "sibling": "iat"
+   },
+   {
+    "id": 941,
+    "anchor": "е",
+    "sibling": "▁"
+   },
+   {
+    "id": 942,
+    "anchor": "и",
+    "sibling": "e"
+   },
+   {
+    "id": 943,
+    "anchor": "ò",
+    "sibling": "t"
+   },
+   {
+    "id": 944,
+    "anchor": "р",
+    "sibling": "o"
+   },
+   {
+    "id": 945,
+    "anchor": "β",
+    "sibling": "a"
+   },
+   {
+    "id": 946,
+    "anchor": "ø",
+    "sibling": "n"
+   },
+   {
+    "id": 947,
+    "anchor": "ł",
+    "sibling": "i"
+   },
+   {
+    "id": 948,
+    "anchor": "δ",
+    "sibling": "s"
+   },
+   {
+    "id": 949,
+    "anchor": "η",
+    "sibling": "r"
+   },
+   {
+    "id": 950,
+    "anchor": "п",
+    "sibling": "h"
+   },
+   {
+    "id": 951,
+    "anchor": "ë",
+    "sibling": "l"
+   },
+   {
+    "id": 952,
+    "anchor": "н",
+    "sibling": "d"
+   },
+   {
+    "id": 953,
+    "anchor": "с",
+    "sibling": "u"
+   },
+   {
+    "id": 954,
+    "anchor": "š",
+    "sibling": "c"
+   },
+   {
+    "id": 955,
+    "anchor": "Ü",
+    "sibling": "m"
+   },
+   {
+    "id": 956,
+    "anchor": "å",
+    "sibling": "y"
+   },
+   {
+    "id": 957,
+    "anchor": "ń",
+    "sibling": "g"
+   },
+   {
+    "id": 958,
+    "anchor": "ś",
+    "sibling": "w"
+   },
+   {
+    "id": 959,
+    "anchor": "я",
+    "sibling": "f"
+   },
+   {
+    "id": 960,
+    "anchor": "đ",
+    "sibling": "p"
+   },
+   {
+    "id": 961,
+    "anchor": "л",
+    "sibling": ","
+   },
+   {
+    "id": 962,
+    "anchor": "м",
+    "sibling": "."
+   },
+   {
+    "id": 963,
+    "anchor": "Ö",
+    "sibling": "b"
+   },
+   {
+    "id": 964,
+    "anchor": "û",
+    "sibling": "v"
+   },
+   {
+    "id": 965,
+    "anchor": "ș",
+    "sibling": "k"
+   },
+   {
+    "id": 966,
+    "anchor": "в",
+    "sibling": "'"
+   },
+   {
+    "id": 967,
+    "anchor": "Á",
+    "sibling": "I"
+   },
+   {
+    "id": 968,
+    "anchor": "Ø",
+    "sibling": "T"
+   },
+   {
+    "id": 969,
+    "anchor": "ù",
+    "sibling": "A"
+   },
+   {
+    "id": 970,
+    "anchor": "ο",
+    "sibling": "S"
+   },
+   {
+    "id": 971,
+    "anchor": "ч",
+    "sibling": "x"
+   },
+   {
+    "id": 972,
+    "anchor": "ь",
+    "sibling": "W"
+   },
+   {
+    "id": 973,
+    "anchor": "ž",
+    "sibling": "j"
+   },
+   {
+    "id": 974,
+    "anchor": "Φ",
+    "sibling": "C"
+   },
+   {
+    "id": 975,
+    "anchor": "у",
+    "sibling": "B"
+   },
+   {
+    "id": 976,
+    "anchor": "ę",
+    "sibling": "M"
+   },
+   {
+    "id": 977,
+    "anchor": "ι",
+    "sibling": "?"
+   },
+   {
+    "id": 978,
+    "anchor": "б",
+    "sibling": "H"
+   },
+   {
+    "id": 979,
+    "anchor": "г",
+    "sibling": "O"
+   },
+   {
+    "id": 980,
+    "anchor": "к",
+    "sibling": "0"
+   },
+   {
+    "id": 981,
+    "anchor": "ő",
+    "sibling": "P"
+   },
+   {
+    "id": 982,
+    "anchor": "Ś",
+    "sibling": "q"
+   },
+   {
+    "id": 983,
+    "anchor": "Ω",
+    "sibling": "Y"
+   },
+   {
+    "id": 984,
+    "anchor": "κ",
+    "sibling": "N"
+   },
+   {
+    "id": 985,
+    "anchor": "υ",
+    "sibling": "L"
+   },
+   {
+    "id": 986,
+    "anchor": "ì",
+    "sibling": "D"
+   },
+   {
+    "id": 987,
+    "anchor": "Č",
+    "sibling": "1"
+   },
+   {
+    "id": 988,
+    "anchor": "έ",
+    "sibling": "E"
+   },
+   {
+    "id": 989,
+    "anchor": "х",
+    "sibling": "G"
+   },
+   {
+    "id": 990,
+    "anchor": "ы",
+    "sibling": "z"
+   },
+   {
+    "id": 991,
+    "anchor": "Å",
+    "sibling": "F"
+   },
+   {
+    "id": 992,
+    "anchor": "Ç",
+    "sibling": "R"
+   },
+   {
+    "id": 993,
+    "anchor": "ż",
+    "sibling": "-"
+   },
+   {
+    "id": 994,
+    "anchor": "ί",
+    "sibling": "2"
+   },
+   {
+    "id": 995,
+    "anchor": "ζ",
+    "sibling": "J"
+   },
+   {
+    "id": 996,
+    "anchor": "χ",
+    "sibling": "U"
+   },
+   {
+    "id": 997,
+    "anchor": "э",
+    "sibling": "9"
+   },
+   {
+    "id": 998,
+    "anchor": "Æ",
+    "sibling": "K"
+   },
+   {
+    "id": 999,
+    "anchor": "Í",
+    "sibling": "5"
+   },
+   {
+    "id": 1000,
+    "anchor": "õ",
+    "sibling": "3"
+   },
+   {
+    "id": 1001,
+    "anchor": "ě",
+    "sibling": "V"
+   },
+   {
+    "id": 1002,
+    "anchor": "ħ",
+    "sibling": "="
+   },
+   {
+    "id": 1003,
+    "anchor": "Ł",
+    "sibling": "4"
+   },
+   {
+    "id": 1004,
+    "anchor": "œ",
+    "sibling": "8"
+   },
+   {
+    "id": 1005,
+    "anchor": "Ž",
+    "sibling": "6"
+   },
+   {
+    "id": 1006,
+    "anchor": "ț",
+    "sibling": "7"
+   },
+   {
+    "id": 1007,
+    "anchor": "Γ",
+    "sibling": "!"
+   },
+   {
+    "id": 1008,
+    "anchor": "П",
+    "sibling": "%"
+   },
+   {
+    "id": 1009,
+    "anchor": "д",
+    "sibling": ":"
+   },
+   {
+    "id": 1010,
+    "anchor": "з",
+    "sibling": "Q"
+   },
+   {
+    "id": 1011,
+    "anchor": "ф",
+    "sibling": "Z"
+   },
+   {
+    "id": 1012,
+    "anchor": "¡",
+    "sibling": "$"
+   },
+   {
+    "id": 1013,
+    "anchor": "À",
+    "sibling": "X"
+   },
+   {
+    "id": 1014,
+    "anchor": "Î",
+    "sibling": "\""
+   },
+   {
+    "id": 1015,
+    "anchor": "Ā",
+    "sibling": "&"
+   },
+   {
+    "id": 1016,
+    "anchor": "ė",
+    "sibling": "*"
+   },
+   {
+    "id": 1017,
+    "anchor": "Š",
+    "sibling": "/"
+   },
+   {
+    "id": 1018,
+    "anchor": "ź",
+    "sibling": "£"
+   },
+   {
+    "id": 1019,
+    "anchor": "Κ",
+    "sibling": "+"
+   },
+   {
+    "id": 1020,
+    "anchor": "Ψ",
+    "sibling": "€"
+   },
+   {
+    "id": 1021,
+    "anchor": "ά",
+    "sibling": "_"
+   },
+   {
+    "id": 1022,
+    "anchor": "ξ",
+    "sibling": "^"
+   },
+   {
+    "id": 1023,
+    "anchor": "ό",
+    "sibling": "¥"
+   }
+  ]
+ },
+ "parameter_shapes": {
+  "status": "MEASURED",
+  "anchor_n": 722,
+  "sibling_n": 986,
+  "n_exact": 720,
+  "n_union": 986,
+  "groups": {
+   "pre_encode": {
+    "n_union": 12,
+    "n_exact": 12,
+    "n_missing_in_sibling": 0,
+    "n_unexpected_in_sibling": 0,
+    "n_shape_mismatch": 0
+   },
+   "layers": {
+    "n_union": 960,
+    "n_exact": 696,
+    "n_missing_in_sibling": 0,
+    "n_unexpected_in_sibling": 264,
+    "n_shape_mismatch": 0
+   },
+   "decoder_dec_rnn": {
+    "n_union": 8,
+    "n_exact": 8,
+    "n_missing_in_sibling": 0,
+    "n_unexpected_in_sibling": 0,
+    "n_shape_mismatch": 0
+   },
+   "joint": {
+    "n_union": 6,
+    "n_exact": 4,
+    "n_missing_in_sibling": 0,
+    "n_unexpected_in_sibling": 0,
+    "n_shape_mismatch": 2
+   }
+  },
+  "missing_in_sibling": [],
+  "unexpected_in_sibling": [
+   "encoder.layers.0.conv.depthwise_conv.bias",
+   "encoder.layers.0.conv.pointwise_conv1.bias",
+   "encoder.layers.0.conv.pointwise_conv2.bias",
+   "encoder.layers.0.feed_forward1.linear1.bias",
+   "encoder.layers.0.feed_forward1.linear2.bias",
+   "encoder.layers.0.feed_forward2.linear1.bias",
+   "encoder.layers.0.feed_forward2.linear2.bias",
+   "encoder.layers.0.self_attn.linear_k.bias",
+   "encoder.layers.0.self_attn.linear_out.bias",
+   "encoder.layers.0.self_attn.linear_q.bias",
+   "encoder.layers.0.self_attn.linear_v.bias",
+   "encoder.layers.1.conv.depthwise_conv.bias",
+   "encoder.layers.1.conv.pointwise_conv1.bias",
+   "encoder.layers.1.conv.pointwise_conv2.bias",
+   "encoder.layers.1.feed_forward1.linear1.bias",
+   "encoder.layers.1.feed_forward1.linear2.bias",
+   "encoder.layers.1.feed_forward2.linear1.bias",
+   "encoder.layers.1.feed_forward2.linear2.bias",
+   "encoder.layers.1.self_attn.linear_k.bias",
+   "encoder.layers.1.self_attn.linear_out.bias",
+   "encoder.layers.1.self_attn.linear_q.bias",
+   "encoder.layers.1.self_attn.linear_v.bias",
+   "encoder.layers.10.conv.depthwise_conv.bias",
+   "encoder.layers.10.conv.pointwise_conv1.bias",
+   "encoder.layers.10.conv.pointwise_conv2.bias",
+   "encoder.layers.10.feed_forward1.linear1.bias",
+   "encoder.layers.10.feed_forward1.linear2.bias",
+   "encoder.layers.10.feed_forward2.linear1.bias",
+   "encoder.layers.10.feed_forward2.linear2.bias",
+   "encoder.layers.10.self_attn.linear_k.bias",
+   "encoder.layers.10.self_attn.linear_out.bias",
+   "encoder.layers.10.self_attn.linear_q.bias",
+   "encoder.layers.10.self_attn.linear_v.bias",
+   "encoder.layers.11.conv.depthwise_conv.bias",
+   "encoder.layers.11.conv.pointwise_conv1.bias",
+   "encoder.layers.11.conv.pointwise_conv2.bias",
+   "encoder.layers.11.feed_forward1.linear1.bias",
+   "encoder.layers.11.feed_forward1.linear2.bias",
+   "encoder.layers.11.feed_forward2.linear1.bias",
+   "encoder.layers.11.feed_forward2.linear2.bias",
+   "encoder.layers.11.self_attn.linear_k.bias",
+   "encoder.layers.11.self_attn.linear_out.bias",
+   "encoder.layers.11.self_attn.linear_q.bias",
+   "encoder.layers.11.self_attn.linear_v.bias",
+   "encoder.layers.12.conv.depthwise_conv.bias",
+   "encoder.layers.12.conv.pointwise_conv1.bias",
+   "encoder.layers.12.conv.pointwise_conv2.bias",
+   "encoder.layers.12.feed_forward1.linear1.bias",
+   "encoder.layers.12.feed_forward1.linear2.bias",
+   "encoder.layers.12.feed_forward2.linear1.bias",
+   "encoder.layers.12.feed_forward2.linear2.bias",
+   "encoder.layers.12.self_attn.linear_k.bias",
+   "encoder.layers.12.self_attn.linear_out.bias",
+   "encoder.layers.12.self_attn.linear_q.bias",
+   "encoder.layers.12.self_attn.linear_v.bias",
+   "encoder.layers.13.conv.depthwise_conv.bias",
+   "encoder.layers.13.conv.pointwise_conv1.bias",
+   "encoder.layers.13.conv.pointwise_conv2.bias",
+   "encoder.layers.13.feed_forward1.linear1.bias",
+   "encoder.layers.13.feed_forward1.linear2.bias",
+   "encoder.layers.13.feed_forward2.linear1.bias",
+   "encoder.layers.13.feed_forward2.linear2.bias",
+   "encoder.layers.13.self_attn.linear_k.bias",
+   "encoder.layers.13.self_attn.linear_out.bias",
+   "encoder.layers.13.self_attn.linear_q.bias",
+   "encoder.layers.13.self_attn.linear_v.bias",
+   "encoder.layers.14.conv.depthwise_conv.bias",
+   "encoder.layers.14.conv.pointwise_conv1.bias",
+   "encoder.layers.14.conv.pointwise_conv2.bias",
+   "encoder.layers.14.feed_forward1.linear1.bias",
+   "encoder.layers.14.feed_forward1.linear2.bias",
+   "encoder.layers.14.feed_forward2.linear1.bias",
+   "encoder.layers.14.feed_forward2.linear2.bias",
+   "encoder.layers.14.self_attn.linear_k.bias",
+   "encoder.layers.14.self_attn.linear_out.bias",
+   "encoder.layers.14.self_attn.linear_q.bias",
+   "encoder.layers.14.self_attn.linear_v.bias",
+   "encoder.layers.15.conv.depthwise_conv.bias",
+   "encoder.layers.15.conv.pointwise_conv1.bias",
+   "encoder.layers.15.conv.pointwise_conv2.bias",
+   "encoder.layers.15.feed_forward1.linear1.bias",
+   "encoder.layers.15.feed_forward1.linear2.bias",
+   "encoder.layers.15.feed_forward2.linear1.bias",
+   "encoder.layers.15.feed_forward2.linear2.bias",
+   "encoder.layers.15.self_attn.linear_k.bias",
+   "encoder.layers.15.self_attn.linear_out.bias",
+   "encoder.layers.15.self_attn.linear_q.bias",
+   "encoder.layers.15.self_attn.linear_v.bias",
+   "encoder.layers.16.conv.depthwise_conv.bias",
+   "encoder.layers.16.conv.pointwise_conv1.bias",
+   "encoder.layers.16.conv.pointwise_conv2.bias",
+   "encoder.layers.16.feed_forward1.linear1.bias",
+   "encoder.layers.16.feed_forward1.linear2.bias",
+   "encoder.layers.16.feed_forward2.linear1.bias",
+   "encoder.layers.16.feed_forward2.linear2.bias",
+   "encoder.layers.16.self_attn.linear_k.bias",
+   "encoder.layers.16.self_attn.linear_out.bias",
+   "encoder.layers.16.self_attn.linear_q.bias",
+   "encoder.layers.16.self_attn.linear_v.bias",
+   "encoder.layers.17.conv.depthwise_conv.bias",
+   "encoder.layers.17.conv.pointwise_conv1.bias",
+   "encoder.layers.17.conv.pointwise_conv2.bias",
+   "encoder.layers.17.feed_forward1.linear1.bias",
+   "encoder.layers.17.feed_forward1.linear2.bias",
+   "encoder.layers.17.feed_forward2.linear1.bias",
+   "encoder.layers.17.feed_forward2.linear2.bias",
+   "encoder.layers.17.self_attn.linear_k.bias",
+   "encoder.layers.17.self_attn.linear_out.bias",
+   "encoder.layers.17.self_attn.linear_q.bias",
+   "encoder.layers.17.self_attn.linear_v.bias",
+   "encoder.layers.18.conv.depthwise_conv.bias",
+   "encoder.layers.18.conv.pointwise_conv1.bias",
+   "encoder.layers.18.conv.pointwise_conv2.bias",
+   "encoder.layers.18.feed_forward1.linear1.bias",
+   "encoder.layers.18.feed_forward1.linear2.bias",
+   "encoder.layers.18.feed_forward2.linear1.bias",
+   "encoder.layers.18.feed_forward2.linear2.bias",
+   "encoder.layers.18.self_attn.linear_k.bias",
+   "encoder.layers.18.self_attn.linear_out.bias",
+   "encoder.layers.18.self_attn.linear_q.bias",
+   "encoder.layers.18.self_attn.linear_v.bias",
+   "encoder.layers.19.conv.depthwise_conv.bias",
+   "encoder.layers.19.conv.pointwise_conv1.bias",
+   "encoder.layers.19.conv.pointwise_conv2.bias",
+   "encoder.layers.19.feed_forward1.linear1.bias",
+   "encoder.layers.19.feed_forward1.linear2.bias",
+   "encoder.layers.19.feed_forward2.linear1.bias",
+   "encoder.layers.19.feed_forward2.linear2.bias",
+   "encoder.layers.19.self_attn.linear_k.bias",
+   "encoder.layers.19.self_attn.linear_out.bias",
+   "encoder.layers.19.self_attn.linear_q.bias",
+   "encoder.layers.19.self_attn.linear_v.bias",
+   "encoder.layers.2.conv.depthwise_conv.bias",
+   "encoder.layers.2.conv.pointwise_conv1.bias",
+   "encoder.layers.2.conv.pointwise_conv2.bias",
+   "encoder.layers.2.feed_forward1.linear1.bias",
+   "encoder.layers.2.feed_forward1.linear2.bias",
+   "encoder.layers.2.feed_forward2.linear1.bias",
+   "encoder.layers.2.feed_forward2.linear2.bias",
+   "encoder.layers.2.self_attn.linear_k.bias",
+   "encoder.layers.2.self_attn.linear_out.bias",
+   "encoder.layers.2.self_attn.linear_q.bias",
+   "encoder.layers.2.self_attn.linear_v.bias",
+   "encoder.layers.20.conv.depthwise_conv.bias",
+   "encoder.layers.20.conv.pointwise_conv1.bias",
+   "encoder.layers.20.conv.pointwise_conv2.bias",
+   "encoder.layers.20.feed_forward1.linear1.bias",
+   "encoder.layers.20.feed_forward1.linear2.bias",
+   "encoder.layers.20.feed_forward2.linear1.bias",
+   "encoder.layers.20.feed_forward2.linear2.bias",
+   "encoder.layers.20.self_attn.linear_k.bias",
+   "encoder.layers.20.self_attn.linear_out.bias",
+   "encoder.layers.20.self_attn.linear_q.bias",
+   "encoder.layers.20.self_attn.linear_v.bias",
+   "encoder.layers.21.conv.depthwise_conv.bias",
+   "encoder.layers.21.conv.pointwise_conv1.bias",
+   "encoder.layers.21.conv.pointwise_conv2.bias",
+   "encoder.layers.21.feed_forward1.linear1.bias",
+   "encoder.layers.21.feed_forward1.linear2.bias",
+   "encoder.layers.21.feed_forward2.linear1.bias",
+   "encoder.layers.21.feed_forward2.linear2.bias",
+   "encoder.layers.21.self_attn.linear_k.bias",
+   "encoder.layers.21.self_attn.linear_out.bias",
+   "encoder.layers.21.self_attn.linear_q.bias",
+   "encoder.layers.21.self_attn.linear_v.bias",
+   "encoder.layers.22.conv.depthwise_conv.bias",
+   "encoder.layers.22.conv.pointwise_conv1.bias",
+   "encoder.layers.22.conv.pointwise_conv2.bias",
+   "encoder.layers.22.feed_forward1.linear1.bias",
+   "encoder.layers.22.feed_forward1.linear2.bias",
+   "encoder.layers.22.feed_forward2.linear1.bias",
+   "encoder.layers.22.feed_forward2.linear2.bias",
+   "encoder.layers.22.self_attn.linear_k.bias",
+   "encoder.layers.22.self_attn.linear_out.bias",
+   "encoder.layers.22.self_attn.linear_q.bias",
+   "encoder.layers.22.self_attn.linear_v.bias",
+   "encoder.layers.23.conv.depthwise_conv.bias",
+   "encoder.layers.23.conv.pointwise_conv1.bias",
+   "encoder.layers.23.conv.pointwise_conv2.bias",
+   "encoder.layers.23.feed_forward1.linear1.bias",
+   "encoder.layers.23.feed_forward1.linear2.bias",
+   "encoder.layers.23.feed_forward2.linear1.bias",
+   "encoder.layers.23.feed_forward2.linear2.bias",
+   "encoder.layers.23.self_attn.linear_k.bias",
+   "encoder.layers.23.self_attn.linear_out.bias",
+   "encoder.layers.23.self_attn.linear_q.bias",
+   "encoder.layers.23.self_attn.linear_v.bias",
+   "encoder.layers.3.conv.depthwise_conv.bias",
+   "encoder.layers.3.conv.pointwise_conv1.bias",
+   "encoder.layers.3.conv.pointwise_conv2.bias",
+   "encoder.layers.3.feed_forward1.linear1.bias",
+   "encoder.layers.3.feed_forward1.linear2.bias",
+   "encoder.layers.3.feed_forward2.linear1.bias",
+   "encoder.layers.3.feed_forward2.linear2.bias",
+   "encoder.layers.3.self_attn.linear_k.bias",
+   "encoder.layers.3.self_attn.linear_out.bias",
+   "encoder.layers.3.self_attn.linear_q.bias",
+   "encoder.layers.3.self_attn.linear_v.bias",
+   "encoder.layers.4.conv.depthwise_conv.bias",
+   "encoder.layers.4.conv.pointwise_conv1.bias",
+   "encoder.layers.4.conv.pointwise_conv2.bias",
+   "encoder.layers.4.feed_forward1.linear1.bias",
+   "encoder.layers.4.feed_forward1.linear2.bias",
+   "encoder.layers.4.feed_forward2.linear1.bias",
+   "encoder.layers.4.feed_forward2.linear2.bias",
+   "encoder.layers.4.self_attn.linear_k.bias",
+   "encoder.layers.4.self_attn.linear_out.bias",
+   "encoder.layers.4.self_attn.linear_q.bias",
+   "encoder.layers.4.self_attn.linear_v.bias",
+   "encoder.layers.5.conv.depthwise_conv.bias",
+   "encoder.layers.5.conv.pointwise_conv1.bias",
+   "encoder.layers.5.conv.pointwise_conv2.bias",
+   "encoder.layers.5.feed_forward1.linear1.bias",
+   "encoder.layers.5.feed_forward1.linear2.bias",
+   "encoder.layers.5.feed_forward2.linear1.bias",
+   "encoder.layers.5.feed_forward2.linear2.bias",
+   "encoder.layers.5.self_attn.linear_k.bias",
+   "encoder.layers.5.self_attn.linear_out.bias",
+   "encoder.layers.5.self_attn.linear_q.bias",
+   "encoder.layers.5.self_attn.linear_v.bias",
+   "encoder.layers.6.conv.depthwise_conv.bias",
+   "encoder.layers.6.conv.pointwise_conv1.bias",
+   "encoder.layers.6.conv.pointwise_conv2.bias",
+   "encoder.layers.6.feed_forward1.linear1.bias",
+   "encoder.layers.6.feed_forward1.linear2.bias",
+   "encoder.layers.6.feed_forward2.linear1.bias",
+   "encoder.layers.6.feed_forward2.linear2.bias",
+   "encoder.layers.6.self_attn.linear_k.bias",
+   "encoder.layers.6.self_attn.linear_out.bias",
+   "encoder.layers.6.self_attn.linear_q.bias",
+   "encoder.layers.6.self_attn.linear_v.bias",
+   "encoder.layers.7.conv.depthwise_conv.bias",
+   "encoder.layers.7.conv.pointwise_conv1.bias",
+   "encoder.layers.7.conv.pointwise_conv2.bias",
+   "encoder.layers.7.feed_forward1.linear1.bias",
+   "encoder.layers.7.feed_forward1.linear2.bias",
+   "encoder.layers.7.feed_forward2.linear1.bias",
+   "encoder.layers.7.feed_forward2.linear2.bias",
+   "encoder.layers.7.self_attn.linear_k.bias",
+   "encoder.layers.7.self_attn.linear_out.bias",
+   "encoder.layers.7.self_attn.linear_q.bias",
+   "encoder.layers.7.self_attn.linear_v.bias",
+   "encoder.layers.8.conv.depthwise_conv.bias",
+   "encoder.layers.8.conv.pointwise_conv1.bias",
+   "encoder.layers.8.conv.pointwise_conv2.bias",
+   "encoder.layers.8.feed_forward1.linear1.bias",
+   "encoder.layers.8.feed_forward1.linear2.bias",
+   "encoder.layers.8.feed_forward2.linear1.bias",
+   "encoder.layers.8.feed_forward2.linear2.bias",
+   "encoder.layers.8.self_attn.linear_k.bias",
+   "encoder.layers.8.self_attn.linear_out.bias",
+   "encoder.layers.8.self_attn.linear_q.bias",
+   "encoder.layers.8.self_attn.linear_v.bias",
+   "encoder.layers.9.conv.depthwise_conv.bias",
+   "encoder.layers.9.conv.pointwise_conv1.bias",
+   "encoder.layers.9.conv.pointwise_conv2.bias",
+   "encoder.layers.9.feed_forward1.linear1.bias",
+   "encoder.layers.9.feed_forward1.linear2.bias",
+   "encoder.layers.9.feed_forward2.linear1.bias",
+   "encoder.layers.9.feed_forward2.linear2.bias",
+   "encoder.layers.9.self_attn.linear_k.bias",
+   "encoder.layers.9.self_attn.linear_out.bias",
+   "encoder.layers.9.self_attn.linear_q.bias",
+   "encoder.layers.9.self_attn.linear_v.bias"
+  ],
+  "shape_mismatches": [
+   {
+    "name": "joint.joint_net.2.bias",
+    "anchor": [
+     1030
+    ],
+    "sibling": [
+     1025
+    ]
+   },
+   {
+    "name": "joint.joint_net.2.weight",
+    "anchor": [
+     1030,
+     640
+    ],
+    "sibling": [
+     1025,
+     640
+    ]
+   }
+  ],
+  "all_exact": false
+ },
+ "sibling_encoder_config": {
+  "_target_": "nemo.collections.asr.modules.ConformerEncoder",
+  "feat_in": 128,
+  "feat_out": -1,
+  "n_layers": 24,
+  "d_model": 1024,
+  "subsampling": "dw_striding",
+  "subsampling_factor": 8,
+  "subsampling_conv_channels": 256,
+  "causal_downsampling": false,
+  "reduction": null,
+  "reduction_position": null,
+  "reduction_factor": 1,
+  "ff_expansion_factor": 4,
+  "self_attention_model": "rel_pos",
+  "n_heads": 8,
+  "att_context_size": [
+   -1,
+   -1
+  ],
+  "att_chunk_context_size": [
+   [
+    70
+   ],
+   [
+    1,
+    2,
+    7,
+    13
+   ],
+   [
+    0,
+    1,
+    2,
+    3,
+    4,
+    7,
+    13
+   ]
+  ],
+  "att_context_style": "chunked_limited_with_rc",
+  "xscaling": true,
+  "untie_biases": true,
+  "pos_emb_max_len": 5000,
+  "conv_kernel_size": 9,
+  "conv_norm_type": "batch_norm",
+  "conv_context_size": null,
+  "conv_context_style": "dcc",
+  "dropout": 0.1,
+  "dropout_pre_encoder": 0.1,
+  "dropout_emb": 0.0,
+  "dropout_att": 0.1,
+  "stochastic_depth_drop_prob": 0.0,
+  "stochastic_depth_mode": "linear",
+  "stochastic_depth_start_layer": 1
+ },
+ "weight_cosines": {
+  "status": "MEASURED",
+  "weight_source": "sibling original fp32 .nemo; anchor local int8 ONNX dequantized on demand, except raw fp32 DWConv from anchor .nemo because local ONNX BN-fuses DWConv",
+  "approximation_note": "Non-DWConv anchor cosines describe the supplied int8 anchor exactly; they are not claimed to be fp32-checkpoint cosines. Quantization perturbation is part of the actual local model.",
+  "FFN_definition": "FFN1/FFN2 pool linear1 and linear2 flattened weights",
+  "per_layer": {
+   "0": {
+    "W_q": -0.0016164668524480575,
+    "W_k": 0.0004181117658439974,
+    "W_v": -0.000545381381024715,
+    "W_o": 0.0004520220687824237,
+    "FFN1": 0.0001327586919531358,
+    "FFN2": 1.673995194038303e-05,
+    "DWConv": 0.009972364203301486,
+    "pw1": 0.0006846265762599175,
+    "pw2": -0.0005861576829397274
+   },
+   "1": {
+    "W_q": 0.0015012324731000313,
+    "W_k": 0.00040045741861907376,
+    "W_v": 0.00016819297607092144,
+    "W_o": 0.0005979168734928077,
+    "FFN1": 0.0001481218745099778,
+    "FFN2": 0.00015499171047488532,
+    "DWConv": -0.010855684141048755,
+    "pw1": 0.0004599735731160032,
+    "pw2": -0.001296633760252889
+   },
+   "2": {
+    "W_q": 0.000779528038783477,
+    "W_k": -0.0007240846587100433,
+    "W_v": -0.00023468004234050095,
+    "W_o": 0.0003893332340734908,
+    "FFN1": 0.00016054077059118389,
+    "FFN2": 0.0006420911480159812,
+    "DWConv": 0.030734631256992554,
+    "pw1": 0.0004568456315131431,
+    "pw2": 0.002121499086757011
+   },
+   "3": {
+    "W_q": -0.0011198049468105608,
+    "W_k": -0.0013375655791746522,
+    "W_v": -0.0005057880683484325,
+    "W_o": 0.0007901392040658648,
+    "FFN1": 0.0004752287380334915,
+    "FFN2": 0.0003639786011231635,
+    "DWConv": -0.007197200416266201,
+    "pw1": -0.00018611742177341447,
+    "pw2": 0.0007667323057374513
+   },
+   "4": {
+    "W_q": -0.0002093028311492609,
+    "W_k": -0.0019215971500107535,
+    "W_v": -0.00024736139151343526,
+    "W_o": -0.0011166416543626637,
+    "FFN1": 0.00011134550330792906,
+    "FFN2": -0.00047261885443643773,
+    "DWConv": -0.029927034672765456,
+    "pw1": 0.00017532519200111056,
+    "pw2": -0.001289566540501099
+   },
+   "5": {
+    "W_q": 0.0010991534044986623,
+    "W_k": -0.0011844300717010305,
+    "W_v": -0.0010460393059783196,
+    "W_o": -0.0014678679052227454,
+    "FFN1": -7.935942538692521e-05,
+    "FFN2": -0.00028727436779602623,
+    "DWConv": -0.012236803443237168,
+    "pw1": 0.00028975783555865305,
+    "pw2": -0.0005351840775699054
+   },
+   "6": {
+    "W_q": -0.00013789273317980932,
+    "W_k": 0.00016213211452494977,
+    "W_v": 0.0003822300604578868,
+    "W_o": -0.00017512441837978999,
+    "FFN1": 0.0007158877264616642,
+    "FFN2": -0.0006001147108087764,
+    "DWConv": 0.018918346269707866,
+    "pw1": 0.00018084811886084903,
+    "pw2": 0.0005428549047368767
+   },
+   "7": {
+    "W_q": -0.0005946275194446169,
+    "W_k": -0.00039467885359816067,
+    "W_v": 0.0005107307908442552,
+    "W_o": -7.445329951739927e-05,
+    "FFN1": -0.0007311861225765831,
+    "FFN2": -0.0006231181105073477,
+    "DWConv": -0.015827057257594365,
+    "pw1": -0.00023973739229077754,
+    "pw2": 4.881560578091737e-05
+   },
+   "8": {
+    "W_q": 0.0006027729741529303,
+    "W_k": -0.001233854403630353,
+    "W_v": 7.4004542121059054e-06,
+    "W_o": 0.00019602145022535412,
+    "FFN1": -8.240850089363904e-05,
+    "FFN2": 0.0003005705863012586,
+    "DWConv": 0.002828261540579739,
+    "pw1": -0.0002710690585405418,
+    "pw2": -0.00016974659358486653
+   },
+   "9": {
+    "W_q": 0.0015402571422901388,
+    "W_k": -0.00015339584165736359,
+    "W_v": -0.0005933796680346802,
+    "W_o": 0.0016668458685481363,
+    "FFN1": -0.00014181999786515474,
+    "FFN2": -0.00014238357160456058,
+    "DWConv": 0.00412699238335986,
+    "pw1": 0.0010974540586195381,
+    "pw2": 0.0009645113470559267
+   },
+   "10": {
+    "W_q": -0.00031102501489674593,
+    "W_k": 0.0006192579679587475,
+    "W_v": 0.00030985983408525025,
+    "W_o": 0.00035217200991833546,
+    "FFN1": -0.0002706354432941185,
+    "FFN2": -0.00026053246242102335,
+    "DWConv": 0.023976258549555065,
+    "pw1": -0.0007648787079373332,
+    "pw2": -0.0008384653046310199
+   },
+   "11": {
+    "W_q": -0.00038721692541503417,
+    "W_k": 0.0007569578528092986,
+    "W_v": 0.0007405902041126905,
+    "W_o": 0.0004915410657005741,
+    "FFN1": 0.0003125531280649594,
+    "FFN2": -0.00043863734247528015,
+    "DWConv": 0.03162108525794866,
+    "pw1": 0.0010717691119311748,
+    "pw2": 0.00033858036585837474
+   },
+   "12": {
+    "W_q": 0.000243618100530928,
+    "W_k": -0.0005808299608790655,
+    "W_v": -0.0001993976260290539,
+    "W_o": -0.0002631065026949827,
+    "FFN1": 5.5506916990829745e-05,
+    "FFN2": -0.0007797298478545053,
+    "DWConv": 0.01093503004588072,
+    "pw1": 0.0005393127009533914,
+    "pw2": 0.0014456540891917976
+   },
+   "13": {
+    "W_q": -0.0005313329796006822,
+    "W_k": 0.0007833066023318444,
+    "W_v": -0.000870681362225712,
+    "W_o": 0.0012537816113952548,
+    "FFN1": 0.0003248872475580395,
+    "FFN2": 0.0004015186154603501,
+    "DWConv": 0.0007634996066267141,
+    "pw1": 0.0015545745835250577,
+    "pw2": 0.0003077155345014471
+   },
+   "14": {
+    "W_q": -0.0006256427246456543,
+    "W_k": -0.0010744185071082434,
+    "W_v": -0.0008622428465762912,
+    "W_o": 0.0001274116377302826,
+    "FFN1": -0.00027192124316162885,
+    "FFN2": -0.00013745355525106363,
+    "DWConv": 0.006683571425720651,
+    "pw1": -0.0007991751974957044,
+    "pw2": -0.0008829665532707539
+   },
+   "15": {
+    "W_q": 0.0013821617078530269,
+    "W_k": 0.0008078401151887678,
+    "W_v": 0.001807382910588506,
+    "W_o": 0.0011121210547176935,
+    "FFN1": -6.775180883324468e-05,
+    "FFN2": 0.00015801383633630623,
+    "DWConv": -0.008386945734604339,
+    "pw1": 0.00027934433547198195,
+    "pw2": 0.0016735608517069152
+   },
+   "16": {
+    "W_q": 0.0020118660367297947,
+    "W_k": 0.0009992290088832749,
+    "W_v": 0.0005430643574414164,
+    "W_o": -0.0018930985923453294,
+    "FFN1": -0.00028815220589838744,
+    "FFN2": 0.0003197343642435679,
+    "DWConv": 0.00021175772880002166,
+    "pw1": 0.0007424245009000256,
+    "pw2": 0.0010847775106695688
+   },
+   "17": {
+    "W_q": -0.00018571317321924266,
+    "W_k": 0.001705333904150248,
+    "W_v": 0.0021353492177334983,
+    "W_o": -0.0009844661281635146,
+    "FFN1": 0.00014168251829810904,
+    "FFN2": 0.00015684900546835805,
+    "DWConv": 0.01198208970575022,
+    "pw1": 0.0006971777664627387,
+    "pw2": -0.0014222083550261152
+   },
+   "18": {
+    "W_q": -0.0005508794641454333,
+    "W_k": 0.0005561175135597281,
+    "W_v": -0.0002176101733144329,
+    "W_o": -0.0007520254053548553,
+    "FFN1": 0.0002151207537344194,
+    "FFN2": 0.0003803325471268462,
+    "DWConv": -0.0006873794822962334,
+    "pw1": 0.0012526475553971675,
+    "pw2": 8.590245263642639e-05
+   },
+   "19": {
+    "W_q": 0.0023238074566505275,
+    "W_k": 0.0004617743118638043,
+    "W_v": 0.0010653399779931788,
+    "W_o": 0.0013005832137623725,
+    "FFN1": -5.367860192912167e-05,
+    "FFN2": -0.0006073196628081848,
+    "DWConv": 0.020554882114380182,
+    "pw1": 2.822170196672471e-05,
+    "pw2": -0.002475508178652695
+   },
+   "20": {
+    "W_q": -0.0005126109736552094,
+    "W_k": -0.002084252017004139,
+    "W_v": -0.00013913472677838984,
+    "W_o": 0.0007550649057517191,
+    "FFN1": 5.3990368617314986e-05,
+    "FFN2": -0.0012527100740447042,
+    "DWConv": -0.021258878210264526,
+    "pw1": 0.0002020172654502553,
+    "pw2": -5.825884784122389e-05
+   },
+   "21": {
+    "W_q": 4.949244353358973e-05,
+    "W_k": -0.0014304130464826501,
+    "W_v": -0.0006722514768602383,
+    "W_o": 0.0011972672076816346,
+    "FFN1": -0.000858324286548696,
+    "FFN2": -0.0003997827113973224,
+    "DWConv": 0.001430992824473515,
+    "pw1": -0.0004667926201519447,
+    "pw2": -0.0005482460460925767
+   },
+   "22": {
+    "W_q": -0.0004999948082225502,
+    "W_k": -0.0007239613772559295,
+    "W_v": 0.0009705913594968561,
+    "W_o": -0.0019402800573363633,
+    "FFN1": -0.0012484183699095052,
+    "FFN2": -0.00044239885226126697,
+    "DWConv": -0.014710926497734481,
+    "pw1": -3.89539765596463e-05,
+    "pw2": -0.0007199809211783972
+   },
+   "23": {
+    "W_q": -0.00015726687059022828,
+    "W_k": -0.0007859623102880259,
+    "W_v": -0.0016222873357688487,
+    "W_o": -0.000516522315318423,
+    "FFN1": -0.0012517318755844472,
+    "FFN2": -0.0009721606549072823,
+    "DWConv": -0.00031894520267622753,
+    "pw1": -0.0005766792223672919,
+    "pw2": 0.0010200986957766773
+   }
+  },
+  "summary": {
+   "W_q": {
+    "n": 24,
+    "mean": 0.00017058799836250086,
+    "median": -0.00017149002190473546,
+    "min": -0.0016164668524480575,
+    "max": 0.0023238074566505275
+   },
+   "W_k": {
+    "n": 24,
+    "mean": -0.00024828855007361144,
+    "median": -0.0002740373476277621,
+    "min": -0.002084252017004139,
+    "max": 0.001705333904150248
+   },
+   "W_v": {
+    "n": 24,
+    "mean": 3.685403076014648e-05,
+    "median": -0.00016926617640372187,
+    "min": -0.0016222873357688487,
+    "max": 0.0021353492177334983
+   },
+   "W_o": {
+    "n": 24,
+    "mean": 6.244313029791154e-05,
+    "median": 0.0002740967300718448,
+    "min": -0.0019402800573363633,
+    "max": 0.0016668458685481363
+   },
+   "FFN1": {
+    "n": 24,
+    "mean": -0.00010407348515668322,
+    "median": 1.5588334409665853e-07,
+    "min": -0.0012517318755844472,
+    "max": 0.0007158877264616642
+   },
+   "FFN2": {
+    "n": 24,
+    "mean": -0.0001883922671701117,
+    "median": -0.00020145801701279195,
+    "min": -0.0012527100740447042,
+    "max": 0.0006420911480159812
+   },
+   "DWConv": {
+    "n": 24,
+    "mean": 0.0022222044939412284,
+    "median": 0.0010972462155501145,
+    "min": -0.029927034672765456,
+    "max": 0.03162108525794866
+   },
+   "pw1": {
+    "n": 24,
+    "mean": 0.00026537153795296156,
+    "median": 0.00024068080046111862,
+    "min": -0.0007991751974957044,
+    "max": 0.0015545745835250577
+   },
+   "pw2": {
+    "n": 24,
+    "mean": -1.7592504630494936e-05,
+    "median": -4.721621030153258e-06,
+    "min": -0.002475508178652695,
+    "max": 0.002121499086757011
+   }
+  },
+  "pooled_median": 2.248082695355387e-05,
+  "pooled_mean": 0.0002443460426982054
+ },
+ "weight_cosines_reused_from": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\results\\wave16_lineage_parakeet-unified-en-0.6b.json",
+ "verdicts": {
+  "same_basin": false,
+  "direct_merge_viable": false,
+  "transplant_viable": false,
+  "needs_procrustes": true,
+  "vocab_exact_match_pct": 1.953125,
+  "criteria": {
+   "same_basin": "pooled median per-layer/component weight cos>0.50 OR layer-mean activation Linear CKA>0.85",
+   "direct_merge_viable": "weight-basin criterion AND all compared pre_encode/layers/dec_rnn/joint shapes exact AND vocab>=98%; CKA alone never authorizes weight averaging",
+   "transplant_viable": "same_basin AND exact layer shapes; individual graft prerequisites are listed separately",
+   "needs_procrustes": "weight-basin criterion not met"
+  },
+  "evidence": {
+   "pooled_median_weight_cos": 2.248082695355387e-05,
+   "layer_mean_cka": null,
+   "weight_basin": false,
+   "activation_basin": false,
+   "layers_exact": false,
+   "all_shapes_exact": false
+  }
+ },
+ "grafts": {
+  "G1_causal_pre_encode_dwconv": {
+   "unlocked": false,
+   "direct_transplant_unlocked": false,
+   "hybrid_channel_aligned_unlocked": false,
+   "applicable_sibling": false,
+   "plan_threshold": "direct: mean median cos(FFN1,FFN2,pw1,pw2)>0.30 OR layer-mean CKA>0.85; hybrid: CKA>0.80; both need exact pre_encode/DWConv shapes",
+   "cosine_metric": 8.664261440567516e-06,
+   "cka_layer_mean": null,
+   "pre_encode_exact": true,
+   "dwconv_all_layers_present": true
+  },
+  "G2_procrustes_stream_encoder_tdt_head": {
+   "unlocked": false,
+   "plan_threshold": "measured Procrustes diagnostics plus tokenizer exact-ID match>=98% OR a complete unique piece-inventory row map",
+   "vocab_exact_match_pct": 1.953125,
+   "same_piece_inventory": false,
+   "direct_head_attach_viable": false,
+   "requires_joint_output_row_map": false,
+   "layer23_residual_mse": null,
+   "note": "Unlocks Step 2.2 fitting/evaluation, not an accuracy claim; final graft must pass the Phase 2 WER/latency gate."
+  },
+  "G3_depth_scheduled_weight_merge": {
+   "unlocked": false,
+   "plan_threshold": "pooled median weight cos>0.35; all compared pre_encode/layers/dec_rnn/joint shapes exact; tokenizer>=98% for full-model/head merge",
+   "pooled_median_cos": 2.248082695355387e-05,
+   "layers_exact": false,
+   "all_shapes_exact": false,
+   "otherwise": "Git Re-Basin/permutation matching and loss-barrier verification required first"
+  },
+  "G4_unified_cache_aware": {
+   "unlocked": true,
+   "applicable_sibling": true,
+   "architecture_compatible_with_frost_patcher": true,
+   "required_config": {
+    "self_attention_model": "rel_pos",
+    "n_layers": 24,
+    "d_model": 1024,
+    "conv_kernel_size": 9,
+    "feat_in": 128
+   },
+   "note": "Architecture unlock only; exact streaming parity and recompute speedup remain Step 2.2 evaluation items."
+  }
+ }
+}
