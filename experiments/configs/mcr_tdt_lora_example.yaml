@@ -1,0 +1,88 @@
+# FROST Phase 5 example. This file is safe to dry-run as shipped.
+# For a real run: set phase5_opt_in=true, provide manifests, and use one cloud GPU.
+# Defaults marked "plan" come from docs/FROST_REALTIME_LIVE_ASR_MASTER_PLAN.md,
+# not from the paper's different published sampling/optimization recipe.
+
+runtime:
+  seed: 20261223
+  phase5_opt_in: false              # FENCE: explicit user + cloud opt-in required.
+  device: cuda
+  precision: bf16                   # Plan default. T4: use fp16 (no native bf16).
+  output_dir: results/wave16_mcr_tdt_lora
+
+model:
+  pretrained_name: nvidia/parakeet-tdt-0.6b-v2
+  local_path: null                  # Preferred for reproducible cloud runs: /models/parakeet.nemo
+  expected_layers: 24
+  expected_conv_kernel: 9
+  expected_joint_outputs: 1030      # 1024 tokens + blank + 5 TDT duration outputs.
+  expected_tdt_extra_outputs: 5
+
+conversion:
+  # Plan grid, in post-x8 encoder frames (80 ms/frame), sampled once per microbatch.
+  chunk_sizes: [2, 4, 7, 14]        # Q: 160, 320, 560, 1120 ms before right context.
+  right_contexts: [0, 1, 2, 4, 6]   # R; theoretical latency is 80*(Q+R) ms.
+  left_contexts: [70, 128]          # 5.6 s or 10.24 s.
+  offline_probability: 0.20         # Independent full-context microbatches.
+  conv_mode: dynamic                # dynamic = no future tap across Q boundary; causal = no future at all.
+  causal_pre_encode: false          # Paper/model card share original non-causal x8 subsampling.
+                                  # Custom causal variant requires export.merge_at_end=false (.nemo save is a stub).
+  train_pre_encode: false           # If true, unfreezes the optional ~4M frontend parameters.
+
+lora:
+  rank: 32
+  alpha: 64.0                       # Merge/forward scale alpha/r = 2.
+  dropout: 0.0
+  include_feed_forward: true        # Both FastConformer Macaron FFNs: 144 adapters total.
+
+loss:
+  lambda_enc: 2.0                   # Plan default: valid-position 1-cosine(H_student,H_teacher).
+  lambda_kd: 1.0                    # Full TDT joint KL(teacher || student).
+  temperature: 1.5
+  kd_rescale_t_squared: true        # Standard KD gradient rescaling; documented plan implementation choice.
+  kd_positions_per_chunk: 4096      # Bounds extra log-softmax memory, not RNNT task-loss memory.
+  eps: 1.0e-8
+
+optim:
+  learning_rate: 2.0e-4
+  weight_decay: 0.0
+  betas: [0.9, 0.999]
+  adam_eps: 1.0e-8
+  max_steps: 20000                  # Plan range is 10k-30k; measure wall time before a long run.
+  warmup_fraction: 0.10
+  min_lr_fraction: 0.0              # Cosine to zero after warmup.
+  grad_clip: 1.0
+  grad_accum_steps: 1
+  unfreeze_joint_last_steps: 0      # Plan option: e.g. 500; decoder remains frozen.
+  log_every_steps: 10
+  checkpoint_every_steps: 1000
+  validate_every_steps: 1000
+  validation_batches: 8
+
+data:
+  # LibriSpeech 960h JSONL: {"audio_filepath":"/...flac","text":"...","duration":12.3}
+  # Example (edit paths, do not use these comments as a manifest):
+  # train_manifests:
+  #   - /data/librispeech/train-clean-100.jsonl
+  #   - /data/librispeech/train-clean-360.jsonl
+  #   - /data/librispeech/train-other-500.jsonl
+  train_manifests: []
+  validation_manifests: []          # Recommended: held-out dev-clean/dev-other JSONL.
+  batch_size: 1                     # Start here for two 0.6B models + full TDT logits.
+  validation_batch_size: 1
+  num_workers: 4
+  pin_memory: true
+  use_lhotse: false
+  min_duration: 0.1
+  max_duration: 20.0
+  trim: false
+  spec_augment: true                # Applied once; teacher and student see identical augmented features.
+  teacher_pseudo_labels: false      # Optional offline prepass; never transcribes in DataLoader workers.
+  pseudo_label_only_missing: true   # false replaces all reference text with teacher hypotheses.
+  pseudo_label_batch_size: 16
+
+export:
+  merge_at_end: true
+  merged_nemo: results/wave16_mcr_tdt_lora/parakeet_tdt_mcr_merged.nemo
+  onnx_dir: null                    # Stub is intentional; setting this raises after writing export_manifest.json.
+  dynamic_int8: true
