@@ -1,0 +1,368 @@
+{
+ "experiment_id": "exp2b_conv_right_pad_zoo_q16_a6",
+ "track": "A",
+ "timestamp_iso": "2026-12-23T17:50:39+0530",
+ "git_sha": "13c6b847e3d2f3413f0ea98dff0320563737b075",
+ "git_dirty": true,
+ "runtime": {
+  "ort_version": "1.22.0",
+  "ep": "CPUExecutionProvider",
+  "threads": 2,
+  "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "contention_flag": false,
+  "cold_start_s": 5.78
+ },
+ "config": {
+  "q_tick": 4,
+  "q_commit": 16,
+  "a_commit": 24,
+  "a_min": 6,
+  "L": 128,
+  "W": 128,
+  "normalizer": "running_two_view_auto",
+  "boundary_fix": "conv_right_pad_zoo",
+  "rescue": "off",
+  "final_pass": "off",
+  "variants": [
+   "zero_pad",
+   "window_mean"
+  ],
+  "u24_control": {
+   "Q": 16,
+   "A": 24,
+   "halo": "zero"
+  },
+  "graph_opts": [
+   "linpos_cache",
+   "linpos_pt",
+   "dw_exact",
+   "nomask",
+   "pre_nomask",
+   "conv_halo"
+  ],
+  "horizons": [
+   4,
+   6,
+   8,
+   12
+  ],
+  "whole_hidden_diagnostic_utts": 10
+ },
+ "dataset": {
+  "name": "libri90,long27,canaries",
+  "n_utts": 129,
+  "audio_s": 1220.19,
+  "scorer": "whisper_proxy"
+ },
+ "accuracy": {
+  "offline_anchor_wer": null,
+  "spine_pure_wer": 6.4215,
+  "spine_effective_wer": 6.4215,
+  "mutable_wer_by_h": {
+   "4": 7.4163,
+   "6": 7.4163,
+   "8": 7.4465,
+   "12": 7.0546
+  },
+  "token_survival_by_h": {
+   "4": 0.209391,
+   "6": 0.209391,
+   "8": 0.2261,
+   "12": 0.268789
+  },
+  "flicker_edits_per_100w": 136.22417,
+  "fallback_count": 0,
+  "rescue_count": 0,
+  "empty_count": 0,
+  "loop_4gram_count": 0,
+  "commit_exact_vs_u24": true
+ },
+ "latency_s": {
+  "tick_s": 0.32,
+  "ttft_p50": null,
+  "mutable_lag_p50": null,
+  "mutable_lag_p95": null,
+  "spine_lag_p50": null,
+  "spine_lag_p95": null,
+  "eos_finalize_p50": null
+ },
+ "compute": {
+  "e2e_rtf": 0.57723,
+  "enc_rtf": 0.53768,
+  "probe_rtf": null,
+  "dec_rtf": 0.01789,
+  "verify_rtf": null,
+  "chunk_ms_mean": 160.907,
+  "chunk_ms_p50": 166.104,
+  "chunk_ms_p95": 215.819,
+  "chunk_ms_max": 579.697,
+  "peak_rss_mb": null,
+  "steady_rss_mb": null,
+  "cold_start_s": null
+ },
+ "gate_verdict": "DIAGNOSTIC",
+ "notes": "Only zero_pad/window_mean are runnable without new ONNX surgery; all other zoo entries remain explicitly BLOCKED.",
+ "diagnostics": {
+  "window_mean_control": "window_mean",
+  "u24_a24_control": {
+   "Q": 16,
+   "A": 24,
+   "halo": "zero",
+   "spine_wer": 6.4215
+  },
+  "variants": {
+   "zero_pad": {
+    "n_utts": 129,
+    "audio_s": 1220.19,
+    "spine_pure_wer": 6.4215,
+    "mutable_wer_by_h": {
+     "4": 8.0494,
+     "6": 8.0494,
+     "8": 7.356,
+     "12": 7.1149
+    },
+    "token_survival_by_h": {
+     "4": 0.195451,
+     "6": 0.195451,
+     "8": 0.214897,
+     "12": 0.262445
+    },
+    "flicker_edits_per_100w_by_h": {
+     "4": 140.607389,
+     "6": 140.607389,
+     "8": 138.008766,
+     "12": 130.150282
+    },
+    "collapse_blank_metrics": {
+     "blank_probe_ticks": 141,
+     "speech_active_blank_probe_ticks": 127,
+     "probe_collapse_count": 5,
+     "empty_replay_h6_count": 0,
+     "loop_4gram_h6_count": 0
+    },
+    "punctuation_metrics": {
+     "replay_h6_sentence_punctuation_count": 173,
+     "early_eos_probe_tokens": 382,
+     "early_eos_probe_ticks": 376
+    },
+    "probe_vs_whole_hidden": {
+     "n_rows": 3944,
+     "cosine_mean": 0.6425508180411844,
+     "rel_l2_mean": 0.7494292671604226,
+     "cosine_min": -0.031674570604784104,
+     "rel_l2_max": 2.0044409623753654,
+     "diagnostic_utts": 10
+    },
+    "compute": {
+     "e2e_rtf": 0.57917,
+     "enc_rtf": 0.5385,
+     "dec_rtf": 0.01897,
+     "probe_wall_ms": {
+      "mean": 183.166,
+      "p50": 186.124,
+      "p95": 247.792,
+      "max": 792.332,
+      "n": 2912
+     },
+     "chunk_ms": {
+      "mean": 160.959,
+      "p50": 164.852,
+      "p95": 219.347,
+      "max": 673.521,
+      "n": 1016
+     }
+    }
+   },
+   "window_mean": {
+    "n_utts": 129,
+    "audio_s": 1220.19,
+    "spine_pure_wer": 6.4215,
+    "mutable_wer_by_h": {
+     "4": 7.4163,
+     "6": 7.4163,
+     "8": 7.4465,
+     "12": 7.0546
+    },
+    "token_survival_by_h": {
+     "4": 0.209391,
+     "6": 0.209391,
+     "8": 0.2261,
+     "12": 0.268789
+    },
+    "flicker_edits_per_100w_by_h": {
+     "4": 136.22417,
+     "6": 136.22417,
+     "8": 134.627426,
+     "12": 127.582968
+    },
+    "collapse_blank_metrics": {
+     "blank_probe_ticks": 165,
+     "speech_active_blank_probe_ticks": 145,
+     "probe_collapse_count": 6,
+     "empty_replay_h6_count": 0,
+     "loop_4gram_h6_count": 0
+    },
+    "punctuation_metrics": {
+     "replay_h6_sentence_punctuation_count": 171,
+     "early_eos_probe_tokens": 267,
+     "early_eos_probe_ticks": 264
+    },
+    "probe_vs_whole_hidden": {
+     "n_rows": 3944,
+     "cosine_mean": 0.7877029522856316,
+     "rel_l2_mean": 0.5901995807613675,
+     "cosine_min": -0.004432072594559348,
+     "rel_l2_max": 2.0187781197236165,
+     "diagnostic_utts": 10
+    },
+    "compute": {
+     "e2e_rtf": 0.57723,
+     "enc_rtf": 0.53768,
+     "dec_rtf": 0.01789,
+     "probe_wall_ms": {
+      "mean": 182.403,
+      "p50": 186.31,
+      "p95": 246.439,
+      "max": 668.559,
+      "n": 2912
+     },
+     "chunk_ms": {
+      "mean": 160.907,
+      "p50": 166.104,
+      "p95": 215.819,
+      "max": 579.697,
+      "n": 1016
+     }
+    }
+   }
+  },
+  "paired_comparisons_vs_window_mean": {
+   "zero_pad": {
+    "wer_h6_improvement_pp_vs_window_mean": -0.6331000000000007,
+    "wer_h6_regression_pp_vs_window_mean": 0.6331000000000007,
+    "eliminates_speech_active_probe_blankouts": false,
+    "blankout_ticks_window_mean": 145,
+    "blankout_ticks_variant": 127,
+    "new_probe_collapses": -1,
+    "new_loops_h6": 0,
+    "new_canary_collapses": -1,
+    "new_canary_loops_h6": 0,
+    "pass_criteria": {
+     "wer_h6_improvement_ge_0_4pp": false,
+     "or_eliminates_blankouts_with_wer_drift_le_0_1pp": false
+    },
+    "kill_criteria": {
+     "new_canary_collapse_or_loop": false,
+     "mse_ratio_above_0_72": null,
+     "note": "Exp 2B pre-registers the 0.72 MSE screen and PASS rule, but no separate numeric WER-kill threshold."
+    },
+    "pass": false
+   }
+  },
+  "capability_manifest": [
+   {
+    "variant": "zero_pad",
+    "status": "RUNNABLE",
+    "runnable": true,
+    "blocked_reason": null,
+    "implementation": "conv_halo=none (halo_scale=0)",
+    "mse_gate_exempt": false,
+    "requested": true
+   },
+   {
+    "variant": "window_mean",
+    "status": "RUNNABLE",
+    "runnable": true,
+    "blocked_reason": null,
+    "implementation": "conv_halo=mean (halo_scale=1)",
+    "mse_gate_exempt": false,
+    "requested": true
+   },
+   {
+    "variant": "reflect_pad",
+    "status": "BLOCKED",
+    "runnable": false,
+    "blocked_reason": "BLOCKED graph transform missing: conv_halo hard-wires ReduceMean+Concat four identical mean frames. reflect_pad needs per-layer Gather/reverse of where_out[E-1,E-2,E-3,E-4]; halo_scale cannot express it.",
+    "implementation": null,
+    "mse_gate_exempt": false,
+    "requested": true
+   },
+   {
+    "variant": "damped_repeat",
+    "status": "BLOCKED",
+    "runnable": false,
+    "blocked_reason": "BLOCKED graph transform missing: conv_halo exposes one global scalar and four identical means. damped_repeat needs last-frame Gather plus position-specific alpha=[.75,.5,.25,0] interpolation.",
+    "implementation": null,
+    "mse_gate_exempt": false,
+    "requested": true
+   },
+   {
+    "variant": "halo_mask_tail4_l18_23",
+    "status": "BLOCKED",
+    "runnable": false,
+    "blocked_reason": "BLOCKED layer-specific attention transform missing: the single attn_mask applies all 24 layers and hide_lookahead_keys masks every lookahead key after core, not only the final four real lookahead keys at L18..23. DEFAULT_GRAPH_OPTS also contains nomask, which removed those mask consumers. Rebuilding without nomask is necessary but still insufficient; six layer-restricted tail-4 masks are required.",
+    "implementation": null,
+    "mse_gate_exempt": true,
+    "requested": true
+   },
+   {
+    "variant": "halo_l0_5",
+    "status": "BLOCKED",
+    "runnable": false,
+    "blocked_reason": "BLOCKED graph transform missing: per-layer halo routing is unavailable; halo_scale is one scalar shared by all 24 ReduceMean/Concat branches. L0..5-only halo needs six independent scales or a per-layer scale vector and zero at L6..23.",
+    "implementation": null,
+    "mse_gate_exempt": true,
+    "requested": true
+   },
+   {
+    "variant": "halo_l6_11",
+    "status": "BLOCKED",
+    "runnable": false,
+    "blocked_reason": "BLOCKED graph transform missing: per-layer halo routing is unavailable; halo_scale is one scalar shared by all 24 branches. L6..11-only halo needs a new layer-selective transform, not a runner halo mode.",
+    "implementation": null,
+    "mse_gate_exempt": true,
+    "requested": true
+   },
+   {
+    "variant": "halo_l0_11",
+    "status": "BLOCKED",
+    "runnable": false,
+    "blocked_reason": "BLOCKED graph transform missing: per-layer halo routing is unavailable; halo_scale is one scalar shared by all 24 branches. L0..11-only halo needs a new layer-selective transform, not a runner halo mode.",
+    "implementation": null,
+    "mse_gate_exempt": true,
+    "requested": true
+   }
+  ],
+  "blocked_variants": [
+   "reflect_pad",
+   "damped_repeat",
+   "halo_mask_tail4_l18_23",
+   "halo_l0_5",
+   "halo_l6_11",
+   "halo_l0_11"
+  ],
+  "blocked_reasons": {
+   "reflect_pad": "BLOCKED graph transform missing: conv_halo hard-wires ReduceMean+Concat four identical mean frames. reflect_pad needs per-layer Gather/reverse of where_out[E-1,E-2,E-3,E-4]; halo_scale cannot express it.",
+   "damped_repeat": "BLOCKED graph transform missing: conv_halo exposes one global scalar and four identical means. damped_repeat needs last-frame Gather plus position-specific alpha=[.75,.5,.25,0] interpolation.",
+   "halo_mask_tail4_l18_23": "BLOCKED layer-specific attention transform missing: the single attn_mask applies all 24 layers and hide_lookahead_keys masks every lookahead key after core, not only the final four real lookahead keys at L18..23. DEFAULT_GRAPH_OPTS also contains nomask, which removed those mask consumers. Rebuilding without nomask is necessary but still insufficient; six layer-restricted tail-4 masks are required.",
+   "halo_l0_5": "BLOCKED graph transform missing: per-layer halo routing is unavailable; halo_scale is one scalar shared by all 24 ReduceMean/Concat branches. L0..5-only halo needs six independent scales or a per-layer scale vector and zero at L6..23.",
+   "halo_l6_11": "BLOCKED graph transform missing: per-layer halo routing is unavailable; halo_scale is one scalar shared by all 24 branches. L6..11-only halo needs a new layer-selective transform, not a runner halo mode.",
+   "halo_l0_11": "BLOCKED graph transform missing: per-layer halo routing is unavailable; halo_scale is one scalar shared by all 24 branches. L0..11-only halo needs a new layer-selective transform, not a runner halo mode."
+  },
+  "mse_screen": null,
+  "parity_vs_u24": {
+   "exact": true,
+   "n_comparisons": 258,
+   "maxabs_commit_frames": 0.0
+  },
+  "full_preregistered_dataset_gate": true,
+  "lock_wait_s": 0.0,
+  "latest_coverage_replay": "Same explicit real-frame latest-coverage replay as Exp 2A; no spine repair of covered blank frames.",
+  "token_survival_definition": "Mutable probe tokens only (LCS versus final spine); uncovered spine replay tokens are excluded.",
+  "run_rows": 129,
+  "resumed_rows": 0,
+  "whole_hidden_extra_encoder_s": 4.1532,
+  "whole_hidden_compute_note": "Excluded from streaming RTF; reported separately as diagnostic whole-file encoder work."
+ },
+ "ckpt_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave15\\exp2b_ckpt"
+}
