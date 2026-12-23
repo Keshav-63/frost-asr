@@ -1,0 +1,23 @@
+{
+ "baseline": "results/libri_full_bench_fixed.json (checkpoints full_libri_bench_run_v2)",
+ "new": "results/libri_full_rescue.json (checkpoints wave15/libri_rescue_ckpt)",
+ "non_fallback_utts_compared": 5528,
+ "non_fallback_text_diffs": 0,
+ "non_fallback_worse": 0,
+ "non_fallback_better": 0,
+ "non_fallback_edit_delta": 0,
+ "baseline_fallback_utts": 31,
+ "fallback_utts_with_changed_text_under_rescue": 29,
+ "baseline_combined_whisper_wer": 0.027295660471839834,
+ "rescue_combined_whisper_wer": 0.027342901144169082,
+ "delta_pp": 0.004724,
+ "delta_edits": 5,
+ "derived_projection": 0.027343,
+ "gates": {
+  "fallbacks_leq_1": true,
+  "effective_whisper_leq_2.75pct": true,
+  "zero_regressions_non_fallback": true
+ },
+ "feature_dump_rows": 32995,
+ "feature_dump_done_rows": 5559
+}
