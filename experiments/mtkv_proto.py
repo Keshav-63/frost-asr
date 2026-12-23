@@ -1211,7 +1211,8 @@ def build_runtime(args):
                                        cache_dir=cache_dir, verbose=True, check=True, graph_opts=graph_opts)
     enc = MTKVEncoder(session, core_q=int(args.core_q), lookahead=int(args.lookahead),
                       left_cache=SNAP_WINDOW, cache_window=SNAP_WINDOW, mask_mode="chunk_full",
-                      hide_lookahead_keys=False, use_iobinding=True, conv_halo="none")
+                      hide_lookahead_keys=False, use_iobinding=True, conv_halo="none",
+                      relpos_single_max=bool(getattr(args, "relpos_single_max", False)))
     if not getattr(enc, "_has_halo_graph", False):
         raise RuntimeError("encoder graph lacks halo_scale input; MT-KV needs conv_halo graph_opts")
     tdt_decoder = se.TDTDecoder(args.model_dir, threads=int(args.threads))
@@ -1236,6 +1237,9 @@ def parse_args(argv=None):
     ap.add_argument("--a-commit", type=int, default=A_COMMIT_DEFAULT)
     ap.add_argument("--a-min", type=int, default=A_MIN_DEFAULT)
     ap.add_argument("--preview-mode", choices=["auto", "frozen", "blend"], default="auto")
+    ap.add_argument("--relpos-single-max", action=argparse.BooleanOptionalAction, default=False,
+                    help="Exp 1D.1: serve linear_pos from the bit-exact single-max RelPos slice cache "
+                         "(ORT parity PASS on 726 chunks; default off for scaffold reproducibility)")
     ap.add_argument("--parity", action=argparse.BooleanOptionalAction, default=True,
                     help="run U24 baseline on the same raw mel and compare committed chunks/tokens (default: on)")
     ap.add_argument("--spec-tail", action="store_true", help="also run Exp 1A speculative TDT on commit lookahead rows")
@@ -1325,7 +1329,8 @@ def main(argv=None) -> int:
             "dataset": args.dataset, "keys": [it["key"] for it in items], "threads": int(args.threads),
             "q_tick": int(args.q_tick), "q_commit": int(args.q_commit), "a_commit": int(args.a_commit),
             "a_min": int(args.a_min), "preview_mode": str(args.preview_mode), "parity": bool(args.parity),
-            "spec_tail": bool(args.spec_tail), "graph_opts": list(se.DEFAULT_GRAPH_OPTS) + ["conv_halo"],
+            "spec_tail": bool(args.spec_tail), "relpos_single_max": bool(args.relpos_single_max),
+            "graph_opts": list(se.DEFAULT_GRAPH_OPTS) + ["conv_halo"],
             "normalizer": "running_two_view",
         }
         ckpt = Checkpoint(Path(args.ckpt_dir), sig)
