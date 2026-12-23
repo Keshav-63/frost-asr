@@ -1,0 +1,2287 @@
+{
+  "schema_version": 1,
+  "step": "0.4",
+  "measurement_label": "MEASURED",
+  "measurement_scope": "Static ONNX initializer/graph analysis only. Per-layer alpha, asymmetry, and kurtosis use exact float64 scale+zero_point dequantization. No activations or ORT inference.",
+  "source": {
+    "encoder_path": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\models-native\\parakeet06b-v2\\encoder.int8.onnx",
+    "encoder_size_bytes": 652282309,
+    "onnx_version": "1.23.2",
+    "ir_version": 8,
+    "opset_imports": {
+      "": 17
+    },
+    "encoder_sha256": "92a10bd9c23936ea0566c29f963bc57c2a5df4261b6a8921c39abea66557ca8b"
+  },
+  "tap_convention": {
+    "kernel_size": 9,
+    "weight_index_to_frame_offset": "offset = index - 4 (ONNX cross-correlation)",
+    "future_indices": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "future_offsets": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "past_current_indices": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "past_current_offsets": [
+      -4,
+      -3,
+      -2,
+      -1,
+      0
+    ]
+  },
+  "definitions": {
+    "alpha_l": "future_L2 / total_L2 = sum(W[:, +1..+4]^2) / sum(W[:, -4..0]^2)",
+    "l2_energy": "sum of squared dequantized weights (squared Frobenius norm), not the L2 norm itself",
+    "kurtosis": "Population Pearson kurtosis across taps after per-channel mean removal; excess = Pearson - 3. Pooled moments weight channels by energy; channel summaries exclude zero-variance channels.",
+    "alpha_caveat": "alpha_l is an exact static future-tap weight-energy ratio, not an activation-level ERF measurement."
+  },
+  "layers": [
+    {
+      "measurement_label": "MEASURED",
+      "layer": 0,
+      "node_name": "/layers.0/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6774_quantized",
+      "zero_point_tensor": "onnx::Conv_6774_zero_point",
+      "scale_tensor": "onnx::Conv_6774_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.25982677936553955
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          197
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.13464131072657728,
+      "future_l2": 1146.1840206668994,
+      "past_l2": 1209.9809284022167,
+      "current_l2": 6156.7053912569045,
+      "total_l2": 8512.87034032602,
+      "past_l2_share": 0.14213548192675488,
+      "current_l2_share": 0.7232232073466679,
+      "future_to_past_l2_ratio": 0.9472744518216818,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": -0.0270765880633792,
+        "energy_centroid_offset": -0.009516407873241413
+      },
+      "kurtosis": {
+        "pearson_pooled": 1027.5723563140007,
+        "excess_pooled": 1024.5723563140007,
+        "channel_pearson_mean": 5.095542480745337,
+        "channel_pearson_median": 5.518325697625992,
+        "channel_pearson_min": 1.05,
+        "channel_pearson_max": 7.1250000000000036,
+        "zero_variance_channels": 2
+      },
+      "channel_alpha_mean": 0.264453419320983,
+      "channel_alpha_median": 0.1,
+      "zero_energy_channels": 0,
+      "arm_d_selected": true,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        216.0993668367745,
+        143.39114500509493,
+        310.41077435660225,
+        540.0796422037452,
+        6156.7053912569045,
+        433.00885313685205,
+        387.23710346008585,
+        136.7751693880992,
+        189.16289468186233
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 1,
+      "node_name": "/layers.1/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6777_quantized",
+      "zero_point_tensor": "onnx::Conv_6777_zero_point",
+      "scale_tensor": "onnx::Conv_6777_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          4.071696758270264
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          223
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.2997487048949684,
+      "future_l2": 611058.2587206515,
+      "past_l2": 1293421.568468421,
+      "current_l2": 134088.64280570374,
+      "total_l2": 2038568.4699947764,
+      "past_l2_share": 0.6344754113025869,
+      "current_l2_share": 0.06577588380244463,
+      "future_to_past_l2_ratio": 0.47243549482805036,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": -0.35829379760609353,
+        "energy_centroid_offset": -0.45660889861177734
+      },
+      "kurtosis": {
+        "pearson_pooled": 1895.97100507985,
+        "excess_pooled": 1892.97100507985,
+        "channel_pearson_mean": 4.156729639094279,
+        "channel_pearson_median": 2.99112426035503,
+        "channel_pearson_min": 1.0500000000000003,
+        "channel_pearson_max": 7.124999999999999,
+        "zero_variance_channels": 1002
+      },
+      "channel_alpha_mean": 0.4465477884774648,
+      "channel_alpha_median": 0.3666666666666667,
+      "zero_energy_channels": 1002,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        18170.271082474195,
+        70277.17072865703,
+        370584.00502422056,
+        834390.1216330692,
+        134088.64280570374,
+        316355.02992315026,
+        276798.217146888,
+        13329.286451012093,
+        4575.7251996011655
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 2,
+      "node_name": "/layers.2/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6780_quantized",
+      "zero_point_tensor": "onnx::Conv_6780_zero_point",
+      "scale_tensor": "onnx::Conv_6780_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.10493443161249161
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          48
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.7835765824860608,
+      "future_l2": 631.3732001006173,
+      "past_l2": 103.73684434935933,
+      "current_l2": 70.64808336116036,
+      "total_l2": 805.758127811137,
+      "past_l2_share": 0.12874439707007757,
+      "current_l2_share": 0.08767902044386164,
+      "future_to_past_l2_ratio": 6.086296571489227,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": 0.7177651288196525,
+        "energy_centroid_offset": 2.0100442768120694
+      },
+      "kurtosis": {
+        "pearson_pooled": 2812.733254289759,
+        "excess_pooled": 2809.733254289759,
+        "channel_pearson_mean": 4.652490048106285,
+        "channel_pearson_median": 4.5,
+        "channel_pearson_min": 1.0499999999999998,
+        "channel_pearson_max": 7.1250000000000036,
+        "zero_variance_channels": 2
+      },
+      "channel_alpha_mean": 0.2989461623953963,
+      "channel_alpha_median": 0.16666666666666666,
+      "zero_energy_channels": 0,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        17.65100960535219,
+        33.43010927127214,
+        17.90426800892239,
+        34.751457463812606,
+        70.64808336116036,
+        38.68246833662034,
+        31.194828578891308,
+        485.9918652163594,
+        75.50403796874625
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 3,
+      "node_name": "/layers.3/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6783_quantized",
+      "zero_point_tensor": "onnx::Conv_6783_zero_point",
+      "scale_tensor": "onnx::Conv_6783_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.01630246825516224
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          112
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.3821990650340184,
+      "future_l2": 61.643866174464975,
+      "past_l2": 48.62111308514707,
+      "current_l2": 51.022349292534564,
+      "total_l2": 161.28732855214662,
+      "past_l2_share": 0.30145649705784006,
+      "current_l2_share": 0.3163444379081415,
+      "future_to_past_l2_ratio": 1.2678415252754904,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": 0.1181041630512317,
+        "energy_centroid_offset": 0.17402495110131028
+      },
+      "kurtosis": {
+        "pearson_pooled": 30.404358126366088,
+        "excess_pooled": 27.404358126366088,
+        "channel_pearson_mean": 4.483780012499254,
+        "channel_pearson_median": 4.484361190448949,
+        "channel_pearson_min": 1.3132762580262156,
+        "channel_pearson_max": 7.125,
+        "zero_variance_channels": 0
+      },
+      "channel_alpha_mean": 0.341365810020397,
+      "channel_alpha_median": 0.22857661583151784,
+      "zero_energy_channels": 0,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        2.479106955452216,
+        4.523944960946396,
+        13.343803818540545,
+        28.274257350207918,
+        51.022349292534564,
+        31.055013790484143,
+        20.32187331064516,
+        6.2485295486318195,
+        4.018449524703852
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 4,
+      "node_name": "/layers.4/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6786_quantized",
+      "zero_point_tensor": "onnx::Conv_6786_zero_point",
+      "scale_tensor": "onnx::Conv_6786_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.012691318057477474
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          167
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.364509779305346,
+      "future_l2": 49.57205450656821,
+      "past_l2": 36.384645839420315,
+      "current_l2": 50.0398004914889,
+      "total_l2": 135.99650083747744,
+      "past_l2_share": 0.26754104418393654,
+      "current_l2_share": 0.3679491765107173,
+      "future_to_past_l2_ratio": 1.3624443322974502,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": 0.15341920541466353,
+        "energy_centroid_offset": 0.15604843580857855
+      },
+      "kurtosis": {
+        "pearson_pooled": 21.26868420308557,
+        "excess_pooled": 18.26868420308557,
+        "channel_pearson_mean": 4.3535278083606075,
+        "channel_pearson_median": 4.422790621841341,
+        "channel_pearson_min": 1.283404719912656,
+        "channel_pearson_max": 7.085342209306877,
+        "zero_variance_channels": 0
+      },
+      "channel_alpha_mean": 0.3399615817908014,
+      "channel_alpha_median": 0.23583559522899303,
+      "zero_energy_channels": 0,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        3.108481323341825,
+        2.2285583496428654,
+        5.532255972476325,
+        25.5153501939593,
+        50.0398004914889,
+        33.29935853185967,
+        9.168723293948338,
+        3.1311921304609136,
+        3.97278055029929
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 5,
+      "node_name": "/layers.5/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6789_quantized",
+      "zero_point_tensor": "onnx::Conv_6789_zero_point",
+      "scale_tensor": "onnx::Conv_6789_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.007761474698781967
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          136
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.37895187199987196,
+      "future_l2": 57.09196007563441,
+      "past_l2": 46.27379224978587,
+      "current_l2": 47.29179628184376,
+      "total_l2": 150.65754860726403,
+      "past_l2_share": 0.30714552757268715,
+      "current_l2_share": 0.3139026004274409,
+      "future_to_past_l2_ratio": 1.233786065500145,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": 0.10465911177031191,
+        "energy_centroid_offset": 0.11062942459520188
+      },
+      "kurtosis": {
+        "pearson_pooled": 7.028722534570822,
+        "excess_pooled": 4.028722534570822,
+        "channel_pearson_mean": 4.0628534218366195,
+        "channel_pearson_median": 4.018866337192523,
+        "channel_pearson_min": 1.3236681777263375,
+        "channel_pearson_max": 7.106271709182976,
+        "zero_variance_channels": 0
+      },
+      "channel_alpha_mean": 0.3758796008756996,
+      "channel_alpha_median": 0.29343207841739194,
+      "zero_energy_channels": 0,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        2.9481093156323026,
+        2.7797973879697713,
+        7.557350129222498,
+        32.9885354169613,
+        47.29179628184376,
+        40.560343263663874,
+        9.459443585179706,
+        2.865700325996529,
+        4.206472900794303
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 6,
+      "node_name": "/layers.6/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6792_quantized",
+      "zero_point_tensor": "onnx::Conv_6792_zero_point",
+      "scale_tensor": "onnx::Conv_6792_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.008791187778115273
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          114
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.3657920962038973,
+      "future_l2": 57.55845446407002,
+      "past_l2": 48.75662237140591,
+      "current_l2": 51.03784320133697,
+      "total_l2": 157.3529200368129,
+      "past_l2_share": 0.3098552118384536,
+      "current_l2_share": 0.32435269195764915,
+      "future_to_past_l2_ratio": 1.1805258786307167,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": 0.08279006472699131,
+        "energy_centroid_offset": 0.08865235860941875
+      },
+      "kurtosis": {
+        "pearson_pooled": 7.598873875851372,
+        "excess_pooled": 4.598873875851372,
+        "channel_pearson_mean": 3.975367085557181,
+        "channel_pearson_median": 3.8553605297295936,
+        "channel_pearson_min": 1.1761914031193887,
+        "channel_pearson_max": 7.052254575123375,
+        "zero_variance_channels": 0
+      },
+      "channel_alpha_mean": 0.3894153802177148,
+      "channel_alpha_median": 0.33533842196873437,
+      "zero_energy_channels": 0,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        3.2211607877049415,
+        2.4616812641852723,
+        8.209597271382586,
+        34.86418304813311,
+        51.03784320133697,
+        39.68645681932824,
+        11.297441464188697,
+        3.0767924403013893,
+        3.4977637402516937
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 7,
+      "node_name": "/layers.7/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6795_quantized",
+      "zero_point_tensor": "onnx::Conv_6795_zero_point",
+      "scale_tensor": "onnx::Conv_6795_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.009387088939547539
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          106
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.3324314881498949,
+      "future_l2": 50.053524973138515,
+      "past_l2": 48.80225734276102,
+      "current_l2": 51.7121595228987,
+      "total_l2": 150.56794183879822,
+      "past_l2_share": 0.3241211691331341,
+      "current_l2_share": 0.3434473427169711,
+      "future_to_past_l2_ratio": 1.025639544121684,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": 0.012657505722619219,
+        "energy_centroid_offset": 0.012753998755793363
+      },
+      "kurtosis": {
+        "pearson_pooled": 7.8773982175101285,
+        "excess_pooled": 4.8773982175101285,
+        "channel_pearson_mean": 3.979674601031117,
+        "channel_pearson_median": 3.8854637372932372,
+        "channel_pearson_min": 1.1389097500355112,
+        "channel_pearson_max": 7.098611197222397,
+        "zero_variance_channels": 0
+      },
+      "channel_alpha_mean": 0.36809329358344167,
+      "channel_alpha_median": 0.23597760432837445,
+      "zero_energy_channels": 0,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        2.7606312388799714,
+        2.6956886865146066,
+        10.662474442152378,
+        32.68346297521406,
+        51.7121595228987,
+        33.492645415337776,
+        10.946036360078763,
+        2.7857447089262806,
+        2.8290984887956965
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 8,
+      "node_name": "/layers.8/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6798_quantized",
+      "zero_point_tensor": "onnx::Conv_6798_zero_point",
+      "scale_tensor": "onnx::Conv_6798_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.013674218207597733
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          131
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.33573540935707064,
+      "future_l2": 63.76835849661752,
+      "past_l2": 60.718084530950144,
+      "current_l2": 65.4499077992134,
+      "total_l2": 189.93635082678108,
+      "past_l2_share": 0.31967595600656806,
+      "current_l2_share": 0.3445886346363613,
+      "future_to_past_l2_ratio": 1.0502366632483695,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": 0.024502860644768303,
+        "energy_centroid_offset": 0.003680886169161292
+      },
+      "kurtosis": {
+        "pearson_pooled": 12.061495167276812,
+        "excess_pooled": 9.061495167276812,
+        "channel_pearson_mean": 3.63885270374683,
+        "channel_pearson_median": 3.3961148611917746,
+        "channel_pearson_min": 1.1456818411346108,
+        "channel_pearson_max": 7.09974193029567,
+        "zero_variance_channels": 0
+      },
+      "channel_alpha_mean": 0.39510047408836985,
+      "channel_alpha_median": 0.28327560613557645,
+      "zero_energy_channels": 0,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        6.359895077192611,
+        3.9773418453815808,
+        14.899465481902164,
+        35.48138212647379,
+        65.4499077992134,
+        37.30503945419739,
+        17.335309223136008,
+        5.136644155633373,
+        3.991365663650757
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 9,
+      "node_name": "/layers.9/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6801_quantized",
+      "zero_point_tensor": "onnx::Conv_6801_zero_point",
+      "scale_tensor": "onnx::Conv_6801_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.011624326929450035
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          143
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.2795341940447989,
+      "future_l2": 48.501353712499224,
+      "past_l2": 48.73120129763243,
+      "current_l2": 76.27521164515727,
+      "total_l2": 173.50776665528892,
+      "past_l2_share": 0.2808589046878092,
+      "current_l2_share": 0.43960690126739194,
+      "future_to_past_l2_ratio": 0.9952833589361079,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": -0.002363895354896896,
+        "energy_centroid_offset": -0.014908251522131863
+      },
+      "kurtosis": {
+        "pearson_pooled": 13.042394818739675,
+        "excess_pooled": 10.042394818739675,
+        "channel_pearson_mean": 3.5088280397615863,
+        "channel_pearson_median": 3.1536617310863813,
+        "channel_pearson_min": 1.3278405892287486,
+        "channel_pearson_max": 7.033567152017571,
+        "zero_variance_channels": 0
+      },
+      "channel_alpha_mean": 0.35117829616813684,
+      "channel_alpha_median": 0.19238900301861483,
+      "zero_energy_channels": 0,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        4.3757521160311175,
+        5.165827853993445,
+        14.53863672829113,
+        24.650984599316736,
+        76.27521164515727,
+        24.950556672356303,
+        15.216828985659532,
+        4.578034205945545,
+        3.7559338485378495
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 10,
+      "node_name": "/layers.10/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6804_quantized",
+      "zero_point_tensor": "onnx::Conv_6804_zero_point",
+      "scale_tensor": "onnx::Conv_6804_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.011669511906802654
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          152
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.2900211025673863,
+      "future_l2": 42.558875732393844,
+      "past_l2": 43.23499706032385,
+      "current_l2": 60.950192917139766,
+      "total_l2": 146.74406570985747,
+      "past_l2_share": 0.2946285892460424,
+      "current_l2_share": 0.41535030818657126,
+      "future_to_past_l2_ratio": 0.984361712179912,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": -0.007880764743696186,
+        "energy_centroid_offset": -0.0075761372093752204
+      },
+      "kurtosis": {
+        "pearson_pooled": 16.94855523289106,
+        "excess_pooled": 13.94855523289106,
+        "channel_pearson_mean": 3.346803541893612,
+        "channel_pearson_median": 2.909276311930371,
+        "channel_pearson_min": 1.1656948493683192,
+        "channel_pearson_max": 7.059783080989198,
+        "zero_variance_channels": 0
+      },
+      "channel_alpha_mean": 0.34818681213084196,
+      "channel_alpha_median": 0.19084964001746602,
+      "zero_energy_channels": 0,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        4.516327057562898,
+        5.059402960037194,
+        13.439358278633536,
+        20.219908764090224,
+        60.950192917139766,
+        19.058314619630373,
+        14.166137639592787,
+        5.4978945362576805,
+        3.836528936913009
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 11,
+      "node_name": "/layers.11/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6807_quantized",
+      "zero_point_tensor": "onnx::Conv_6807_zero_point",
+      "scale_tensor": "onnx::Conv_6807_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.009782294742763042
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          143
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.2627285639255013,
+      "future_l2": 38.1992304487215,
+      "past_l2": 45.89565041177052,
+      "current_l2": 61.29939937297808,
+      "total_l2": 145.3942802334701,
+      "past_l2_share": 0.31566338330553684,
+      "current_l2_share": 0.42160805276896174,
+      "future_to_past_l2_ratio": 0.8323061141089053,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": -0.09152067146413918,
+        "energy_centroid_offset": -0.14989094221451152
+      },
+      "kurtosis": {
+        "pearson_pooled": 11.463502941062531,
+        "excess_pooled": 8.463502941062531,
+        "channel_pearson_mean": 3.226926676807347,
+        "channel_pearson_median": 2.6533747716313147,
+        "channel_pearson_min": 1.198603183672131,
+        "channel_pearson_max": 7.078537455410228,
+        "zero_variance_channels": 0
+      },
+      "channel_alpha_mean": 0.31633701132320835,
+      "channel_alpha_median": 0.17153555038871532,
+      "zero_energy_channels": 0,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        8.458234248196433,
+        6.38915392242622,
+        14.231027686935386,
+        16.817234554212472,
+        61.29939937297808,
+        16.038482556658266,
+        11.658313573609513,
+        4.878443946340088,
+        5.6239903721136315
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 12,
+      "node_name": "/layers.12/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6810_quantized",
+      "zero_point_tensor": "onnx::Conv_6810_zero_point",
+      "scale_tensor": "onnx::Conv_6810_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.01179435383528471
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          134
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.3033743553668844,
+      "future_l2": 43.31381794014683,
+      "past_l2": 44.0286876948588,
+      "current_l2": 55.43099243395757,
+      "total_l2": 142.77349806896322,
+      "past_l2_share": 0.30838137532773646,
+      "current_l2_share": 0.38824426930537903,
+      "future_to_past_l2_ratio": 0.9837635461754759,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": -0.008184671936242918,
+        "energy_centroid_offset": -0.058746500980651414
+      },
+      "kurtosis": {
+        "pearson_pooled": 16.62035857886766,
+        "excess_pooled": 13.620358578867659,
+        "channel_pearson_mean": 3.3288125058067277,
+        "channel_pearson_median": 2.734434473445935,
+        "channel_pearson_min": 1.0840887643341246,
+        "channel_pearson_max": 7.074802943638395,
+        "zero_variance_channels": 0
+      },
+      "channel_alpha_mean": 0.3288334201443358,
+      "channel_alpha_median": 0.1915237446061243,
+      "zero_energy_channels": 0,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        8.74425234115454,
+        8.18643414376301,
+        14.355124408931653,
+        12.742876801009604,
+        55.43099243395757,
+        15.34932058268654,
+        14.089986881692694,
+        6.4253422786816206,
+        7.4491681970859815
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 13,
+      "node_name": "/layers.13/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6813_quantized",
+      "zero_point_tensor": "onnx::Conv_6813_zero_point",
+      "scale_tensor": "onnx::Conv_6813_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.0108805475756526
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          142
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.3496171593981188,
+      "future_l2": 67.5325266127139,
+      "past_l2": 63.688404560618665,
+      "current_l2": 61.94043061158119,
+      "total_l2": 193.16136178491377,
+      "past_l2_share": 0.32971606729267133,
+      "current_l2_share": 0.32066677330920973,
+      "future_to_past_l2_ratio": 1.0603582721001652,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": 0.029295037138682138,
+        "energy_centroid_offset": 0.06870231346901198
+      },
+      "kurtosis": {
+        "pearson_pooled": 13.010670239840483,
+        "excess_pooled": 10.010670239840483,
+        "channel_pearson_mean": 3.2604384150359262,
+        "channel_pearson_median": 2.6671994536573713,
+        "channel_pearson_min": 1.146946529429251,
+        "channel_pearson_max": 7.093287880348835,
+        "zero_variance_channels": 0
+      },
+      "channel_alpha_mean": 0.31317476675253486,
+      "channel_alpha_median": 0.16226991431291654,
+      "zero_energy_channels": 0,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        11.055624463582408,
+        8.667417320072202,
+        21.921712435975792,
+        22.043650340988265,
+        61.94043061158119,
+        19.396650711694274,
+        24.007442543265924,
+        14.542811774306424,
+        9.585621583447264
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 14,
+      "node_name": "/layers.14/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6816_quantized",
+      "zero_point_tensor": "onnx::Conv_6816_zero_point",
+      "scale_tensor": "onnx::Conv_6816_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.0110625633969903
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          141
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.3729172582878687,
+      "future_l2": 72.80098626428165,
+      "past_l2": 64.87086462706522,
+      "current_l2": 57.54836122359865,
+      "total_l2": 195.2202121149455,
+      "past_l2_share": 0.3322958413182612,
+      "current_l2_share": 0.2947869003938702,
+      "future_to_past_l2_ratio": 1.122244734717284,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": 0.0576016199816695,
+        "energy_centroid_offset": 0.10771486585008708
+      },
+      "kurtosis": {
+        "pearson_pooled": 11.94322149869189,
+        "excess_pooled": 8.94322149869189,
+        "channel_pearson_mean": 3.1266907624916946,
+        "channel_pearson_median": 2.6159323198348146,
+        "channel_pearson_min": 1.1866471911743361,
+        "channel_pearson_max": 7.09056634382707,
+        "zero_variance_channels": 0
+      },
+      "channel_alpha_mean": 0.3580686749293271,
+      "channel_alpha_median": 0.21957885899178867,
+      "zero_energy_channels": 0,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        8.500903397984167,
+        10.037143415761875,
+        22.747807060024616,
+        23.585010753294554,
+        57.54836122359865,
+        23.95716927269722,
+        25.745390346525646,
+        13.61786887423063,
+        9.480557770828145
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 15,
+      "node_name": "/layers.15/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6819_quantized",
+      "zero_point_tensor": "onnx::Conv_6819_zero_point",
+      "scale_tensor": "onnx::Conv_6819_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.007667676545679569
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          131
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.4016308253161089,
+      "future_l2": 57.86791643321997,
+      "past_l2": 49.451425574513564,
+      "current_l2": 36.76301618196532,
+      "total_l2": 144.08235818969885,
+      "past_l2_share": 0.3432163812130685,
+      "current_l2_share": 0.25515279347082265,
+      "future_to_past_l2_ratio": 1.1701971330639278,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": 0.07842473408101872,
+        "energy_centroid_offset": 0.09080611312621406
+      },
+      "kurtosis": {
+        "pearson_pooled": 6.5000472057053065,
+        "excess_pooled": 3.5000472057053065,
+        "channel_pearson_mean": 3.1050768691211896,
+        "channel_pearson_median": 2.768449942562268,
+        "channel_pearson_min": 1.1695704668410503,
+        "channel_pearson_max": 7.062266594721413,
+        "zero_variance_channels": 0
+      },
+      "channel_alpha_mean": 0.3813884493284835,
+      "channel_alpha_median": 0.2807736397745294,
+      "zero_energy_channels": 0,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        5.316204482067903,
+        6.222443847339572,
+        15.78834300960502,
+        22.124434235501067,
+        36.76301618196532,
+        25.723699040390535,
+        20.25057533774983,
+        7.082589293941656,
+        4.811052761137943
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 16,
+      "node_name": "/layers.16/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6822_quantized",
+      "zero_point_tensor": "onnx::Conv_6822_zero_point",
+      "scale_tensor": "onnx::Conv_6822_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.007225516252219677
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          116
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.39630618839901816,
+      "future_l2": 67.89974717208011,
+      "past_l2": 60.285667831393546,
+      "current_l2": 43.14611894601823,
+      "total_l2": 171.3315339494919,
+      "past_l2_share": 0.351865569879072,
+      "current_l2_share": 0.2518282417219097,
+      "future_to_past_l2_ratio": 1.1262999915996876,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": 0.05939895221683555,
+        "energy_centroid_offset": 0.08426077298233656
+      },
+      "kurtosis": {
+        "pearson_pooled": 6.106715173172273,
+        "excess_pooled": 3.1067151731722733,
+        "channel_pearson_mean": 3.373449074947322,
+        "channel_pearson_median": 2.9756424465042004,
+        "channel_pearson_min": 1.1638398164299113,
+        "channel_pearson_max": 7.065040179356772,
+        "zero_variance_channels": 0
+      },
+      "channel_alpha_mean": 0.3932086051258953,
+      "channel_alpha_median": 0.3117040427524298,
+      "zero_energy_channels": 0,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        3.608779467133915,
+        3.560852445001926,
+        15.37220078819468,
+        37.74383513106302,
+        43.14611894601823,
+        40.96935504539645,
+        18.228661748877773,
+        4.191160656548119,
+        4.510569721257774
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 17,
+      "node_name": "/layers.17/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6825_quantized",
+      "zero_point_tensor": "onnx::Conv_6825_zero_point",
+      "scale_tensor": "onnx::Conv_6825_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.010573391802608967
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          145
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.3822781372244102,
+      "future_l2": 48.78111105180816,
+      "past_l2": 38.15104178612388,
+      "current_l2": 40.67417957226277,
+      "total_l2": 127.60633241019484,
+      "past_l2_share": 0.2989745184704947,
+      "current_l2_share": 0.318747344305095,
+      "future_to_past_l2_ratio": 1.2786311662280896,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": 0.12228006460971876,
+        "energy_centroid_offset": 0.13865158597004604
+      },
+      "kurtosis": {
+        "pearson_pooled": 10.204780646157484,
+        "excess_pooled": 7.204780646157484,
+        "channel_pearson_mean": 3.6229182012639565,
+        "channel_pearson_median": 3.364150117792338,
+        "channel_pearson_min": 1.3475653983353155,
+        "channel_pearson_max": 7.044141742444137,
+        "zero_variance_channels": 0
+      },
+      "channel_alpha_mean": 0.39553496176244274,
+      "channel_alpha_median": 0.32941441441441444,
+      "zero_energy_channels": 0,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        2.09149105866833,
+        2.2141319444583236,
+        8.112074123799074,
+        25.73334465919816,
+        40.67417957226277,
+        31.607026973255095,
+        11.319966171983229,
+        3.004757600161895,
+        2.84936030640794
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 18,
+      "node_name": "/layers.18/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6828_quantized",
+      "zero_point_tensor": "onnx::Conv_6828_zero_point",
+      "scale_tensor": "onnx::Conv_6828_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.006347728427499533
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          139
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.3866237037740834,
+      "future_l2": 51.15606031844954,
+      "past_l2": 42.69326429632626,
+      "current_l2": 38.46553300797789,
+      "total_l2": 132.3148576227537,
+      "past_l2_share": 0.3226641744047379,
+      "current_l2_share": 0.2907121218211787,
+      "future_to_past_l2_ratio": 1.1982232129964234,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": 0.0901742879542351,
+        "energy_centroid_offset": 0.12427476517800981
+      },
+      "kurtosis": {
+        "pearson_pooled": 6.591135189790573,
+        "excess_pooled": 3.591135189790573,
+        "channel_pearson_mean": 3.6519572242214107,
+        "channel_pearson_median": 3.3660563556273138,
+        "channel_pearson_min": 1.224506017829778,
+        "channel_pearson_max": 7.085252042707595,
+        "zero_variance_channels": 0
+      },
+      "channel_alpha_mean": 0.38284472035696726,
+      "channel_alpha_median": 0.3163099003911667,
+      "zero_energy_channels": 0,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        2.037811368116932,
+        1.9223700431346258,
+        8.343768561740157,
+        30.389314323334546,
+        38.46553300797789,
+        33.978028518177005,
+        10.940332060233931,
+        3.3708866894832847,
+        2.8668130505553155
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 19,
+      "node_name": "/layers.19/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6831_quantized",
+      "zero_point_tensor": "onnx::Conv_6831_zero_point",
+      "scale_tensor": "onnx::Conv_6831_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.009107767604291439
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          89
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.4149275356741521,
+      "future_l2": 71.55042019086802,
+      "past_l2": 53.44900783043501,
+      "current_l2": 47.441333410971495,
+      "total_l2": 172.44076143227448,
+      "past_l2_share": 0.3099557632806378,
+      "current_l2_share": 0.27511670104521035,
+      "future_to_past_l2_ratio": 1.3386669480911428,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": 0.14481196151832057,
+        "energy_centroid_offset": 0.17264250419469251
+      },
+      "kurtosis": {
+        "pearson_pooled": 6.657353391815144,
+        "excess_pooled": 3.6573533918151444,
+        "channel_pearson_mean": 3.688441856706915,
+        "channel_pearson_median": 3.461190129695247,
+        "channel_pearson_min": 1.1257550538269483,
+        "channel_pearson_max": 7.037307103479504,
+        "zero_variance_channels": 0
+      },
+      "channel_alpha_mean": 0.3821597483705667,
+      "channel_alpha_median": 0.3080902518075293,
+      "zero_energy_channels": 0,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        2.103399429116489,
+        3.029303298966925,
+        11.558452358444999,
+        36.7578527439066,
+        47.441333410971495,
+        48.0027486941776,
+        15.397029815650633,
+        4.252505096567248,
+        3.8981365844725344
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 20,
+      "node_name": "/layers.20/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6834_quantized",
+      "zero_point_tensor": "onnx::Conv_6834_zero_point",
+      "scale_tensor": "onnx::Conv_6834_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.007600102107971907
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          141
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.38690981911685435,
+      "future_l2": 75.44097685734434,
+      "past_l2": 60.6371531589359,
+      "current_l2": 58.90523078222071,
+      "total_l2": 194.9833607985009,
+      "past_l2_share": 0.3109862960132242,
+      "current_l2_share": 0.3021038848699216,
+      "future_to_past_l2_ratio": 1.244137841689338,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": 0.10878914706306829,
+        "energy_centroid_offset": 0.12623190724184294
+      },
+      "kurtosis": {
+        "pearson_pooled": 5.855269619950864,
+        "excess_pooled": 2.855269619950864,
+        "channel_pearson_mean": 3.710421143397525,
+        "channel_pearson_median": 3.5054902922007214,
+        "channel_pearson_min": 1.2407766036939363,
+        "channel_pearson_max": 7.050893826537054,
+        "zero_variance_channels": 0
+      },
+      "channel_alpha_mean": 0.37701285347034996,
+      "channel_alpha_median": 0.28265349550461094,
+      "zero_energy_channels": 0,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        2.499284595720649,
+        3.575266787337845,
+        13.147106862464526,
+        41.41549491341288,
+        58.90523078222071,
+        50.566830889603885,
+        16.12477263227649,
+        4.768100598755418,
+        3.981272736708528
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 21,
+      "node_name": "/layers.21/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6837_quantized",
+      "zero_point_tensor": "onnx::Conv_6837_zero_point",
+      "scale_tensor": "onnx::Conv_6837_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.011029412969946861
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          131
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.39504190915862497,
+      "future_l2": 93.93533086696787,
+      "past_l2": 62.42741686585093,
+      "current_l2": 81.4229876263355,
+      "total_l2": 237.7857353591543,
+      "past_l2_share": 0.2625364249523204,
+      "current_l2_share": 0.34242166588905465,
+      "future_to_past_l2_ratio": 1.5047127621638372,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": 0.20150524634521874,
+        "energy_centroid_offset": 0.18606346536355434
+      },
+      "kurtosis": {
+        "pearson_pooled": 7.825491075748712,
+        "excess_pooled": 4.825491075748712,
+        "channel_pearson_mean": 4.187799560148976,
+        "channel_pearson_median": 4.279394716167658,
+        "channel_pearson_min": 1.2889601751689288,
+        "channel_pearson_max": 7.018387800845586,
+        "zero_variance_channels": 0
+      },
+      "channel_alpha_mean": 0.38381646908218253,
+      "channel_alpha_median": 0.31282868031663225,
+      "zero_energy_channels": 0,
+      "arm_d_selected": false,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        2.606307338640469,
+        2.453274216959739,
+        9.850564436581092,
+        47.51727087366963,
+        81.4229876263355,
+        71.93274441902197,
+        12.752476294843373,
+        5.191447933900605,
+        4.058662219201919
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 22,
+      "node_name": "/layers.22/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6840_quantized",
+      "zero_point_tensor": "onnx::Conv_6840_zero_point",
+      "scale_tensor": "onnx::Conv_6840_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          7.51929235458374
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          250
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.013668586961558064,
+      "future_l2": 50037.685399625814,
+      "past_l2": 3608819.642584539,
+      "current_l2": 1922.3517554658506,
+      "total_l2": 3660779.6797396303,
+      "past_l2_share": 0.9858062921834218,
+      "current_l2_share": 0.0005251208550203098,
+      "future_to_past_l2_ratio": 0.013865388230870463,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": -0.9726484632145009,
+        "energy_centroid_offset": -0.9891577988169338
+      },
+      "kurtosis": {
+        "pearson_pooled": 6995.971419787242,
+        "excess_pooled": 6992.971419787242,
+        "channel_pearson_mean": 5.6683638181444325,
+        "channel_pearson_median": 7.0258998885370545,
+        "channel_pearson_min": 1.4966554955036202,
+        "channel_pearson_max": 7.125,
+        "zero_variance_channels": 1020
+      },
+      "channel_alpha_mean": 0.2239111485065272,
+      "channel_alpha_median": 0.004057015839460308,
+      "zero_energy_channels": 1020,
+      "arm_d_selected": true,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        282.69878756850744,
+        18827.739252062594,
+        54560.86600072194,
+        3535148.3385441857,
+        1922.3517554658506,
+        32171.122025296147,
+        9159.44071721964,
+        4523.180601096119,
+        4183.94205601391
+      ]
+    },
+    {
+      "measurement_label": "MEASURED",
+      "layer": 23,
+      "node_name": "/layers.23/conv/depthwise_conv/Conv_quant",
+      "weight_tensor": "onnx::Conv_6843_quantized",
+      "zero_point_tensor": "onnx::Conv_6843_zero_point",
+      "scale_tensor": "onnx::Conv_6843_scale",
+      "quantization": {
+        "weight_dtype": "uint8",
+        "weight_shape": [
+          1024,
+          1,
+          9
+        ],
+        "mode": "per_tensor",
+        "scale_shape": [],
+        "scale_values": [
+          0.010874275118112564
+        ],
+        "zero_point_shape": [],
+        "zero_point_values": [
+          127
+        ],
+        "dequantization": "float64(scale * (quantized - zero_point))"
+      },
+      "alpha_l": 0.23835912156980715,
+      "future_l2": 38.96096365679347,
+      "past_l2": 35.884575316089524,
+      "current_l2": 88.60934960113427,
+      "total_l2": 163.45488857401728,
+      "past_l2_share": 0.21953809781492042,
+      "current_l2_share": 0.5421027806152723,
+      "future_to_past_l2_ratio": 1.0857301030764765,
+      "kernel_asymmetry": {
+        "definition": "(future_L2 - past_L2) / (future_L2 + past_L2); current tap excluded",
+        "signed_future_past": 0.041103162365074795,
+        "energy_centroid_offset": 0.029625605157840084
+      },
+      "kurtosis": {
+        "pearson_pooled": 10.689931934866346,
+        "excess_pooled": 7.689931934866346,
+        "channel_pearson_mean": 4.7111106001008505,
+        "channel_pearson_median": 4.773778510155184,
+        "channel_pearson_min": 1.2294683387715586,
+        "channel_pearson_max": 7.111823536314098,
+        "zero_variance_channels": 0
+      },
+      "channel_alpha_mean": 0.26914634190118547,
+      "channel_alpha_median": 0.09913271513597055,
+      "zero_energy_channels": 0,
+      "arm_d_selected": true,
+      "tap_offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tap_l2_energy": [
+        0.5936142939088933,
+        1.043082009276962,
+        5.0783584594046784,
+        29.169520553498995,
+        88.60934960113427,
+        31.40396989567079,
+        5.196371819030393,
+        1.5668106363133198,
+        0.7938113057789629
+      ]
+    }
+  ],
+  "future_heavy_ranking": [
+    {
+      "rank": 1,
+      "layer": 2,
+      "alpha_l": 0.7835765824860608,
+      "weight_tensor": "onnx::Conv_6780_quantized"
+    },
+    {
+      "rank": 2,
+      "layer": 19,
+      "alpha_l": 0.4149275356741521,
+      "weight_tensor": "onnx::Conv_6831_quantized"
+    },
+    {
+      "rank": 3,
+      "layer": 15,
+      "alpha_l": 0.4016308253161089,
+      "weight_tensor": "onnx::Conv_6819_quantized"
+    },
+    {
+      "rank": 4,
+      "layer": 16,
+      "alpha_l": 0.39630618839901816,
+      "weight_tensor": "onnx::Conv_6822_quantized"
+    },
+    {
+      "rank": 5,
+      "layer": 21,
+      "alpha_l": 0.39504190915862497,
+      "weight_tensor": "onnx::Conv_6837_quantized"
+    },
+    {
+      "rank": 6,
+      "layer": 20,
+      "alpha_l": 0.38690981911685435,
+      "weight_tensor": "onnx::Conv_6834_quantized"
+    },
+    {
+      "rank": 7,
+      "layer": 18,
+      "alpha_l": 0.3866237037740834,
+      "weight_tensor": "onnx::Conv_6828_quantized"
+    },
+    {
+      "rank": 8,
+      "layer": 17,
+      "alpha_l": 0.3822781372244102,
+      "weight_tensor": "onnx::Conv_6825_quantized"
+    },
+    {
+      "rank": 9,
+      "layer": 3,
+      "alpha_l": 0.3821990650340184,
+      "weight_tensor": "onnx::Conv_6783_quantized"
+    },
+    {
+      "rank": 10,
+      "layer": 5,
+      "alpha_l": 0.37895187199987196,
+      "weight_tensor": "onnx::Conv_6789_quantized"
+    },
+    {
+      "rank": 11,
+      "layer": 14,
+      "alpha_l": 0.3729172582878687,
+      "weight_tensor": "onnx::Conv_6816_quantized"
+    },
+    {
+      "rank": 12,
+      "layer": 6,
+      "alpha_l": 0.3657920962038973,
+      "weight_tensor": "onnx::Conv_6792_quantized"
+    },
+    {
+      "rank": 13,
+      "layer": 4,
+      "alpha_l": 0.364509779305346,
+      "weight_tensor": "onnx::Conv_6786_quantized"
+    },
+    {
+      "rank": 14,
+      "layer": 13,
+      "alpha_l": 0.3496171593981188,
+      "weight_tensor": "onnx::Conv_6813_quantized"
+    },
+    {
+      "rank": 15,
+      "layer": 8,
+      "alpha_l": 0.33573540935707064,
+      "weight_tensor": "onnx::Conv_6798_quantized"
+    },
+    {
+      "rank": 16,
+      "layer": 7,
+      "alpha_l": 0.3324314881498949,
+      "weight_tensor": "onnx::Conv_6795_quantized"
+    },
+    {
+      "rank": 17,
+      "layer": 12,
+      "alpha_l": 0.3033743553668844,
+      "weight_tensor": "onnx::Conv_6810_quantized"
+    },
+    {
+      "rank": 18,
+      "layer": 1,
+      "alpha_l": 0.2997487048949684,
+      "weight_tensor": "onnx::Conv_6777_quantized"
+    },
+    {
+      "rank": 19,
+      "layer": 10,
+      "alpha_l": 0.2900211025673863,
+      "weight_tensor": "onnx::Conv_6804_quantized"
+    },
+    {
+      "rank": 20,
+      "layer": 9,
+      "alpha_l": 0.2795341940447989,
+      "weight_tensor": "onnx::Conv_6801_quantized"
+    },
+    {
+      "rank": 21,
+      "layer": 11,
+      "alpha_l": 0.2627285639255013,
+      "weight_tensor": "onnx::Conv_6807_quantized"
+    },
+    {
+      "rank": 22,
+      "layer": 23,
+      "alpha_l": 0.23835912156980715,
+      "weight_tensor": "onnx::Conv_6843_quantized"
+    },
+    {
+      "rank": 23,
+      "layer": 0,
+      "alpha_l": 0.13464131072657728,
+      "weight_tensor": "onnx::Conv_6774_quantized"
+    },
+    {
+      "rank": 24,
+      "layer": 22,
+      "alpha_l": 0.013668586961558064,
+      "weight_tensor": "onnx::Conv_6840_quantized"
+    }
+  ],
+  "exp_1_2_arm_d": {
+    "rule": "alpha_l < 0.25 (strict)",
+    "threshold": 0.25,
+    "selected_layers": [
+      0,
+      22,
+      23
+    ],
+    "selected_count": 3,
+    "left_untouched_future_heavy_layers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21
+    ]
+  },
+  "derived_24_layer_impulse": {
+    "measurement_label": "DERIVED",
+    "not_full_encoder_erf": true,
+    "propagation_model": "Primary aggregate_l2_energy_profiles: normalize each layer's nine channel-summed tap-L2 energies to a probability profile p_l[k], then convolve all 24 profiles. This is an independent-tap, energy-weighted lag-propagation estimate. Secondary same-channel variants start with a unit impulse and convolve each channel through all 24 same-channel kernels. Composite offsets are -96..+96. Strict future tail means offset > R; past means offset < -R; two-sided means |offset| > R.",
+    "recommended_variant": "aggregate_l2_energy_profiles",
+    "same_channel_common_nonzero_channels": 0,
+    "same_channel_degeneracy_note": "If no channel is active in every layer, both same-channel cascades have zero total energy and undefined tail shares. This does NOT imply zero full-encoder ERF because pointwise layers mix channels.",
+    "excluded_structure": [
+      "self-attention and its data-dependent receptive field",
+      "pointwise channel mixing",
+      "GLU/SiLU nonlinearities and gating",
+      "residual/skip paths",
+      "pre_encode subsampling",
+      "quantized activation effects and biases"
+    ],
+    "variants": {
+      "aggregate_l2_energy_profiles": {
+        "assumption": "For each layer, p_l[k] = sum_c(W_l[c,k]^2) / sum_c,j(W_l[c,j]^2). Convolve p_l across layers, equivalent to independently selecting each layer's tap with L2-energy-proportional probability. Signs/cancellation and channel correlations are intentionally not modeled; total normalized energy is one.",
+        "total_l2_energy": 0.9999999999999998,
+        "tails": [
+          {
+            "R": 2,
+            "future_tail_l2_energy": 0.4753770927721822,
+            "future_tail_l2_share": 0.4753770927721823,
+            "past_tail_l2_energy": 0.2722996784190734,
+            "past_tail_l2_share": 0.27229967841907343,
+            "two_sided_tail_l2_energy": 0.7476767711912555,
+            "two_sided_tail_l2_share": 0.7476767711912556
+          },
+          {
+            "R": 4,
+            "future_tail_l2_energy": 0.3705866722531556,
+            "future_tail_l2_share": 0.37058667225315567,
+            "past_tail_l2_energy": 0.19183723719759438,
+            "past_tail_l2_share": 0.19183723719759443,
+            "two_sided_tail_l2_energy": 0.5624239094507499,
+            "two_sided_tail_l2_share": 0.56242390945075
+          },
+          {
+            "R": 6,
+            "future_tail_l2_energy": 0.2744229085400867,
+            "future_tail_l2_share": 0.2744229085400868,
+            "past_tail_l2_energy": 0.1281286501884731,
+            "past_tail_l2_share": 0.12812865018847314,
+            "two_sided_tail_l2_energy": 0.40255155872855986,
+            "two_sided_tail_l2_share": 0.40255155872855997
+          },
+          {
+            "R": 8,
+            "future_tail_l2_energy": 0.19237223337265735,
+            "future_tail_l2_share": 0.1923722333726574,
+            "past_tail_l2_energy": 0.08102097400204875,
+            "past_tail_l2_share": 0.08102097400204876,
+            "two_sided_tail_l2_energy": 0.27339320737470607,
+            "two_sided_tail_l2_share": 0.2733932073747061
+          },
+          {
+            "R": 12,
+            "future_tail_l2_energy": 0.07933893160416086,
+            "future_tail_l2_share": 0.07933893160416088,
+            "past_tail_l2_energy": 0.027392423284291104,
+            "past_tail_l2_share": 0.02739242328429111,
+            "two_sided_tail_l2_energy": 0.10673135488845197,
+            "two_sided_tail_l2_share": 0.10673135488845199
+          },
+          {
+            "R": 16,
+            "future_tail_l2_energy": 0.02557169075704809,
+            "future_tail_l2_share": 0.025571690757048095,
+            "past_tail_l2_energy": 0.007376415442157054,
+            "past_tail_l2_share": 0.007376415442157056,
+            "two_sided_tail_l2_energy": 0.03294810619920514,
+            "two_sided_tail_l2_share": 0.03294810619920515
+          },
+          {
+            "R": 24,
+            "future_tail_l2_energy": 0.0012235734718519966,
+            "future_tail_l2_share": 0.0012235734718519969,
+            "past_tail_l2_energy": 0.0002671200665641617,
+            "past_tail_l2_share": 0.00026712006656416177,
+            "two_sided_tail_l2_energy": 0.0014906935384161584,
+            "two_sided_tail_l2_share": 0.0014906935384161588
+          }
+        ]
+      },
+      "raw_dequantized_same_channel": {
+        "assumption": "Convolve exact dequantized kernels independently within each channel without rescaling; absolute energy is specific to this restricted cascade model.",
+        "total_l2_energy": 0.0,
+        "tails": [
+          {
+            "R": 2,
+            "future_tail_l2_energy": 0.0,
+            "future_tail_l2_share": null,
+            "past_tail_l2_energy": 0.0,
+            "past_tail_l2_share": null,
+            "two_sided_tail_l2_energy": 0.0,
+            "two_sided_tail_l2_share": null
+          },
+          {
+            "R": 4,
+            "future_tail_l2_energy": 0.0,
+            "future_tail_l2_share": null,
+            "past_tail_l2_energy": 0.0,
+            "past_tail_l2_share": null,
+            "two_sided_tail_l2_energy": 0.0,
+            "two_sided_tail_l2_share": null
+          },
+          {
+            "R": 6,
+            "future_tail_l2_energy": 0.0,
+            "future_tail_l2_share": null,
+            "past_tail_l2_energy": 0.0,
+            "past_tail_l2_share": null,
+            "two_sided_tail_l2_energy": 0.0,
+            "two_sided_tail_l2_share": null
+          },
+          {
+            "R": 8,
+            "future_tail_l2_energy": 0.0,
+            "future_tail_l2_share": null,
+            "past_tail_l2_energy": 0.0,
+            "past_tail_l2_share": null,
+            "two_sided_tail_l2_energy": 0.0,
+            "two_sided_tail_l2_share": null
+          },
+          {
+            "R": 12,
+            "future_tail_l2_energy": 0.0,
+            "future_tail_l2_share": null,
+            "past_tail_l2_energy": 0.0,
+            "past_tail_l2_share": null,
+            "two_sided_tail_l2_energy": 0.0,
+            "two_sided_tail_l2_share": null
+          },
+          {
+            "R": 16,
+            "future_tail_l2_energy": 0.0,
+            "future_tail_l2_share": null,
+            "past_tail_l2_energy": 0.0,
+            "past_tail_l2_share": null,
+            "two_sided_tail_l2_energy": 0.0,
+            "two_sided_tail_l2_share": null
+          },
+          {
+            "R": 24,
+            "future_tail_l2_energy": 0.0,
+            "future_tail_l2_share": null,
+            "past_tail_l2_energy": 0.0,
+            "past_tail_l2_share": null,
+            "two_sided_tail_l2_energy": 0.0,
+            "two_sided_tail_l2_share": null
+          }
+        ]
+      },
+      "unit_l2_per_layer_same_channel": {
+        "assumption": "Normalize each layer/channel kernel to unit L2 before same-channel propagation to isolate temporal spreading from arbitrary gain; zero kernels remain zero.",
+        "total_l2_energy": 0.0,
+        "tails": [
+          {
+            "R": 2,
+            "future_tail_l2_energy": 0.0,
+            "future_tail_l2_share": null,
+            "past_tail_l2_energy": 0.0,
+            "past_tail_l2_share": null,
+            "two_sided_tail_l2_energy": 0.0,
+            "two_sided_tail_l2_share": null
+          },
+          {
+            "R": 4,
+            "future_tail_l2_energy": 0.0,
+            "future_tail_l2_share": null,
+            "past_tail_l2_energy": 0.0,
+            "past_tail_l2_share": null,
+            "two_sided_tail_l2_energy": 0.0,
+            "two_sided_tail_l2_share": null
+          },
+          {
+            "R": 6,
+            "future_tail_l2_energy": 0.0,
+            "future_tail_l2_share": null,
+            "past_tail_l2_energy": 0.0,
+            "past_tail_l2_share": null,
+            "two_sided_tail_l2_energy": 0.0,
+            "two_sided_tail_l2_share": null
+          },
+          {
+            "R": 8,
+            "future_tail_l2_energy": 0.0,
+            "future_tail_l2_share": null,
+            "past_tail_l2_energy": 0.0,
+            "past_tail_l2_share": null,
+            "two_sided_tail_l2_energy": 0.0,
+            "two_sided_tail_l2_share": null
+          },
+          {
+            "R": 12,
+            "future_tail_l2_energy": 0.0,
+            "future_tail_l2_share": null,
+            "past_tail_l2_energy": 0.0,
+            "past_tail_l2_share": null,
+            "two_sided_tail_l2_energy": 0.0,
+            "two_sided_tail_l2_share": null
+          },
+          {
+            "R": 16,
+            "future_tail_l2_energy": 0.0,
+            "future_tail_l2_share": null,
+            "past_tail_l2_energy": 0.0,
+            "past_tail_l2_share": null,
+            "two_sided_tail_l2_energy": 0.0,
+            "two_sided_tail_l2_share": null
+          },
+          {
+            "R": 24,
+            "future_tail_l2_energy": 0.0,
+            "future_tail_l2_share": null,
+            "past_tail_l2_energy": 0.0,
+            "past_tail_l2_share": null,
+            "two_sided_tail_l2_energy": 0.0,
+            "two_sided_tail_l2_share": null
+          }
+        ]
+      }
+    },
+    "offset_min": -96,
+    "offset_max": 96,
+    "radii": [
+      2,
+      4,
+      6,
+      8,
+      12,
+      16,
+      24
+    ]
+  },
+  "headline": {
+    "top_future_heavy_layers": [
+      {
+        "rank": 1,
+        "layer": 2,
+        "alpha_l": 0.7835765824860608,
+        "weight_tensor": "onnx::Conv_6780_quantized"
+      },
+      {
+        "rank": 2,
+        "layer": 19,
+        "alpha_l": 0.4149275356741521,
+        "weight_tensor": "onnx::Conv_6831_quantized"
+      },
+      {
+        "rank": 3,
+        "layer": 15,
+        "alpha_l": 0.4016308253161089,
+        "weight_tensor": "onnx::Conv_6819_quantized"
+      },
+      {
+        "rank": 4,
+        "layer": 16,
+        "alpha_l": 0.39630618839901816,
+        "weight_tensor": "onnx::Conv_6822_quantized"
+      },
+      {
+        "rank": 5,
+        "layer": 21,
+        "alpha_l": 0.39504190915862497,
+        "weight_tensor": "onnx::Conv_6837_quantized"
+      }
+    ],
+    "arm_d_selected_count": 3,
+    "arm_d_selected_layers": [
+      0,
+      22,
+      23
+    ],
+    "alpha_min": 0.013668586961558064,
+    "alpha_max": 0.7835765824860608
+  }
+}
