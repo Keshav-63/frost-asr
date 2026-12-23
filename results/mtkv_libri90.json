@@ -1,0 +1,128 @@
+{
+ "experiment_id": "exp1b_mtkv_q4_c16_a24_amin6",
+ "track": "A",
+ "timestamp_iso": "2026-12-23T14:51:13+0530",
+ "git_sha": "415bdaf4a6d922a78bc181865811301ae33de839",
+ "git_dirty": true,
+ "runtime": {
+  "ort_version": "1.22.0",
+  "ep": "CPUExecutionProvider",
+  "threads": 2,
+  "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "contention_flag": false,
+  "cold_start_s": 3.87
+ },
+ "config": {
+  "q_tick": 4,
+  "q_commit": 16,
+  "a_commit": 24,
+  "a_min": 6,
+  "L": 128,
+  "W": 128,
+  "normalizer": "running_two_view",
+  "boundary_fix": "mean_halo_probe_zero_pad_commit",
+  "rescue": "off",
+  "final_pass": "off",
+  "preview_mode": "auto",
+  "spec_tail": false,
+  "parity": true,
+  "graph_opts": [
+   "linpos_cache",
+   "linpos_pt",
+   "dw_exact",
+   "nomask",
+   "pre_nomask",
+   "conv_halo"
+  ]
+ },
+ "dataset": {
+  "name": "libri90",
+  "n_utts": 90,
+  "audio_s": 626.77,
+  "scorer": "whisper_proxy"
+ },
+ "accuracy": {
+  "offline_anchor_wer": null,
+  "spine_pure_wer": 2.5302,
+  "spine_effective_wer": null,
+  "mutable_wer_by_h": {
+   "4": null,
+   "6": null,
+   "8": null,
+   "12": null
+  },
+  "token_survival_by_h": {
+   "4": null,
+   "6": 0.215443,
+   "8": 0.231914,
+   "12": 0.274517,
+   "16": 0.336755,
+   "20": 0.438445
+  },
+  "flicker_edits_per_100w": null,
+  "fallback_count": 0,
+  "rescue_count": 0,
+  "empty_count": 0,
+  "loop_4gram_count": 0,
+  "commit_exact_vs_u24": true
+ },
+ "latency_s": {
+  "tick_s": 0.1,
+  "ttft_p50": null,
+  "mutable_lag_p50": null,
+  "mutable_lag_p95": null,
+  "spine_lag_p50": null,
+  "spine_lag_p95": null,
+  "eos_finalize_p50": null
+ },
+ "compute": {
+  "e2e_rtf": 0.6093,
+  "enc_rtf": 0.56877,
+  "probe_rtf": 0.42926,
+  "dec_rtf": 0.02196,
+  "verify_rtf": null,
+  "chunk_ms_mean": 167.969,
+  "chunk_ms_p50": 169.738,
+  "chunk_ms_p95": 248.978,
+  "chunk_ms_max": 933.588,
+  "peak_rss_mb": 2629.3,
+  "steady_rss_mb": 1518.4,
+  "cold_start_s": null
+ },
+ "gate_verdict": "DIAGNOSTIC",
+ "notes": "schedule: warmup=[10, 14, 18, 22, 26, 30, 34, 38] steady=[28, 32, 36] commit=40; run_rows=90 resumed_rows=0",
+ "diagnostics": {
+  "why_verdict": "partial canary/parity diagnostic run; not a gate verdict",
+  "lock_wait_s": 0.001,
+  "parity_rows": 90,
+  "maxabs_commit_frames": 0.0,
+  "pooled_probe_token_survival_by_h": {
+   "6": 0.215443,
+   "8": 0.231914,
+   "12": 0.274517,
+   "16": 0.336755,
+   "20": 0.438445
+  },
+  "tick_ms_stats": {
+   "mean": 186.268,
+   "p50": 183.968,
+   "p95": 272.328,
+   "max": 933.589,
+   "n": 2039
+  },
+  "chunk_ms_stats": {
+   "mean": 167.969,
+   "p50": 169.738,
+   "p95": 248.978,
+   "max": 933.588,
+   "n": 536
+  },
+  "enc_s_total": 356.4849,
+  "enc_s_commit_eos": 87.4423,
+  "enc_s_probe": 269.0426,
+  "dec_s_total": 13.7626,
+  "wall_s_total": 381.887,
+  "note": "metrics scaffolding: token_survival_by_h is LCS(probe tokens with horizon>=h, committed token ids); mutable_wer_by_h left null pending the settled replay definition (raw per-tick tokens are in ckpt rows)"
+ },
+ "ckpt_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave15\\mtkv_libri90_ckpt"
+}
