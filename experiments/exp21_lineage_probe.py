@@ -444,7 +444,8 @@ def _cosine_accumulate(x: np.ndarray, y: np.ndarray, acc: list) -> None:
     acc[2] += float(np.dot(yf, yf))
 
 
-def weight_cosines(anchor: NemoCheckpoint, sibling: NemoCheckpoint, anchor_onnx: Path) -> dict:
+def weight_cosines(anchor: NemoCheckpoint, sibling: NemoCheckpoint, anchor_onnx: Path,
+                   quant_cache: Optional[dict] = None) -> dict:
     """Compare sibling fp32 with the actual local int8 anchor, on demand.
 
     The shipped graph BN-fuses DWConv, so only those tiny raw tensors are read
@@ -474,6 +475,13 @@ def weight_cosines(anchor: NemoCheckpoint, sibling: NemoCheckpoint, anchor_onnx:
         arr = (q.astype(np.float32) - zero_point) * scale
         return arr.T if transpose else arr
 
+    def sibling_tensor(key: str) -> np.ndarray:
+        arr = sibling.get_tensor(key)
+        if quant_cache is not None and key in quant_by_key and not key.endswith("conv.depthwise_conv.weight"):
+            _, transpose = quant_by_key[key]
+            quant_cache[key] = quantize_uint8(arr.T if transpose else arr)
+        return arr
+
     per_layer = {}
     all_values = {name: [] for name in COMPONENT_SUFFIXES}
     for layer in range(24):
@@ -485,7 +493,7 @@ def weight_cosines(anchor: NemoCheckpoint, sibling: NemoCheckpoint, anchor_onnx:
                 if key not in anchor.tensors or key not in sibling.tensors:
                     row[component] = None
                     break
-                _cosine_accumulate(anchor_tensor(key), sibling.get_tensor(key), acc)
+                _cosine_accumulate(anchor_tensor(key), sibling_tensor(key), acc)
             else:
                 if acc[1] == 0.0 or acc[2] == 0.0:
                     row[component] = None
@@ -590,7 +598,8 @@ def _apply_preencode_xscaling(model, scale: float) -> None:
                 consumer.input[i] = output
 
 
-def patch_encoder_model(model, ckpt: NemoCheckpoint, *, validate_against_original: bool = False) -> dict:
+def patch_encoder_model(model, ckpt: NemoCheckpoint, *, validate_against_original: bool = False,
+                        quant_cache: Optional[dict] = None) -> dict:
     """Patch all encoder weights; optionally prove exact anchor reconstruction.
 
     MatMul state-dict weights are transposed; Conv weights keep their layout.
@@ -764,7 +773,7 @@ def run_activation_alignment(anchor_model, sibling_model: Path, mels: list, *, t
 
     with HeavyLock(verbose=True) as lock:
         anchor = make_session(anchor_model)
-        sibling = make_session(Path(sibling_model))
+        sibling = make_session(sibling_model)
         for index, item in enumerate(mels):
             mel = np.ascontiguousarray(item["mel"], dtype=np.float32)
             feeds = {"audio_signal": mel[None], "length": np.asarray([mel.shape[1]], dtype=np.int64)}
@@ -955,8 +964,9 @@ def main(argv=None) -> int:
     print(f"[exp21] C: free before {sibling_name}: {free_before:.3f} GiB", flush=True)
     if free_before < 3.5 and not args.remote_sibling:
         raise RuntimeError(f"disk guard: C: free {free_before:.3f} GiB < 3.5 GiB")
-    if args.remote_sibling and free_before < 0.9:
-        raise RuntimeError(f"remote mode still needs 0.9 GiB for one temporary ONNX; C: free={free_before:.3f} GiB")
+    memory_only = bool(args.remote_sibling and free_before < 2.48)
+    if args.remote_sibling and free_before < 0.2:
+        raise RuntimeError(f"remote memory-only mode needs 0.2 GiB free for interpreter operation; free={free_before:.3f} GiB")
 
     download_dir = LINEAGE_TMP / "downloads" / sibling_name
     model_dir = LINEAGE_TMP / "models"
@@ -964,6 +974,7 @@ def main(argv=None) -> int:
     model_dir.mkdir(parents=True, exist_ok=True)
     sibling_nemo = None
     anchor_activation_payload = None
+    sibling_activation_payload = None
     anchor_activation = model_dir / "anchor_activation.onnx"
     sibling_activation = model_dir / f"{sibling_name}_activation.onnx"
     out_json = Path(args.out_json) if args.out_json else ROOT / "results" / f"wave16_lineage_{sibling_name}.json"
@@ -977,7 +988,8 @@ def main(argv=None) -> int:
                     "weight_reader": "safe read-only pickle metadata + PyTorch ZIP tensor bytes; no NeMo/torch import"},
         "disk": {"free_gib_before_download": free_before, "rule_gib": 3.5,
                  "source_mode": "remote_random_access_no_checkpoint_file" if args.remote_sibling else "one_local_checkpoint",
-                 "remote_mode_min_free_gib_for_one_derived_onnx": 0.9 if args.remote_sibling else None},
+                 "remote_mode_min_free_gib_for_disk_onnx": 2.48 if args.remote_sibling else None,
+                 "memory_only_no_derived_file": memory_only},
         "activation": not_measured("not run yet"),
     }
     anchor = sibling = None
@@ -1027,32 +1039,51 @@ def main(argv=None) -> int:
                     validation_cache.write_text(json.dumps(result["anchor_reconstruction"], indent=1), encoding="utf-8")
                 print(f"[exp21] anchor reconstruction exact={result['anchor_reconstruction']['quantized_value_exact_pct']}% "
                       f"float_max_abs={result['anchor_reconstruction']['float_max_abs_diff']}", flush=True)
-            add_activation_outputs(anchor_model)
-            if args.remote_sibling:
-                anchor_activation_payload = anchor_model.SerializeToString()
-            else:
+            if not args.remote_sibling:
+                add_activation_outputs(anchor_model)
                 onnx.save(anchor_model, str(anchor_activation))
             del anchor_model
             gc.collect()
 
             sibling_model = onnx.load(str(anchor_path), load_external_data=False)
             result["sibling_weight_injection"] = patch_encoder_model(sibling_model, sibling)
-            add_activation_outputs(sibling_model)
-            onnx.save(sibling_model, str(sibling_activation))
-            del sibling_model
-            gc.collect()
-            result["activation_inference"] = {
-                "anchor": "local encoder.int8.onnx with 24 norm_out tensors exposed as extra outputs" + (" (serialized in memory in remote mode)" if args.remote_sibling else ""),
-                "sibling": "original fp32 .nemo encoder weights injected into the full-context anchor int8 ONNX topology; MatMul weights transposed, uint8 min/max requantized, BatchNorm folded into DWConv (eps=1e-5), all sibling linear/conv biases inserted, and NeMo xscaling applied after pre_encode when configured",
-                "xscaling_source": "NeMo RelPositionalEncoding.forward multiplies x by sqrt(d_model), not pos_emb; https://github.com/NVIDIA-NeMo/Speech/blob/fa60262c18fc7a41f70626ddc7c88ab05da1c644/nemo/collections/asr/parts/submodules/multi_head_attention.py",
-                "scope": "actual offline/full-context encoder activations with sibling bias/xscale semantics, not a claim of native cache-aware streaming parity", 
-                "tokenizer_and_weight_artifacts_saved_before_nemo_delete": str(out_json),
-            }
-            # Close and delete the downloaded checkpoint before entering ORT.
+            # Release remote readers and memory-mapped/protobuf temporaries before
+            # serializing the ~650 MB graph (peak RAM is tight on this machine).
             sibling.close()
             sibling = None
             anchor.close()
             anchor = None
+            add_activation_outputs(sibling_model)
+            gc.collect()
+            if memory_only:
+                sibling_activation_payload = sibling_model.SerializeToString()
+            else:
+                onnx.save(sibling_model, str(sibling_activation))
+            del sibling_model
+            gc.collect()
+            if args.remote_sibling:
+                # Disk mode keeps only one derived >0.6 GB ONNX; memory-only mode
+                # writes none and keeps the serialized anchor graph in RAM.
+                anchor_model = onnx.load(str(anchor_path), load_external_data=False)
+                add_activation_outputs(anchor_model)
+                anchor_activation_payload = anchor_model.SerializeToString()
+                del anchor_model
+                gc.collect()
+            result["activation_inference"] = {
+                "anchor": "local encoder.int8.onnx with 24 norm_out tensors exposed as extra outputs" + (" (serialized in memory in remote mode)" if args.remote_sibling else ""),
+                "sibling": "original fp32 .nemo encoder weights injected into the full-context anchor int8 ONNX topology; MatMul weights transposed, uint8 min/max requantized, BatchNorm folded into DWConv (eps=1e-5), all sibling linear/conv biases inserted, and NeMo xscaling applied after pre_encode when configured",
+                "xscaling_source": "NeMo RelPositionalEncoding.forward multiplies x by sqrt(d_model), not pos_emb; https://github.com/NVIDIA-NeMo/Speech/blob/fa60262c18fc7a41f70626ddc7c88ab05da1c644/nemo/collections/asr/parts/submodules/multi_head_attention.py",
+                "scope": "actual offline/full-context encoder activations with sibling bias/xscale semantics, not a claim of native cache-aware streaming parity",
+                "derived_sibling_onnx_in_memory_only": memory_only, 
+                "tokenizer_and_weight_artifacts_saved_before_nemo_delete": str(out_json),
+            }
+            # Close and delete the downloaded checkpoint before entering ORT.
+            if sibling is not None:
+                sibling.close()
+                sibling = None
+            if anchor is not None:
+                anchor.close()
+                anchor = None
             shutil.rmtree(download_dir, ignore_errors=True)
             if sibling_nemo is not None:
                 result["disk"]["downloaded_weights_deleted"] = not sibling_nemo.exists()
@@ -1061,7 +1092,8 @@ def main(argv=None) -> int:
             mels = load_libri90_mels(args.clips)
             try:
                 anchor_activation_source = anchor_activation_payload if args.remote_sibling else anchor_activation
-                result["activation"] = run_activation_alignment(anchor_activation_source, sibling_activation, mels, threads=args.threads)
+                sibling_activation_source = sibling_activation_payload if memory_only else sibling_activation
+                result["activation"] = run_activation_alignment(anchor_activation_source, sibling_activation_source, mels, threads=args.threads)
             except Exception as exc:
                 result["activation"] = not_measured(f"ORT/common-topology activation run failed: {type(exc).__name__}: {exc}")
                 print(f"[exp21] activation NOT_MEASURED: {exc}", flush=True)

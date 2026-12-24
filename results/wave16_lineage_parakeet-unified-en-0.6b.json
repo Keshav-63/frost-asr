@@ -1,7 +1,7 @@
 {
  "experiment_id": "exp21_lineage_probe",
  "step": "2.1",
- "timestamp_iso": "2026-12-24T00:39:17+0530",
+ "timestamp_iso": "2026-12-25T02:20:03+0530",
  "anchor": {
   "repo": "nvidia/parakeet-tdt-0.6b-v2",
   "local_int8": "models-native/parakeet06b-v2",
@@ -54,10 +54,11 @@
   "weight_reader": "safe read-only pickle metadata + PyTorch ZIP tensor bytes; no NeMo/torch import"
  },
  "disk": {
-  "free_gib_before_download": 2.8090476989746094,
+  "free_gib_before_download": 2.6377105712890625,
   "rule_gib": 3.5,
   "source_mode": "remote_random_access_no_checkpoint_file",
-  "remote_mode_min_free_gib_for_one_derived_onnx": 0.9,
+  "remote_mode_min_free_gib_for_disk_onnx": 2.48,
+  "memory_only_no_derived_file": false,
   "checkpoint_file_written": false
  },
  "activation": {
