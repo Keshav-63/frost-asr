@@ -1377,7 +1377,7 @@ def build_causal_corp_model(*, encoder_path: str | Path = DEFAULT_SOURCE,
         raise ValueError(init_arm)
     model, extras = se._build_patched_model_ex(
         str(encoder_path), lookahead_q=int(core_q), verbose=False, check=False, graph_opts=GRAPH_OPTS)
-    specs = exp12.extract_dwconv_specs(model)
+    specs = exp12.read_dwconv_specs(encoder_path)  # source ConvInteger graph (dw_exact patched model has float Conv)
     arm = "arm_c" if init_arm == "minphase" else "arm_a"
     exp12.apply_arm_to_combined_model(model, specs, arm, core_q=int(core_q))
     if layer0_kernels:
