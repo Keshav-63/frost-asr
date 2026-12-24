@@ -1,0 +1,66 @@
+{
+ "experiment_id": "wave16_exp13_pc_softmax_probe",
+ "track": "M2-S3",
+ "measurement_label": "MEASURED",
+ "python_hook_only": true,
+ "production_onnx_modified": false,
+ "targets": [
+  "q8a6"
+ ],
+ "variants": {
+  "v0": {
+   "h6_baseline_edits": 0,
+   "h6_baseline_words": 0,
+   "h6_variant_edits": 0,
+   "h6_variant_words": 0,
+   "q8a6_baseline_collapses": 11,
+   "q8a6_rescued": 2,
+   "q8a6_rows": 12,
+   "u24_regressions": 0,
+   "h6_baseline_wer": null,
+   "h6_variant_wer": null,
+   "gate_verdict": "FAIL",
+   "h6_wer_cut_pp": null,
+   "q8a6_rescue_fraction": 0.18181818181818182,
+   "pass_criteria": {
+    "zero_u24_regressions": true,
+    "h6_wer_cut_ge_2pp": false,
+    "q8a6_collapse_rescue_ge_50pct": false
+   },
+   "kill_criteria": {
+    "h6_wer_cut_lt_1_5pp": false
+   },
+   "thresholds": {
+    "h6_pass_cut_pp": 2.0,
+    "h6_kill_cut_pp": 1.5,
+    "collapse_rescue_pass_fraction": 0.5,
+    "u24_regressions_allowed": 0
+   }
+  }
+ },
+ "measurements": [
+  {
+   "target": "q8a6",
+   "variant": "v0",
+   "counts": {
+    "q8a6_rows": 12,
+    "q8a6_baseline_collapses": 11,
+    "q8a6_rescued": 2,
+    "u24_regressions": 0,
+    "u24_guard_rows": 12,
+    "q8a6_variant_collapses": 10,
+    "q8a6_variant_new_collapses": 1,
+    "q8a6_zero_baseline_collapses": 9,
+    "q8a6_halo_baseline_collapses": 5,
+    "q8a6_zero_variant_collapses": 10,
+    "q8a6_halo_variant_collapses": 3,
+    "u24_guard_enabled": 1
+   }
+  }
+ ],
+ "runtime": {
+  "lock_wait_s": 0.0,
+  "contention_flag": false
+ },
+ "gate_scope": "Libri90 h=6 + Exp2E Q8/A6 collapses + U24 regression guard"
+}
