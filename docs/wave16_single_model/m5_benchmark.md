@@ -1,6 +1,6 @@
 # Wave-16 M5 — Single-Model Native Streaming Sibling Benchmark (Phase 4)
 
-Generated: 2026-12-24T01:21:47+05:30 by `experiments/exp41_sibling_stream_bench.py report`.
+Generated: 2026-12-25T00:54:38+05:30 by `experiments/exp41_sibling_stream_bench.py report`.
 
 Ground-truth CPU/RAM/WER benchmark of NVIDIA's single-model native streaming FastConformers (`nemotron-speech-streaming-en-0.6b` INT8 at 160 ms and 560 ms, `parakeet-unified-en-0.6b` streaming export) on this laptop, via `sherpa-onnx 2.0.4`, for apples-to-apples comparison against the measured `parakeet-tdt-0.6b-v2` (`U24` / `U24H14`) numbers.
 
@@ -12,7 +12,7 @@ WER columns are percentages (Whisper-proxy / `frost.wer`). `chunk_ms` = per `dec
 |---|---|---|---|---|---|---|---|---|---|---|
 | U24 (parakeet-tdt-0.6b-v2, Q16/A24) | 186.0 / 312.5 / 1188.5 | 0.1763 | 3.391 | 2.585 / 3.284 | — | — | — | — | — | MEASURED (reference) |
 | U24H14 (parakeet-tdt-0.6b-v2, H14) | 164.2 / 288.7 / 1251.0 | 0.1589 | 2.703 | 2.496 / 3.278 | — | — | — | — | — | MEASURED (reference) |
-| nemotron-speech-streaming-en-0.6b (160 ms, INT8) | — | — | — | — | — | — | — | — | — | NOT_RUN |
+| nemotron-speech-streaming-en-0.6b (160 ms, INT8) | 131.8 / 198.4 / 477.1 | 0.8477 | 1.161 | 0.456 / 1.098 | 794.3 / 839.2 | 4.945% / 5.206% | 3.593% / 11.585% | NOT_RUN | NOT_MEASURED | MEASURED |
 | nemotron-speech-streaming-en-0.6b (560 ms, INT8) | — | — | — | — | — | — | — | — | — | NOT_RUN |
 | parakeet-unified-en-0.6b (streaming 560 ms, INT8) | — | — | — | — | — | — | — | — | — | NOT_RUN |
 | parakeet-unified-en-0.6b (streaming 240 ms, INT8, optional) | — | — | — | — | — | — | — | — | — | NOT_RUN |
@@ -31,12 +31,20 @@ Reference offline int8 anchor (`parakeet-tdt-0.6b-v2`, from the master plan): RT
 
 ## Per-config detail
 
-No `results/wave16_m5_*.json` files exist yet; all Nemo configs are `NOT_RUN` (see Run status).
+### nemotron-speech-streaming-en-0.6b (160 ms, INT8) (`results/wave16_m5_nemotron_160ms.json`)
+
+- URL: `https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemotron-speech-streaming-en-0.6b-160ms-int8-2026-04-25.tar.bz2` (463,945,198 bytes); archive sha256: `0ae73a41cd51599dc7cac9ac083d9d35de53d762ca45923505fde47a3751814b`; model_dir: `C:\Users\Keshav suthar\AppData\Local\Temp\opencode\wave16\m5_models\sherpa-onnx-nemotron-speech-streaming-en-0.6b-160ms-int8-2026-04-25`
+- runtime: sherpa-onnx `2.0.4`, python `3.11.4`, threads `2`, load `3.72 s`, lock wait `0.00 s`, contention=False, RSS before/load/peak MiB `107.5` / `794.3` / `839.2`
+- **libri90**: n=90 audio=626.76 s compute_rtf=0.8702 e2e_rtf=0.8688 chunk_ms p50/p95/max=135.4 / 172.3 / 873.8 Whisper WER=4.945% (86/1739) frost WER=5.206% (91/1748)
+- **tv**: n=1 audio=43.37 s compute_rtf=0.8211 e2e_rtf=0.8213 chunk_ms p50/p95/max=128.9 / 154.4 / 215.5 Whisper WER=3.593% (6/167) frost WER=11.585% (19/164)
+- **monsoon20**: `NOT_MEASURED` — Monsoon20 audio directory absent: C:\Users\Keshav suthar\AppData\Local\Temp\opencode\monsoon
+- **paced latency** (`u24_paced22`, n=22, audio=245.51 s, feed=100.0 ms, rate=1.0): TTFT p50/p95 = `1.161` / `1.665` s; wall_lag p50/p95 = `0.456` / `1.098` s; tokens=1290; compute_rtf=0.8477; e2e_rtf=1.0321; chunk_ms p50/p95/max=131.8 / 198.4 / 477.1; eos_finalize p50=0.000 s; late_feeds=1702, max_late=3.509 s
+- cleanup: promoted=False, archive_deleted=True, model_dir_deleted=True
+- notes: sherpa-onnx OnlineRecognizer.from_transducer greedy_search; 100 ms feed blocks; one checkpoint at a time; HeavyLock held for all inference; non-promoted dirs deleted after save
 
 ## Run status and blockers
 
-- environment: lock `C:\Users\Keshav suthar\AppData\Local\Temp\opencode\heavy_eval.lock` present=`True` mtime=`2026-12-24T01:21:33+05:30` age_s=`14.1`; C: free=`2.768` GiB; sherpa-onnx metadata version=`2.0.4`
-- **nemotron-speech-streaming-en-0.6b (160 ms, INT8)** (`nemotron_160ms`): `NOT_RUN` — heavy_eval.lock busy for > 20s at C:\Users\Keshav suthar\AppData\Local\Temp\opencode\heavy_eval.lock (Phase 1 queue running); benchmark NOT_RUN — waited politely, no second encoder started, no model downloaded
+- environment: lock `C:\Users\Keshav suthar\AppData\Local\Temp\opencode\heavy_eval.lock` present=`False` mtime=`None` age_s=`None`; C: free=`2.621` GiB; sherpa-onnx metadata version=`2.0.4`
 - **nemotron-speech-streaming-en-0.6b (560 ms, INT8)** (`nemotron_560ms`): `NOT_RUN` — heavy_eval.lock busy for > 20s at C:\Users\Keshav suthar\AppData\Local\Temp\opencode\heavy_eval.lock (Phase 1 queue running); benchmark NOT_RUN — waited politely, no second encoder started, no model downloaded
 - **parakeet-unified-en-0.6b (streaming 560 ms, INT8)** (`unified_560ms`): `NOT_RUN` — heavy_eval.lock busy for > 20s at C:\Users\Keshav suthar\AppData\Local\Temp\opencode\heavy_eval.lock (Phase 1 queue running); benchmark NOT_RUN — waited politely, no second encoder started, no model downloaded
 - **parakeet-unified-en-0.6b (streaming 240 ms, INT8, optional)** (`unified_240ms`): `NOT_RUN` — optional config not requested (e.g. --models unified:240ms)
@@ -45,7 +53,7 @@ No `results/wave16_m5_*.json` files exist yet; all Nemo configs are `NOT_RUN` (s
 
 ## Monsoon20
 
-- `NOT_MEASURED` — audio directory absent: `C:\Users\Keshav suthar\AppData\Local\Temp\opencode\monsoon` (no `refs.json` / `*.wav`)
+- `nemotron_160ms`: Monsoon20 audio directory absent: C:\Users\Keshav suthar\AppData\Local\Temp\opencode\monsoon
 
 ## Verified model URLs
 
