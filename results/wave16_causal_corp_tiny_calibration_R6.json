@@ -1,0 +1,4884 @@
+{
+ "schema_version": 1,
+ "experiment_id": "exp31_causal_corp_calibration",
+ "lookahead": 6,
+ "measurement_label": "MEASURED",
+ "complete": true,
+ "n_layers": 24,
+ "calibration_split": {
+  "train": [
+   [
+    "test-clean",
+    1700
+   ],
+   [
+    "test-other",
+    2687
+   ]
+  ],
+  "dev": [
+   [
+    "test-clean",
+    2099
+   ]
+  ],
+  "seed": 20261223,
+  "source": "librispeech_test_clean_other_parquet_unused_indices",
+  "held_out_libri_key_count": 118,
+  "calibration_disjoint_from_eval": true,
+  "libri90_used_for_lambda_selection": false
+ },
+ "train_keys": [
+  "cal:test-clean:1700",
+  "cal:test-other:2687"
+ ],
+ "dev_keys": [
+  "cal:test-clean:2099"
+ ],
+ "layers": [
+  {
+   "layer": 0,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 10.24194768734699,
+     "minphase": 33.32623306262369
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 2.3224084715561233,
+     "minphase": 25.406693846832827
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 7.919539215790866,
+    "train_mse": 5.20006230225257,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 8.132819128351063,
+      "train_mse": 5.005497002332273
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 8.132290710505343,
+      "train_mse": 5.005497735881791
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 8.087086018733409,
+      "train_mse": 5.01038774054091
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 7.919539215790866,
+      "train_mse": 5.20006230225257
+     }
+    ],
+    "kernel_sha256": "e21066fe498d273e831b64aba316ade42df9c5b546994033bdf54c74ee786c36"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_10",
+    "selected_method": "ridge",
+    "selected_lam_rel": 10.0,
+    "selected_lam": 8932174.806967506,
+    "selected_dev_mse": 625.3533600632809,
+    "identity_dev_mse": 837.0650259067551,
+    "ridge_best_name": "ridge_rel_10",
+    "ridge_best_lam_rel": 10.0,
+    "ridge_best_dev_mse": 625.3533600632809,
+    "procrustes_dev_mse": 2915.092153597892,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 837.0650259067551
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 8932.174806967507,
+      "dev_mse": 1514.4978275487715
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 89321.74806967506,
+      "dev_mse": 908.3968509972206
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 893217.4806967506,
+      "dev_mse": 651.7485600323473
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 8932174.806967506,
+      "dev_mse": 625.3533600632809
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 2915.092153597892
+     }
+    ],
+    "apply": {
+     "layer": 0,
+     "spec": {
+      "layer": 0,
+      "kind": "wo",
+      "node_name": "/layers.0/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_6964_quantized",
+      "zero_point_name": "onnx::MatMul_6964_zero_point",
+      "scale_name": "onnx::MatMul_6964_scale",
+      "float_output_name": "/layers.0/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.0320228673517704,
+     "zero_point_new": 128,
+     "quantization_relative_error": 0.01611797273256087,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": true,
+    "applied": true,
+    "acceptance": {
+     "cos_dist_baseline": 0.025128665255128246,
+     "cos_dist_after_dwconv_wo": 0.018334212037482644,
+     "pre_gain_relative": 0.2703865545050783,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": true,
+     "cos_dist_after_ffn2": 0.01833169949422153,
+     "full_gain_relative": 0.27048654164071023,
+     "accepted": true,
+     "reason": "accepted"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias",
+    "selected_name": "ridge_rel_10",
+    "selected_method": "ridge",
+    "selected_lam_rel": 10.0,
+    "selected_lam": 68573411.69097798,
+    "selected_dev_mse": 2455.7865072746645,
+    "identity_dev_mse": 2809.859611870947,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 2809.859611870947
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 6857341.169097798,
+      "dev_mse": 2728.125533306956
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 68573411.69097798,
+      "dev_mse": 2455.7865072746645
+     },
+     {
+      "name": "ridge_rel_100",
+      "method": "ridge",
+      "lam_rel": 100.0,
+      "lam": 685734116.9097798,
+      "dev_mse": 2548.2807229705295
+     }
+    ],
+    "quantization_relative_error": 0.03900770433867895,
+    "bias_added": true,
+    "bias_node": "corp/ffn2_bias/0",
+    "bias_norm": 30.545603777560224,
+    "bias_insertion": "Add after linear2 float output (before 0.5 residual Mul_1) on tensor /layers.0/feed_forward2/linear2/MatMul_output_0"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.9748713347448718,
+     "cos_dist": 0.025128665255128246,
+     "mse": 3.959320429265977,
+     "relative_mse": 0.04991815915390526,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 29139405.99975302,
+     "sum_sq_a": 29650418.825001948,
+     "sum_sq_b": 30132554.84286396,
+     "sum_sq_diff": 1504161.6683598617,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.9816657879625174,
+     "cos_dist": 0.018334212037482644,
+     "mse": 2.8827075756552056,
+     "relative_mse": 0.036344483384589975,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 29141100.422952764,
+     "sum_sq_a": 29244798.14186329,
+     "sum_sq_b": 30132554.84286396,
+     "sum_sq_diff": 1095152.1388217153,
+     "dim": 1024
+    },
+    "after_ffn2": {
+     "cos": 0.9816683005057785,
+     "cos_dist": 0.01833169949422153,
+     "mse": 2.8838365080236814,
+     "relative_mse": 0.03635871669221191,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 29203591.548096295,
+     "sum_sq_a": 29370209.278072864,
+     "sum_sq_b": 30132554.84286396,
+     "sum_sq_diff": 1095581.0247442287,
+     "dim": 1024
+    },
+    "final": {
+     "cos": 0.9816683005057785,
+     "cos_dist": 0.01833169949422153,
+     "mse": 2.8838365080236814,
+     "relative_mse": 0.03635871669221191,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 29203591.548096295,
+     "sum_sq_a": 29370209.278072864,
+     "sum_sq_b": 30132554.84286396,
+     "sum_sq_diff": 1095581.0247442287,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 1,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.12410536999283693,
+     "minphase": 0.14949821595731624
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.012275891297286942,
+     "minphase": 0.037668737261766255
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.11182947869554999,
+    "train_mse": 0.05455289073906029,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.12016794399147583,
+      "train_mse": 0.05432631936865885
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.12015844867247791,
+      "train_mse": 0.054326321664728325
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.11923349971798713,
+      "train_mse": 0.054336347592761694
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.11182947869554999,
+      "train_mse": 0.05455289073906029
+     }
+    ],
+    "kernel_sha256": "89773195cdd7b08ebea4de63302d8023a8f33df606e854d94c99ff266bfa58af"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_10",
+    "selected_method": "ridge",
+    "selected_lam_rel": 10.0,
+    "selected_lam": 17012.052132882152,
+    "selected_dev_mse": 1.7869917259574206,
+    "identity_dev_mse": 2.164517271916895,
+    "ridge_best_name": "ridge_rel_10",
+    "ridge_best_lam_rel": 10.0,
+    "ridge_best_dev_mse": 1.7869917259574206,
+    "procrustes_dev_mse": 8.371970837322102,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 2.164517271916895
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 17.012052132882154,
+      "dev_mse": 4.33692530880804
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 170.12052132882152,
+      "dev_mse": 2.5935108568566654
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 1701.2052132882152,
+      "dev_mse": 1.8440325668267212
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 17012.052132882152,
+      "dev_mse": 1.7869917259574206
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 8.371970837322102
+     }
+    ],
+    "apply": {
+     "layer": 1,
+     "spec": {
+      "layer": 1,
+      "kind": "wo",
+      "node_name": "/layers.1/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7002_quantized",
+      "zero_point_name": "onnx::MatMul_7002_zero_point",
+      "scale_name": "onnx::MatMul_7002_scale",
+      "float_output_name": "/layers.1/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.02413002960383892,
+     "zero_point_new": 109,
+     "quantization_relative_error": 0.02204640329118249,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": false,
+    "applied": false,
+    "acceptance": {
+     "cos_dist_baseline": 0.021644332803613775,
+     "cos_dist_after_dwconv_wo": 0.03613094648312898,
+     "pre_gain_relative": -0.6693028522041804,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": false,
+     "cos_dist_after_ffn2": null,
+     "full_gain_relative": null,
+     "accepted": false,
+     "reason": "not_evaluated"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.9783556671963862,
+     "cos_dist": 0.021644332803613775,
+     "mse": 3.8573375146495343,
+     "relative_mse": 0.042933163419998296,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 33025920.19707296,
+     "sum_sq_a": 33384717.567223124,
+     "sum_sq_b": 34132540.778088205,
+     "sum_sq_diff": 1465417.9511654167,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.963869053516871,
+     "cos_dist": 0.03613094648312898,
+     "mse": 6.387544055105943,
+     "relative_mse": 0.07109501611637384,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 32097891.365413576,
+     "sum_sq_a": 32489895.489449915,
+     "sum_sq_b": 34132540.778088205,
+     "sum_sq_diff": 2426653.5367109682,
+     "dim": 1024
+    },
+    "after_ffn2": null,
+    "final": {
+     "cos": 0.963869053516871,
+     "cos_dist": 0.03613094648312898,
+     "mse": 6.387544055105943,
+     "relative_mse": 0.07109501611637384,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 32097891.365413576,
+     "sum_sq_a": 32489895.489449915,
+     "sum_sq_b": 34132540.778088205,
+     "sum_sq_diff": 2426653.5367109682,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 2,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.1419602088387765,
+     "minphase": 0.6884357510509056
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": -0.6756277113615057,
+     "minphase": -0.12915216914937655
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.8175879202002821,
+    "train_mse": 0.08947519696135883,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.8984319266920265,
+      "train_mse": 0.08692752244895793
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.8983405617862821,
+      "train_mse": 0.08692752892908737
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.8893748672697194,
+      "train_mse": 0.08698031901456514
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.8175879202002821,
+      "train_mse": 0.08947519696135883
+     }
+    ],
+    "kernel_sha256": "59caaaa178a32b95d474d4ddf712d7e2c98a901cf37e0b4df852e02e321b9e0f"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_1",
+    "selected_method": "ridge",
+    "selected_lam_rel": 1.0,
+    "selected_lam": 2236.1875170951307,
+    "selected_dev_mse": 3.1060961739343314,
+    "identity_dev_mse": 3.991589202029684,
+    "ridge_best_name": "ridge_rel_1",
+    "ridge_best_lam_rel": 1.0,
+    "ridge_best_dev_mse": 3.1060961739343314,
+    "procrustes_dev_mse": 9.521549052164987,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 3.991589202029684
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 22.361875170951308,
+      "dev_mse": 4.9660214601618105
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 223.61875170951308,
+      "dev_mse": 3.619527976736353
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 2236.1875170951307,
+      "dev_mse": 3.1060961739343314
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 22361.87517095131,
+      "dev_mse": 3.166341845664399
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 9.521549052164987
+     }
+    ],
+    "apply": {
+     "layer": 2,
+     "spec": {
+      "layer": 2,
+      "kind": "wo",
+      "node_name": "/layers.2/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7040_quantized",
+      "zero_point_name": "onnx::MatMul_7040_zero_point",
+      "scale_name": "onnx::MatMul_7040_scale",
+      "float_output_name": "/layers.2/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.016977230086922646,
+     "zero_point_new": 114,
+     "quantization_relative_error": 0.015498173753083032,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": false,
+    "applied": false,
+    "acceptance": {
+     "cos_dist_baseline": 0.0574429964749793,
+     "cos_dist_after_dwconv_wo": 0.06219001276726799,
+     "pre_gain_relative": -0.08263873028205214,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": false,
+     "cos_dist_after_ffn2": null,
+     "full_gain_relative": null,
+     "accepted": false,
+     "reason": "not_evaluated"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.9425570035250207,
+     "cos_dist": 0.0574429964749793,
+     "mse": 8.680113896162048,
+     "relative_mse": 0.11349887952550503,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 27009716.017716162,
+     "sum_sq_a": 28262922.694579683,
+     "sum_sq_b": 29054119.33046018,
+     "sum_sq_diff": 3297609.9896075465,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.937809987232732,
+     "cos_dist": 0.06219001276726799,
+     "mse": 9.414225649255755,
+     "relative_mse": 0.12309793115309722,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 26938200.464630842,
+     "sum_sq_a": 28398783.579856362,
+     "sum_sq_b": 29054119.33046018,
+     "sum_sq_diff": 3576501.9810548583,
+     "dim": 1024
+    },
+    "after_ffn2": null,
+    "final": {
+     "cos": 0.937809987232732,
+     "cos_dist": 0.06219001276726799,
+     "mse": 9.414225649255755,
+     "relative_mse": 0.12309793115309722,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 26938200.464630842,
+     "sum_sq_a": 28398783.579856362,
+     "sum_sq_b": 29054119.33046018,
+     "sum_sq_diff": 3576501.9810548583,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 3,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.16140223499837372,
+     "minphase": 0.4981018398268888
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.04219077784804107,
+     "minphase": 0.37889038267655617
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.11921145715033266,
+    "train_mse": 0.08883770350045937,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.11965916962966704,
+      "train_mse": 0.0869653139326992
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.11965505159964111,
+      "train_mse": 0.08696531831639999
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.11932805858266846,
+      "train_mse": 0.08700194073053188
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.11921145715033266,
+      "train_mse": 0.08883770350045937
+     }
+    ],
+    "kernel_sha256": "91f60252d9d7dde74fbc01d35703c663e0cd53b407c87ccbaffb4895579b27d1"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_10",
+    "selected_method": "ridge",
+    "selected_lam_rel": 10.0,
+    "selected_lam": 21743.90443728907,
+    "selected_dev_mse": 3.3889836728241587,
+    "identity_dev_mse": 5.007491457942748,
+    "ridge_best_name": "ridge_rel_10",
+    "ridge_best_lam_rel": 10.0,
+    "ridge_best_dev_mse": 3.3889836728241587,
+    "procrustes_dev_mse": 10.017913373119288,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 5.007491457942748
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 21.74390443728907,
+      "dev_mse": 7.442690014983723
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 217.43904437289072,
+      "dev_mse": 4.866366462089538
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 2174.390443728907,
+      "dev_mse": 3.524215461258502
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 21743.90443728907,
+      "dev_mse": 3.3889836728241587
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 10.017913373119288
+     }
+    ],
+    "apply": {
+     "layer": 3,
+     "spec": {
+      "layer": 3,
+      "kind": "wo",
+      "node_name": "/layers.3/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7078_quantized",
+      "zero_point_name": "onnx::MatMul_7078_zero_point",
+      "scale_name": "onnx::MatMul_7078_scale",
+      "float_output_name": "/layers.3/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.017465854063630104,
+     "zero_point_new": 140,
+     "quantization_relative_error": 0.01590036353708027,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": false,
+    "applied": false,
+    "acceptance": {
+     "cos_dist_baseline": 0.08205379597126394,
+     "cos_dist_after_dwconv_wo": 0.0812843169459011,
+     "pre_gain_relative": 0.009377738302714472,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": false,
+     "cos_dist_after_ffn2": null,
+     "full_gain_relative": null,
+     "accepted": false,
+     "reason": "not_evaluated"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.9179462040287361,
+     "cos_dist": 0.08205379597126394,
+     "mse": 11.777352381313296,
+     "relative_mse": 0.16214336571273244,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 25000994.490060754,
+     "sum_sq_a": 26881763.52138292,
+     "sum_sq_b": 27594488.737809032,
+     "sum_sq_diff": 4474263.279070446,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.9187156830540989,
+     "cos_dist": 0.0812843169459011,
+     "mse": 11.761613800548755,
+     "relative_mse": 0.1619266865836649,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 25248824.76101885,
+     "sum_sq_a": 27371444.91351234,
+     "sum_sq_b": 27594488.737809032,
+     "sum_sq_diff": 4468284.129283674,
+     "dim": 1024
+    },
+    "after_ffn2": null,
+    "final": {
+     "cos": 0.9187156830540989,
+     "cos_dist": 0.0812843169459011,
+     "mse": 11.761613800548755,
+     "relative_mse": 0.1619266865836649,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 25248824.76101885,
+     "sum_sq_a": 27371444.91351234,
+     "sum_sq_b": 27594488.737809032,
+     "sum_sq_diff": 4468284.129283674,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 4,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.23322239877638332,
+     "minphase": 0.5958425683747467
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.07418046413117382,
+     "minphase": 0.4368006337295372
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.1590419346452095,
+    "train_mse": 0.10388565839526964,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.15936089367470346,
+      "train_mse": 0.1020870666133608
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.15935692377447924,
+      "train_mse": 0.10208707473890176
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.15906974844421173,
+      "train_mse": 0.10213004001543058
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.1590419346452095,
+      "train_mse": 0.10388565839526964
+     }
+    ],
+    "kernel_sha256": "6b2b0403d6f81baafe8fe671022a314b751b52c79148e135d2c902e51fe4d11c"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_1",
+    "selected_method": "ridge",
+    "selected_lam_rel": 1.0,
+    "selected_lam": 1541.2162553960325,
+    "selected_dev_mse": 2.6084834475554275,
+    "identity_dev_mse": 4.27767199841683,
+    "ridge_best_name": "ridge_rel_1",
+    "ridge_best_lam_rel": 1.0,
+    "ridge_best_dev_mse": 2.6084834475554275,
+    "procrustes_dev_mse": 6.904916411335002,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 4.27767199841683
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 15.412162553960325,
+      "dev_mse": 5.1794242531388415
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 154.12162553960326,
+      "dev_mse": 3.2591101675181697
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 1541.2162553960325,
+      "dev_mse": 2.6084834475554275
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 15412.162553960325,
+      "dev_mse": 2.631142029172524
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 6.904916411335002
+     }
+    ],
+    "apply": {
+     "layer": 4,
+     "spec": {
+      "layer": 4,
+      "kind": "wo",
+      "node_name": "/layers.4/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7116_quantized",
+      "zero_point_name": "onnx::MatMul_7116_zero_point",
+      "scale_name": "onnx::MatMul_7116_scale",
+      "float_output_name": "/layers.4/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.0141569459810853,
+     "zero_point_new": 136,
+     "quantization_relative_error": 0.013856876170426526,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": true,
+    "applied": true,
+    "acceptance": {
+     "cos_dist_baseline": 0.11930487882417784,
+     "cos_dist_after_dwconv_wo": 0.09727130456107647,
+     "pre_gain_relative": 0.18468292730570326,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": true,
+     "cos_dist_after_ffn2": 0.09533965255222521,
+     "full_gain_relative": 0.20087381595911682,
+     "accepted": true,
+     "reason": "accepted"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias",
+    "selected_name": "ridge_rel_10",
+    "selected_method": "ridge",
+    "selected_lam_rel": 10.0,
+    "selected_lam": 35605.777261304625,
+    "selected_dev_mse": 17.183947186349585,
+    "identity_dev_mse": 18.378713077586795,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 18.378713077586795
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 3560.5777261304625,
+      "dev_mse": 18.915177536843654
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 35605.777261304625,
+      "dev_mse": 17.183947186349585
+     },
+     {
+      "name": "ridge_rel_100",
+      "method": "ridge",
+      "lam_rel": 100.0,
+      "lam": 356057.7726130462,
+      "dev_mse": 17.575574157053445
+     }
+    ],
+    "quantization_relative_error": 0.025107034016074673,
+    "bias_added": true,
+    "bias_node": "corp/ffn2_bias/4",
+    "bias_norm": 3.0479394228016377,
+    "bias_insertion": "Add after linear2 float output (before 0.5 residual Mul_1) on tensor /layers.4/feed_forward2/linear2/MatMul_output_0"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.8806951211758222,
+     "cos_dist": 0.11930487882417784,
+     "mse": 17.91463416912306,
+     "relative_mse": 0.23332627739193923,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 25054294.980649523,
+     "sum_sq_a": 27745658.315522194,
+     "sum_sq_b": 29168772.82516337,
+     "sum_sq_diff": 6805841.179386528,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.9027286954389235,
+     "cos_dist": 0.09727130456107647,
+     "mse": 14.992563965947973,
+     "relative_mse": 0.19526824303029613,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 26427889.187461313,
+     "sum_sq_a": 29382740.57067875,
+     "sum_sq_b": 29168772.82516337,
+     "sum_sq_diff": 5695735.020919499,
+     "dim": 1024
+    },
+    "after_ffn2": {
+     "cos": 0.9046603474477748,
+     "cos_dist": 0.09533965255222521,
+     "mse": 14.742577000737917,
+     "relative_mse": 0.1920123279254539,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 26565998.49121163,
+     "sum_sq_a": 29563988.130148232,
+     "sum_sq_b": 29168772.82516337,
+     "sum_sq_diff": 5600763.972888337,
+     "dim": 1024
+    },
+    "final": {
+     "cos": 0.9046603474477748,
+     "cos_dist": 0.09533965255222521,
+     "mse": 14.742577000737917,
+     "relative_mse": 0.1920123279254539,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 26565998.49121163,
+     "sum_sq_a": 29563988.130148232,
+     "sum_sq_b": 29168772.82516337,
+     "sum_sq_diff": 5600763.972888337,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 5,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.2734705854856142,
+     "minphase": 0.648562081543558
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.05038628652692892,
+     "minphase": 0.4254777825848727
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.22308429895868528,
+    "train_mse": 0.14375551356511282,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.2248774577250974,
+      "train_mse": 0.14168796353837218
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.22487190190908712,
+      "train_mse": 0.1416879765763364
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.22442168466534876,
+      "train_mse": 0.1417536794481971
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.22308429895868528,
+      "train_mse": 0.14375551356511282
+     }
+    ],
+    "kernel_sha256": "f2c51ded6866af16130328d92d45f2c3cafab12fdc3243cefd1aac1cd3e637f4"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_10",
+    "selected_method": "ridge",
+    "selected_lam_rel": 10.0,
+    "selected_lam": 17024.413114149796,
+    "selected_dev_mse": 3.6975463765964243,
+    "identity_dev_mse": 5.76226369243969,
+    "ridge_best_name": "ridge_rel_10",
+    "ridge_best_lam_rel": 10.0,
+    "ridge_best_dev_mse": 3.6975463765964243,
+    "procrustes_dev_mse": 8.997859483613592,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 5.76226369243969
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 17.024413114149798,
+      "dev_mse": 6.612465006094535
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 170.24413114149797,
+      "dev_mse": 4.832562975739145
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 1702.4413114149797,
+      "dev_mse": 3.781278547569313
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 17024.413114149796,
+      "dev_mse": 3.6975463765964243
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 8.997859483613592
+     }
+    ],
+    "apply": {
+     "layer": 5,
+     "spec": {
+      "layer": 5,
+      "kind": "wo",
+      "node_name": "/layers.5/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7154_quantized",
+      "zero_point_name": "onnx::MatMul_7154_zero_point",
+      "scale_name": "onnx::MatMul_7154_scale",
+      "float_output_name": "/layers.5/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.014554710127413273,
+     "zero_point_new": 121,
+     "quantization_relative_error": 0.014045526046312137,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": true,
+    "applied": true,
+    "acceptance": {
+     "cos_dist_baseline": 0.14097630437939113,
+     "cos_dist_after_dwconv_wo": 0.11956495872515449,
+     "pre_gain_relative": 0.1518790391654407,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": true,
+     "cos_dist_after_ffn2": 0.11678929773341351,
+     "full_gain_relative": 0.1715678869044991,
+     "accepted": true,
+     "reason": "accepted"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias",
+    "selected_name": "ridge_rel_10",
+    "selected_method": "ridge",
+    "selected_lam_rel": 10.0,
+    "selected_lam": 41351.71329570834,
+    "selected_dev_mse": 28.88784181803666,
+    "identity_dev_mse": 31.5948964671054,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 31.5948964671054
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 4135.171329570834,
+      "dev_mse": 31.819130031692694
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 41351.71329570834,
+      "dev_mse": 28.88784181803666
+     },
+     {
+      "name": "ridge_rel_100",
+      "method": "ridge",
+      "lam_rel": 100.0,
+      "lam": 413517.1329570834,
+      "dev_mse": 29.77807681813025
+     }
+    ],
+    "quantization_relative_error": 0.03745558573424617,
+    "bias_added": true,
+    "bias_node": "corp/ffn2_bias/5",
+    "bias_norm": 4.494630623442494,
+    "bias_insertion": "Add after linear2 float output (before 0.5 residual Mul_1) on tensor /layers.5/feed_forward2/linear2/MatMul_output_0"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.8590236956206089,
+     "cos_dist": 0.14097630437939113,
+     "mse": 21.161136640049612,
+     "relative_mse": 0.2787489197522378,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 24480631.885886636,
+     "sum_sq_a": 28160171.459011428,
+     "sum_sq_b": 28840292.76686325,
+     "sum_sq_diff": 8039200.454101408,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.8804350412748455,
+     "cos_dist": 0.11956495872515449,
+     "mse": 18.538564877024022,
+     "relative_mse": 0.24420261638720311,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 25889832.923481565,
+     "sum_sq_a": 29982248.031140808,
+     "sum_sq_b": 28840292.76686325,
+     "sum_sq_diff": 7042874.951040935,
+     "dim": 1024
+    },
+    "after_ffn2": {
+     "cos": 0.8832107022665865,
+     "cos_dist": 0.11678929773341351,
+     "mse": 18.176641441894585,
+     "relative_mse": 0.2394351141357213,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 26053829.48541765,
+     "sum_sq_a": 30172744.994313568,
+     "sum_sq_b": 28840292.76686325,
+     "sum_sq_diff": 6905378.79034152,
+     "dim": 1024
+    },
+    "final": {
+     "cos": 0.8832107022665865,
+     "cos_dist": 0.11678929773341351,
+     "mse": 18.176641441894585,
+     "relative_mse": 0.2394351141357213,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 26053829.48541765,
+     "sum_sq_a": 30172744.994313568,
+     "sum_sq_b": 28840292.76686325,
+     "sum_sq_diff": 6905378.79034152,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 6,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.3043477074538067,
+     "minphase": 0.679983633923748
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.05890564872410131,
+     "minphase": 0.4345415751940427
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.24544205872970537,
+    "train_mse": 0.18545054926682353,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.2471920475447973,
+      "train_mse": 0.18353274949864254
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.24718715748699074,
+      "train_mse": 0.18353275336527688
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.24675147600583644,
+      "train_mse": 0.18356563223965155
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.24544205872970537,
+      "train_mse": 0.18545054926682353
+     }
+    ],
+    "kernel_sha256": "19f8feade29ed47643ab235764e1dc035a68c8009861d1eb936a56d2b6146594"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_10",
+    "selected_method": "ridge",
+    "selected_lam_rel": 10.0,
+    "selected_lam": 15103.971902657822,
+    "selected_dev_mse": 3.8122531926655325,
+    "identity_dev_mse": 5.880835542871948,
+    "ridge_best_name": "ridge_rel_10",
+    "ridge_best_lam_rel": 10.0,
+    "ridge_best_dev_mse": 3.8122531926655325,
+    "procrustes_dev_mse": 8.187128512700049,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 5.880835542871948
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 15.103971902657822,
+      "dev_mse": 8.20976943082171
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 151.03971902657824,
+      "dev_mse": 5.190833499959613
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 1510.3971902657822,
+      "dev_mse": 3.913968764297595
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 15103.971902657822,
+      "dev_mse": 3.8122531926655325
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 8.187128512700049
+     }
+    ],
+    "apply": {
+     "layer": 6,
+     "spec": {
+      "layer": 6,
+      "kind": "wo",
+      "node_name": "/layers.6/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7192_quantized",
+      "zero_point_name": "onnx::MatMul_7192_zero_point",
+      "scale_name": "onnx::MatMul_7192_scale",
+      "float_output_name": "/layers.6/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.014119593426585197,
+     "zero_point_new": 120,
+     "quantization_relative_error": 0.013679090710655125,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": false,
+    "applied": false,
+    "acceptance": {
+     "cos_dist_baseline": 0.1533848985469406,
+     "cos_dist_after_dwconv_wo": 0.15179205429601794,
+     "pre_gain_relative": 0.010384622384681458,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": false,
+     "cos_dist_after_ffn2": null,
+     "full_gain_relative": null,
+     "accepted": false,
+     "reason": "not_evaluated"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.8466151014530594,
+     "cos_dist": 0.1533848985469406,
+     "mse": 22.00269538408434,
+     "relative_mse": 0.3175448541813302,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 22995132.130336434,
+     "sum_sq_a": 28025613.20747337,
+     "sum_sq_b": 26323563.040394668,
+     "sum_sq_diff": 8358911.987195178,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.8482079457039821,
+     "cos_dist": 0.15179205429601794,
+     "mse": 22.182988093451996,
+     "relative_mse": 0.32014685457749625,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 23382051.896637913,
+     "sum_sq_a": 28867946.66153594,
+     "sum_sq_b": 26323563.040394668,
+     "sum_sq_diff": 8427405.908654787,
+     "dim": 1024
+    },
+    "after_ffn2": null,
+    "final": {
+     "cos": 0.8482079457039821,
+     "cos_dist": 0.15179205429601794,
+     "mse": 22.182988093451996,
+     "relative_mse": 0.32014685457749625,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 23382051.896637913,
+     "sum_sq_a": 28867946.66153594,
+     "sum_sq_b": 26323563.040394668,
+     "sum_sq_diff": 8427405.908654787,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 7,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.33181516595127114,
+     "minphase": 0.6791809377961985
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.059009375423537125,
+     "minphase": 0.40637514726846447
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.272805790527734,
+    "train_mse": 0.19784144968429898,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.27536261512159144,
+      "train_mse": 0.1959821183632002
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.27535679400065716,
+      "train_mse": 0.1959821245961969
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.27484422429832917,
+      "train_mse": 0.19602428393797555
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.272805790527734,
+      "train_mse": 0.19784144968429898
+     }
+    ],
+    "kernel_sha256": "b27a14186354e43a7efec176ea4f9397d4383fe7a153ae944fde244272c869cb"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_10",
+    "selected_method": "ridge",
+    "selected_lam_rel": 10.0,
+    "selected_lam": 14899.483715434017,
+    "selected_dev_mse": 3.6333924433545235,
+    "identity_dev_mse": 6.440389263230604,
+    "ridge_best_name": "ridge_rel_10",
+    "ridge_best_lam_rel": 10.0,
+    "ridge_best_dev_mse": 3.6333924433545235,
+    "procrustes_dev_mse": 7.108166921630496,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 6.440389263230604
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 14.899483715434016,
+      "dev_mse": 6.384690402378872
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 148.99483715434016,
+      "dev_mse": 4.380788387707715
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 1489.9483715434017,
+      "dev_mse": 3.6660640325986353
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 14899.483715434017,
+      "dev_mse": 3.6333924433545235
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 7.108166921630496
+     }
+    ],
+    "apply": {
+     "layer": 7,
+     "spec": {
+      "layer": 7,
+      "kind": "wo",
+      "node_name": "/layers.7/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7230_quantized",
+      "zero_point_name": "onnx::MatMul_7230_zero_point",
+      "scale_name": "onnx::MatMul_7230_scale",
+      "float_output_name": "/layers.7/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.012572657316923141,
+     "zero_point_new": 134,
+     "quantization_relative_error": 0.012175744436419781,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": false,
+    "applied": false,
+    "acceptance": {
+     "cos_dist_baseline": 0.187407674804428,
+     "cos_dist_after_dwconv_wo": 0.18185645898644753,
+     "pre_gain_relative": 0.0296210698082323,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": false,
+     "cos_dist_after_ffn2": null,
+     "full_gain_relative": null,
+     "accepted": false,
+     "reason": "not_evaluated"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.812592325195572,
+     "cos_dist": 0.187407674804428,
+     "mse": 26.456807350630864,
+     "relative_mse": 0.3932468718457568,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 21683157.14165039,
+     "sum_sq_a": 27858233.7147647,
+     "sum_sq_b": 25559127.50827015,
+     "sum_sq_diff": 10051046.939734068,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.8181435410135525,
+     "cos_dist": 0.18185645898644753,
+     "mse": 26.28413538294265,
+     "relative_mse": 0.39068032213894865,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 22232036.81290278,
+     "sum_sq_a": 28890394.28605685,
+     "sum_sq_b": 25559127.50827015,
+     "sum_sq_diff": 9985448.168521445,
+     "dim": 1024
+    },
+    "after_ffn2": null,
+    "final": {
+     "cos": 0.8181435410135525,
+     "cos_dist": 0.18185645898644753,
+     "mse": 26.28413538294265,
+     "relative_mse": 0.39068032213894865,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 22232036.81290278,
+     "sum_sq_a": 28890394.28605685,
+     "sum_sq_b": 25559127.50827015,
+     "sum_sq_diff": 9985448.168521445,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 8,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.31293290727735895,
+     "minphase": 0.6499896046805186
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.06356791595773256,
+     "minphase": 0.40062461336089217
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.2493649913196264,
+    "train_mse": 0.18785903250325686,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.2532951934735764,
+      "train_mse": 0.18645054619474563
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.25328830716785233,
+      "train_mse": 0.1864505487130913
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.2526466916577582,
+      "train_mse": 0.18647335792019615
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.2493649913196264,
+      "train_mse": 0.18785903250325686
+     }
+    ],
+    "kernel_sha256": "87041dd53d0a846a0f8cf804642ef5e774bc549b04a4b0ebed6ad34d59d9e858"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_10",
+    "selected_method": "ridge",
+    "selected_lam_rel": 10.0,
+    "selected_lam": 13577.117588644325,
+    "selected_dev_mse": 3.97258135065612,
+    "identity_dev_mse": 6.545327183019872,
+    "ridge_best_name": "ridge_rel_10",
+    "ridge_best_lam_rel": 10.0,
+    "ridge_best_dev_mse": 3.97258135065612,
+    "procrustes_dev_mse": 7.296601468247671,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 6.545327183019872
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 13.577117588644326,
+      "dev_mse": 7.568287570215072
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 135.77117588644327,
+      "dev_mse": 4.953567119649699
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 1357.7117588644326,
+      "dev_mse": 4.022762462614692
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 13577.117588644325,
+      "dev_mse": 3.97258135065612
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 7.296601468247671
+     }
+    ],
+    "apply": {
+     "layer": 8,
+     "spec": {
+      "layer": 8,
+      "kind": "wo",
+      "node_name": "/layers.8/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7268_quantized",
+      "zero_point_name": "onnx::MatMul_7268_zero_point",
+      "scale_name": "onnx::MatMul_7268_scale",
+      "float_output_name": "/layers.8/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.016456257551908493,
+     "zero_point_new": 132,
+     "quantization_relative_error": 0.01661226424276743,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": false,
+    "applied": false,
+    "acceptance": {
+     "cos_dist_baseline": 0.24115644112272372,
+     "cos_dist_after_dwconv_wo": 0.22051926564558721,
+     "pre_gain_relative": 0.08557588336043785,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": false,
+     "cos_dist_after_ffn2": null,
+     "full_gain_relative": null,
+     "accepted": false,
+     "reason": "not_evaluated"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.7588435588772763,
+     "cos_dist": 0.24115644112272372,
+     "mse": 32.721152586771964,
+     "relative_mse": 0.5067333309624922,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 19475662.213870544,
+     "sum_sq_a": 26850784.243179195,
+     "sum_sq_b": 24531436.936886907,
+     "sum_sq_diff": 12430896.752325017,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.7794807343544128,
+     "cos_dist": 0.22051926564558721,
+     "mse": 31.527140592925154,
+     "relative_mse": 0.48824236634116147,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 20824560.262870394,
+     "sum_sq_a": 29094970.408668514,
+     "sum_sq_b": 24531436.936886907,
+     "sum_sq_diff": 11977286.819814637,
+     "dim": 1024
+    },
+    "after_ffn2": null,
+    "final": {
+     "cos": 0.7794807343544128,
+     "cos_dist": 0.22051926564558721,
+     "mse": 31.527140592925154,
+     "relative_mse": 0.48824236634116147,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 20824560.262870394,
+     "sum_sq_a": 29094970.408668514,
+     "sum_sq_b": 24531436.936886907,
+     "sum_sq_diff": 11977286.819814637,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 9,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.28302769237462405,
+     "minphase": 0.510427367434111
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.036822976034701804,
+     "minphase": 0.26422265109418874
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.24620471633992225,
+    "train_mse": 0.18527307667097337,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.2507763697315445,
+      "train_mse": 0.18395087767717141
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.2507667384205949,
+      "train_mse": 0.18395089743731427
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.24999816203783892,
+      "train_mse": 0.1840194116055081
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.24620471633992225,
+      "train_mse": 0.18527307667097337
+     }
+    ],
+    "kernel_sha256": "18c0eb7bb2b1e8f1e972b92779cad669be146a24d3d330ff2d91245bc87c130f"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_10",
+    "selected_method": "ridge",
+    "selected_lam_rel": 10.0,
+    "selected_lam": 13089.67538292168,
+    "selected_dev_mse": 4.358437256368212,
+    "identity_dev_mse": 8.553222545571408,
+    "ridge_best_name": "ridge_rel_10",
+    "ridge_best_lam_rel": 10.0,
+    "ridge_best_dev_mse": 4.358437256368212,
+    "procrustes_dev_mse": 7.894005542899006,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 8.553222545571408
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 13.08967538292168,
+      "dev_mse": 8.462103970585941
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 130.8967538292168,
+      "dev_mse": 5.552186717420288
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 1308.967538292168,
+      "dev_mse": 4.563432024855367
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 13089.67538292168,
+      "dev_mse": 4.358437256368212
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 7.894005542899006
+     }
+    ],
+    "apply": {
+     "layer": 9,
+     "spec": {
+      "layer": 9,
+      "kind": "wo",
+      "node_name": "/layers.9/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7306_quantized",
+      "zero_point_name": "onnx::MatMul_7306_zero_point",
+      "scale_name": "onnx::MatMul_7306_scale",
+      "float_output_name": "/layers.9/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.012766283005475998,
+     "zero_point_new": 131,
+     "quantization_relative_error": 0.012689755456337212,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": false,
+    "applied": false,
+    "acceptance": {
+     "cos_dist_baseline": 0.2881922137914923,
+     "cos_dist_after_dwconv_wo": 0.28317473267492665,
+     "pre_gain_relative": 0.0174101897152426,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": false,
+     "cos_dist_after_ffn2": null,
+     "full_gain_relative": null,
+     "accepted": false,
+     "reason": "not_evaluated"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.7118077862085077,
+     "cos_dist": 0.2881922137914923,
+     "mse": 42.76590715380075,
+     "relative_mse": 0.6471038460408682,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 19729180.09642803,
+     "sum_sq_a": 30598140.32348465,
+     "sum_sq_b": 25107159.060728922,
+     "sum_sq_diff": 16246939.19135752,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.7168252673250733,
+     "cos_dist": 0.28317473267492665,
+     "mse": 43.56109091975572,
+     "relative_mse": 0.6591360115555192,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 20386197.872152172,
+     "sum_sq_a": 32214269.368354302,
+     "sum_sq_b": 25107159.060728922,
+     "sum_sq_diff": 16549032.684778877,
+     "dim": 1024
+    },
+    "after_ffn2": null,
+    "final": {
+     "cos": 0.7168252673250733,
+     "cos_dist": 0.28317473267492665,
+     "mse": 43.56109091975572,
+     "relative_mse": 0.6591360115555192,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 20386197.872152172,
+     "sum_sq_a": 32214269.368354302,
+     "sum_sq_b": 25107159.060728922,
+     "sum_sq_diff": 16549032.684778877,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 10,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.2878523225430906,
+     "minphase": 0.43127392050686286
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.06373136373788685,
+     "minphase": 0.2071529617016591
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.22412095880520377,
+    "train_mse": 0.15121651475631087,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.22789166483467035,
+      "train_mse": 0.15025941893272926
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.22787617754458428,
+      "train_mse": 0.1502594282197994
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.22709415006497094,
+      "train_mse": 0.1502934488122742
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.22412095880520377,
+      "train_mse": 0.15121651475631087
+     }
+    ],
+    "kernel_sha256": "a4b2bb5a811a1191d65b018f82a4ce079c62b7fb38e32e0d05bfe55675072ad5"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_10",
+    "selected_method": "ridge",
+    "selected_lam_rel": 10.0,
+    "selected_lam": 9623.98680584185,
+    "selected_dev_mse": 7.24174610383584,
+    "identity_dev_mse": 9.363482342132572,
+    "ridge_best_name": "ridge_rel_10",
+    "ridge_best_lam_rel": 10.0,
+    "ridge_best_dev_mse": 7.24174610383584,
+    "procrustes_dev_mse": 10.00448434607338,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 9.363482342132572
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 9.62398680584185,
+      "dev_mse": 12.867856291151334
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 96.23986805841851,
+      "dev_mse": 8.929932454881968
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 962.3986805841851,
+      "dev_mse": 7.585262930035298
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 9623.98680584185,
+      "dev_mse": 7.24174610383584
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 10.00448434607338
+     }
+    ],
+    "apply": {
+     "layer": 10,
+     "spec": {
+      "layer": 10,
+      "kind": "wo",
+      "node_name": "/layers.10/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7344_quantized",
+      "zero_point_name": "onnx::MatMul_7344_zero_point",
+      "scale_name": "onnx::MatMul_7344_scale",
+      "float_output_name": "/layers.10/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.0137046342715621,
+     "zero_point_new": 123,
+     "quantization_relative_error": 0.012686930267464069,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": false,
+    "applied": false,
+    "acceptance": {
+     "cos_dist_baseline": 0.34500635231392596,
+     "cos_dist_after_dwconv_wo": 0.33780960238935487,
+     "pre_gain_relative": 0.020859760628472918,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": false,
+     "cos_dist_after_ffn2": null,
+     "full_gain_relative": null,
+     "accepted": false,
+     "reason": "not_evaluated"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.654993647686074,
+     "cos_dist": 0.34500635231392596,
+     "mse": 56.004023793476314,
+     "relative_mse": 0.7992881309524696,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 19750697.109519433,
+     "sum_sq_a": 34158669.611725636,
+     "sum_sq_b": 26618877.262550056,
+     "sum_sq_diff": 21276152.655236825,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.6621903976106451,
+     "cos_dist": 0.33780960238935487,
+     "mse": 56.9616409075138,
+     "relative_mse": 0.8129552202328701,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 20511202.388057645,
+     "sum_sq_a": 36043482.74089335,
+     "sum_sq_b": 26618877.262550056,
+     "sum_sq_diff": 21639955.22732812,
+     "dim": 1024
+    },
+    "after_ffn2": null,
+    "final": {
+     "cos": 0.6621903976106451,
+     "cos_dist": 0.33780960238935487,
+     "mse": 56.9616409075138,
+     "relative_mse": 0.8129552202328701,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 20511202.388057645,
+     "sum_sq_a": 36043482.74089335,
+     "sum_sq_b": 26618877.262550056,
+     "sum_sq_diff": 21639955.22732812,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 11,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.2804595239694419,
+     "minphase": 0.3710692810582747
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.042012256315581975,
+     "minphase": 0.13262201340441476
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.23844726765385993,
+    "train_mse": 0.10988035332983029,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.24372214716030138,
+      "train_mse": 0.1089283427646257
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.2437138711048995,
+      "train_mse": 0.10892834609420868
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.2429537796021759,
+      "train_mse": 0.1089522192820174
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.23844726765385993,
+      "train_mse": 0.10988035332983029
+     }
+    ],
+    "kernel_sha256": "7dd86a19fcecfa75fc21fd0d9be8991d9b4f4388aae9d6dab773d7e133e1d4b2"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_10",
+    "selected_method": "ridge",
+    "selected_lam_rel": 10.0,
+    "selected_lam": 10535.378343211483,
+    "selected_dev_mse": 12.100701746774742,
+    "identity_dev_mse": 14.00435874381941,
+    "ridge_best_name": "ridge_rel_10",
+    "ridge_best_lam_rel": 10.0,
+    "ridge_best_dev_mse": 12.100701746774742,
+    "procrustes_dev_mse": 14.62598428077376,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 14.00435874381941
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 10.535378343211482,
+      "dev_mse": 22.761183342469778
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 105.35378343211482,
+      "dev_mse": 14.678728104150386
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 1053.5378343211482,
+      "dev_mse": 12.630655439261185
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 10535.378343211483,
+      "dev_mse": 12.100701746774742
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 14.62598428077376
+     }
+    ],
+    "apply": {
+     "layer": 11,
+     "spec": {
+      "layer": 11,
+      "kind": "wo",
+      "node_name": "/layers.11/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7382_quantized",
+      "zero_point_name": "onnx::MatMul_7382_zero_point",
+      "scale_name": "onnx::MatMul_7382_scale",
+      "float_output_name": "/layers.11/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.01495843194425106,
+     "zero_point_new": 129,
+     "quantization_relative_error": 0.01272439197438136,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": false,
+    "applied": false,
+    "acceptance": {
+     "cos_dist_baseline": 0.40264032101936265,
+     "cos_dist_after_dwconv_wo": 0.3873895009515056,
+     "pre_gain_relative": 0.03787703136448586,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": false,
+     "cos_dist_after_ffn2": null,
+     "full_gain_relative": null,
+     "accepted": false,
+     "reason": "not_evaluated"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.5973596789806374,
+     "cos_dist": 0.40264032101936265,
+     "mse": 67.79826512251793,
+     "relative_mse": 0.9361382940510687,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 18714237.334444225,
+     "sum_sq_a": 35671388.93803449,
+     "sum_sq_b": 27513917.843959015,
+     "sum_sq_diff": 25756832.11310505,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.6126104990484944,
+     "cos_dist": 0.3873895009515056,
+     "mse": 68.36250718222996,
+     "relative_mse": 0.9439291807095423,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 19848933.254661705,
+     "sum_sq_a": 38155138.59392229,
+     "sum_sq_b": 27513917.843959015,
+     "sum_sq_diff": 25971189.92855789,
+     "dim": 1024
+    },
+    "after_ffn2": null,
+    "final": {
+     "cos": 0.6126104990484944,
+     "cos_dist": 0.3873895009515056,
+     "mse": 68.36250718222996,
+     "relative_mse": 0.9439291807095423,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 19848933.254661705,
+     "sum_sq_a": 38155138.59392229,
+     "sum_sq_b": 27513917.843959015,
+     "sum_sq_diff": 25971189.92855789,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 12,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.2581402185148797,
+     "minphase": 0.32885015169166976
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.043422374796470625,
+     "minphase": 0.11413230797326065
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.2147178437184091,
+    "train_mse": 0.11026489735230864,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.22060531902921682,
+      "train_mse": 0.10949303945254765
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.22059572249813683,
+      "train_mse": 0.10949304207010634
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.2197370918069215,
+      "train_mse": 0.10951313575696432
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.2147178437184091,
+      "train_mse": 0.11026489735230864
+     }
+    ],
+    "kernel_sha256": "8abc887b8eb19e8804ae6291466dde5410fe1fcdb52c95e596759e5307c2dffe"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_10",
+    "selected_method": "ridge",
+    "selected_lam_rel": 10.0,
+    "selected_lam": 13586.532122888138,
+    "selected_dev_mse": 15.013623891699629,
+    "identity_dev_mse": 16.76617480279097,
+    "ridge_best_name": "ridge_rel_10",
+    "ridge_best_lam_rel": 10.0,
+    "ridge_best_dev_mse": 15.013623891699629,
+    "procrustes_dev_mse": 17.682687519672452,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 16.76617480279097
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 13.586532122888139,
+      "dev_mse": 24.11326038949467
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 135.86532122888138,
+      "dev_mse": 16.95387810209829
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 1358.6532122888138,
+      "dev_mse": 15.437829354056722
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 13586.532122888138,
+      "dev_mse": 15.013623891699629
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 17.682687519672452
+     }
+    ],
+    "apply": {
+     "layer": 12,
+     "spec": {
+      "layer": 12,
+      "kind": "wo",
+      "node_name": "/layers.12/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7420_quantized",
+      "zero_point_name": "onnx::MatMul_7420_zero_point",
+      "scale_name": "onnx::MatMul_7420_scale",
+      "float_output_name": "/layers.12/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.01485285721719265,
+     "zero_point_new": 128,
+     "quantization_relative_error": 0.011888810130255303,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": false,
+    "applied": false,
+    "acceptance": {
+     "cos_dist_baseline": 0.45579853231463274,
+     "cos_dist_after_dwconv_wo": 0.4313879612357179,
+     "pre_gain_relative": 0.05355561580015031,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": false,
+     "cos_dist_after_ffn2": null,
+     "full_gain_relative": null,
+     "accepted": false,
+     "reason": "not_evaluated"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.5442014676853673,
+     "cos_dist": 0.45579853231463274,
+     "mse": 71.79588892205848,
+     "relative_mse": 1.0462243056096987,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 16022510.817392647,
+     "sum_sq_a": 33250110.389452316,
+     "sum_sq_b": 26070456.63037869,
+     "sum_sq_diff": 27275545.385045707,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.5686120387642821,
+     "cos_dist": 0.4313879612357179,
+     "mse": 72.25704106995174,
+     "relative_mse": 1.0529443085646562,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 17522170.65601688,
+     "sum_sq_a": 36424623.61229402,
+     "sum_sq_b": 26070456.63037869,
+     "sum_sq_diff": 27450738.930638947,
+     "dim": 1024
+    },
+    "after_ffn2": null,
+    "final": {
+     "cos": 0.5686120387642821,
+     "cos_dist": 0.4313879612357179,
+     "mse": 72.25704106995174,
+     "relative_mse": 1.0529443085646562,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 17522170.65601688,
+     "sum_sq_a": 36424623.61229402,
+     "sum_sq_b": 26070456.63037869,
+     "sum_sq_diff": 27450738.930638947,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 13,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.26002092272668503,
+     "minphase": 0.37058684318503504
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.05571221677789845,
+     "minphase": 0.16627813723624846
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.20430870594878658,
+    "train_mse": 0.09008816784680573,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.20858471730094394,
+      "train_mse": 0.08922995494094642
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.20857752032289803,
+      "train_mse": 0.08922995871884441
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.20792744570782792,
+      "train_mse": 0.08925564397776443
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.20430870594878658,
+      "train_mse": 0.09008816784680573
+     }
+    ],
+    "kernel_sha256": "3d58cd0d9d26b4263812b1eb4c283ccad6bbab874e6fdc3a5e855f984d033d31"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_10",
+    "selected_method": "ridge",
+    "selected_lam_rel": 10.0,
+    "selected_lam": 13862.543672232656,
+    "selected_dev_mse": 13.895556036612494,
+    "identity_dev_mse": 15.166795754833506,
+    "ridge_best_name": "ridge_rel_10",
+    "ridge_best_lam_rel": 10.0,
+    "ridge_best_dev_mse": 13.895556036612494,
+    "procrustes_dev_mse": 15.626992455851466,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 15.166795754833506
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 13.862543672232656,
+      "dev_mse": 18.94940458356253
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 138.62543672232655,
+      "dev_mse": 14.768835090059733
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 1386.2543672232655,
+      "dev_mse": 13.980629856914376
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 13862.543672232656,
+      "dev_mse": 13.895556036612494
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 15.626992455851466
+     }
+    ],
+    "apply": {
+     "layer": 13,
+     "spec": {
+      "layer": 13,
+      "kind": "wo",
+      "node_name": "/layers.13/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7458_quantized",
+      "zero_point_name": "onnx::MatMul_7458_zero_point",
+      "scale_name": "onnx::MatMul_7458_scale",
+      "float_output_name": "/layers.13/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.01439985167235136,
+     "zero_point_new": 133,
+     "quantization_relative_error": 0.01219716586537639,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": false,
+    "applied": false,
+    "acceptance": {
+     "cos_dist_baseline": 0.47132494896389643,
+     "cos_dist_after_dwconv_wo": 0.4611591211853372,
+     "pre_gain_relative": 0.021568618001034223,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": false,
+     "cos_dist_after_ffn2": null,
+     "full_gain_relative": null,
+     "accepted": false,
+     "reason": "not_evaluated"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.5286750510361036,
+     "cos_dist": 0.47132494896389643,
+     "mse": 71.37846176602133,
+     "relative_mse": 1.113319524337758,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 14878261.988850247,
+     "sum_sq_a": 32516631.293878652,
+     "sum_sq_b": 24356855.8225804,
+     "sum_sq_diff": 27116963.138758566,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.5388408788146628,
+     "cos_dist": 0.4611591211853372,
+     "mse": 72.12694319870698,
+     "relative_mse": 1.124993900220847,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 15530346.102799285,
+     "sum_sq_a": 34105150.61197974,
+     "sum_sq_b": 24356855.8225804,
+     "sum_sq_diff": 27401314.228961576,
+     "dim": 1024
+    },
+    "after_ffn2": null,
+    "final": {
+     "cos": 0.5388408788146628,
+     "cos_dist": 0.4611591211853372,
+     "mse": 72.12694319870698,
+     "relative_mse": 1.124993900220847,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 15530346.102799285,
+     "sum_sq_a": 34105150.61197974,
+     "sum_sq_b": 24356855.8225804,
+     "sum_sq_diff": 27401314.228961576,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 14,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.20374522087419594,
+     "minphase": 0.2936816844996014
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.044861416878462484,
+     "minphase": 0.13479788050386796
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.15888380399573346,
+    "train_mse": 0.0774647709644832,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.16355065596724436,
+      "train_mse": 0.07656639445050191
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.163542489282181,
+      "train_mse": 0.07656639877117755
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.1628118169899699,
+      "train_mse": 0.0765932921929796
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.15888380399573346,
+      "train_mse": 0.0774647709644832
+     }
+    ],
+    "kernel_sha256": "6f0ecf8206fc8c24aac1a01b25d8c4b181afdbe751c8a1caf4d873fd4352db23"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_10",
+    "selected_method": "ridge",
+    "selected_lam_rel": 10.0,
+    "selected_lam": 12867.192340452586,
+    "selected_dev_mse": 9.028994990201545,
+    "identity_dev_mse": 10.26118834543612,
+    "ridge_best_name": "ridge_rel_10",
+    "ridge_best_lam_rel": 10.0,
+    "ridge_best_dev_mse": 9.028994990201545,
+    "procrustes_dev_mse": 10.31706854811673,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 10.26118834543612
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 12.867192340452586,
+      "dev_mse": 12.725705653246296
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 128.67192340452587,
+      "dev_mse": 9.781113799835827
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 1286.7192340452586,
+      "dev_mse": 9.074259371654536
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 12867.192340452586,
+      "dev_mse": 9.028994990201545
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 10.31706854811673
+     }
+    ],
+    "apply": {
+     "layer": 14,
+     "spec": {
+      "layer": 14,
+      "kind": "wo",
+      "node_name": "/layers.14/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7496_quantized",
+      "zero_point_name": "onnx::MatMul_7496_zero_point",
+      "scale_name": "onnx::MatMul_7496_scale",
+      "float_output_name": "/layers.14/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.013771895319223404,
+     "zero_point_new": 134,
+     "quantization_relative_error": 0.01238976561700147,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": false,
+    "applied": false,
+    "acceptance": {
+     "cos_dist_baseline": 0.4453169148521655,
+     "cos_dist_after_dwconv_wo": 0.43903119697427995,
+     "pre_gain_relative": 0.014115156348759563,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": false,
+     "cos_dist_after_ffn2": null,
+     "full_gain_relative": null,
+     "accepted": false,
+     "reason": "not_evaluated"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.5546830851478345,
+     "cos_dist": 0.4453169148521655,
+     "mse": 72.07406243581877,
+     "relative_mse": 1.0813554789990714,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 16550983.888413446,
+     "sum_sq_a": 35161986.60268667,
+     "sum_sq_b": 25321205.789757513,
+     "sum_sq_diff": 27381224.615617294,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.56096880302572,
+     "cos_dist": 0.43903119697427995,
+     "mse": 73.020266569443,
+     "relative_mse": 1.0955517514106239,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 17066123.550652716,
+     "sum_sq_a": 36551732.66234559,
+     "sum_sq_b": 25321205.789757513,
+     "sum_sq_diff": 27740691.35079767,
+     "dim": 1024
+    },
+    "after_ffn2": null,
+    "final": {
+     "cos": 0.56096880302572,
+     "cos_dist": 0.43903119697427995,
+     "mse": 73.020266569443,
+     "relative_mse": 1.0955517514106239,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 17066123.550652716,
+     "sum_sq_a": 36551732.66234559,
+     "sum_sq_b": 25321205.789757513,
+     "sum_sq_diff": 27740691.35079767,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 15,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.24201699942461222,
+     "minphase": 0.37413848108383024
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.06248494447215544,
+     "minphase": 0.19460642613137347
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.17953205495245678,
+    "train_mse": 0.10434333609349705,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.18389637747228818,
+      "train_mse": 0.10335039179398067
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.18388879176042475,
+      "train_mse": 0.10335039508688833
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.18320114937177603,
+      "train_mse": 0.10337534168619388
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.17953205495245678,
+      "train_mse": 0.10434333609349705
+     }
+    ],
+    "kernel_sha256": "17bfcedc83e0420e074cff1a8640a714eb9b43e5e063b77b645a5fdf43322530"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_1",
+    "selected_method": "ridge",
+    "selected_lam_rel": 1.0,
+    "selected_lam": 837.8584371409083,
+    "selected_dev_mse": 6.640310875410976,
+    "identity_dev_mse": 7.9700769343045375,
+    "ridge_best_name": "ridge_rel_1",
+    "ridge_best_lam_rel": 1.0,
+    "ridge_best_dev_mse": 6.640310875410976,
+    "procrustes_dev_mse": 7.826065235999669,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 7.9700769343045375
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 8.378584371409083,
+      "dev_mse": 8.890077787294521
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 83.78584371409084,
+      "dev_mse": 6.878137002820104
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 837.8584371409083,
+      "dev_mse": 6.640310875410976
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 8378.584371409084,
+      "dev_mse": 6.6444865022806345
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 7.826065235999669
+     }
+    ],
+    "apply": {
+     "layer": 15,
+     "spec": {
+      "layer": 15,
+      "kind": "wo",
+      "node_name": "/layers.15/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7534_quantized",
+      "zero_point_name": "onnx::MatMul_7534_zero_point",
+      "scale_name": "onnx::MatMul_7534_scale",
+      "float_output_name": "/layers.15/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.013094872236251831,
+     "zero_point_new": 124,
+     "quantization_relative_error": 0.011450543701075407,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": false,
+    "applied": false,
+    "acceptance": {
+     "cos_dist_baseline": 0.42827470555491465,
+     "cos_dist_after_dwconv_wo": 0.4202305633579264,
+     "pre_gain_relative": 0.018782669377042607,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": false,
+     "cos_dist_after_ffn2": null,
+     "full_gain_relative": null,
+     "accepted": false,
+     "reason": "not_evaluated"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.5717252944450854,
+     "cos_dist": 0.42827470555491465,
+     "mse": 75.9176817923343,
+     "relative_mse": 0.9815891713423046,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 18934032.515836254,
+     "sum_sq_a": 37327110.97514363,
+     "sum_sq_b": 29382385.040163863,
+     "sum_sq_diff": 28841430.983634975,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.5797694366420736,
+     "cos_dist": 0.4202305633579264,
+     "mse": 76.76635437013057,
+     "relative_mse": 0.9925622120452424,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 19642873.710387073,
+     "sum_sq_a": 39067207.47124037,
+     "sum_sq_b": 29382385.040163863,
+     "sum_sq_diff": 29163845.090630084,
+     "dim": 1024
+    },
+    "after_ffn2": null,
+    "final": {
+     "cos": 0.5797694366420736,
+     "cos_dist": 0.4202305633579264,
+     "mse": 76.76635437013057,
+     "relative_mse": 0.9925622120452424,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 19642873.710387073,
+     "sum_sq_a": 39067207.47124037,
+     "sum_sq_b": 29382385.040163863,
+     "sum_sq_diff": 29163845.090630084,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 16,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.43827445323065917,
+     "minphase": 0.6816375166428189
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.16699631839854723,
+     "minphase": 0.41035938181070697
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.27127813483211194,
+    "train_mse": 0.15984332722812664,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.2793753282314314,
+      "train_mse": 0.15746967431584927
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.2793587804666729,
+      "train_mse": 0.15746968496861163
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.27793034501260594,
+      "train_mse": 0.15753412216564358
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.27127813483211194,
+      "train_mse": 0.15984332722812664
+     }
+    ],
+    "kernel_sha256": "bcdd0fc2222664d99f1aed289688e3f1d77860795310aa936aadfc3f35044e46"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_10",
+    "selected_method": "ridge",
+    "selected_lam_rel": 10.0,
+    "selected_lam": 15974.047213942187,
+    "selected_dev_mse": 7.484145536780533,
+    "identity_dev_mse": 11.412353545037712,
+    "ridge_best_name": "ridge_rel_10",
+    "ridge_best_lam_rel": 10.0,
+    "ridge_best_dev_mse": 7.484145536780533,
+    "procrustes_dev_mse": 11.054627931590288,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 11.412353545037712
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 15.974047213942187,
+      "dev_mse": 14.146289967070837
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 159.74047213942188,
+      "dev_mse": 8.835649572566522
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 1597.4047213942188,
+      "dev_mse": 7.557720823631522
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 15974.047213942187,
+      "dev_mse": 7.484145536780533
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 11.054627931590288
+     }
+    ],
+    "apply": {
+     "layer": 16,
+     "spec": {
+      "layer": 16,
+      "kind": "wo",
+      "node_name": "/layers.16/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7572_quantized",
+      "zero_point_name": "onnx::MatMul_7572_zero_point",
+      "scale_name": "onnx::MatMul_7572_scale",
+      "float_output_name": "/layers.16/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.015004027634859085,
+     "zero_point_new": 143,
+     "quantization_relative_error": 0.013663844351301128,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": false,
+    "applied": false,
+    "acceptance": {
+     "cos_dist_baseline": 0.45902373036755983,
+     "cos_dist_after_dwconv_wo": 0.44627251637551135,
+     "pre_gain_relative": 0.027778986462939602,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": false,
+     "cos_dist_after_ffn2": null,
+     "full_gain_relative": null,
+     "accepted": false,
+     "reason": "not_evaluated"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.5409762696324402,
+     "cos_dist": 0.45902373036755983,
+     "mse": 74.80074476277844,
+     "relative_mse": 0.9797119470578061,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 16677750.779152617,
+     "sum_sq_a": 32767035.0459001,
+     "sum_sq_b": 29005568.650763713,
+     "sum_sq_diff": 28417102.138358578,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.5537274836244886,
+     "cos_dist": 0.44627251637551135,
+     "mse": 74.66041450319328,
+     "relative_mse": 0.977873954237209,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 17460137.055537328,
+     "sum_sq_a": 34278495.57173209,
+     "sum_sq_b": 29005568.650763713,
+     "sum_sq_diff": 28363790.111421138,
+     "dim": 1024
+    },
+    "after_ffn2": null,
+    "final": {
+     "cos": 0.5537274836244886,
+     "cos_dist": 0.44627251637551135,
+     "mse": 74.66041450319328,
+     "relative_mse": 0.977873954237209,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 17460137.055537328,
+     "sum_sq_a": 34278495.57173209,
+     "sum_sq_b": 29005568.650763713,
+     "sum_sq_diff": 28363790.111421138,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 17,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.37824624757742054,
+     "minphase": 0.6065524647077032
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.14235883993205825,
+     "minphase": 0.3706650570623409
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.23588740764536228,
+    "train_mse": 0.14988307703921636,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.24408239851929925,
+      "train_mse": 0.14803828450024795
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.2440671795100684,
+      "train_mse": 0.14803829420606218
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.24272554931323637,
+      "train_mse": 0.14809577755797548
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.23588740764536228,
+      "train_mse": 0.14988307703921636
+     }
+    ],
+    "kernel_sha256": "2acf2a06c8846f605861831517939eefc1cac8f2b69ce5045be67912e1c3807a"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_1",
+    "selected_method": "ridge",
+    "selected_lam_rel": 1.0,
+    "selected_lam": 2059.3934830980493,
+    "selected_dev_mse": 5.713988475258448,
+    "identity_dev_mse": 13.925971185671656,
+    "ridge_best_name": "ridge_rel_1",
+    "ridge_best_lam_rel": 1.0,
+    "ridge_best_dev_mse": 5.713988475258448,
+    "procrustes_dev_mse": 10.973926359578273,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 13.925971185671656
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 20.593934830980494,
+      "dev_mse": 7.401971875324369
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 205.93934830980493,
+      "dev_mse": 6.047100640146588
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 2059.3934830980493,
+      "dev_mse": 5.713988475258448
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 20593.934830980492,
+      "dev_mse": 5.803961083034944
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 10.973926359578273
+     }
+    ],
+    "apply": {
+     "layer": 17,
+     "spec": {
+      "layer": 17,
+      "kind": "wo",
+      "node_name": "/layers.17/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7610_quantized",
+      "zero_point_name": "onnx::MatMul_7610_zero_point",
+      "scale_name": "onnx::MatMul_7610_scale",
+      "float_output_name": "/layers.17/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.01616721786558628,
+     "zero_point_new": 129,
+     "quantization_relative_error": 0.015886120572733066,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": false,
+    "applied": false,
+    "acceptance": {
+     "cos_dist_baseline": 0.4372217847394887,
+     "cos_dist_after_dwconv_wo": 0.41912439705706417,
+     "pre_gain_relative": 0.04139177944485898,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": false,
+     "cos_dist_after_ffn2": null,
+     "full_gain_relative": null,
+     "accepted": false,
+     "reason": "not_evaluated"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.5627782152605113,
+     "cos_dist": 0.4372217847394887,
+     "mse": 75.28667952367806,
+     "relative_mse": 0.8769895184373975,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 18407437.25856652,
+     "sum_sq_a": 32803070.347893976,
+     "sum_sq_b": 32613514.86700246,
+     "sum_sq_diff": 28601710.69776339,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.5808756029429358,
+     "cos_dist": 0.41912439705706417,
+     "mse": 72.95412360395429,
+     "relative_mse": 0.8498183494376611,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 19201697.65654035,
+     "sum_sq_a": 33505443.819714885,
+     "sum_sq_b": 32613514.86700246,
+     "sum_sq_diff": 27715563.37363665,
+     "dim": 1024
+    },
+    "after_ffn2": null,
+    "final": {
+     "cos": 0.5808756029429358,
+     "cos_dist": 0.41912439705706417,
+     "mse": 72.95412360395429,
+     "relative_mse": 0.8498183494376611,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 19201697.65654035,
+     "sum_sq_a": 33505443.819714885,
+     "sum_sq_b": 32613514.86700246,
+     "sum_sq_diff": 27715563.37363665,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 18,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.49335044143896295,
+     "minphase": 0.6956894749023986
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.2270368249188427,
+     "minphase": 0.4293758583822784
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.26631361652012026,
+    "train_mse": 0.16032708642223892,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.2764898646100776,
+      "train_mse": 0.15840579741352548
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.27647069892372006,
+      "train_mse": 0.15840580932015783
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.27479778977787306,
+      "train_mse": 0.15846352614228204
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.26631361652012026,
+      "train_mse": 0.16032708642223892
+     }
+    ],
+    "kernel_sha256": "2f83ef4f501388a87cc8047cfe3e0e98d437bb95dcf41ed047aa1dea0f62650f"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_1",
+    "selected_method": "ridge",
+    "selected_lam_rel": 1.0,
+    "selected_lam": 2482.946124531408,
+    "selected_dev_mse": 5.866498289601628,
+    "identity_dev_mse": 13.258175668844098,
+    "ridge_best_name": "ridge_rel_1",
+    "ridge_best_lam_rel": 1.0,
+    "ridge_best_dev_mse": 5.866498289601628,
+    "procrustes_dev_mse": 9.814680328500694,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 13.258175668844098
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 24.82946124531408,
+      "dev_mse": 8.64207360298858
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 248.2946124531408,
+      "dev_mse": 6.55845030514848
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 2482.946124531408,
+      "dev_mse": 5.866498289601628
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 24829.46124531408,
+      "dev_mse": 6.4791624363165905
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 9.814680328500694
+     }
+    ],
+    "apply": {
+     "layer": 18,
+     "spec": {
+      "layer": 18,
+      "kind": "wo",
+      "node_name": "/layers.18/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7648_quantized",
+      "zero_point_name": "onnx::MatMul_7648_zero_point",
+      "scale_name": "onnx::MatMul_7648_scale",
+      "float_output_name": "/layers.18/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.021975520998239517,
+     "zero_point_new": 151,
+     "quantization_relative_error": 0.01986976558391463,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": true,
+    "applied": true,
+    "acceptance": {
+     "cos_dist_baseline": 0.465205378867909,
+     "cos_dist_after_dwconv_wo": 0.4107909792357093,
+     "pre_gain_relative": 0.11696855217929505,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": true,
+     "cos_dist_after_ffn2": 0.40576926724635176,
+     "full_gain_relative": 0.1277631650910761,
+     "accepted": true,
+     "reason": "accepted"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias",
+    "selected_name": "ridge_rel_10",
+    "selected_method": "ridge",
+    "selected_lam_rel": 10.0,
+    "selected_lam": 75744.67741637242,
+    "selected_dev_mse": 68.48553441578805,
+    "identity_dev_mse": 75.9400818112921,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 75.9400818112921
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 7574.4677416372415,
+      "dev_mse": 71.97616001962228
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 75744.67741637242,
+      "dev_mse": 68.48553441578805
+     },
+     {
+      "name": "ridge_rel_100",
+      "method": "ridge",
+      "lam_rel": 100.0,
+      "lam": 757446.7741637242,
+      "dev_mse": 70.8338175765172
+     }
+    ],
+    "quantization_relative_error": 0.036530657187061714,
+    "bias_added": true,
+    "bias_node": "corp/ffn2_bias/18",
+    "bias_norm": 3.9952399243088412,
+    "bias_insertion": "Add after linear2 float output (before 0.5 residual Mul_1) on tensor /layers.18/feed_forward2/linear2/MatMul_output_0"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.534794621132091,
+     "cos_dist": 0.465205378867909,
+     "mse": 76.6528766416155,
+     "relative_mse": 0.93407385369701,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 16738151.126797551,
+     "sum_sq_a": 31420985.329726413,
+     "sum_sq_b": 31176051.371524982,
+     "sum_sq_diff": 29120734.447656296,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.5892090207642907,
+     "cos_dist": 0.4107909792357093,
+     "mse": 70.13876352573496,
+     "relative_mse": 0.8546944095305877,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 19076410.913376596,
+     "sum_sq_a": 33622767.27370903,
+     "sum_sq_b": 31176051.371524982,
+     "sum_sq_diff": 26645996.818480816,
+     "dim": 1024
+    },
+    "after_ffn2": {
+     "cos": 0.5942307327536482,
+     "cos_dist": 0.40576926724635176,
+     "mse": 69.79725397461868,
+     "relative_mse": 0.8505328547858525,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 19368671.136491224,
+     "sum_sq_a": 34077546.87543099,
+     "sum_sq_b": 31176051.371524982,
+     "sum_sq_diff": 26516255.973973535,
+     "dim": 1024
+    },
+    "final": {
+     "cos": 0.5942307327536482,
+     "cos_dist": 0.40576926724635176,
+     "mse": 69.79725397461868,
+     "relative_mse": 0.8505328547858525,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 19368671.136491224,
+     "sum_sq_a": 34077546.87543099,
+     "sum_sq_b": 31176051.371524982,
+     "sum_sq_diff": 26516255.973973535,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 19,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.40579933322488976,
+     "minphase": 0.6743687271205759
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.15506907195730713,
+     "minphase": 0.4236384658529933
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.25073026126758263,
+    "train_mse": 0.14617468205794024,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.2625572294506787,
+      "train_mse": 0.14282618225757643
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.26252759618277177,
+      "train_mse": 0.1428262028594681
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.26013590696637984,
+      "train_mse": 0.14294885017752054
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.25073026126758263,
+      "train_mse": 0.14617468205794024
+     }
+    ],
+    "kernel_sha256": "90729c7de59e4b1d1768586ffd7ae19baf6074148c5e7d0a7a5d4281b2c12947"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_10",
+    "selected_method": "ridge",
+    "selected_lam_rel": 10.0,
+    "selected_lam": 13414.6134491104,
+    "selected_dev_mse": 6.803136856568124,
+    "identity_dev_mse": 8.763585233837432,
+    "ridge_best_name": "ridge_rel_10",
+    "ridge_best_lam_rel": 10.0,
+    "ridge_best_dev_mse": 6.803136856568124,
+    "procrustes_dev_mse": 9.487591900470623,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 8.763585233837432
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 13.4146134491104,
+      "dev_mse": 9.847367392953565
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 134.146134491104,
+      "dev_mse": 7.54468927270333
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 1341.46134491104,
+      "dev_mse": 6.816620859229773
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 13414.6134491104,
+      "dev_mse": 6.803136856568124
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 9.487591900470623
+     }
+    ],
+    "apply": {
+     "layer": 19,
+     "spec": {
+      "layer": 19,
+      "kind": "wo",
+      "node_name": "/layers.19/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7686_quantized",
+      "zero_point_name": "onnx::MatMul_7686_zero_point",
+      "scale_name": "onnx::MatMul_7686_scale",
+      "float_output_name": "/layers.19/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.02530968002974987,
+     "zero_point_new": 178,
+     "quantization_relative_error": 0.022259457879625296,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": false,
+    "applied": false,
+    "acceptance": {
+     "cos_dist_baseline": 0.4318581648013725,
+     "cos_dist_after_dwconv_wo": 0.40555679267772504,
+     "pre_gain_relative": 0.060902801584738916,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": false,
+     "cos_dist_after_ffn2": null,
+     "full_gain_relative": null,
+     "accepted": false,
+     "reason": "not_evaluated"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.5681418351986275,
+     "cos_dist": 0.4318581648013725,
+     "mse": 71.37992296272822,
+     "relative_mse": 0.8791437701460648,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 17831346.895539794,
+     "sum_sq_a": 31934838.199796245,
+     "sum_sq_b": 30845373.844515644,
+     "sum_sq_diff": 27117518.2532323,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.594443207322275,
+     "cos_dist": 0.40555679267772504,
+     "mse": 68.60703360478388,
+     "relative_mse": 0.8449917522794445,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 19065831.746940017,
+     "sum_sq_a": 33350376.143956203,
+     "sum_sq_b": 30845373.844515644,
+     "sum_sq_diff": 26064086.494591817,
+     "dim": 1024
+    },
+    "after_ffn2": null,
+    "final": {
+     "cos": 0.594443207322275,
+     "cos_dist": 0.40555679267772504,
+     "mse": 68.60703360478388,
+     "relative_mse": 0.8449917522794445,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 19065831.746940017,
+     "sum_sq_a": 33350376.143956203,
+     "sum_sq_b": 30845373.844515644,
+     "sum_sq_diff": 26064086.494591817,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 20,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.3794916827852473,
+     "minphase": 0.5239105833378264
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.12861320224460787,
+     "minphase": 0.2730321027971869
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.25087848054063944,
+    "train_mse": 0.1497281766096115,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.2622669554499194,
+      "train_mse": 0.14697476484149724
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.26224198504446433,
+      "train_mse": 0.14697477648344043
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.26010437508479645,
+      "train_mse": 0.14705883305623343
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.25087848054063944,
+      "train_mse": 0.1497281766096115
+     }
+    ],
+    "kernel_sha256": "c94ee49cbf7bb813dafcaa1094c14e9c959da64047e3900298efa74d3f2e09a2"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_1",
+    "selected_method": "ridge",
+    "selected_lam_rel": 1.0,
+    "selected_lam": 2310.380627311596,
+    "selected_dev_mse": 10.859175868200463,
+    "identity_dev_mse": 13.696547497471883,
+    "ridge_best_name": "ridge_rel_1",
+    "ridge_best_lam_rel": 1.0,
+    "ridge_best_dev_mse": 10.859175868200463,
+    "procrustes_dev_mse": 13.727522577398341,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 13.696547497471883
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 23.10380627311596,
+      "dev_mse": 16.119593073058773
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 231.0380627311596,
+      "dev_mse": 11.898207706719493
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 2310.380627311596,
+      "dev_mse": 10.859175868200463
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 23103.80627311596,
+      "dev_mse": 11.147643826912141
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 13.727522577398341
+     }
+    ],
+    "apply": {
+     "layer": 20,
+     "spec": {
+      "layer": 20,
+      "kind": "wo",
+      "node_name": "/layers.20/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7724_quantized",
+      "zero_point_name": "onnx::MatMul_7724_zero_point",
+      "scale_name": "onnx::MatMul_7724_scale",
+      "float_output_name": "/layers.20/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.02258828654885292,
+     "zero_point_new": 131,
+     "quantization_relative_error": 0.019664209799331405,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": false,
+    "applied": false,
+    "acceptance": {
+     "cos_dist_baseline": 0.4221234981911659,
+     "cos_dist_after_dwconv_wo": 0.40572232144347753,
+     "pre_gain_relative": 0.038853977136948714,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": false,
+     "cos_dist_after_ffn2": null,
+     "full_gain_relative": null,
+     "accepted": false,
+     "reason": "not_evaluated"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.5778765018088341,
+     "cos_dist": 0.4221234981911659,
+     "mse": 73.3166670186047,
+     "relative_mse": 0.8872309851735685,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 19015379.332059138,
+     "sum_sq_a": 34490543.43621447,
+     "sum_sq_b": 31393510.2949398,
+     "sum_sq_diff": 27853295.067036003,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.5942776785565225,
+     "cos_dist": 0.40572232144347753,
+     "mse": 72.00364861471459,
+     "relative_mse": 0.8713416838808782,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 19926968.51097824,
+     "sum_sq_a": 35814900.85034121,
+     "sum_sq_b": 31393510.2949398,
+     "sum_sq_diff": 27354474.123324532,
+     "dim": 1024
+    },
+    "after_ffn2": null,
+    "final": {
+     "cos": 0.5942776785565225,
+     "cos_dist": 0.40572232144347753,
+     "mse": 72.00364861471459,
+     "relative_mse": 0.8713416838808782,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 19926968.51097824,
+     "sum_sq_a": 35814900.85034121,
+     "sum_sq_b": 31393510.2949398,
+     "sum_sq_diff": 27354474.123324532,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 21,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.425333166919851,
+     "minphase": 0.6201225188853473
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.1383944558891651,
+     "minphase": 0.3331838078546614
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.2869387110306859,
+    "train_mse": 0.18279056170704244,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.2995731540729447,
+      "train_mse": 0.17977699203999603
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.2995456991357292,
+      "train_mse": 0.17977700436860108
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.29719315406204866,
+      "train_mse": 0.1798666877567235
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.2869387110306859,
+      "train_mse": 0.18279056170704244
+     }
+    ],
+    "kernel_sha256": "dcca6decedac3cec53c4661c8c962911999a1f6b933a42f283c8936b3d15caef"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_1",
+    "selected_method": "ridge",
+    "selected_lam_rel": 1.0,
+    "selected_lam": 2158.890643444228,
+    "selected_dev_mse": 11.063961855792751,
+    "identity_dev_mse": 13.688123105921443,
+    "ridge_best_name": "ridge_rel_1",
+    "ridge_best_lam_rel": 1.0,
+    "ridge_best_dev_mse": 11.063961855792751,
+    "procrustes_dev_mse": 14.34888156386314,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 13.688123105921443
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 21.58890643444228,
+      "dev_mse": 20.363314162452863
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 215.8890643444228,
+      "dev_mse": 13.159822287850258
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 2158.890643444228,
+      "dev_mse": 11.063961855792751
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 21588.90643444228,
+      "dev_mse": 11.225526992996098
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 14.34888156386314
+     }
+    ],
+    "apply": {
+     "layer": 21,
+     "spec": {
+      "layer": 21,
+      "kind": "wo",
+      "node_name": "/layers.21/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7762_quantized",
+      "zero_point_name": "onnx::MatMul_7762_zero_point",
+      "scale_name": "onnx::MatMul_7762_scale",
+      "float_output_name": "/layers.21/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.03197444602847099,
+     "zero_point_new": 119,
+     "quantization_relative_error": 0.02719050571976748,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": false,
+    "applied": false,
+    "acceptance": {
+     "cos_dist_baseline": 0.41240950452072234,
+     "cos_dist_after_dwconv_wo": 0.4144606149096203,
+     "pre_gain_relative": -0.004973479918416561,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": false,
+     "cos_dist_after_ffn2": null,
+     "full_gain_relative": null,
+     "accepted": false,
+     "reason": "not_evaluated"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.5875904954792777,
+     "cos_dist": 0.41240950452072234,
+     "mse": 61.3712080517449,
+     "relative_mse": 0.8543677263455982,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 16586433.947540198,
+     "sum_sq_a": 29198653.118653383,
+     "sum_sq_b": 27289382.20011711,
+     "sum_sq_diff": 23315167.423690096,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.5855393850903797,
+     "cos_dist": 0.4144606149096203,
+     "mse": 61.36803251805813,
+     "relative_mse": 0.8543235187508313,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 16451807.879468752,
+     "sum_sq_a": 28928194.584560752,
+     "sum_sq_b": 27289382.20011711,
+     "sum_sq_diff": 23313961.025740355,
+     "dim": 1024
+    },
+    "after_ffn2": null,
+    "final": {
+     "cos": 0.5855393850903797,
+     "cos_dist": 0.4144606149096203,
+     "mse": 61.36803251805813,
+     "relative_mse": 0.8543235187508313,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 16451807.879468752,
+     "sum_sq_a": 28928194.584560752,
+     "sum_sq_b": 27289382.20011711,
+     "sum_sq_diff": 23313961.025740355,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 22,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "minphase",
+    "init_dev_mse": {
+     "orig_trunc": 0.1520907271471756,
+     "minphase": 0.1520743951168121
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.06500365631266106,
+     "minphase": 0.06498732428229756
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.08708707083451453,
+    "train_mse": 0.0806339667785562,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.09151427031856789,
+      "train_mse": 0.0796658331117177
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.09150353845100365,
+      "train_mse": 0.07966584170589619
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.09065221620041332,
+      "train_mse": 0.07971828269785637
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.08708707083451453,
+      "train_mse": 0.0806339667785562
+     }
+    ],
+    "kernel_sha256": "172e59b220ec67c356e69a48f41d156d703bda2da65b081740c505a99d4ac986"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_1",
+    "selected_method": "ridge",
+    "selected_lam_rel": 1.0,
+    "selected_lam": 2126.2093062246176,
+    "selected_dev_mse": 10.016959805523415,
+    "identity_dev_mse": 13.51141768119088,
+    "ridge_best_name": "ridge_rel_1",
+    "ridge_best_lam_rel": 1.0,
+    "ridge_best_dev_mse": 10.016959805523415,
+    "procrustes_dev_mse": 14.056439547045532,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 13.51141768119088
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 21.262093062246176,
+      "dev_mse": 20.91526094620039
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 212.62093062246177,
+      "dev_mse": 11.885196838671055
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 2126.2093062246176,
+      "dev_mse": 10.016959805523415
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 21262.093062246175,
+      "dev_mse": 10.48224610288377
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 14.056439547045532
+     }
+    ],
+    "apply": {
+     "layer": 22,
+     "spec": {
+      "layer": 22,
+      "kind": "wo",
+      "node_name": "/layers.22/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7800_quantized",
+      "zero_point_name": "onnx::MatMul_7800_zero_point",
+      "scale_name": "onnx::MatMul_7800_scale",
+      "float_output_name": "/layers.22/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.03752578794956207,
+     "zero_point_new": 142,
+     "quantization_relative_error": 0.03070866331114111,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": false,
+    "applied": false,
+    "acceptance": {
+     "cos_dist_baseline": 0.5297080487433063,
+     "cos_dist_after_dwconv_wo": 0.5267846409231893,
+     "pre_gain_relative": 0.0055189039076385385,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": false,
+     "cos_dist_after_ffn2": null,
+     "full_gain_relative": null,
+     "accepted": false,
+     "reason": "not_evaluated"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.4702919512566937,
+     "cos_dist": 0.5297080487433063,
+     "mse": 77.71581973083971,
+     "relative_mse": 1.0821072359228783,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 13101083.438419908,
+     "sum_sq_a": 28442406.268883925,
+     "sum_sq_b": 27284311.386980824,
+     "sum_sq_diff": 29524550.779024933,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.4732153590768107,
+     "cos_dist": 0.5267846409231893,
+     "mse": 76.99467235547621,
+     "relative_mse": 1.072066052599453,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 13134374.377890171,
+     "sum_sq_a": 28235021.375334356,
+     "sum_sq_b": 27284311.386980824,
+     "sum_sq_diff": 29250584.006534837,
+     "dim": 1024
+    },
+    "after_ffn2": null,
+    "final": {
+     "cos": 0.4732153590768107,
+     "cos_dist": 0.5267846409231893,
+     "mse": 76.99467235547621,
+     "relative_mse": 1.072066052599453,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 13134374.377890171,
+     "sum_sq_a": 28235021.375334356,
+     "sum_sq_b": 27284311.386980824,
+     "sum_sq_diff": 29250584.006534837,
+     "dim": 1024
+    }
+   }
+  },
+  {
+   "layer": 23,
+   "exposure_matched": true,
+   "lookahead": 6,
+   "dwconv": {
+    "selected_init_arm": "orig_trunc",
+    "init_dev_mse": {
+     "orig_trunc": 0.1996088616408994,
+     "minphase": 0.3566085123998843
+    },
+    "init_ridge_dev_mse_improvement": {
+     "orig_trunc": 0.036978911457014735,
+     "minphase": 0.19397856221599963
+    },
+    "prior_mode": "none",
+    "selected_lam_rel": 0.1,
+    "dev_mse": 0.16262995018388465,
+    "train_mse": 0.0927262990288522,
+    "candidates": [
+     {
+      "lam_rel": 1e-06,
+      "dev_mse": 0.16881417305000154,
+      "train_mse": 0.09125171778473849
+     },
+     {
+      "lam_rel": 0.0001,
+      "dev_mse": 0.16880226819937857,
+      "train_mse": 0.09125172483405795
+     },
+     {
+      "lam_rel": 0.01,
+      "dev_mse": 0.16774998640069114,
+      "train_mse": 0.09129280557521731
+     },
+     {
+      "lam_rel": 0.1,
+      "dev_mse": 0.16262995018388465,
+      "train_mse": 0.0927262990288522
+     }
+    ],
+    "kernel_sha256": "c3eab1d3633fa9b4cddfc68f20ffab193083236ae263a79f47b57f8ccb60c3e3"
+   },
+   "wo": {
+    "selected_name": "ridge_rel_0.01",
+    "selected_method": "ridge",
+    "selected_lam_rel": 0.01,
+    "selected_lam": 502.84657387655653,
+    "selected_dev_mse": 24.633677389381138,
+    "identity_dev_mse": 48.86498413482045,
+    "ridge_best_name": "ridge_rel_0.01",
+    "ridge_best_lam_rel": 0.01,
+    "ridge_best_dev_mse": 24.633677389381138,
+    "procrustes_dev_mse": 51.445186390914316,
+    "candidates": [
+     {
+      "name": "identity",
+      "method": "identity",
+      "lam_rel": 0.0,
+      "lam": null,
+      "dev_mse": 48.86498413482045
+     },
+     {
+      "name": "ridge_rel_0.01",
+      "method": "ridge",
+      "lam_rel": 0.01,
+      "lam": 502.84657387655653,
+      "dev_mse": 24.633677389381138
+     },
+     {
+      "name": "ridge_rel_0.1",
+      "method": "ridge",
+      "lam_rel": 0.1,
+      "lam": 5028.465738765565,
+      "dev_mse": 26.28536007606887
+     },
+     {
+      "name": "ridge_rel_1",
+      "method": "ridge",
+      "lam_rel": 1.0,
+      "lam": 50284.65738765565,
+      "dev_mse": 26.17989896560436
+     },
+     {
+      "name": "ridge_rel_10",
+      "method": "ridge",
+      "lam_rel": 10.0,
+      "lam": 502846.5738765565,
+      "dev_mse": 26.9503247772531
+     },
+     {
+      "name": "procrustes",
+      "method": "procrustes",
+      "lam_rel": null,
+      "lam": 0.0,
+      "dev_mse": 51.445186390914316
+     }
+    ],
+    "apply": {
+     "layer": 23,
+     "spec": {
+      "layer": 23,
+      "kind": "wo",
+      "node_name": "/layers.23/self_attn/linear_out/MatMul_quant",
+      "weight_name": "onnx::MatMul_7838_quantized",
+      "zero_point_name": "onnx::MatMul_7838_zero_point",
+      "scale_name": "onnx::MatMul_7838_scale",
+      "float_output_name": "/layers.23/self_attn/linear_out/MatMul_output_0"
+     },
+     "weight_shape": [
+      1024,
+      1024
+     ],
+     "quantization": "uint8_per_tensor_recomputed",
+     "scale_new": 0.11848345398902893,
+     "zero_point_new": 125,
+     "quantization_relative_error": 0.07823385237035631,
+     "bias_added": false,
+     "bias_node": null
+    }
+   },
+   "ffn2": {
+    "eligible": false,
+    "applied": false,
+    "acceptance": {
+     "cos_dist_baseline": 0.5966668064305607,
+     "cos_dist_after_dwconv_wo": 0.5923263484261987,
+     "pre_gain_relative": 0.007274508917846327,
+     "min_rel_improvement": 0.1,
+     "eligible_to_fit": false,
+     "cos_dist_after_ffn2": null,
+     "full_gain_relative": null,
+     "accepted": false,
+     "reason": "not_evaluated"
+    },
+    "existing_b2": null,
+    "note": "linear2 has no graph bias"
+   },
+   "cosine": {
+    "baseline": {
+     "cos": 0.4033331935694393,
+     "cos_dist": 0.5966668064305607,
+     "mse": 0.005744594254872373,
+     "relative_mse": 0.9321846911448681,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 671.6865782935197,
+     "sum_sq_a": 1184.6066081422173,
+     "sum_sq_b": 2341.160884247856,
+     "sum_sq_diff": 2182.3943358030338,
+     "dim": 1024
+    },
+    "after_dwconv_wo": {
+     "cos": 0.4076736515738013,
+     "cos_dist": 0.5923263484261987,
+     "mse": 0.005687553474935659,
+     "relative_mse": 0.9229285906321351,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 674.0316416013696,
+     "sum_sq_a": 1167.6267142968404,
+     "sum_sq_b": 2341.160884247856,
+     "sum_sq_diff": 2160.7243153419568,
+     "dim": 1024
+    },
+    "after_ffn2": null,
+    "final": {
+     "cos": 0.4076736515738013,
+     "cos_dist": 0.5923263484261987,
+     "mse": 0.005687553474935659,
+     "relative_mse": 0.9229285906321351,
+     "n_frames": 371,
+     "n_clips": 1,
+     "sum_dot": 674.0316416013696,
+     "sum_sq_a": 1167.6267142968404,
+     "sum_sq_b": 2341.160884247856,
+     "sum_sq_diff": 2160.7243153419568,
+     "dim": 1024
+    }
+   }
+  }
+ ],
+ "layer_cos_curve": [
+  {
+   "layer": 0,
+   "cos_baseline": 0.9748713347448718,
+   "cos_after_dwconv_wo": 0.9816657879625174,
+   "cos_final": 0.9816683005057785,
+   "cos_dist_baseline": 0.025128665255128246,
+   "cos_dist_after_dwconv_wo": 0.018334212037482644,
+   "cos_dist_final": 0.01833169949422153,
+   "mse_baseline": 3.959320429265977,
+   "mse_after_dwconv_wo": 2.8827075756552056,
+   "mse_final": 2.8838365080236814
+  },
+  {
+   "layer": 1,
+   "cos_baseline": 0.9783556671963862,
+   "cos_after_dwconv_wo": 0.963869053516871,
+   "cos_final": 0.963869053516871,
+   "cos_dist_baseline": 0.021644332803613775,
+   "cos_dist_after_dwconv_wo": 0.03613094648312898,
+   "cos_dist_final": 0.03613094648312898,
+   "mse_baseline": 3.8573375146495343,
+   "mse_after_dwconv_wo": 6.387544055105943,
+   "mse_final": 6.387544055105943
+  },
+  {
+   "layer": 2,
+   "cos_baseline": 0.9425570035250207,
+   "cos_after_dwconv_wo": 0.937809987232732,
+   "cos_final": 0.937809987232732,
+   "cos_dist_baseline": 0.0574429964749793,
+   "cos_dist_after_dwconv_wo": 0.06219001276726799,
+   "cos_dist_final": 0.06219001276726799,
+   "mse_baseline": 8.680113896162048,
+   "mse_after_dwconv_wo": 9.414225649255755,
+   "mse_final": 9.414225649255755
+  },
+  {
+   "layer": 3,
+   "cos_baseline": 0.9179462040287361,
+   "cos_after_dwconv_wo": 0.9187156830540989,
+   "cos_final": 0.9187156830540989,
+   "cos_dist_baseline": 0.08205379597126394,
+   "cos_dist_after_dwconv_wo": 0.0812843169459011,
+   "cos_dist_final": 0.0812843169459011,
+   "mse_baseline": 11.777352381313296,
+   "mse_after_dwconv_wo": 11.761613800548755,
+   "mse_final": 11.761613800548755
+  },
+  {
+   "layer": 4,
+   "cos_baseline": 0.8806951211758222,
+   "cos_after_dwconv_wo": 0.9027286954389235,
+   "cos_final": 0.9046603474477748,
+   "cos_dist_baseline": 0.11930487882417784,
+   "cos_dist_after_dwconv_wo": 0.09727130456107647,
+   "cos_dist_final": 0.09533965255222521,
+   "mse_baseline": 17.91463416912306,
+   "mse_after_dwconv_wo": 14.992563965947973,
+   "mse_final": 14.742577000737917
+  },
+  {
+   "layer": 5,
+   "cos_baseline": 0.8590236956206089,
+   "cos_after_dwconv_wo": 0.8804350412748455,
+   "cos_final": 0.8832107022665865,
+   "cos_dist_baseline": 0.14097630437939113,
+   "cos_dist_after_dwconv_wo": 0.11956495872515449,
+   "cos_dist_final": 0.11678929773341351,
+   "mse_baseline": 21.161136640049612,
+   "mse_after_dwconv_wo": 18.538564877024022,
+   "mse_final": 18.176641441894585
+  },
+  {
+   "layer": 6,
+   "cos_baseline": 0.8466151014530594,
+   "cos_after_dwconv_wo": 0.8482079457039821,
+   "cos_final": 0.8482079457039821,
+   "cos_dist_baseline": 0.1533848985469406,
+   "cos_dist_after_dwconv_wo": 0.15179205429601794,
+   "cos_dist_final": 0.15179205429601794,
+   "mse_baseline": 22.00269538408434,
+   "mse_after_dwconv_wo": 22.182988093451996,
+   "mse_final": 22.182988093451996
+  },
+  {
+   "layer": 7,
+   "cos_baseline": 0.812592325195572,
+   "cos_after_dwconv_wo": 0.8181435410135525,
+   "cos_final": 0.8181435410135525,
+   "cos_dist_baseline": 0.187407674804428,
+   "cos_dist_after_dwconv_wo": 0.18185645898644753,
+   "cos_dist_final": 0.18185645898644753,
+   "mse_baseline": 26.456807350630864,
+   "mse_after_dwconv_wo": 26.28413538294265,
+   "mse_final": 26.28413538294265
+  },
+  {
+   "layer": 8,
+   "cos_baseline": 0.7588435588772763,
+   "cos_after_dwconv_wo": 0.7794807343544128,
+   "cos_final": 0.7794807343544128,
+   "cos_dist_baseline": 0.24115644112272372,
+   "cos_dist_after_dwconv_wo": 0.22051926564558721,
+   "cos_dist_final": 0.22051926564558721,
+   "mse_baseline": 32.721152586771964,
+   "mse_after_dwconv_wo": 31.527140592925154,
+   "mse_final": 31.527140592925154
+  },
+  {
+   "layer": 9,
+   "cos_baseline": 0.7118077862085077,
+   "cos_after_dwconv_wo": 0.7168252673250733,
+   "cos_final": 0.7168252673250733,
+   "cos_dist_baseline": 0.2881922137914923,
+   "cos_dist_after_dwconv_wo": 0.28317473267492665,
+   "cos_dist_final": 0.28317473267492665,
+   "mse_baseline": 42.76590715380075,
+   "mse_after_dwconv_wo": 43.56109091975572,
+   "mse_final": 43.56109091975572
+  },
+  {
+   "layer": 10,
+   "cos_baseline": 0.654993647686074,
+   "cos_after_dwconv_wo": 0.6621903976106451,
+   "cos_final": 0.6621903976106451,
+   "cos_dist_baseline": 0.34500635231392596,
+   "cos_dist_after_dwconv_wo": 0.33780960238935487,
+   "cos_dist_final": 0.33780960238935487,
+   "mse_baseline": 56.004023793476314,
+   "mse_after_dwconv_wo": 56.9616409075138,
+   "mse_final": 56.9616409075138
+  },
+  {
+   "layer": 11,
+   "cos_baseline": 0.5973596789806374,
+   "cos_after_dwconv_wo": 0.6126104990484944,
+   "cos_final": 0.6126104990484944,
+   "cos_dist_baseline": 0.40264032101936265,
+   "cos_dist_after_dwconv_wo": 0.3873895009515056,
+   "cos_dist_final": 0.3873895009515056,
+   "mse_baseline": 67.79826512251793,
+   "mse_after_dwconv_wo": 68.36250718222996,
+   "mse_final": 68.36250718222996
+  },
+  {
+   "layer": 12,
+   "cos_baseline": 0.5442014676853673,
+   "cos_after_dwconv_wo": 0.5686120387642821,
+   "cos_final": 0.5686120387642821,
+   "cos_dist_baseline": 0.45579853231463274,
+   "cos_dist_after_dwconv_wo": 0.4313879612357179,
+   "cos_dist_final": 0.4313879612357179,
+   "mse_baseline": 71.79588892205848,
+   "mse_after_dwconv_wo": 72.25704106995174,
+   "mse_final": 72.25704106995174
+  },
+  {
+   "layer": 13,
+   "cos_baseline": 0.5286750510361036,
+   "cos_after_dwconv_wo": 0.5388408788146628,
+   "cos_final": 0.5388408788146628,
+   "cos_dist_baseline": 0.47132494896389643,
+   "cos_dist_after_dwconv_wo": 0.4611591211853372,
+   "cos_dist_final": 0.4611591211853372,
+   "mse_baseline": 71.37846176602133,
+   "mse_after_dwconv_wo": 72.12694319870698,
+   "mse_final": 72.12694319870698
+  },
+  {
+   "layer": 14,
+   "cos_baseline": 0.5546830851478345,
+   "cos_after_dwconv_wo": 0.56096880302572,
+   "cos_final": 0.56096880302572,
+   "cos_dist_baseline": 0.4453169148521655,
+   "cos_dist_after_dwconv_wo": 0.43903119697427995,
+   "cos_dist_final": 0.43903119697427995,
+   "mse_baseline": 72.07406243581877,
+   "mse_after_dwconv_wo": 73.020266569443,
+   "mse_final": 73.020266569443
+  },
+  {
+   "layer": 15,
+   "cos_baseline": 0.5717252944450854,
+   "cos_after_dwconv_wo": 0.5797694366420736,
+   "cos_final": 0.5797694366420736,
+   "cos_dist_baseline": 0.42827470555491465,
+   "cos_dist_after_dwconv_wo": 0.4202305633579264,
+   "cos_dist_final": 0.4202305633579264,
+   "mse_baseline": 75.9176817923343,
+   "mse_after_dwconv_wo": 76.76635437013057,
+   "mse_final": 76.76635437013057
+  },
+  {
+   "layer": 16,
+   "cos_baseline": 0.5409762696324402,
+   "cos_after_dwconv_wo": 0.5537274836244886,
+   "cos_final": 0.5537274836244886,
+   "cos_dist_baseline": 0.45902373036755983,
+   "cos_dist_after_dwconv_wo": 0.44627251637551135,
+   "cos_dist_final": 0.44627251637551135,
+   "mse_baseline": 74.80074476277844,
+   "mse_after_dwconv_wo": 74.66041450319328,
+   "mse_final": 74.66041450319328
+  },
+  {
+   "layer": 17,
+   "cos_baseline": 0.5627782152605113,
+   "cos_after_dwconv_wo": 0.5808756029429358,
+   "cos_final": 0.5808756029429358,
+   "cos_dist_baseline": 0.4372217847394887,
+   "cos_dist_after_dwconv_wo": 0.41912439705706417,
+   "cos_dist_final": 0.41912439705706417,
+   "mse_baseline": 75.28667952367806,
+   "mse_after_dwconv_wo": 72.95412360395429,
+   "mse_final": 72.95412360395429
+  },
+  {
+   "layer": 18,
+   "cos_baseline": 0.534794621132091,
+   "cos_after_dwconv_wo": 0.5892090207642907,
+   "cos_final": 0.5942307327536482,
+   "cos_dist_baseline": 0.465205378867909,
+   "cos_dist_after_dwconv_wo": 0.4107909792357093,
+   "cos_dist_final": 0.40576926724635176,
+   "mse_baseline": 76.6528766416155,
+   "mse_after_dwconv_wo": 70.13876352573496,
+   "mse_final": 69.79725397461868
+  },
+  {
+   "layer": 19,
+   "cos_baseline": 0.5681418351986275,
+   "cos_after_dwconv_wo": 0.594443207322275,
+   "cos_final": 0.594443207322275,
+   "cos_dist_baseline": 0.4318581648013725,
+   "cos_dist_after_dwconv_wo": 0.40555679267772504,
+   "cos_dist_final": 0.40555679267772504,
+   "mse_baseline": 71.37992296272822,
+   "mse_after_dwconv_wo": 68.60703360478388,
+   "mse_final": 68.60703360478388
+  },
+  {
+   "layer": 20,
+   "cos_baseline": 0.5778765018088341,
+   "cos_after_dwconv_wo": 0.5942776785565225,
+   "cos_final": 0.5942776785565225,
+   "cos_dist_baseline": 0.4221234981911659,
+   "cos_dist_after_dwconv_wo": 0.40572232144347753,
+   "cos_dist_final": 0.40572232144347753,
+   "mse_baseline": 73.3166670186047,
+   "mse_after_dwconv_wo": 72.00364861471459,
+   "mse_final": 72.00364861471459
+  },
+  {
+   "layer": 21,
+   "cos_baseline": 0.5875904954792777,
+   "cos_after_dwconv_wo": 0.5855393850903797,
+   "cos_final": 0.5855393850903797,
+   "cos_dist_baseline": 0.41240950452072234,
+   "cos_dist_after_dwconv_wo": 0.4144606149096203,
+   "cos_dist_final": 0.4144606149096203,
+   "mse_baseline": 61.3712080517449,
+   "mse_after_dwconv_wo": 61.36803251805813,
+   "mse_final": 61.36803251805813
+  },
+  {
+   "layer": 22,
+   "cos_baseline": 0.4702919512566937,
+   "cos_after_dwconv_wo": 0.4732153590768107,
+   "cos_final": 0.4732153590768107,
+   "cos_dist_baseline": 0.5297080487433063,
+   "cos_dist_after_dwconv_wo": 0.5267846409231893,
+   "cos_dist_final": 0.5267846409231893,
+   "mse_baseline": 77.71581973083971,
+   "mse_after_dwconv_wo": 76.99467235547621,
+   "mse_final": 76.99467235547621
+  },
+  {
+   "layer": 23,
+   "cos_baseline": 0.4033331935694393,
+   "cos_after_dwconv_wo": 0.4076736515738013,
+   "cos_final": 0.4076736515738013,
+   "cos_dist_baseline": 0.5966668064305607,
+   "cos_dist_after_dwconv_wo": 0.5923263484261987,
+   "cos_dist_final": 0.5923263484261987,
+   "mse_baseline": 0.005744594254872373,
+   "mse_after_dwconv_wo": 0.005687553474935659,
+   "mse_final": 0.005687553474935659
+  }
+ ],
+ "exposure_matched_mse": {
+  "n_layers": 24,
+  "baseline_mean": 46.533104359346794,
+  "final_mean": 45.95030889462051,
+  "relative_improvement": 0.012524319465679903,
+  "improved_ge_15pct": false
+ },
+ "folded_model_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave16\\models\\parakeet06b-v2-causal-corp.R6.int8.onnx",
+ "folded_model": {
+  "path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave16\\models\\parakeet06b-v2-causal-corp.R6.int8.onnx",
+  "size_bytes": 652791739,
+  "sha256": "9306fb8bc015975de4bc0b014ea9312695e0bf67da7b6082b07c1f0b70818ad9",
+  "complete_folds": true,
+  "graph_outputs": 194
+ },
+ "runtime": {
+  "threads": 2,
+  "ort_version": "1.22.0",
+  "cold_start_s": 18.015,
+  "contention_flag": false
+ },
+ "ckpt_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave16\\exp31_causal_corp_ckpt_tiny\\R6"
+}
