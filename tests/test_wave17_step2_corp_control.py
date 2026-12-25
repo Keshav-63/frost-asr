@@ -415,9 +415,9 @@ def test_apply_rejects_tampered_fold_file_and_identity_passthrough(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# HF WER primary + separately labeled legacy Whisper-proxy
+# OASR primary + secondary raw HF + separately labeled legacy Whisper-proxy
 # ---------------------------------------------------------------------------
-def test_enrich_and_summarize_use_hf_primary_and_label_legacy_proxy():
+def test_enrich_and_summarize_use_oasr_primary_with_raw_hf_and_legacy_separate():
     refs = ["CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS", "THEN SHE SUDDENLY REMARKED"]
     hyps = ["Concord to its plays and mids", "But we were mine to"]
     items = [{"ref": refs[0], "dur_s": 3.505}, {"ref": refs[1], "dur_s": 1.895}]
@@ -428,36 +428,61 @@ def test_enrich_and_summarize_use_hf_primary_and_label_legacy_proxy():
                                 legacy_words=words, legacy_wer=wer, key=key)
         row = step2.enrich_offline_row(raw, item, None, arm="controlled_x",
                                        dataset="libri90", key=key, R=4)
-        assert "wer" not in row and "committed_wer" not in row
+        assert "wer" not in row and "committed_wer" not in row and "hf_wer" not in row
         assert row["ref"] == item["ref"] and row["hypothesis"] == hyp
         assert row["transcript"] == hyp and row["evaluation_text"] == hyp
-        assert row["hf_wer"]["scorer"] == "hf_wer"
-        assert row["hf_wer"]["transform"] == "wer_default"
-        assert row["hf_wer"]["jiwer_version"] == eval_contract.package_version("jiwer")
+        # primary OASR per-utterance fields
+        assert row["oasr_wer"]["scorer"] == eval_contract.OASR_SCORER_NAME
+        assert row["oasr_wer"]["normalizer_revision"] == eval_contract.OASR_NORMALIZER_REVISION
+        assert "merge_compounds=True" in row["oasr_wer"]["implementation"]
+        assert row["oasr_wer"]["wer"] == pytest.approx(
+            eval_contract.oasr_wer_per_utterance(item["ref"], hyp)["wer"])
+        # secondary raw HF diagnostic fields
+        assert row["raw_hf_wer"]["scorer"] == "hf_wer"
+        assert row["raw_hf_wer"]["transform"] == "wer_default"
+        assert row["raw_hf_wer"]["jiwer_version"] == eval_contract.package_version("jiwer")
+        assert row["raw_hf_wer"]["wer"] == pytest.approx(
+            eval_contract.hf_wer_per_utterance(item["ref"], hyp)["wer"])
+        # legacy Whisper-proxy separately named
         assert row["legacy_whisper_proxy"]["scorer"] == "whisper_proxy"
         assert row["legacy_whisper_proxy"]["wer_percent"] == pytest.approx(100.0 * wer)
+        assert "NOT OASR" in row["legacy_whisper_proxy"]["note"]
+        assert "NOT raw HF" in row["legacy_whisper_proxy"]["note"]
         rows.append(row)
 
     summary = step2.summarize_arm("controlled_x", rows)
+    expected_oasr = eval_contract.oasr_wer(refs, hyps)
     expected_hf = eval_contract.hf_wer(refs, hyps)
-    assert summary["primary_scorer"] == "hf_wer" and summary["scorer"] == "hf_wer"
-    assert summary["transform"] == "wer_default"
-    assert summary["jiwer_version"] == expected_hf["jiwer_version"]
-    assert summary["hf_wer_percent"] == pytest.approx(expected_hf["pooled_wer_percent"])
-    assert summary["libri90_wer_percent"] == pytest.approx(expected_hf["pooled_wer_percent"])
-    assert summary["hf_wer"]["pooled_wer"] == pytest.approx(expected_hf["pooled_wer"])
-    assert summary["hf_wer"]["utterances"] == expected_hf["utterances"]
+    assert expected_oasr["pooled_wer_percent"] != pytest.approx(expected_hf["pooled_wer_percent"])
+    # primary is OASR, not raw HF
+    assert summary["primary_scorer"] == eval_contract.OASR_SCORER_NAME
+    assert summary["scorer"] == eval_contract.OASR_SCORER_NAME
+    assert summary["normalizer_revision"] == eval_contract.OASR_NORMALIZER_REVISION
+    assert summary["oasr_wer_percent"] == pytest.approx(expected_oasr["pooled_wer_percent"])
+    assert summary["libri90_wer_percent"] == pytest.approx(expected_oasr["pooled_wer_percent"])
+    assert summary["libri90_oasr_wer_percent"] == pytest.approx(expected_oasr["pooled_wer_percent"])
+    assert summary["oasr_wer"]["scorer"] == eval_contract.OASR_SCORER_NAME
+    assert summary["oasr_wer"]["pooled_wer"] == pytest.approx(expected_oasr["pooled_wer"])
+    assert summary["oasr_wer"]["align_manifests_crosscheck"]["match"] is True
+    assert summary["oasr_wer"]["utterances"] == expected_oasr["utterances"]
+    # raw HF is secondary and numerically distinct on raw texts
+    assert summary["raw_hf_wer_percent"] == pytest.approx(expected_hf["pooled_wer_percent"])
+    assert summary["libri90_raw_hf_wer_percent"] == pytest.approx(expected_hf["pooled_wer_percent"])
+    assert summary["raw_hf_wer"]["scorer"] == "hf_wer"
+    assert summary["raw_hf_wer"]["transform"] == "wer_default"
+    assert summary["raw_hf_wer"]["jiwer_version"] == expected_hf["jiwer_version"]
+    assert "NOT primary OASR" in summary["raw_hf_wer_note"]
     # legacy proxy is strictly separate and equals the old 83.33% family
     leg = summary["legacy_whisper_proxy"]
     assert leg["scorer"] == "whisper_proxy"
     assert leg["wer_percent"] == pytest.approx(83.33333)
     assert leg["pooled_wer"]["edits"] == 10 and leg["pooled_wer"]["words"] == 12
-    assert "NOT HF" in leg["note"]
+    assert "NOT OASR" in leg["note"] and "NOT raw HF" in leg["note"]
     assert summary["libri90_legacy_whisper_proxy_wer_percent"] == pytest.approx(83.33333)
     json.dumps(summary, allow_nan=False)
 
 
-def test_old_confounded_metadata_keeps_legacy_83_and_reports_hf_on_raw_text(tmp_path):
+def test_old_confounded_metadata_computes_each_scorer_under_own_name(tmp_path):
     rows = [
         {"row_id": "libri90:test-clean:0:plus_ffn2_ridge:R4:offline", "dataset": "libri90",
          "key": "test-clean:0", "arm": "plus_ffn2_ridge", "R": 4, "A": 4, "attention": "offline",
@@ -492,26 +517,46 @@ def test_old_confounded_metadata_keeps_legacy_83_and_reports_hf_on_raw_text(tmp_
     }), encoding="utf-8")
     old = step2.load_old_confounded_result(
         ["test-clean:0", "test-clean:43"], old_json=old_json, old_rows_jsonl=old_rows_path)
-    # primary HF computed on raw refs/transcripts
+    # primary OASR computed on raw stored refs/transcripts
+    expected_oasr = eval_contract.oasr_wer(
+        ["CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS", "THEN SHE SUDDENLY REMARKED"],
+        ["Concord to its plays and mids", "But we were mine to"])
     expected_hf = eval_contract.hf_wer(
         ["CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS", "THEN SHE SUDDENLY REMARKED"],
         ["Concord to its plays and mids", "But we were mine to"])
-    assert old["primary_scorer"] == "hf_wer" and old["scorer"] == "hf_wer"
-    assert old["hf_wer_percent"] == pytest.approx(expected_hf["pooled_wer_percent"])
-    assert old["hf_wer_percent"] == pytest.approx(108.333333, rel=1e-5)
+    assert old["primary_scorer"] == eval_contract.OASR_SCORER_NAME
+    assert old["scorer"] == eval_contract.OASR_SCORER_NAME
+    assert old["normalizer_revision"] == eval_contract.OASR_NORMALIZER_REVISION
+    assert old["oasr_wer_percent"] == pytest.approx(expected_oasr["pooled_wer_percent"])
+    assert old["oasr_wer_percent"] == pytest.approx(83.333333, rel=1e-5)
+    assert old["oasr_wer"]["scorer"] == eval_contract.OASR_SCORER_NAME
+    assert old["oasr_wer"]["align_manifests_crosscheck"]["match"] is True
+    # raw HF is secondary diagnostic on the same raw texts, not relabeled OASR
+    assert old["raw_hf_wer_percent"] == pytest.approx(expected_hf["pooled_wer_percent"])
+    assert old["raw_hf_wer_percent"] == pytest.approx(108.333333, rel=1e-5)
+    assert old["raw_hf_wer"]["scorer"] == "hf_wer"
+    assert old["raw_hf_wer"]["transform"] == "wer_default"
+    assert "NOT primary OASR" in old["raw_hf_wer_note"]
     # legacy stored 83.33% is kept ONLY as legacy Whisper-proxy
     assert old["legacy_whisper_proxy_stored"]["scorer"] == "whisper_proxy"
     assert old["legacy_whisper_proxy_stored"]["libri90_wer_percent"] == pytest.approx(83.33333)
     assert old["legacy_whisper_proxy_wer_percent"] == pytest.approx(83.33333)
-    assert "NOT HF" in old["legacy_whisper_proxy_stored"]["note"]
+    assert "NOT OASR" in old["legacy_whisper_proxy_stored"]["note"]
+    assert "NOT raw HF" in old["legacy_whisper_proxy_stored"]["note"]
+    assert "NOT OASR" in old["old_ablation_row_note"]
     assert old["n_rows"] == 2 and old["old_ablation_row"]["libri90_wer_percent"] == 83.33333
     assert old["old_causal_R4_rows"][0]["legacy_whisper_proxy"]["wer_percent"] == pytest.approx(100.0)
     for row, ref, hyp in zip(old["rows"], ["CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS",
                                            "THEN SHE SUDDENLY REMARKED"],
                              ["Concord to its plays and mids", "But we were mine to"]):
         assert row["ref"] == ref and row["hypothesis"] == hyp and row["transcript"] == hyp
-        assert row["hf_wer"]["scorer"] == "hf_wer"
+        assert row["oasr_wer"]["scorer"] == eval_contract.OASR_SCORER_NAME
+        assert row["raw_hf_wer"]["scorer"] == "hf_wer"
         assert row["legacy_whisper_proxy"]["scorer"] == "whisper_proxy"
+        assert row["oasr_wer"]["wer"] == pytest.approx(
+            eval_contract.oasr_wer_per_utterance(ref, hyp)["wer"])
+        assert row["raw_hf_wer"]["wer"] == pytest.approx(
+            eval_contract.hf_wer_per_utterance(ref, hyp)["wer"])
         assert "wer" not in row
     assert old["source_artifacts"]["smoke_json"]["sha256"] == corp.sha256_file(old_json)
     assert old["source_artifacts"]["smoke_rows_jsonl"]["sha256"] == corp.sha256_file(old_rows_path)
@@ -526,8 +571,11 @@ def test_real_old_smoke_metadata_if_present():
         pytest.skip("old smoke rows artifact absent")
     old = step2.load_old_confounded_result(step2.DEFAULT_KEYS)
     assert old["n_rows"] == 2
-    assert old["hf_wer_percent"] == pytest.approx(108.333333, rel=1e-5)
+    assert old["oasr_wer_percent"] == pytest.approx(83.333333, rel=1e-5)
+    assert old["raw_hf_wer_percent"] == pytest.approx(108.333333, rel=1e-5)
     assert old["legacy_whisper_proxy_wer_percent"] == pytest.approx(83.33333)
+    assert old["oasr_wer"]["scorer"] == eval_contract.OASR_SCORER_NAME
+    assert old["raw_hf_wer"]["scorer"] == "hf_wer"
     assert [r["transcript"] for r in old["rows"]] == [
         "Concord to its plays and mids", "But we were mine to"]
 
@@ -549,11 +597,12 @@ def _sample_rows(arm: str, hyp0: str, hyp1: str):
     return rows
 
 
-def test_assemble_result_schema_primary_hf_and_legacy_separate():
+def test_assemble_result_schema_primary_oasr_with_per_scorer_labels():
     controlled = _sample_rows("controlled_x", "concord returned to its place", "then she suddenly remarked")
     stock = _sample_rows("stock_control", "Concord returned to its place amid the tents",
                          "Then she suddenly remarked")
-    old = {"hf_wer_percent": 108.333333, "legacy_whisper_proxy_wer_percent": 83.33333}
+    old = {"oasr_wer_percent": 83.333333, "raw_hf_wer_percent": 108.333333,
+           "legacy_whisper_proxy_wer_percent": 83.33333}
     result = step2.assemble_result(
         config={"dataset": "libri90", "lookahead": 4},
         controlled_arm="controlled_x", controlled_rows=controlled,
@@ -564,34 +613,51 @@ def test_assemble_result_schema_primary_hf_and_legacy_separate():
         planned_keys=["test-clean:0", "test-clean:43"], measurement_label="MEASURED")
     assert result["experiment_id"] == step2.EXPERIMENT_ID
     assert result["measurement_label"] == "MEASURED"
-    assert result["scorer"] == "hf_wer" and result["primary_scorer"] == "hf_wer"
+    assert result["scorer"] == eval_contract.OASR_SCORER_NAME
+    assert result["primary_scorer"] == eval_contract.OASR_SCORER_NAME
     ev = result["evaluation"]
-    assert ev["primary_scorer"] == "hf_wer"
-    assert ev["primary_transform"] == "wer_default"
-    assert ev["primary_implementation"] == "jiwer.process_words"
-    assert ev["jiwer_version"] == eval_contract.package_version("jiwer")
+    assert ev["primary_scorer"] == eval_contract.OASR_SCORER_NAME
+    assert ev["primary_normalizer_revision"] == eval_contract.OASR_NORMALIZER_REVISION
+    assert "merge_compounds=True" in ev["primary_implementation"]
+    assert "primary_transform" not in ev
+    assert ev["secondary_raw_hf"]["scorer"] == "hf_wer"
+    assert ev["secondary_raw_hf"]["transform"] == "wer_default"
+    assert ev["secondary_raw_hf"]["jiwer_version"] == eval_contract.package_version("jiwer")
+    assert "NOT primary OASR" in ev["secondary_raw_hf"]["note"]
+    assert ev["secondary_raw_hf_jiwer_version"] == eval_contract.package_version("jiwer")
     assert ev["legacy_scorer"] == "whisper_proxy"
-    assert "NOT HF" in ev["legacy_note"]
-    # summary primary is HF on raw texts, legacy proxy is separate
-    expected_c = eval_contract.hf_wer(
+    assert "NOT OASR" in ev["legacy_note"] and "NOT raw HF" in ev["legacy_note"]
+    # summary primary is OASR on raw texts; raw HF and legacy proxy are separately keyed
+    expected_oasr = eval_contract.oasr_wer(
         [r["ref"] for r in controlled], [r["hypothesis"] for r in controlled])
-    assert result["summary"]["primary_scorer"] == "hf_wer"
-    assert result["summary"]["controlled_hf_wer_percent"] == pytest.approx(
-        expected_c["pooled_wer_percent"])
-    assert result["summary"]["stock_control_hf_wer_percent"] == pytest.approx(
-        eval_contract.hf_wer([r["ref"] for r in stock], [r["hypothesis"] for r in stock])["pooled_wer_percent"])
-    assert result["summary"]["old_confounded_hf_wer_percent"] == pytest.approx(108.333333)
+    expected_raw_hf = eval_contract.hf_wer(
+        [r["ref"] for r in controlled], [r["hypothesis"] for r in controlled])
+    stock_oasr = eval_contract.oasr_wer(
+        [r["ref"] for r in stock], [r["hypothesis"] for r in stock])
+    assert result["summary"]["primary_scorer"] == eval_contract.OASR_SCORER_NAME
+    assert result["summary"]["controlled_oasr_wer_percent"] == pytest.approx(
+        expected_oasr["pooled_wer_percent"])
+    assert result["summary"]["controlled_wer_percent"] == pytest.approx(
+        expected_oasr["pooled_wer_percent"])
+    assert result["summary"]["stock_control_oasr_wer_percent"] == pytest.approx(
+        stock_oasr["pooled_wer_percent"])
+    assert result["summary"]["controlled_raw_hf_wer_percent"] == pytest.approx(
+        expected_raw_hf["pooled_wer_percent"])
+    assert result["summary"]["old_confounded_oasr_wer_percent"] == pytest.approx(83.333333)
+    assert result["summary"]["old_confounded_raw_hf_wer_percent"] == pytest.approx(108.333333)
     assert result["summary"]["controlled_legacy_whisper_proxy_wer_percent"] == pytest.approx(83.33333)
     assert result["summary"]["old_confounded_legacy_whisper_proxy_wer_percent"] == pytest.approx(83.33333)
     assert result["summary"]["complete"] is True
-    assert result["controlled"]["hf_wer"]["scorer"] == "hf_wer"
+    assert result["controlled"]["oasr_wer"]["scorer"] == eval_contract.OASR_SCORER_NAME
+    assert result["controlled"]["raw_hf_wer"]["scorer"] == "hf_wer"
     assert result["controlled"]["legacy_whisper_proxy"]["scorer"] == "whisper_proxy"
+    assert "hf_wer" not in result["controlled"]
     # raw refs/hypotheses preserved verbatim
     assert result["controlled"]["rows"][0]["ref"] == "CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS"
     assert result["controlled"]["rows"][0]["hypothesis"] == "concord returned to its place"
     assert result["controlled"]["rows"][1]["transcript"] == "then she suddenly remarked"
     text = json.dumps(result, allow_nan=False)
-    assert "NOT HF" in text and len(text) < 100_000
+    assert "OASR" in text and "NOT OASR" in text and "NOT raw HF" in text and len(text) < 100_000
 
 
 def test_dry_run_touches_no_ort_or_heavy_lock_and_writes_nothing(monkeypatch, tmp_path):
@@ -600,7 +666,8 @@ def test_dry_run_touches_no_ort_or_heavy_lock_and_writes_nothing(monkeypatch, tm
     plan = step2.build_fold_plan(calib_root, 4, encoder_sha256=corp.sha256_file(encoder),
                                  n_layers=1)
     out = tmp_path / "out.json"
-    fake_old = {"hf_wer_percent": 108.333333, "legacy_whisper_proxy_wer_percent": 83.33333}
+    fake_old = {"oasr_wer_percent": 83.333333, "raw_hf_wer_percent": 108.333333,
+                "legacy_whisper_proxy_wer_percent": 83.33333}
     monkeypatch.setattr(step2, "build_fold_plan", lambda *a, **k: plan)
     monkeypatch.setattr(step2, "load_old_confounded_result", lambda *a, **k: fake_old)
     monkeypatch.setattr(step2, "load_eval_items", lambda ds, ks: [{"key": k, "ref": "r"} for k in ks])

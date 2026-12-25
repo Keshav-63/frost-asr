@@ -18,11 +18,13 @@ Why this exists:
   control and records the old confounded exp31 offline result as metadata.
 
 Safety / metric contract:
-  * primary WER is HF-compatible via experiments/wave17_eval_contract.py:hf_wer
-    (jiwer4 process_words, transform wer_default) on raw refs/transcripts;
-    legacy exp31 Whisper-proxy values are retained only under explicitly
-    labeled legacy_whisper_proxy fields (old stored 83-108% are legacy proxy,
-    NEVER HF WER);
+  * primary WER is the official HF Open ASR Leaderboard component scorer
+    via experiments/wave17_eval_contract.py:oasr_wer / oasr_wer_per_utterance
+    (EnglishTextNormalizer + kaldialign merge_compounds) on raw
+    refs/transcripts; raw HF evaluate/jiwer wer_default is retained only as a
+    separately labeled secondary diagnostic, and legacy exp31 Whisper-proxy
+    values only under explicitly labeled legacy_whisper_proxy fields (old
+    stored 83-108% are legacy proxy, NEVER OASR or raw HF WER);
   * pure model building / fold integrity checks are ONNX+NumPy only;
   * onnxruntime is imported lazily inside HeavyLock and ALL ORT work happens
     while holding it; threads=2; ORT major.minor must be 1.22;
@@ -1016,7 +1018,19 @@ def jiwer_version() -> str:
     return str(pkg_version("jiwer"))
 
 
-def _hf_per_utterance_row(ref: str, hyp: str) -> dict:
+def _oasr_per_utterance_row(ref: str, hyp: str) -> dict:
+    per = eval_contract.oasr_wer_per_utterance(str(ref), str(hyp))
+    out = dict(per)
+    out.update({
+        "scorer": eval_contract.OASR_SCORER_NAME,
+        "implementation": "EnglishTextNormalizer + kaldialign.edit_distance(merge_compounds=True)",
+        "normalizer_revision": eval_contract.OASR_NORMALIZER_REVISION,
+        "wer_percent": (100.0 * float(per["wer"]) if per.get("wer") is not None else None),
+    })
+    return out
+
+
+def _raw_hf_per_utterance_row(ref: str, hyp: str) -> dict:
     per = eval_contract.hf_wer_per_utterance(str(ref), str(hyp))
     out = dict(per)
     out.update({
@@ -1043,7 +1057,7 @@ def _legacy_wer_from_row(row: dict) -> dict:
 
 def enrich_offline_row(row: dict, item: dict, wn, *, arm: str, dataset: str,
                        key: str, R: int) -> dict:
-    """Keep raw ref/hypothesis; add primary HF WER and separately labeled legacy proxy WER."""
+    """Keep raw ref/hypothesis; add primary OASR, secondary raw HF, legacy proxy."""
     out = dict(row)
     ref = str(item.get("ref") or out.get("ref") or "")
     text = str(out.get("evaluation_text") or "")
@@ -1054,8 +1068,10 @@ def enrich_offline_row(row: dict, item: dict, wn, *, arm: str, dataset: str,
     out["transcript"] = text
     out["evaluation_text"] = text
     out["committed_text"] = str(out.get("committed_text") or text)
-    out["hf_wer"] = _hf_per_utterance_row(ref, text)
-    out["hf_wer_percent"] = out["hf_wer"]["wer_percent"]
+    out["oasr_wer"] = _oasr_per_utterance_row(ref, text)
+    out["oasr_wer_percent"] = out["oasr_wer"]["wer_percent"]
+    out["raw_hf_wer"] = _raw_hf_per_utterance_row(ref, text)
+    out["raw_hf_wer_percent"] = out["raw_hf_wer"]["wer_percent"]
     legacy_pct = (round(100.0 * float(legacy_wer["wer"]), 6)
                   if isinstance(legacy_wer, dict) and legacy_wer.get("wer") is not None else None)
     out["legacy_whisper_proxy"] = {
@@ -1067,7 +1083,7 @@ def enrich_offline_row(row: dict, item: dict, wn, *, arm: str, dataset: str,
         "ref_normalized": e1a._norm_text(wn, ref) if wn is not None else " ".join(ref.lower().split()),
         "hypothesis_normalized": (e1a._norm_text(wn, text) if wn is not None
                                   else " ".join(text.lower().split())),
-        "note": "legacy exp31 Whisper-proxy diagnostic, NOT HF WER",
+        "note": "legacy exp31 Whisper-proxy diagnostic, NOT OASR and NOT raw HF WER",
     }
     out["dataset"] = str(dataset)
     out["key"] = str(key)
@@ -1114,7 +1130,8 @@ def summarize_arm(arm: str, rows: Sequence[dict], *, description: str = "") -> d
     refs = [str(r.get("ref") or "") for r in rows]
     hyps = [str(r.get("hypothesis") if r.get("hypothesis") is not None
                 else r.get("evaluation_text") or "") for r in rows]
-    hf = eval_contract.hf_wer(refs, hyps) if rows else None
+    oasr = eval_contract.oasr_wer(refs, hyps) if rows else None
+    raw_hf = eval_contract.hf_wer(refs, hyps) if rows else None
     legacy = pooled_wer_summary(rows)
     first = rows[0] if rows else {}
     legacy_norm = None
@@ -1128,23 +1145,28 @@ def summarize_arm(arm: str, rows: Sequence[dict], *, description: str = "") -> d
         "lookahead_R": int(first.get("R", DEFAULT_LOOKAHEAD)) if rows else None,
         "normalizer": first.get("normalizer") if rows else None,
         "n_rows": len(rows),
-        "primary_scorer": eval_contract.SCORER_NAME,
-        "scorer": eval_contract.SCORER_NAME,
-        "transform": eval_contract.TRANSFORM_NAME,
-        "implementation": "jiwer.process_words",
-        "jiwer_version": jiwer_version(),
-        "hf_wer": hf,
-        "hf_wer_fraction": hf["pooled_wer"] if hf else None,
-        "hf_wer_percent": hf["pooled_wer_percent"] if hf else None,
-        "libri90_wer_percent": hf["pooled_wer_percent"] if hf else None,
-        "libri90_hf_wer_percent": hf["pooled_wer_percent"] if hf else None,
+        "primary_scorer": eval_contract.OASR_SCORER_NAME,
+        "scorer": eval_contract.OASR_SCORER_NAME,
+        "scorer_implementation": "EnglishTextNormalizer + kaldialign.edit_distance(merge_compounds=True)",
+        "normalizer_revision": eval_contract.OASR_NORMALIZER_REVISION,
+        "oasr_wer": oasr,
+        "oasr_wer_fraction": oasr["pooled_wer"] if oasr else None,
+        "oasr_wer_percent": oasr["pooled_wer_percent"] if oasr else None,
+        "libri90_wer_percent": oasr["pooled_wer_percent"] if oasr else None,
+        "libri90_oasr_wer_percent": oasr["pooled_wer_percent"] if oasr else None,
+        "raw_hf_wer": raw_hf,
+        "raw_hf_wer_fraction": raw_hf["pooled_wer"] if raw_hf else None,
+        "raw_hf_wer_percent": raw_hf["pooled_wer_percent"] if raw_hf else None,
+        "libri90_raw_hf_wer_percent": raw_hf["pooled_wer_percent"] if raw_hf else None,
+        "raw_hf_wer_note": "raw HF evaluate/jiwer wer_default on raw texts; secondary diagnostic only, "
+                           "NOT primary OASR",
         "legacy_whisper_proxy": {
             "scorer": "whisper_proxy",
             "normalizer": legacy_norm,
             "pooled_wer": legacy,
             "wer_fraction": legacy["wer"],
             "wer_percent": legacy["wer_percent"],
-            "note": "legacy exp31 Whisper-proxy diagnostic, NOT HF WER",
+            "note": "legacy exp31 Whisper-proxy diagnostic, NOT OASR and NOT raw HF WER",
         },
         "libri90_legacy_whisper_proxy_wer_percent": legacy["wer_percent"],
         "refs": refs,
@@ -1182,7 +1204,7 @@ def _find_smoke_rows_path(old_json: Path, old_rows: Path) -> Path:
 
 
 def _convert_old_legacy_row(r: dict) -> dict:
-    """Preserve old raw ref/transcripts, add HF WER, label stored proxy WER legacy."""
+    """Preserve old raw ref/transcripts; compute OASR primary, raw HF secondary, legacy proxy separately."""
     out = dict(r)
     ref = str(out.get("ref") or "")
     hyp = str(out.get("evaluation_text") or "")
@@ -1193,8 +1215,10 @@ def _convert_old_legacy_row(r: dict) -> dict:
     out["transcript"] = hyp
     out["evaluation_text"] = hyp
     out["committed_text"] = str(out.get("committed_text") or hyp)
-    out["hf_wer"] = _hf_per_utterance_row(ref, hyp)
-    out["hf_wer_percent"] = out["hf_wer"]["wer_percent"]
+    out["oasr_wer"] = _oasr_per_utterance_row(ref, hyp)
+    out["oasr_wer_percent"] = out["oasr_wer"]["wer_percent"]
+    out["raw_hf_wer"] = _raw_hf_per_utterance_row(ref, hyp)
+    out["raw_hf_wer_percent"] = out["raw_hf_wer"]["wer_percent"]
     legacy_pct = (round(100.0 * float(stored_wer["wer"]), 6)
                   if isinstance(stored_wer, dict) and stored_wer.get("wer") is not None else None)
     out["legacy_whisper_proxy"] = {
@@ -1204,7 +1228,7 @@ def _convert_old_legacy_row(r: dict) -> dict:
         "committed_wer": stored_committed,
         "wer_percent": legacy_pct,
         "stored": True,
-        "note": "old exp31 stored Whisper-proxy diagnostic; NOT HF WER",
+        "note": "old exp31 stored Whisper-proxy diagnostic; NOT OASR and NOT raw HF WER",
     }
     return out
 
@@ -1255,11 +1279,14 @@ def load_old_confounded_result(keys: Sequence[str], *,
 
     refs = [r["ref"] for r in offline_rows]
     hyps = [r["hypothesis"] for r in offline_rows]
-    hf = eval_contract.hf_wer(refs, hyps)
+    oasr = eval_contract.oasr_wer(refs, hyps)
+    raw_hf = eval_contract.hf_wer(refs, hyps)
     legacy = pooled_wer_summary(offline_rows)
     return {
         "description": "Old exp31 tiny R=4 plus_ffn2_ridge offline result reproduced as metadata only; "
-                       "it is confounded because the old model still had causal DWConv geometry/kernels.",
+                       "it is confounded because the old model still had causal DWConv geometry/kernels. "
+                       "Scores below are recomputed from the stored raw refs/transcripts under each "
+                       "named scorer; stored old values remain legacy Whisper-proxy only.",
         "source_artifacts": {
             "smoke_json": {
                 "path": str(old_json),
@@ -1273,6 +1300,8 @@ def load_old_confounded_result(keys: Sequence[str], *,
         "old_experiment_id": "exp31_causal_corp",
         "old_arm": old_arm,
         "old_ablation_row": old_ablation_row,
+        "old_ablation_row_note": "values inside the source smoke ablation_table are legacy Whisper-proxy "
+                                 "diagnostics; NOT OASR and NOT raw HF",
         "lookahead_R": int(lookahead),
         "attention": "offline",
         "confounding": (
@@ -1288,16 +1317,21 @@ def load_old_confounded_result(keys: Sequence[str], *,
         "old_smoke_metadata": old_meta,
         "status": "MEASURED" if offline_rows else "NOT_RUN",
         "n_rows": len(offline_rows),
-        "primary_scorer": eval_contract.SCORER_NAME,
-        "scorer": eval_contract.SCORER_NAME,
-        "transform": eval_contract.TRANSFORM_NAME,
-        "implementation": "jiwer.process_words",
-        "jiwer_version": jiwer_version(),
-        "hf_wer": hf,
-        "hf_wer_fraction": hf["pooled_wer"],
-        "hf_wer_percent": hf["pooled_wer_percent"],
-        "libri90_wer_percent": hf["pooled_wer_percent"],
-        "libri90_hf_wer_percent": hf["pooled_wer_percent"],
+        "primary_scorer": eval_contract.OASR_SCORER_NAME,
+        "scorer": eval_contract.OASR_SCORER_NAME,
+        "scorer_implementation": "EnglishTextNormalizer + kaldialign.edit_distance(merge_compounds=True)",
+        "normalizer_revision": eval_contract.OASR_NORMALIZER_REVISION,
+        "oasr_wer": oasr,
+        "oasr_wer_fraction": oasr["pooled_wer"],
+        "oasr_wer_percent": oasr["pooled_wer_percent"],
+        "libri90_wer_percent": oasr["pooled_wer_percent"],
+        "libri90_oasr_wer_percent": oasr["pooled_wer_percent"],
+        "raw_hf_wer": raw_hf,
+        "raw_hf_wer_fraction": raw_hf["pooled_wer"],
+        "raw_hf_wer_percent": raw_hf["pooled_wer_percent"],
+        "libri90_raw_hf_wer_percent": raw_hf["pooled_wer_percent"],
+        "raw_hf_wer_note": "raw HF evaluate/jiwer wer_default on old raw refs/transcripts; secondary "
+                           "diagnostic only, NOT primary OASR",
         "legacy_whisper_proxy_stored": {
             "scorer": "whisper_proxy",
             "normalizer": "EnglishTextNormalizer",
@@ -1306,7 +1340,7 @@ def load_old_confounded_result(keys: Sequence[str], *,
             "wer_percent": legacy["wer_percent"],
             "libri90_wer_percent": legacy["wer_percent"],
             "note": "old stored 83.33% (and 100-108.33% family) are legacy Whisper-proxy diagnostics, "
-                    "NOT HF WER; do not relabel them as HF",
+                    "NOT OASR and NOT raw HF WER; do not relabel them",
         },
         "legacy_whisper_proxy_wer_percent": legacy["wer_percent"],
         "refs": refs,
@@ -1329,11 +1363,11 @@ def assemble_result(*, config: dict, controlled_arm: str, controlled_rows: Seque
     controlled_summary = summarize_arm(
         controlled_arm, controlled_rows,
         description="stock centered-DWConv offline encoder + saved exp31 R=4 W_o and accepted "
-                    "FFN2 folds (incl. folded bias), offline attention; HF WER primary")
+                    "FFN2 folds (incl. folded bias), offline attention; OASR primary")
     stock_summary = summarize_arm(
         STOCK_CONTROL_ARM, stock_control_rows,
         description="unmodified stock centered-DWConv offline encoder (no folds), offline attention; "
-                    "HF WER primary")
+                    "OASR primary")
     complete = bool(len(controlled_rows) == len(planned_keys)
                     and len(stock_control_rows) == len(planned_keys)
                     and error is None and graph_assertions.get("passed"))
@@ -1348,27 +1382,37 @@ def assemble_result(*, config: dict, controlled_arm: str, controlled_rows: Seque
         "measurement_label": measurement_label,
         "description": "Unconfounded exp31 offline control: stock centered DWConv restored; only saved "
                        "R=4 W_o and accepted FFN2 folds applied; offline attention on Libri90 "
-                       "test-clean:0 and test-clean:43. Primary WER is HF/jiwer4 on raw refs/transcripts; "
-                       "legacy Whisper-proxy is reported separately.",
-        "scorer": eval_contract.SCORER_NAME,
-        "primary_scorer": eval_contract.SCORER_NAME,
+                       "test-clean:0 and test-clean:43. Primary WER is OASR official Open ASR "
+                       "Leaderboard components on raw refs/transcripts; raw HF and legacy "
+                       "Whisper-proxy are reported separately under their own names.",
+        "scorer": eval_contract.OASR_SCORER_NAME,
+        "primary_scorer": eval_contract.OASR_SCORER_NAME,
         "config": dict(config),
         "evaluation": {
             "dataset": config.get("dataset"),
             "keys": list(planned_keys),
             "attention": "offline",
             "normalizer": "running_aligned_Q16_A4",
-            "primary_scorer": eval_contract.SCORER_NAME,
-            "primary_implementation": "jiwer.process_words",
-            "primary_transform": eval_contract.TRANSFORM_NAME,
-            "jiwer_version": jiwer_version(),
-            "primary_metric_note": "HF-compatible WER: pooled jiwer4 wer_default on RAW refs/transcripts; "
-                                   "case and punctuation preserved; pooled_wer is a fraction, "
-                                   "pooled_wer_percent is percent",
+            "primary_scorer": eval_contract.OASR_SCORER_NAME,
+            "primary_implementation": "EnglishTextNormalizer + kaldialign.edit_distance(merge_compounds=True)",
+            "primary_normalizer_revision": eval_contract.OASR_NORMALIZER_REVISION,
+            "primary_metric_note": "OASR (official HF Open ASR Leaderboard components): "
+                                   "EnglishTextNormalizer + kaldialign merge_compounds on RAW "
+                                   "refs/transcripts, pooled micro aggregation; pooled_wer is a "
+                                   "fraction, pooled_wer_percent is percent",
+            "secondary_raw_hf": {
+                "scorer": eval_contract.SCORER_NAME,
+                "implementation": "jiwer.process_words",
+                "transform": eval_contract.TRANSFORM_NAME,
+                "jiwer_version": jiwer_version(),
+                "note": "raw HF evaluate/jiwer wer_default on raw refs/transcripts; secondary "
+                        "diagnostic only, NOT primary OASR",
+            },
+            "secondary_raw_hf_jiwer_version": jiwer_version(),
             "legacy_scorer": "whisper_proxy",
             "legacy_normalizer": legacy_norm,
             "legacy_note": "exp31 Whisper-proxy WER retained only under explicitly labeled legacy "
-                           "fields; it is NOT HF WER",
+                           "fields; it is NOT OASR and NOT raw HF WER",
             "whisper_normalizer_available": whisper_normalizer_available,
             "lookahead_R": int(config.get("lookahead", DEFAULT_LOOKAHEAD)),
             "Q": corp.CORE_Q,
@@ -1378,13 +1422,16 @@ def assemble_result(*, config: dict, controlled_arm: str, controlled_rows: Seque
         "old_confounded_result": old_confounded,
         "graph_assertions": graph_assertions,
         "summary": {
-            "primary_scorer": eval_contract.SCORER_NAME,
-            "controlled_hf_wer_percent": controlled_summary["hf_wer_percent"],
-            "stock_control_hf_wer_percent": stock_summary["hf_wer_percent"],
-            "old_confounded_hf_wer_percent": (old_confounded or {}).get("hf_wer_percent"),
-            "controlled_wer_percent": controlled_summary["hf_wer_percent"],
-            "stock_control_wer_percent": stock_summary["hf_wer_percent"],
-            "old_confounded_offline_wer_percent": (old_confounded or {}).get("hf_wer_percent"),
+            "primary_scorer": eval_contract.OASR_SCORER_NAME,
+            "controlled_oasr_wer_percent": controlled_summary["oasr_wer_percent"],
+            "stock_control_oasr_wer_percent": stock_summary["oasr_wer_percent"],
+            "old_confounded_oasr_wer_percent": (old_confounded or {}).get("oasr_wer_percent"),
+            "controlled_wer_percent": controlled_summary["oasr_wer_percent"],
+            "stock_control_wer_percent": stock_summary["oasr_wer_percent"],
+            "old_confounded_offline_wer_percent": (old_confounded or {}).get("oasr_wer_percent"),
+            "controlled_raw_hf_wer_percent": controlled_summary["raw_hf_wer_percent"],
+            "stock_control_raw_hf_wer_percent": stock_summary["raw_hf_wer_percent"],
+            "old_confounded_raw_hf_wer_percent": (old_confounded or {}).get("raw_hf_wer_percent"),
             "controlled_legacy_whisper_proxy_wer_percent":
                 controlled_summary["legacy_whisper_proxy"]["wer_percent"],
             "stock_control_legacy_whisper_proxy_wer_percent":
@@ -1400,16 +1447,18 @@ def assemble_result(*, config: dict, controlled_arm: str, controlled_rows: Seque
         "runtime": runtime,
         "error": error,
         "notes": (
-            "Primary WER is HF-compatible via experiments/wave17_eval_contract.py:hf_wer "
-            "(jiwer.process_words, transform wer_default, raw refs/transcripts preserved, pooled "
-            "fraction + percent). Legacy Whisper-proxy values from exp31 are reported ONLY under "
-            "explicitly labeled legacy_whisper_proxy fields; old stored 83-108% values are legacy "
-            "Whisper-proxy diagnostics, NOT HF WER. Both new arms use offline/full attention "
-            "(all-zero attn_mask, single-shot encoder) with the same running_aligned_Q16_A4 "
-            "normalizer used by the old R=4 offline row. Controlled weights differ from "
-            "stock_control only by saved W_o folds and accepted FFN2 folds/biases; DWConv kernels "
-            "and geometry are asserted stock centered. Diagnostic only; does not justify rerunning "
-            "tiny CORP."),
+            "Primary WER is OASR via experiments/wave17_eval_contract.py:oasr_wer / "
+            "oasr_wer_per_utterance (official HF Open ASR Leaderboard components: "
+            "EnglishTextNormalizer + kaldialign merge_compounds; raw refs/transcripts preserved; "
+            "pooled fraction + percent). Raw HF evaluate/jiwer wer_default on raw texts is kept "
+            "only as a separately labeled secondary diagnostic (raw_hf_wer). Legacy Whisper-proxy "
+            "values from exp31 are reported ONLY under explicitly labeled legacy_whisper_proxy "
+            "fields; old stored 83-108% values are legacy Whisper-proxy diagnostics, NOT OASR and "
+            "NOT raw HF WER. Both new arms use offline/full attention (all-zero attn_mask, "
+            "single-shot encoder) with the same running_aligned_Q16_A4 normalizer used by the old "
+            "R=4 offline row. Controlled weights differ from stock_control only by saved W_o folds "
+            "and accepted FFN2 folds/biases; DWConv kernels and geometry are asserted stock "
+            "centered. Diagnostic only; does not justify rerunning tiny CORP."),
     }
 
 
@@ -1438,10 +1487,12 @@ def run(args) -> int:
         "Q": corp.CORE_Q,
         "graph_opts": list(corp.GRAPH_OPTS),
         "normalizer": "running_aligned_Q16_A4",
-        "primary_scorer": eval_contract.SCORER_NAME,
-        "primary_transform": eval_contract.TRANSFORM_NAME,
+        "primary_scorer": eval_contract.OASR_SCORER_NAME,
+        "primary_normalizer_revision": eval_contract.OASR_NORMALIZER_REVISION,
+        "secondary_raw_hf_scorer": eval_contract.SCORER_NAME,
+        "secondary_raw_hf_transform": eval_contract.TRANSFORM_NAME,
+        "secondary_raw_hf_jiwer_version": jiwer_version(),
         "legacy_scorer": "whisper_proxy",
-        "jiwer_version": jiwer_version(),
         "arm_controlled": controlled_arm,
         "arm_stock_control": STOCK_CONTROL_ARM,
         "old_confounded_arm": OLD_CONFOUNDED_ARM,
@@ -1493,7 +1544,8 @@ def run(args) -> int:
         items = load_eval_items(dataset, keys)
         if args.dry_run:
             print(f"[wave17-step2] dry-run OK: R={lookahead} folds={plan['counts']} "
-                  f"keys={keys} old_confounded_hf_wer={old_confounded.get('hf_wer_percent')} "
+                  f"keys={keys} old_confounded_oasr_wer={old_confounded.get('oasr_wer_percent')} "
+                  f"old_raw_hf_wer={old_confounded.get('raw_hf_wer_percent')} "
                   f"old_legacy_proxy_wer={old_confounded.get('legacy_whisper_proxy_wer_percent')} "
                   f"free_gb={disk['free_gb']} (no ORT/lock touched)", flush=True)
             return 0
@@ -1536,7 +1588,8 @@ def run(args) -> int:
                 gc.collect()
                 for row in controlled_rows:
                     print(f"[wave17-step2] controlled {row['key']} "
-                          f"HF_WER={row['hf_wer_percent']} legacy_proxy_WER={row['legacy_whisper_proxy']['wer_percent']} "
+                          f"OASR_WER={row['oasr_wer_percent']} raw_HF_WER={row['raw_hf_wer_percent']} "
+                          f"legacy_proxy_WER={row['legacy_whisper_proxy']['wer_percent']} "
                           f"hyp={row['hypothesis']!r}", flush=True)
 
                 # ---- stock control model: unmodified stock centered DWConv ----
@@ -1563,7 +1616,8 @@ def run(args) -> int:
                 gc.collect()
                 for row in stock_rows:
                     print(f"[wave17-step2] stock_control {row['key']} "
-                          f"HF_WER={row['hf_wer_percent']} legacy_proxy_WER={row['legacy_whisper_proxy']['wer_percent']} "
+                          f"OASR_WER={row['oasr_wer_percent']} raw_HF_WER={row['raw_hf_wer_percent']} "
+                          f"legacy_proxy_WER={row['legacy_whisper_proxy']['wer_percent']} "
                           f"hyp={row['hypothesis']!r}", flush=True)
             finally:
                 del decoder
@@ -1591,10 +1645,12 @@ def run(args) -> int:
         json.dumps(corp.to_jsonable(result), indent=1, ensure_ascii=False, allow_nan=False) + "\n",
         encoding="utf-8")
     print(f"[wave17-step2] wrote {out_path} measurement={measurement_label} "
-          f"primary_scorer={eval_contract.SCORER_NAME} "
-          f"controlled_hf_wer={result['summary']['controlled_hf_wer_percent']} "
-          f"stock_hf_wer={result['summary']['stock_control_hf_wer_percent']} "
-          f"old_confounded_hf_wer={result['summary']['old_confounded_hf_wer_percent']} "
+          f"primary_scorer={eval_contract.OASR_SCORER_NAME} "
+          f"controlled_oasr_wer={result['summary']['controlled_oasr_wer_percent']} "
+          f"stock_oasr_wer={result['summary']['stock_control_oasr_wer_percent']} "
+          f"old_confounded_oasr_wer={result['summary']['old_confounded_oasr_wer_percent']} "
+          f"controlled_raw_hf_wer={result['summary']['controlled_raw_hf_wer_percent']} "
+          f"old_confounded_raw_hf_wer={result['summary']['old_confounded_raw_hf_wer_percent']} "
           f"old_legacy_proxy_wer={result['summary']['old_confounded_legacy_whisper_proxy_wer_percent']} "
           f"error={error}", flush=True)
     return 1 if error else 0
