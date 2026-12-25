@@ -56,7 +56,7 @@ def split_book(*, n_train=180, n_dev=40):
 
 
 def pooled(wer, *, blank=0.5, empty=0, loops=0, n=30):
-    return {"hf_wer_percent": float(wer), "hf_wer": {"scorer": "hf_wer"},
+    return {"oasr_wer_percent": float(wer), "oasr_wer": {"scorer": "hf_open_asr_leaderboard"},
             "blank_rate": float(blank), "empty_count": int(empty),
             "loop_4gram_count": int(loops), "n_clips": int(n)}
 
@@ -430,7 +430,7 @@ def make_fit_cache(key, n=42, seed=1):
     }, u_true
 
 
-def test_fit_lambda_requires_free_running_calib_dev_hf_and_solve_time_is_measured(tmp_path, monkeypatch):
+def test_fit_lambda_requires_free_running_calib_dev_oasr_and_solve_time_is_measured(tmp_path, monkeypatch):
     train0, u = make_fit_cache("train0", 44, 1)
     train1, _ = make_fit_cache("train1", 44, 2)
     dev, _ = make_fit_cache("dev0", 44, 3)
@@ -439,21 +439,21 @@ def test_fit_lambda_requires_free_running_calib_dev_hf_and_solve_time_is_measure
                                   pointwise=True, core_q=5, lookahead=3, joiner_sha="abc", store_dir=tmp_path)
     choices = rec["lambda_candidates"]
     assert rec["selected_lambda_rel"] is None and rec["calib_dev"] is None
-    assert "PENDING free-running pooled hf_wer" in rec["lambda_selection"]
+    assert "PENDING free-running pooled oasr_wer" in rec["lambda_selection"]
     assert rec["n_train_rows"] == 88 and rec["n_dev_rows"] == 44
     assert all(c["solve_wall_s"] >= 0 for c in choices)
     assert grid["lam00"]["U"].shape == (1024, 32) and grid["lam00"]["V"].shape == (36, 640)
     with pytest.raises(jmt.ProbeError, match="incomplete"):
-        jmt.select_lambda_hf(rec, {})
-    # lam00 wins HF even when lam01 has better teacher KL: HF is primary.
+        jmt.select_lambda_oasr(rec, {})
+    # lam00 wins OASR even when lam01 has better teacher KL: OASR is primary.
     pools = {
-        "lam00": {"n_clips": 1, "hf_wer_percent": 4.0, "hf_wer": {"scorer": "hf_wer"}},
-        "lam01": {"n_clips": 1, "hf_wer_percent": 5.0, "hf_wer": {"scorer": "hf_wer"}},
+        "lam00": {"n_clips": 1, "oasr_wer_percent": 4.0, "oasr_wer": {"scorer": "hf_open_asr_leaderboard"}},
+        "lam01": {"n_clips": 1, "oasr_wer_percent": 5.0, "oasr_wer": {"scorer": "hf_open_asr_leaderboard"}},
     }
-    rec = jmt.select_lambda_hf(rec, pools)
+    rec = jmt.select_lambda_oasr(rec, pools)
     assert rec["selected_lambda_id"] == "lam00" and rec["selected_lambda_rel"] == 0.01
-    assert "free-running pooled hf_wer" in rec["lambda_selection"]
-    assert rec["calib_dev_hf_wer"]["scorer"] == "hf_wer"
+    assert "free-running pooled oasr_wer" in rec["lambda_selection"]
+    assert rec["calib_dev_oasr_wer"]["scorer"] == "hf_open_asr_leaderboard"
     assert "not asserted" in rec["actual_solve_wall_time_note"]
     # Resume uses the same selected artifact and refuses a changed split/hash.
     rec2, grid2 = jmt.fit_candidate([train0, train1], [dev], real_shape_weights(), u, rank=32,
@@ -487,11 +487,11 @@ def test_token_duration_kl_and_agreement_independent_heads():
 def test_step3_contract_reuses_exact_splits_and_never_reselects_geometry():
     book = split_book()
     doc = {"splits": book,
-           "raw_best_step3_geometry": {"core_q": 5, "lookahead": 3, "dev_screen_hf_wer_percent": 7.25,
+           "raw_best_step3_geometry": {"core_q": 5, "lookahead": 3, "dev_screen_oasr_wer_percent": 7.25,
                                        "blank_rate": 0.61, "encoder_cache_dir": "cache"}}
     got = jmt.extract_step3_contract(doc, n_train=20, n_dev=10, held_out={("test-clean", 9999)})
     assert (got["core_q"], got["lookahead"]) == (5, 3)
-    assert got["raw_dev_screen_hf_wer_percent"] == 7.25
+    assert got["raw_dev_screen_oasr_wer_percent"] == 7.25
     assert got["splits"]["calib_train"] == book["calib_train"][:20]
     assert got["splits"]["calib_dev"] == book["calib_dev"][:10]
     assert got["splits"]["dev_screen"] == book["dev_screen"]
@@ -505,21 +505,26 @@ def test_step3_contract_reuses_exact_splits_and_never_reselects_geometry():
         jmt.extract_step3_contract(leak, n_train=20, n_dev=10, held_out={("test-clean", 9999)})
     legacy_only = copy.deepcopy(doc)
     selected = legacy_only["raw_best_step3_geometry"]
-    selected["whisper_proxy_wer_percent"] = selected.pop("dev_screen_hf_wer_percent")
-    with pytest.raises(ValueError, match="pooled HF"):
+    selected["whisper_proxy_wer_percent"] = selected.pop("dev_screen_oasr_wer_percent")
+    with pytest.raises(ValueError, match="pooled OASR"):
         jmt.extract_step3_contract(legacy_only, n_train=20, n_dev=10)
+    raw_hf_only = copy.deepcopy(doc)
+    selected = raw_hf_only["raw_best_step3_geometry"]
+    selected["raw_hf_wer_diagnostic_percent"] = selected.pop("dev_screen_oasr_wer_percent")
+    with pytest.raises(ValueError, match="pooled OASR"):
+        jmt.extract_step3_contract(raw_hf_only, n_train=20, n_dev=10)
 
 
 def test_step3_nested_selected_metrics_are_bound_and_ambiguity_is_refused():
     book = split_book()
     doc = {"splits": book,
            "raw_best_step3_geometry": {"geometry": {"Q": 6, "A": 3},
-                                       "metrics": {"dev_screen_hf_wer_percent": 8.0, "blank_rate": 0.4}}}
+                                       "metrics": {"dev_screen_oasr_wer_percent": 8.0, "blank_rate": 0.4}}}
     got = jmt.extract_step3_contract(doc, n_train=20, n_dev=10)
     assert (got["core_q"], got["lookahead"]) == (6, 3)
-    assert got["raw_dev_screen_hf_wer_percent"] == 8.0 and got["raw_blank_rate"] == 0.4
+    assert got["raw_dev_screen_oasr_wer_percent"] == 8.0 and got["raw_blank_rate"] == 0.4
     ambiguous = copy.deepcopy(doc)
-    ambiguous["other_raw_arm_with_same_geometry"] = {"Q": 6, "A": 3, "dev_screen_hf_wer_percent": 99.0}
+    ambiguous["other_raw_arm_with_same_geometry"] = {"Q": 6, "A": 3, "dev_screen_oasr_wer_percent": 99.0}
     with pytest.raises(ValueError, match="ambiguous"):
         jmt.extract_step3_contract(ambiguous, n_train=20, n_dev=10)
 
@@ -549,10 +554,10 @@ def test_pass_exact_two_pp_and_beats_pointwise_rank_on_dev_screen():
     fits = gate_inputs()
     pools = {"fir_r32": pooled(5.0), "fir_r64": pooled(5.1),
              "pointwise_r32": pooled(5.4), "pointwise_r64": pooled(5.3)}
-    gate = jmt.select_and_gate(fits, pools, raw_hf_wer_percent=7.0, raw_blank_rate=0.5)
+    gate = jmt.select_and_gate(fits, pools, raw_oasr_wer_percent=7.0, raw_blank_rate=0.5)
     assert gate["verdict"] == "PASS"
     assert gate["selected_candidate"] == "fir_r32" and gate["selected_rank"] == 32
-    assert gate["hf_improvement_pp"] == pytest.approx(2.0)
+    assert gate["oasr_improvement_pp"] == pytest.approx(2.0)
     assert gate["selection_split"] == "dev_screen ONLY"
 
 
@@ -560,15 +565,15 @@ def test_kl_gain_without_wer_gain_is_kill_and_pointwise_is_mandatory():
     fits = gate_inputs(kl=0.1)
     pools = {"fir_r32": pooled(7.2), "fir_r64": pooled(7.1),
              "pointwise_r32": pooled(6.9), "pointwise_r64": pooled(7.0)}
-    gate = jmt.select_and_gate(fits, pools, raw_hf_wer_percent=7.0, raw_blank_rate=0.5)
+    gate = jmt.select_and_gate(fits, pools, raw_oasr_wer_percent=7.0, raw_blank_rate=0.5)
     assert gate["verdict"] == "KILL"
-    assert any("KL_gain_without_free_running_HF_WER_gain" in x for x in gate["kill_reasons"])
+    assert any("KL_gain_without_free_running_OASR_WER_gain" in x for x in gate["kill_reasons"])
     pools["fir_r32"] = pooled(4.9)
     pools["fir_r64"] = pooled(4.8)
-    gate2 = jmt.select_and_gate(fits, pools, raw_hf_wer_percent=7.0, raw_blank_rate=0.5)
+    gate2 = jmt.select_and_gate(fits, pools, raw_oasr_wer_percent=7.0, raw_blank_rate=0.5)
     assert gate2["verdict"] == "PASS"  # 4.8 < best pointwise 6.9 and >=2pp
     pools["pointwise_r32"] = pooled(4.7)
-    gate3 = jmt.select_and_gate(fits, pools, raw_hf_wer_percent=7.0, raw_blank_rate=0.5)
+    gate3 = jmt.select_and_gate(fits, pools, raw_oasr_wer_percent=7.0, raw_blank_rate=0.5)
     assert gate3["verdict"] == "KILL"
     assert not gate3["checks"]["beats_unweighted_pointwise"]
 
@@ -578,20 +583,21 @@ def test_empty_loop_blank_explosion_and_incomplete_screen_cannot_pass():
     for field, value in (("empty", 1), ("loops", 1)):
         pools = {"fir_r32": pooled(4.0, **{field: value}), "fir_r64": pooled(4.1, **{field: value}),
                  "pointwise_r32": pooled(4.5), "pointwise_r64": pooled(4.6)}
-        gate = jmt.select_and_gate(fits, pools, raw_hf_wer_percent=7.0, raw_blank_rate=0.5)
+        gate = jmt.select_and_gate(fits, pools, raw_oasr_wer_percent=7.0, raw_blank_rate=0.5)
         assert gate["verdict"] == "KILL"
     pools = {"fir_r32": pooled(4.0, blank=0.56), "fir_r64": pooled(4.1, blank=0.56),
              "pointwise_r32": pooled(4.5), "pointwise_r64": pooled(4.6)}
-    gate = jmt.select_and_gate(fits, pools, raw_hf_wer_percent=7.0, raw_blank_rate=0.5)
+    gate = jmt.select_and_gate(fits, pools, raw_oasr_wer_percent=7.0, raw_blank_rate=0.5)
     assert gate["verdict"] == "KILL" and not gate["checks"]["no_blank_rate_explosion"]
     pools["fir_r32"] = pooled(4.0, n=29)
     pools["fir_r64"] = pooled(4.1, n=29)
-    gate = jmt.select_and_gate(fits, pools, raw_hf_wer_percent=7.0, raw_blank_rate=0.5)
+    gate = jmt.select_and_gate(fits, pools, raw_oasr_wer_percent=7.0, raw_blank_rate=0.5)
     assert gate["verdict"] == "KILL" and not gate["checks"]["complete_dev_screen_30"]
 
 
-def test_free_running_pool_hf_wer_blank_duration_recall_rtf_and_overhead():
-    base = {"ref_raw": "a b c d e f g h i j", "hyp_raw": "a b c d e f g h i",
+def test_free_running_pool_oasr_wer_blank_duration_recall_rtf_and_overhead():
+    base = {"ref_raw": "the quick brown fox jumps over the lazy dog today",
+            "hyp_raw": "the quick brown fox jumps over the lazy today",
             "legacy_whisper_proxy_wer": {"edits": 1, "words": 10, "penalty": 0},
             "n_joins": 10, "n_blank_joins": 5,
             "duration_hist": [5, 2, 2, 1, 0], "empty": False, "loop_4gram": False,
@@ -600,9 +606,11 @@ def test_free_running_pool_hf_wer_blank_duration_recall_rtf_and_overhead():
             "compute_s": 1.0, "duration_s": 4.0, "paced": False,
             "alignment_clock": "model_clock", "gate_eligible": False}
     got = jmt.pool_free_rows([base, base])
-    assert got["hf_wer_percent"] == 10.0
-    assert got["hf_wer"]["scorer"] == "hf_wer" and got["hf_wer"]["transform"] == "wer_default"
+    assert got["oasr_wer_percent"] == 10.0
+    assert got["oasr_wer"]["scorer"] == "hf_open_asr_leaderboard"
+    assert got["oasr_wer"]["normalizer_revision"] == jmt.eval_contract.OASR_NORMALIZER_REVISION
     assert got["legacy_whisper_proxy_wer_percent"] == 10.0
+    assert got["raw_hf_wer_diagnostic"] is None  # optional, and never required for gates
     assert got["alignment_clock"] == "model_clock" and not got["gate_eligible"]
     assert got["blank_rate"] == 0.5
     assert got["duration_hist"] == [10, 4, 4, 2, 0]
@@ -612,8 +620,9 @@ def test_free_running_pool_hf_wer_blank_duration_recall_rtf_and_overhead():
     assert got["added_joiner_ort_ms_per_chunk"] == pytest.approx(5.0)
 
 
-def test_hf_pool_uses_raw_case_punctuation_and_checkpoint_preserves_raw_text(tmp_path):
+def test_oasr_pool_normalizes_case_compounds_raw_hf_diagnostic_and_raw_checkpoint(tmp_path):
     row = {"ref_raw": "Hello, world!", "hyp_raw": "hello world",
+           "raw_hf_wer_diagnostic": {"scorer": "hf_wer"},
            "legacy_whisper_proxy_wer": {"edits": 0, "words": 2, "penalty": 0},
            "n_joins": 1, "n_blank_joins": 0, "duration_hist": [1, 0, 0, 0, 0],
            "empty": False, "loop_4gram": False,
@@ -623,13 +632,20 @@ def test_hf_pool_uses_raw_case_punctuation_and_checkpoint_preserves_raw_text(tmp
            "paced": True, "gate_eligible": True,
            "tokens": [{"wall_lag_s": 0.25}, {"wall_lag_s": 0.35}]}
     got = jmt.pool_free_rows([row])
-    assert got["hf_wer_percent"] == 100.0
+    assert got["oasr_wer_percent"] == 0.0
+    assert got["raw_hf_wer_diagnostic_percent"] == 100.0
+    assert got["raw_hf_wer_diagnostic"]["scorer"] == "hf_wer"
     assert got["legacy_whisper_proxy_wer_percent"] == 0.0
     assert got["paced"] and got["gate_eligible"]
     assert got["wall_lag_s_stats"]["mean"] == pytest.approx(0.3)
-    ckpt = jmt.FreeEvalCheckpoint(tmp_path / "ck", {"schema": 2})
+    compound = copy.deepcopy(row)
+    compound["ref_raw"], compound["hyp_raw"] = "a white paper", "a whitepaper"
+    compound_pool = jmt.pool_free_rows([compound])
+    assert compound_pool["oasr_wer_percent"] == 0.0
+    assert compound_pool["raw_hf_wer_diagnostic_percent"] > 0.0
+    ckpt = jmt.FreeEvalCheckpoint(tmp_path / "ck", {"schema": 3})
     ckpt.append("candidate", {"key": "utt", "ref_raw": "Hello, world!", "hyp_raw": "hello world"})
-    resumed = jmt.FreeEvalCheckpoint(tmp_path / "ck", {"schema": 2}).get("candidate", "utt")
+    resumed = jmt.FreeEvalCheckpoint(tmp_path / "ck", {"schema": 3}).get("candidate", "utt")
     assert resumed["ref_raw"] == "Hello, world!" and resumed["hyp_raw"] == "hello world"
     with pytest.raises(jmt.ProbeError, match="raw ref_raw/hyp_raw"):
         ckpt.append("bad", {"key": "bad", "ref": "legacy-only", "text": "legacy-only"})
@@ -711,8 +727,8 @@ def frozen_probe_fixture(tmp_path):
     cid = "fir_r32"
     gate = {"verdict": "PASS", "selected_candidate": cid, "checks": {"all_required": True}}
     fit = {"candidate_id": cid, "rank": 32, "pointwise": False, "selected_lambda_rel": 0.01,
-           "lambda_selection": "minimum free-running pooled hf_wer on calib_dev ONLY",
-           "calib_dev_hf_wer": {"scorer": "hf_wer"},
+           "lambda_selection": "minimum free-running pooled oasr_wer on calib_dev ONLY",
+           "calib_dev_oasr_wer": {"scorer": "hf_open_asr_leaderboard"},
            "tau_left": 4, "tau_right": 2, "model_path": str(model_path),
            "model_sha256": jmt.sha256_file(model_path)}
     joiner = tmp_path / "joiner.int8.onnx"
@@ -722,7 +738,7 @@ def frozen_probe_fixture(tmp_path):
                             "rank_selected_on": "dev_screen", "libri90_or_canaries_used": False},
             "fixed_method": {"delta": 0, "m_shared_gram": 1, "active_channel_masks": False},
             "geometry": {"core_q": 5, "lookahead": 3}, "fit_candidates": [fit],
-            "free_running_dev_screen": {cid: {"hf_wer_percent": 4.0}},
+            "free_running_dev_screen": {cid: {"oasr_wer_percent": 4.0}},
             "models": {"joiner_path": str(joiner), "joiner_sha256": "j", "step3_sha256": "s",
                        "encoder_cache": {"encoder_cache_path": "cached", "encoder_cache_sha256": "e"}},
             "splits": split_book(n_train=180, n_dev=40)}
@@ -733,6 +749,7 @@ def test_freeze_and_locked_guard_require_pass_180_40_hash_and_one_shot(tmp_path)
     frozen = jmt.freeze_passing_probe(probe)
     allowed = jmt.assert_locked_eval_allowed(frozen, frozen["freeze_sha256"], once_marker_exists=False)
     assert allowed["selection_frozen"]
+    assert allowed["primary_wer_scorer"] == "hf_open_asr_leaderboard"
     with pytest.raises(jmt.LockedEvalRefused, match="already"):
         jmt.assert_locked_eval_allowed(frozen, frozen["freeze_sha256"], once_marker_exists=True)
     with pytest.raises(jmt.LockedEvalRefused, match="hash mismatch"):
@@ -742,7 +759,7 @@ def test_freeze_and_locked_guard_require_pass_180_40_hash_and_one_shot(tmp_path)
     with pytest.raises(jmt.LockedEvalRefused):
         jmt.assert_locked_eval_allowed(changed, changed["freeze_sha256"])
     evidence_changed = copy.deepcopy(frozen)
-    evidence_changed["free_running_dev_screen"]["fir_r32"]["hf_wer_percent"] = 0.0
+    evidence_changed["free_running_dev_screen"]["fir_r32"]["oasr_wer_percent"] = 0.0
     with pytest.raises(jmt.LockedEvalRefused, match="evidence changed"):
         jmt.assert_locked_eval_allowed(evidence_changed, frozen["freeze_sha256"])
     early = copy.deepcopy(probe)

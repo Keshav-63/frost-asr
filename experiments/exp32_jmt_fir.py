@@ -16,7 +16,7 @@ unit weights but retains the same four edge inputs.
 Calibration is deliberately off-policy: offline greedy teacher predictor
 states are paired with the SAME encoder-frame index in the streaming chunks.
 Skipped teacher frames are not invented or interpolated.  Consequently the
-mandatory pass gate is based on free-running dev_screen pooled HF WER, never on KL.
+mandatory pass gate is based on free-running dev_screen pooled OASR WER, never on KL.
 
 Runtime is not the stock stateless one-frame joiner: the temporary fp32 ONNX
 joiner receives the current frame, an explicitly clamped chunk window, and
@@ -31,9 +31,10 @@ cache HIT is mandatory: this script never builds/serializes a large encoder.
 Only the tiny temporary modified joiner ONNX is serialized.
 
 Exact Step-3 split lists are reused; this script never draws calibration or
-screen clips.  Lambda is selected only by free-running pooled HF WER on calib_dev.
-Rank and the pointwise control comparison use pooled HF WER only on disjoint
-dev_screen.  Legacy Whisper-proxy WER is diagnostic and never mixed into gates.
+screen clips.  Lambda is selected only by free-running pooled OASR WER on calib_dev.
+Rank and the pointwise control comparison use pooled OASR WER only on disjoint
+dev_screen.  Raw HF and Whisper-proxy WER are separate diagnostics and never
+enter any selection, gate, freeze, or locked comparison.
 Libri90,
 long-27, TV, canaries, and u24_paced22 are inaccessible to fitting/selection.
 
@@ -85,8 +86,8 @@ from experiments import wave17_eval_contract as eval_contract  # noqa: E402
 
 HeavyLock = e1a.HeavyLock
 
-EXPERIMENT_ID = "wave17_step4_jmt_fir_probe_v2_hf"
-SCHEMA_VERSION = 2
+EXPERIMENT_ID = "wave17_step4_jmt_fir_probe_v3_oasr"
+SCHEMA_VERSION = 3
 DEFAULT_STEP3 = ROOT / "results" / "wave17_step3_small_e_baseline.json"
 DEFAULT_OUT = ROOT / "results" / "wave17_step4_jmt_fir_probe.json"
 DEFAULT_FROZEN_OUT = ROOT / "results" / "wave17_step4_jmt_fir_frozen.json"
@@ -339,24 +340,24 @@ def parse_geometry(value) -> tuple[int, int]:
     raise ValueError(f"cannot parse (Q,A) from {value!r}")
 
 
-def _hf_wer_percent(value) -> float:
-    """Read an explicitly HF-labeled metric; never infer from legacy WER fields."""
+def _oasr_wer_percent(value) -> float:
+    """Read an explicitly OASR-labeled metric; never infer from raw HF/legacy WER."""
     if isinstance(value, dict):
         scorer = value.get("scorer")
-        if scorer is not None and scorer != eval_contract.SCORER_NAME:
-            raise ValueError(f"primary metric scorer must be hf_wer, got {scorer!r}")
+        if scorer is not None and scorer != eval_contract.OASR_SCORER_NAME:
+            raise ValueError(f"primary metric scorer must be {eval_contract.OASR_SCORER_NAME}, got {scorer!r}")
         if "pooled_wer_percent" in value:
-            return _hf_wer_percent(value["pooled_wer_percent"])
-        if "hf_wer_percent" in value:
-            return _hf_wer_percent(value["hf_wer_percent"])
-        if "pooled_wer" in value and scorer == eval_contract.SCORER_NAME:
-            return 100.0 * _hf_wer_percent(value["pooled_wer"])
-        if "hf_wer" in value:
-            return _hf_wer_percent(value["hf_wer"])
-        raise ValueError("metric dict has no pooled HF WER")
+            return _oasr_wer_percent(value["pooled_wer_percent"])
+        if "oasr_wer_percent" in value:
+            return _oasr_wer_percent(value["oasr_wer_percent"])
+        if "pooled_wer" in value and scorer == eval_contract.OASR_SCORER_NAME:
+            return 100.0 * _oasr_wer_percent(value["pooled_wer"])
+        if "oasr_wer" in value:
+            return _oasr_wer_percent(value["oasr_wer"])
+        raise ValueError("metric dict has no pooled OASR WER")
     number = float(value)
     if not math.isfinite(number) or number < 0:
-        raise ValueError(f"invalid HF WER percent {value!r}")
+        raise ValueError(f"invalid OASR WER percent {value!r}")
     return number
 
 
@@ -410,10 +411,10 @@ def extract_step3_contract(doc: dict, *, n_train: int = 20, n_dev: int = 10,
                 return unique[0]
         return None
 
-    wer = bound_metric(("raw_dev_screen_hf_wer_percent", "dev_screen_hf_wer_percent", "raw_hf_wer_percent",
-                        "hf_wer_percent", "hf_wer"), _hf_wer_percent)
+    wer = bound_metric(("raw_dev_screen_oasr_wer_percent", "dev_screen_oasr_wer_percent", "raw_oasr_wer_percent",
+                        "oasr_wer_percent", "oasr_wer"), _oasr_wer_percent)
     if wer is None:
-        raise ValueError("Step-3 selected raw geometry has no geometry-bound pooled HF dev_screen WER")
+        raise ValueError("Step-3 selected raw geometry has no geometry-bound pooled OASR dev_screen WER")
     blank = bound_metric(("dev_screen_blank_rate", "raw_blank_rate", "blank_rate"), float)
     if blank is None or not 0.0 <= blank <= 1.0:
         raise ValueError("Step-3 raw baseline must include geometry-bound blank_rate in [0,1]")
@@ -423,7 +424,7 @@ def extract_step3_contract(doc: dict, *, n_train: int = 20, n_dev: int = 10,
     if cache_dir is None:
         cache_dir = _first_named(doc, ("encoder_cache_dir", "geometry_cache_dir", "onnx_cache_dir"))
     return {
-        "core_q": q, "lookahead": a, "raw_dev_screen_hf_wer_percent": float(wer),
+        "core_q": q, "lookahead": a, "raw_dev_screen_oasr_wer_percent": float(wer),
         "raw_blank_rate": float(blank), "splits": book, "encoder_cache_dir": cache_dir,
         "step3_selected_geometry": to_jsonable(selected),
     }
@@ -980,7 +981,7 @@ def fit_signature(train: Sequence[dict], dev: Sequence[dict], rank: int, pointwi
 def fit_candidate(train: Sequence[dict], dev: Sequence[dict], weights: JoinerWeights, U_max: np.ndarray,
                   *, rank: int, pointwise: bool, core_q: int, lookahead: int, joiner_sha: str,
                   store_dir: str | Path) -> tuple[dict, dict[str, dict]]:
-    """Fit every lambda, but leave selection PENDING free-running calib_dev HF WER."""
+    """Fit every lambda, but leave selection PENDING free-running calib_dev OASR WER."""
     rank = int(rank)
     if rank not in RANKS:
         raise ValueError(f"rank must be one of {RANKS}")
@@ -1046,7 +1047,7 @@ def fit_candidate(train: Sequence[dict], dev: Sequence[dict], weights: JoinerWei
         "rank": rank, "pointwise": bool(pointwise), "tau_left": left, "tau_right": right,
         "K": k, "p": p, "delta": DELTA, "shared_gram_m": SHARED_MASK_COUNT,
         "weighting": "unit" if pointwise else "gini_predictive_uncertainty",
-        "lambda_selection": "PENDING free-running pooled hf_wer on calib_dev ONLY",
+        "lambda_selection": "PENDING free-running pooled oasr_wer on calib_dev ONLY",
         "selected_lambda_id": None, "selected_lambda_rel": None,
         "lambda_candidates": candidates, "gram_wall_s": float(gram_wall),
         "n_train_rows": gram.n_rows, "n_dev_rows": candidates[0]["teacher_forced"]["baseline"]["n"],
@@ -1057,19 +1058,19 @@ def fit_candidate(train: Sequence[dict], dev: Sequence[dict], weights: JoinerWei
     return rec, arrays_by_lambda
 
 
-def select_lambda_hf(rec: dict, pooled_by_lambda: dict[str, dict]) -> dict:
-    """Select lambda ONLY by free-running pooled HF WER on calib_dev."""
+def select_lambda_oasr(rec: dict, pooled_by_lambda: dict[str, dict]) -> dict:
+    """Select lambda ONLY by free-running pooled OASR WER on calib_dev."""
     expected = {c["lambda_id"] for c in rec["lambda_candidates"]}
     if set(pooled_by_lambda) != expected:
-        raise ProbeError(f"calib_dev HF lambda grid incomplete for {rec['candidate_id']}")
+        raise ProbeError(f"calib_dev OASR lambda grid incomplete for {rec['candidate_id']}")
     for lambda_id, pool in pooled_by_lambda.items():
         if int(pool["n_clips"]) != int(rec["n_dev_clips"]):
             raise ProbeError(f"calib_dev clip count mismatch for {rec['candidate_id']} {lambda_id}")
-        if pool.get("hf_wer", {}).get("scorer") != eval_contract.SCORER_NAME:
-            raise ProbeError("lambda selection requires the official hf_wer scorer")
+        if pool.get("oasr_wer", {}).get("scorer") != eval_contract.OASR_SCORER_NAME:
+            raise ProbeError("lambda selection requires the official OASR scorer")
     def key(cand):
         pool = pooled_by_lambda[cand["lambda_id"]]
-        return (float(pool["hf_wer_percent"]),
+        return (float(pool["oasr_wer_percent"]),
                 float(cand["teacher_forced"]["adapted"]["combined_kl"]), float(cand["lambda_rel"]))
     chosen = min(rec["lambda_candidates"], key=key)
     out = copy.deepcopy(rec)
@@ -1079,9 +1080,9 @@ def select_lambda_hf(rec: dict, pooled_by_lambda: dict[str, dict]) -> dict:
         "model_path": chosen["model_path"], "model_sha256": chosen["model_sha256"],
         "U_sha256": chosen["U_sha256"], "V_sha256": chosen["V_sha256"],
         "calib_dev": chosen["teacher_forced"],
-        "calib_dev_hf_wer": pooled_by_lambda[chosen["lambda_id"]]["hf_wer"],
-        "calib_dev_hf_by_lambda": {k: v["hf_wer"] for k, v in pooled_by_lambda.items()},
-        "lambda_selection": "minimum free-running pooled hf_wer on calib_dev ONLY; KL is diagnostic/tie-break only",
+        "calib_dev_oasr_wer": pooled_by_lambda[chosen["lambda_id"]]["oasr_wer"],
+        "calib_dev_oasr_by_lambda": {k: v["oasr_wer"] for k, v in pooled_by_lambda.items()},
+        "lambda_selection": "minimum free-running pooled oasr_wer on calib_dev ONLY; KL is diagnostic/tie-break only",
     })
     atomic_json(out["record_path"], out)
     return out
@@ -1347,7 +1348,7 @@ def mel_audio_ready_s(end_mel: int) -> float:
 
 def run_free_running_item(item: dict, cache: dict, session, raw_tdt, joiner_session, weights: JoinerWeights,
                           *, core_q: int, lookahead: int, pointwise: bool, wn=None,
-                          paced: bool = False) -> dict:
+                          paced: bool = False, include_raw_hf: bool = True) -> dict:
     prepare_normalized_item(item, core_q, lookahead)
     mel = item["norm_mel"]
     cached_stream = "stream_hidden" in cache
@@ -1411,7 +1412,8 @@ def run_free_running_item(item: dict, cache: dict, session, raw_tdt, joiner_sess
     recall = emitting_frame_recall(dec.trace, teacher_join_frames[emit], teacher_join_tokens[emit])
     ref_raw = str(item.get("ref", ""))
     hyp_raw = dec.text
-    hf = eval_contract.hf_wer([ref_raw], [hyp_raw])
+    oasr = eval_contract.oasr_wer([ref_raw], [hyp_raw])
+    raw_hf = eval_contract.hf_wer([ref_raw], [hyp_raw]) if include_raw_hf else None
     legacy = e1a.wer_counts(ref_raw, hyp_raw, wn)
     empty = bool(ref_raw.strip()) and not hyp_raw.strip()
     loop = loop_4gram(dec.text)
@@ -1425,7 +1427,8 @@ def run_free_running_item(item: dict, cache: dict, session, raw_tdt, joiner_sess
     return {
         "key": item["key"], "dataset": item.get("dataset", item.get("role")),
         "ref_raw": ref_raw, "hyp_raw": hyp_raw, "ref": ref_raw, "text": hyp_raw,
-        "hf_wer": hf, "legacy_whisper_proxy_wer": legacy,
+        "oasr_wer": oasr, "raw_hf_wer_diagnostic": raw_hf,
+        "legacy_whisper_proxy_wer": legacy,
         "duration_s": audio_s, "n_chunks": chunks_seen,
         "n_joins": dec.n_joins, "n_blank_joins": dec.n_blank,
         "blank_rate": dec.n_blank / dec.n_joins if dec.n_joins else None,
@@ -1490,8 +1493,13 @@ class FreeEvalCheckpoint:
 def pool_free_rows(rows: Sequence[dict]) -> dict:
     if not rows:
         raise ValueError("no free-running rows")
-    # Official primary: raw text, pooled jiwer4/wer_default through hf_wer.
-    hf = eval_contract.hf_wer([str(r["ref_raw"]) for r in rows], [str(r["hyp_raw"]) for r in rows])
+    # Official primary: EnglishTextNormalizer + kaldialign merge_compounds=True.
+    refs = [str(r["ref_raw"]) for r in rows]
+    hyps = [str(r["hyp_raw"]) for r in rows]
+    oasr = eval_contract.oasr_wer(refs, hyps)
+    # Optional diagnostics are explicitly non-primary and never enter a gate.
+    raw_hf = (eval_contract.hf_wer(refs, hyps)
+              if all(isinstance(r.get("raw_hf_wer_diagnostic"), dict) for r in rows) else None)
     legacy_edits = sum(int(r["legacy_whisper_proxy_wer"]["edits"]) for r in rows)
     legacy_penalty = sum(int(r["legacy_whisper_proxy_wer"].get("penalty", 0)) for r in rows)
     legacy_words = sum(int(r["legacy_whisper_proxy_wer"]["words"]) for r in rows)
@@ -1512,7 +1520,9 @@ def pool_free_rows(rows: Sequence[dict]) -> dict:
     clocks = {str(r.get("alignment_clock")) for r in rows}
     lag_values = [float(t["wall_lag_s"]) for r in rows for t in r.get("tokens", []) if "wall_lag_s" in t]
     return {
-        "n_clips": len(rows), "hf_wer_percent": hf["pooled_wer_percent"], "hf_wer": hf,
+        "n_clips": len(rows), "oasr_wer_percent": oasr["pooled_wer_percent"], "oasr_wer": oasr,
+        "raw_hf_wer_diagnostic": raw_hf,
+        "raw_hf_wer_diagnostic_percent": raw_hf["pooled_wer_percent"] if raw_hf is not None else None,
         "legacy_whisper_proxy_wer_percent": (100.0 * (legacy_edits + legacy_penalty) / legacy_words
                                              if legacy_words else None),
         "blank_rate": blanks / joins if joins else None, "n_joins": joins, "n_blank_joins": blanks,
@@ -1545,29 +1555,29 @@ def candidate_safe(record: dict, raw_blank: float) -> bool:
             and blank_rate_safe(record["blank_rate"], raw_blank))
 
 
-def select_and_gate(fit_records: Sequence[dict], pooled: dict[str, dict], *, raw_hf_wer_percent: float,
+def select_and_gate(fit_records: Sequence[dict], pooled: dict[str, dict], *, raw_oasr_wer_percent: float,
                     raw_blank_rate: float) -> dict:
     fits = {r["candidate_id"]: r for r in fit_records}
     fir = [cid for cid in pooled if not fits[cid]["pointwise"]]
     controls = [cid for cid in pooled if fits[cid]["pointwise"]]
     if set(fir) != {f"fir_r{r}" for r in RANKS} or set(controls) != {f"pointwise_r{r}" for r in RANKS}:
         raise ProbeError("incomplete dev_screen candidate matrix")
-    if any(pooled[cid].get("hf_wer", {}).get("scorer") != eval_contract.SCORER_NAME for cid in fir + controls):
-        raise ProbeError("dev_screen selection/gate requires pooled hf_wer for every candidate")
+    if any(pooled[cid].get("oasr_wer", {}).get("scorer") != eval_contract.OASR_SCORER_NAME for cid in fir + controls):
+        raise ProbeError("dev_screen selection/gate requires pooled oasr_wer for every candidate")
     safe_fir = [cid for cid in fir if candidate_safe(pooled[cid], raw_blank_rate)]
-    selected = min(safe_fir or fir, key=lambda cid: (pooled[cid]["hf_wer_percent"], fits[cid]["rank"], cid))
+    selected = min(safe_fir or fir, key=lambda cid: (pooled[cid]["oasr_wer_percent"], fits[cid]["rank"], cid))
     safe_controls = [cid for cid in controls if candidate_safe(pooled[cid], raw_blank_rate)]
-    control = min(safe_controls or controls, key=lambda cid: (pooled[cid]["hf_wer_percent"], fits[cid]["rank"], cid))
+    control = min(safe_controls or controls, key=lambda cid: (pooled[cid]["oasr_wer_percent"], fits[cid]["rank"], cid))
     chosen = pooled[selected]
     point = pooled[control]
-    improvement = float(raw_hf_wer_percent) - float(chosen["hf_wer_percent"])
-    beats_pointwise = float(chosen["hf_wer_percent"]) < float(point["hf_wer_percent"])
+    improvement = float(raw_oasr_wer_percent) - float(chosen["oasr_wer_percent"])
+    beats_pointwise = float(chosen["oasr_wer_percent"]) < float(point["oasr_wer_percent"])
     fit = fits[selected]
     base_kl = fit["calib_dev"]["baseline"]["combined_kl"]
     adapted_kl = fit["calib_dev"]["adapted"]["combined_kl"]
     kl_gain = adapted_kl < base_kl
     checks = {
-        "free_running_hf_improvement_ge_2pp": improvement >= MIN_DEV_IMPROVEMENT_PP - 1e-12,
+        "free_running_oasr_improvement_ge_2pp": improvement >= MIN_DEV_IMPROVEMENT_PP - 1e-12,
         "beats_unweighted_pointwise": beats_pointwise,
         "zero_empty_outputs": chosen["empty_count"] == 0,
         "zero_loops": chosen["loop_4gram_count"] == 0,
@@ -1577,18 +1587,18 @@ def select_and_gate(fit_records: Sequence[dict], pooled: dict[str, dict], *, raw
     verdict = "PASS" if all(checks.values()) else "KILL"
     reasons = [k for k, ok in checks.items() if not ok]
     if kl_gain and improvement <= 0:
-        reasons.append("teacher_forced_KL_gain_without_free_running_HF_WER_gain=KILL")
+        reasons.append("teacher_forced_KL_gain_without_free_running_OASR_WER_gain=KILL")
     return {
         "verdict": verdict, "selected_candidate": selected, "selected_rank": fit["rank"],
         "selected_lambda_rel": fit["selected_lambda_rel"], "selected_pointwise_control": control,
         "selection_split": "dev_screen ONLY", "lambda_split": "calib_dev ONLY",
-        "raw_step3_hf_wer_percent": float(raw_hf_wer_percent), "candidate_hf_wer_percent": chosen["hf_wer_percent"],
-        "pointwise_hf_wer_percent": point["hf_wer_percent"], "hf_improvement_pp": improvement,
-        "hf_improvement_over_pointwise_pp": float(point["hf_wer_percent"] - chosen["hf_wer_percent"]),
+        "raw_step3_oasr_wer_percent": float(raw_oasr_wer_percent), "candidate_oasr_wer_percent": chosen["oasr_wer_percent"],
+        "pointwise_oasr_wer_percent": point["oasr_wer_percent"], "oasr_improvement_pp": improvement,
+        "oasr_improvement_over_pointwise_pp": float(point["oasr_wer_percent"] - chosen["oasr_wer_percent"]),
         "teacher_forced_combined_kl_baseline": base_kl, "teacher_forced_combined_kl_adapted": adapted_kl,
         "teacher_forced_kl_gain": kl_gain, "checks": checks, "kill_reasons": reasons,
-        "rank_selection_rule": "lowest free-running dev_screen pooled HF WER among safe FIR candidates; ties prefer smaller r",
-        "pointwise_selection_rule": "lowest free-running dev_screen pooled HF WER among safe unweighted pointwise controls",
+        "rank_selection_rule": "lowest free-running dev_screen pooled OASR WER among safe FIR candidates; ties prefer smaller r",
+        "pointwise_selection_rule": "lowest free-running dev_screen pooled OASR WER among safe unweighted pointwise controls",
     }
 
 
@@ -1616,14 +1626,16 @@ def freeze_passing_probe(probe: dict) -> dict:
     if selected is None or not Path(selected["model_path"]).exists():
         raise LockedEvalRefused("selected fit artifact is missing")
     if (selected.get("selected_lambda_rel") is None
-            or selected.get("calib_dev_hf_wer", {}).get("scorer") != eval_contract.SCORER_NAME
-            or "free-running pooled hf_wer" not in selected.get("lambda_selection", "")):
-        raise LockedEvalRefused("selected lambda lacks free-running calib_dev HF selection evidence")
+            or selected.get("calib_dev_oasr_wer", {}).get("scorer") != eval_contract.OASR_SCORER_NAME
+            or "free-running pooled oasr_wer" not in selected.get("lambda_selection", "")):
+        raise LockedEvalRefused("selected lambda lacks free-running calib_dev OASR selection evidence")
     if sha256_file(selected["model_path"]) != selected["model_sha256"]:
         raise LockedEvalRefused("selected fit artifact hash changed")
     frozen = {
         "experiment": EXPERIMENT_ID, "geometry": probe["geometry"], "candidate_id": selected["candidate_id"],
-        "primary_wer_scorer": eval_contract.SCORER_NAME, "wer_transform": eval_contract.TRANSFORM_NAME,
+        "primary_wer_scorer": eval_contract.OASR_SCORER_NAME,
+        "oasr_normalizer_revision": eval_contract.OASR_NORMALIZER_REVISION,
+        "oasr_protocol": "EnglishTextNormalizer + kaldialign.edit_distance(merge_compounds=True)",
         "rank": selected["rank"], "lambda_rel": selected["selected_lambda_rel"],
         "pointwise": selected["pointwise"], "tau_left": selected["tau_left"], "tau_right": selected["tau_right"],
         "delta": DELTA, "m": SHARED_MASK_COUNT, "model_path": selected["model_path"],
@@ -1655,8 +1667,10 @@ def assert_locked_eval_allowed(report: dict, expected_freeze_sha256: str, *, onc
         raise LockedEvalRefused("freeze hash mismatch; configuration is not immutable")
     if frozen.get("delta") != 0 or frozen.get("m") != 1 or frozen.get("libri90_or_canaries_used_for_selection"):
         raise LockedEvalRefused("frozen JMT-FIR constraints violated")
-    if frozen.get("primary_wer_scorer") != eval_contract.SCORER_NAME or frozen.get("wer_transform") != eval_contract.TRANSFORM_NAME:
-        raise LockedEvalRefused("locked evaluation requires frozen hf_wer/wer_default primary metrics")
+    if (frozen.get("primary_wer_scorer") != eval_contract.OASR_SCORER_NAME
+            or frozen.get("oasr_normalizer_revision") != eval_contract.OASR_NORMALIZER_REVISION
+            or frozen.get("oasr_protocol") != "EnglishTextNormalizer + kaldialign.edit_distance(merge_compounds=True)"):
+        raise LockedEvalRefused("locked evaluation requires frozen official OASR primary metrics")
     if frozen["candidate_id"] != report["gate"]["selected_candidate"]:
         raise LockedEvalRefused("selected candidate changed after dev_screen")
     if config_hash(report["gate"]) != frozen["gate_sha256"]:
@@ -1725,7 +1739,7 @@ def run_cached_eval_jobs(jobs: Sequence[tuple], ckpt: FreeEvalCheckpoint, raw_td
                 row["joiner_onnx_bytes"] = info["bytes"]
                 row["joiner_onnx_sha256"] = info["sha256"]
                 ckpt.append(eval_id, row)
-                print(f"[exp32-free] {eval_id} {item['key']} HF={row['hf_wer']['pooled_wer_percent']:.5f}% "
+                print(f"[exp32-free] {eval_id} {item['key']} OASR={row['oasr_wer']['pooled_wer_percent']:.5f}% "
                       f"added={row['added_joiner_ort_ms_per_chunk']:.3f}ms/chunk", flush=True)
 
 
@@ -1801,7 +1815,7 @@ def run_probe(args) -> dict:
             fit_records.append(rec)
             fit_grids[rec["candidate_id"]] = arrays_by_lambda
 
-    # Lambda selection: free-running pooled HF WER on calib_dev ONLY.  Encoder
+    # Lambda selection: free-running pooled OASR WER on calib_dev ONLY.  Encoder
     # outputs and their measured times are resumed from compressed features.
     calib_ckpts = {}
     calib_jobs = []
@@ -1846,11 +1860,11 @@ def run_probe(args) -> dict:
             if any(row is None for row in rows):
                 raise ProbeError(f"calib_dev rows incomplete for {eval_id}")
             pools[cand["lambda_id"]] = pool_free_rows(rows)
-        selected = select_lambda_hf(rec, pools)
+        selected = select_lambda_oasr(rec, pools)
         selected_records.append(selected)
         fit_arrays[cid] = fit_grids[cid][selected["selected_lambda_id"]]
         print(f"[exp32-select-lambda] {cid} lambda={selected['selected_lambda_rel']:.3g} "
-              f"calibHF={selected['calib_dev_hf_wer']['pooled_wer_percent']:.5f}% "
+              f"calibOASR={selected['calib_dev_oasr_wer']['pooled_wer_percent']:.5f}% "
               f"solve={selected['selected_solve_wall_s']:.6f}s", flush=True)
     fit_records = selected_records
 
@@ -1886,7 +1900,7 @@ def run_probe(args) -> dict:
         if any(r is None for r in rows):
             raise ProbeError(f"dev_screen rows incomplete for {cid}")
         pooled[cid] = pool_free_rows(rows)
-    gate = select_and_gate(fit_records, pooled, raw_hf_wer_percent=contract["raw_dev_screen_hf_wer_percent"],
+    gate = select_and_gate(fit_records, pooled, raw_oasr_wer_percent=contract["raw_dev_screen_oasr_wer_percent"],
                            raw_blank_rate=contract["raw_blank_rate"])
     result = {
         "status": gate["verdict"], "schema": SCHEMA_VERSION, "experiment_id": EXPERIMENT_ID,
@@ -1908,9 +1922,10 @@ def run_probe(args) -> dict:
         "fit_candidates": fit_records, "free_running_dev_screen": pooled, "gate": gate,
         "runtime": {**runtime, "lock_wait_s": lock_wait_s},
         "frozen_config": None, "locked_eval_allowed": False,
-        "notes": ["Primary WER is pooled hf_wer (jiwer4/wer_default) on raw refs/hyps; legacy Whisper-proxy is separate.",
-                  "Lambda uses free-running calib_dev HF WER; rank and the 2pp gate use dev_screen HF WER only.",
-                  "Teacher-forced KL gain without free-running HF WER gain is KILL.",
+        "notes": ["Primary WER is pooled oasr_wer (EnglishTextNormalizer + kaldialign merge_compounds=True).",
+                  "Raw HF jiwer4/wer_default and Whisper-proxy are optional separately labeled diagnostics, never gate inputs.",
+                  "Lambda uses free-running calib_dev OASR WER; rank and the 2pp gate use dev_screen OASR WER only.",
+                  "Teacher-forced KL gain without free-running OASR WER gain is KILL.",
                   "Solve and ORT timings are measured; no <0.1 s solve claim is made.",
                   "Modified joiner is fp32; raw joiner timing is an int8 shadow on identical off-policy states."],
     }
@@ -2002,7 +2017,7 @@ def run_locked_eval(args) -> dict:
                                                     core_q=q, lookahead=a, pointwise=frozen["pointwise"], wn=wn,
                                                     paced=item["dataset"] == "u24_paced22")
                         rows.append(row)
-                        print(f"[exp32-locked] {item['dataset']} {item['key']} HF={row['hf_wer']['pooled_wer_percent']:.5f}%", flush=True)
+                        print(f"[exp32-locked] {item['dataset']} {item['key']} OASR={row['oasr_wer']['pooled_wer_percent']:.5f}%", flush=True)
                 finally:
                     del joiner_session
         finally:
