@@ -1,0 +1,6982 @@
+{
+ "schema_version": "wave17.step5.v1_oasr",
+ "experiment_id": "wave17_step5_rts",
+ "timestamp_iso": "2026-12-26T02:49:09+0530",
+ "measurement_label": "MEASURED",
+ "complete": false,
+ "error": null,
+ "dry_run": false,
+ "primary_scorer": "hf_open_asr_leaderboard",
+ "scorer": "hf_open_asr_leaderboard",
+ "scorer_implementation": "EnglishTextNormalizer + kaldialign.edit_distance(merge_compounds=True)",
+ "normalizer_revision": "huggingface/open_asr_leaderboard@fc2f8dd5a42b",
+ "plan": {
+  "mechanism": "contiguous fused tail-refresh sliding prefix (RTS)",
+  "sources": [
+   "docs/wave16_single_model/TRAINING_FREE_STREAMING_RESEARCH_SYNTHESIS.md §4",
+   "docs/wave17_single_model/WAVE17_JMT_FIR_AND_TDT_EBD_PLAN.md v2 Step 5"
+  ],
+  "supported_candidates": [
+   "rts_q5_e7",
+   "rts_q6_e9"
+  ],
+  "candidate_note": "Q5/E7 and Q6/E9 ONLY (hypotheses subject to measured Step-3 timing).",
+  "candidate_geometries": {
+   "rts_q5_e7": {
+    "name": "rts_q5_e7",
+    "step3_key": "q5_e7",
+    "role": "candidate",
+    "geometry": {
+     "name": "rts_q5_e7",
+     "core_q": 5,
+     "refresh": 2,
+     "E": 7,
+     "window": 60,
+     "hop_s": 0.4,
+     "refresh_s": 0.16,
+     "window_s": 4.8,
+     "conv_halo": "mean",
+     "single_fused_call_per_hop": true
+    },
+    "raw_geometry": {
+     "name": "rts_q5_e7_raw_no_refresh",
+     "core_q": 5,
+     "refresh": 0,
+     "E": 5,
+     "window": 60,
+     "hop_s": 0.4,
+     "refresh_s": 0.0,
+     "window_s": 4.8,
+     "conv_halo": "mean",
+     "single_fused_call_per_hop": true
+    },
+    "conv_halo": "mean",
+    "notes": "Q=5 (0.40 s hop), S=2 old-tail refresh frames, E=7, W=60 (4.8 s frozen KV window)"
+   },
+   "rts_q6_e9": {
+    "name": "rts_q6_e9",
+    "step3_key": "q6_e9",
+    "role": "candidate",
+    "geometry": {
+     "name": "rts_q6_e9",
+     "core_q": 6,
+     "refresh": 3,
+     "E": 9,
+     "window": 60,
+     "hop_s": 0.48,
+     "refresh_s": 0.24,
+     "window_s": 4.8,
+     "conv_halo": "mean",
+     "single_fused_call_per_hop": true
+    },
+    "raw_geometry": {
+     "name": "rts_q6_e9_raw_no_refresh",
+     "core_q": 6,
+     "refresh": 0,
+     "E": 6,
+     "window": 60,
+     "hop_s": 0.48,
+     "refresh_s": 0.0,
+     "window_s": 4.8,
+     "conv_halo": "mean",
+     "single_fused_call_per_hop": true
+    },
+    "conv_halo": "mean",
+    "notes": "Q=6 (0.48 s hop), S=3 old-tail refresh frames, E=9, W=60 (4.8 s frozen KV window)"
+   }
+  },
+  "arms": {
+   "rts": {
+    "role": "candidate",
+    "label": "candidate_rts"
+   },
+   "raw_no_refresh": {
+    "role": "control_raw_no_refresh",
+    "label": "control_raw_no_refresh"
+   },
+   "whole_prefix_oracle": {
+    "role": "control_whole_prefix_oracle",
+    "label": "control_whole_prefix_oracle_full_refresh"
+   }
+  },
+  "refresh_is_contiguous_tail_only": true,
+  "sparse_visited_frame_refresh_supported": false,
+  "single_fused_24layer_call_per_hop": true
+ },
+ "thresholds": {
+  "hard_compute_rtf": 0.2,
+  "hard_wall_lag_p50_max_s": 0.56,
+  "locked_libri90_oasr_wer_max_percent": 4.0,
+  "step1_advisory_unlock_percent": 4.5,
+  "step1_advisory_is_never_a_hard_veto": true,
+  "selection_metric": "hf_open_asr_leaderboard",
+  "refresh_candidates_required": "measured Step-3 timing FIT for E=7 / E=9 only; no extrapolation"
+ },
+ "field_definitions": {
+  "compute_rtf": "paced work-conserving compute_s / audio_s; compute_s includes frontend normalizer, single fused encoder call (incl. tail refresh), TDT decoder, word-clock controller and python adapter overhead; sleeps excluded",
+  "wall_lag_p50_s / wall_lag_p95_s": "paced 1x work-conserving stream-clock committed-token lag under alignment_clock=model_clock; word committed by word clock",
+  "alignment_clock": "model_clock: t_s=(frame+1)*0.08; never acoustic forced alignment",
+  "gate_eligible": "false for all model_clock rows per Wave-17 evaluation contract",
+  "oasr_wer_percent": "official wave17_eval_contract:oasr_wer pooled micro percent (PRIMARY)"
+ },
+ "config": {
+  "window_W_frames": 60,
+  "conv_halo_candidates": "mean",
+  "whole_window_control_halo": "none (halo_scale=0.0, stock offline single_shot_encode)",
+  "graph_opts": [
+   "linpos_cache",
+   "linpos_pt",
+   "dw_exact",
+   "nomask",
+   "pre_nomask",
+   "conv_halo"
+  ],
+  "rate": 1.0,
+  "feed_ms": 100.0,
+  "normalizer": "RunningNormalizer aligned to encoder geometry (Q, S) for RTS/raw, (Q,S) for oracle",
+  "threads": 2,
+  "required_ort_version": "1.22.0",
+  "one_encoder_session": true,
+  "same_frozen_weights": true,
+  "teacher_at_runtime": false,
+  "sidecar": false,
+  "locked_eval_used_for_tuning": false,
+  "no_large_encoder_serialization": true
+ },
+ "splits": {
+  "calib_train": [
+   [
+    "test-clean",
+    1185
+   ],
+   [
+    "test-clean",
+    267
+   ],
+   [
+    "test-clean",
+    1976
+   ],
+   [
+    "test-clean",
+    242
+   ],
+   [
+    "test-clean",
+    1977
+   ],
+   [
+    "test-clean",
+    1996
+   ],
+   [
+    "test-clean",
+    1370
+   ],
+   [
+    "test-clean",
+    1820
+   ],
+   [
+    "test-clean",
+    1322
+   ],
+   [
+    "test-clean",
+    2495
+   ],
+   [
+    "test-other",
+    51
+   ],
+   [
+    "test-other",
+    728
+   ],
+   [
+    "test-other",
+    538
+   ],
+   [
+    "test-other",
+    1102
+   ],
+   [
+    "test-other",
+    2858
+   ],
+   [
+    "test-other",
+    1174
+   ],
+   [
+    "test-other",
+    1852
+   ],
+   [
+    "test-other",
+    412
+   ],
+   [
+    "test-other",
+    1644
+   ],
+   [
+    "test-other",
+    2810
+   ]
+  ],
+  "calib_dev": [
+   [
+    "test-clean",
+    653
+   ],
+   [
+    "test-clean",
+    2337
+   ],
+   [
+    "test-clean",
+    420
+   ],
+   [
+    "test-clean",
+    1285
+   ],
+   [
+    "test-clean",
+    1451
+   ],
+   [
+    "test-other",
+    681
+   ],
+   [
+    "test-other",
+    2602
+   ],
+   [
+    "test-other",
+    1495
+   ],
+   [
+    "test-other",
+    138
+   ],
+   [
+    "test-other",
+    1681
+   ]
+  ],
+  "dev_screen": [
+   [
+    "test-clean",
+    1699
+   ],
+   [
+    "test-clean",
+    974
+   ],
+   [
+    "test-clean",
+    2442
+   ],
+   [
+    "test-clean",
+    1039
+   ],
+   [
+    "test-clean",
+    2140
+   ],
+   [
+    "test-clean",
+    1088
+   ],
+   [
+    "test-clean",
+    421
+   ],
+   [
+    "test-clean",
+    1408
+   ],
+   [
+    "test-clean",
+    796
+   ],
+   [
+    "test-clean",
+    1397
+   ],
+   [
+    "test-clean",
+    1783
+   ],
+   [
+    "test-clean",
+    2526
+   ],
+   [
+    "test-clean",
+    1460
+   ],
+   [
+    "test-clean",
+    717
+   ],
+   [
+    "test-clean",
+    422
+   ],
+   [
+    "test-clean",
+    1235
+   ],
+   [
+    "test-clean",
+    2033
+   ],
+   [
+    "test-clean",
+    2189
+   ],
+   [
+    "test-clean",
+    237
+   ],
+   [
+    "test-clean",
+    2528
+   ],
+   [
+    "test-other",
+    1122
+   ],
+   [
+    "test-other",
+    2713
+   ],
+   [
+    "test-other",
+    534
+   ],
+   [
+    "test-other",
+    1342
+   ],
+   [
+    "test-other",
+    550
+   ],
+   [
+    "test-other",
+    988
+   ],
+   [
+    "test-other",
+    656
+   ],
+   [
+    "test-other",
+    597
+   ],
+   [
+    "test-other",
+    193
+   ],
+   [
+    "test-other",
+    381
+   ]
+  ]
+ },
+ "split_book": {
+  "calib_train": [
+   [
+    "test-clean",
+    1185
+   ],
+   [
+    "test-clean",
+    267
+   ],
+   [
+    "test-clean",
+    1976
+   ],
+   [
+    "test-clean",
+    242
+   ],
+   [
+    "test-clean",
+    1977
+   ],
+   [
+    "test-clean",
+    1996
+   ],
+   [
+    "test-clean",
+    1370
+   ],
+   [
+    "test-clean",
+    1820
+   ],
+   [
+    "test-clean",
+    1322
+   ],
+   [
+    "test-clean",
+    2495
+   ],
+   [
+    "test-other",
+    51
+   ],
+   [
+    "test-other",
+    728
+   ],
+   [
+    "test-other",
+    538
+   ],
+   [
+    "test-other",
+    1102
+   ],
+   [
+    "test-other",
+    2858
+   ],
+   [
+    "test-other",
+    1174
+   ],
+   [
+    "test-other",
+    1852
+   ],
+   [
+    "test-other",
+    412
+   ],
+   [
+    "test-other",
+    1644
+   ],
+   [
+    "test-other",
+    2810
+   ],
+   [
+    "test-clean",
+    840
+   ],
+   [
+    "test-clean",
+    1196
+   ],
+   [
+    "test-clean",
+    212
+   ],
+   [
+    "test-clean",
+    1019
+   ],
+   [
+    "test-clean",
+    2101
+   ],
+   [
+    "test-clean",
+    845
+   ],
+   [
+    "test-clean",
+    700
+   ],
+   [
+    "test-clean",
+    1550
+   ],
+   [
+    "test-clean",
+    122
+   ],
+   [
+    "test-clean",
+    1781
+   ],
+   [
+    "test-clean",
+    874
+   ],
+   [
+    "test-clean",
+    876
+   ],
+   [
+    "test-clean",
+    2000
+   ],
+   [
+    "test-clean",
+    1467
+   ],
+   [
+    "test-clean",
+    2247
+   ],
+   [
+    "test-clean",
+    1372
+   ],
+   [
+    "test-clean",
+    1174
+   ],
+   [
+    "test-clean",
+    1197
+   ],
+   [
+    "test-clean",
+    1068
+   ],
+   [
+    "test-clean",
+    2157
+   ],
+   [
+    "test-other",
+    1263
+   ],
+   [
+    "test-other",
+    2041
+   ],
+   [
+    "test-other",
+    322
+   ],
+   [
+    "test-other",
+    398
+   ],
+   [
+    "test-other",
+    675
+   ],
+   [
+    "test-other",
+    171
+   ],
+   [
+    "test-other",
+    2147
+   ],
+   [
+    "test-other",
+    1711
+   ],
+   [
+    "test-other",
+    879
+   ],
+   [
+    "test-other",
+    2828
+   ],
+   [
+    "test-other",
+    1216
+   ],
+   [
+    "test-other",
+    274
+   ],
+   [
+    "test-other",
+    943
+   ],
+   [
+    "test-other",
+    1625
+   ],
+   [
+    "test-other",
+    1876
+   ],
+   [
+    "test-other",
+    587
+   ],
+   [
+    "test-other",
+    2870
+   ],
+   [
+    "test-other",
+    1416
+   ],
+   [
+    "test-other",
+    2893
+   ],
+   [
+    "test-other",
+    2072
+   ],
+   [
+    "test-clean",
+    1291
+   ],
+   [
+    "test-clean",
+    1998
+   ],
+   [
+    "test-clean",
+    2114
+   ],
+   [
+    "test-clean",
+    2398
+   ],
+   [
+    "test-clean",
+    2264
+   ],
+   [
+    "test-clean",
+    1355
+   ],
+   [
+    "test-clean",
+    1304
+   ],
+   [
+    "test-clean",
+    1643
+   ],
+   [
+    "test-clean",
+    1829
+   ],
+   [
+    "test-clean",
+    448
+   ],
+   [
+    "test-clean",
+    235
+   ],
+   [
+    "test-clean",
+    317
+   ],
+   [
+    "test-clean",
+    2430
+   ],
+   [
+    "test-clean",
+    1941
+   ],
+   [
+    "test-clean",
+    977
+   ],
+   [
+    "test-clean",
+    2469
+   ],
+   [
+    "test-clean",
+    2502
+   ],
+   [
+    "test-clean",
+    99
+   ],
+   [
+    "test-clean",
+    1414
+   ],
+   [
+    "test-clean",
+    503
+   ],
+   [
+    "test-clean",
+    427
+   ],
+   [
+    "test-clean",
+    2164
+   ],
+   [
+    "test-clean",
+    1681
+   ],
+   [
+    "test-clean",
+    1046
+   ],
+   [
+    "test-clean",
+    2037
+   ],
+   [
+    "test-clean",
+    647
+   ],
+   [
+    "test-clean",
+    1738
+   ],
+   [
+    "test-clean",
+    1627
+   ],
+   [
+    "test-clean",
+    2116
+   ],
+   [
+    "test-clean",
+    297
+   ],
+   [
+    "test-clean",
+    656
+   ],
+   [
+    "test-clean",
+    916
+   ],
+   [
+    "test-clean",
+    2585
+   ],
+   [
+    "test-clean",
+    2223
+   ],
+   [
+    "test-clean",
+    162
+   ],
+   [
+    "test-clean",
+    2046
+   ],
+   [
+    "test-clean",
+    389
+   ],
+   [
+    "test-clean",
+    522
+   ],
+   [
+    "test-clean",
+    1826
+   ],
+   [
+    "test-clean",
+    2407
+   ],
+   [
+    "test-clean",
+    2557
+   ],
+   [
+    "test-clean",
+    395
+   ],
+   [
+    "test-clean",
+    483
+   ],
+   [
+    "test-clean",
+    2075
+   ],
+   [
+    "test-clean",
+    2187
+   ],
+   [
+    "test-clean",
+    504
+   ],
+   [
+    "test-clean",
+    1869
+   ],
+   [
+    "test-clean",
+    299
+   ],
+   [
+    "test-clean",
+    33
+   ],
+   [
+    "test-clean",
+    1403
+   ],
+   [
+    "test-clean",
+    1148
+   ],
+   [
+    "test-clean",
+    1378
+   ],
+   [
+    "test-clean",
+    394
+   ],
+   [
+    "test-clean",
+    1280
+   ],
+   [
+    "test-clean",
+    2617
+   ],
+   [
+    "test-clean",
+    756
+   ],
+   [
+    "test-clean",
+    1898
+   ],
+   [
+    "test-clean",
+    272
+   ],
+   [
+    "test-clean",
+    1289
+   ],
+   [
+    "test-clean",
+    2108
+   ],
+   [
+    "test-other",
+    2093
+   ],
+   [
+    "test-other",
+    1256
+   ],
+   [
+    "test-other",
+    2857
+   ],
+   [
+    "test-other",
+    2076
+   ],
+   [
+    "test-other",
+    2187
+   ],
+   [
+    "test-other",
+    2140
+   ],
+   [
+    "test-other",
+    2752
+   ],
+   [
+    "test-other",
+    2149
+   ],
+   [
+    "test-other",
+    2531
+   ],
+   [
+    "test-other",
+    2612
+   ],
+   [
+    "test-other",
+    315
+   ],
+   [
+    "test-other",
+    1735
+   ],
+   [
+    "test-other",
+    2590
+   ],
+   [
+    "test-other",
+    2786
+   ],
+   [
+    "test-other",
+    213
+   ],
+   [
+    "test-other",
+    365
+   ],
+   [
+    "test-other",
+    748
+   ],
+   [
+    "test-other",
+    1003
+   ],
+   [
+    "test-other",
+    107
+   ],
+   [
+    "test-other",
+    1364
+   ],
+   [
+    "test-other",
+    2835
+   ],
+   [
+    "test-other",
+    1839
+   ],
+   [
+    "test-other",
+    84
+   ],
+   [
+    "test-other",
+    2294
+   ],
+   [
+    "test-other",
+    772
+   ],
+   [
+    "test-other",
+    2145
+   ],
+   [
+    "test-other",
+    1628
+   ],
+   [
+    "test-other",
+    64
+   ],
+   [
+    "test-other",
+    2669
+   ],
+   [
+    "test-other",
+    896
+   ],
+   [
+    "test-other",
+    579
+   ],
+   [
+    "test-other",
+    2138
+   ],
+   [
+    "test-other",
+    1085
+   ],
+   [
+    "test-other",
+    634
+   ],
+   [
+    "test-other",
+    1078
+   ],
+   [
+    "test-other",
+    1913
+   ],
+   [
+    "test-other",
+    2753
+   ],
+   [
+    "test-other",
+    90
+   ],
+   [
+    "test-other",
+    1705
+   ],
+   [
+    "test-other",
+    709
+   ],
+   [
+    "test-other",
+    326
+   ],
+   [
+    "test-other",
+    668
+   ],
+   [
+    "test-other",
+    2161
+   ],
+   [
+    "test-other",
+    1970
+   ],
+   [
+    "test-other",
+    2812
+   ],
+   [
+    "test-other",
+    750
+   ],
+   [
+    "test-other",
+    1291
+   ],
+   [
+    "test-other",
+    1673
+   ],
+   [
+    "test-other",
+    2750
+   ],
+   [
+    "test-other",
+    2819
+   ],
+   [
+    "test-other",
+    1977
+   ],
+   [
+    "test-other",
+    306
+   ],
+   [
+    "test-other",
+    177
+   ],
+   [
+    "test-other",
+    233
+   ],
+   [
+    "test-other",
+    2345
+   ],
+   [
+    "test-other",
+    1028
+   ],
+   [
+    "test-other",
+    2091
+   ],
+   [
+    "test-other",
+    933
+   ],
+   [
+    "test-other",
+    1193
+   ],
+   [
+    "test-other",
+    659
+   ]
+  ],
+  "calib_dev": [
+   [
+    "test-clean",
+    653
+   ],
+   [
+    "test-clean",
+    2337
+   ],
+   [
+    "test-clean",
+    420
+   ],
+   [
+    "test-clean",
+    1285
+   ],
+   [
+    "test-clean",
+    1451
+   ],
+   [
+    "test-other",
+    681
+   ],
+   [
+    "test-other",
+    2602
+   ],
+   [
+    "test-other",
+    1495
+   ],
+   [
+    "test-other",
+    138
+   ],
+   [
+    "test-other",
+    1681
+   ],
+   [
+    "test-clean",
+    904
+   ],
+   [
+    "test-clean",
+    128
+   ],
+   [
+    "test-clean",
+    2054
+   ],
+   [
+    "test-clean",
+    451
+   ],
+   [
+    "test-clean",
+    68
+   ],
+   [
+    "test-other",
+    1346
+   ],
+   [
+    "test-other",
+    1691
+   ],
+   [
+    "test-other",
+    2066
+   ],
+   [
+    "test-other",
+    2595
+   ],
+   [
+    "test-other",
+    2615
+   ],
+   [
+    "test-clean",
+    1726
+   ],
+   [
+    "test-clean",
+    2554
+   ],
+   [
+    "test-clean",
+    11
+   ],
+   [
+    "test-clean",
+    2538
+   ],
+   [
+    "test-clean",
+    16
+   ],
+   [
+    "test-clean",
+    1254
+   ],
+   [
+    "test-clean",
+    247
+   ],
+   [
+    "test-clean",
+    497
+   ],
+   [
+    "test-clean",
+    1918
+   ],
+   [
+    "test-clean",
+    568
+   ],
+   [
+    "test-other",
+    588
+   ],
+   [
+    "test-other",
+    2457
+   ],
+   [
+    "test-other",
+    2008
+   ],
+   [
+    "test-other",
+    913
+   ],
+   [
+    "test-other",
+    2060
+   ],
+   [
+    "test-other",
+    537
+   ],
+   [
+    "test-other",
+    1090
+   ],
+   [
+    "test-other",
+    423
+   ],
+   [
+    "test-other",
+    55
+   ],
+   [
+    "test-other",
+    2000
+   ]
+  ],
+  "dev_screen": [
+   [
+    "test-clean",
+    1699
+   ],
+   [
+    "test-clean",
+    974
+   ],
+   [
+    "test-clean",
+    2442
+   ],
+   [
+    "test-clean",
+    1039
+   ],
+   [
+    "test-clean",
+    2140
+   ],
+   [
+    "test-clean",
+    1088
+   ],
+   [
+    "test-clean",
+    421
+   ],
+   [
+    "test-clean",
+    1408
+   ],
+   [
+    "test-clean",
+    796
+   ],
+   [
+    "test-clean",
+    1397
+   ],
+   [
+    "test-clean",
+    1783
+   ],
+   [
+    "test-clean",
+    2526
+   ],
+   [
+    "test-clean",
+    1460
+   ],
+   [
+    "test-clean",
+    717
+   ],
+   [
+    "test-clean",
+    422
+   ],
+   [
+    "test-clean",
+    1235
+   ],
+   [
+    "test-clean",
+    2033
+   ],
+   [
+    "test-clean",
+    2189
+   ],
+   [
+    "test-clean",
+    237
+   ],
+   [
+    "test-clean",
+    2528
+   ],
+   [
+    "test-other",
+    1122
+   ],
+   [
+    "test-other",
+    2713
+   ],
+   [
+    "test-other",
+    534
+   ],
+   [
+    "test-other",
+    1342
+   ],
+   [
+    "test-other",
+    550
+   ],
+   [
+    "test-other",
+    988
+   ],
+   [
+    "test-other",
+    656
+   ],
+   [
+    "test-other",
+    597
+   ],
+   [
+    "test-other",
+    193
+   ],
+   [
+    "test-other",
+    381
+   ]
+  ]
+ },
+ "split_discipline": {
+  "seed": 20261225,
+  "source": "librispeech_test_clean_other_parquet_unused_indices",
+  "split_counts": {
+   "calib_train": {
+    "n": 180,
+    "test-clean": 90,
+    "test-other": 90
+   },
+   "calib_dev": {
+    "n": 40,
+    "test-clean": 20,
+    "test-other": 20
+   },
+   "dev_screen": {
+    "n": 30,
+    "test-clean": 20,
+    "test-other": 10
+   }
+  },
+  "disjoint": true,
+  "disjoint_checks": {
+   "calib_train_vs_calib_dev": true,
+   "calib_train_vs_dev_screen": true,
+   "calib_dev_vs_dev_screen": true,
+   "all_vs_locked_eval": true,
+   "dev_screen_exact_20_clean_10_other": true,
+   "nested_stage_sizes": true
+  },
+  "dev_screen_composition": {
+   "test-clean": 20,
+   "test-other": 10
+  },
+  "dev_screen_is_only_selection_set": true,
+  "locked_eval_used_for_tuning": false,
+  "split_json": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\wave17_splits.json"
+ },
+ "locked_eval": {
+  "run": false,
+  "tuned_on": false,
+  "manifest": {
+   "description": "Locked evaluation sets: Libri90 + long27 + TV + CANARY_12 + u24_paced22",
+   "libri90": {
+    "n": 90,
+    "pairs": [
+     [
+      "test-clean",
+      0
+     ],
+     [
+      "test-clean",
+      43
+     ],
+     [
+      "test-clean",
+      86
+     ],
+     [
+      "test-clean",
+      129
+     ],
+     [
+      "test-clean",
+      172
+     ],
+     [
+      "test-clean",
+      215
+     ],
+     [
+      "test-clean",
+      258
+     ],
+     [
+      "test-clean",
+      301
+     ],
+     [
+      "test-clean",
+      344
+     ],
+     [
+      "test-clean",
+      387
+     ],
+     [
+      "test-clean",
+      430
+     ],
+     [
+      "test-clean",
+      473
+     ],
+     [
+      "test-clean",
+      516
+     ],
+     [
+      "test-clean",
+      559
+     ],
+     [
+      "test-clean",
+      602
+     ],
+     [
+      "test-clean",
+      645
+     ],
+     [
+      "test-clean",
+      688
+     ],
+     [
+      "test-clean",
+      731
+     ],
+     [
+      "test-clean",
+      774
+     ],
+     [
+      "test-clean",
+      817
+     ],
+     [
+      "test-clean",
+      860
+     ],
+     [
+      "test-clean",
+      903
+     ],
+     [
+      "test-clean",
+      946
+     ],
+     [
+      "test-clean",
+      989
+     ],
+     [
+      "test-clean",
+      1032
+     ],
+     [
+      "test-clean",
+      1075
+     ],
+     [
+      "test-clean",
+      1118
+     ],
+     [
+      "test-clean",
+      1161
+     ],
+     [
+      "test-clean",
+      1204
+     ],
+     [
+      "test-clean",
+      1247
+     ],
+     [
+      "test-clean",
+      1290
+     ],
+     [
+      "test-clean",
+      1333
+     ],
+     [
+      "test-clean",
+      1376
+     ],
+     [
+      "test-clean",
+      1419
+     ],
+     [
+      "test-clean",
+      1462
+     ],
+     [
+      "test-clean",
+      1505
+     ],
+     [
+      "test-clean",
+      1548
+     ],
+     [
+      "test-clean",
+      1591
+     ],
+     [
+      "test-clean",
+      1634
+     ],
+     [
+      "test-clean",
+      1677
+     ],
+     [
+      "test-clean",
+      1720
+     ],
+     [
+      "test-clean",
+      1763
+     ],
+     [
+      "test-clean",
+      1806
+     ],
+     [
+      "test-clean",
+      1849
+     ],
+     [
+      "test-clean",
+      1892
+     ],
+     [
+      "test-clean",
+      1935
+     ],
+     [
+      "test-clean",
+      1978
+     ],
+     [
+      "test-clean",
+      2021
+     ],
+     [
+      "test-clean",
+      2064
+     ],
+     [
+      "test-clean",
+      2107
+     ],
+     [
+      "test-clean",
+      2150
+     ],
+     [
+      "test-clean",
+      2193
+     ],
+     [
+      "test-clean",
+      2236
+     ],
+     [
+      "test-clean",
+      2279
+     ],
+     [
+      "test-clean",
+      2322
+     ],
+     [
+      "test-clean",
+      2365
+     ],
+     [
+      "test-clean",
+      2408
+     ],
+     [
+      "test-clean",
+      2451
+     ],
+     [
+      "test-clean",
+      2494
+     ],
+     [
+      "test-clean",
+      2537
+     ],
+     [
+      "test-other",
+      0
+     ],
+     [
+      "test-other",
+      97
+     ],
+     [
+      "test-other",
+      194
+     ],
+     [
+      "test-other",
+      291
+     ],
+     [
+      "test-other",
+      388
+     ],
+     [
+      "test-other",
+      485
+     ],
+     [
+      "test-other",
+      582
+     ],
+     [
+      "test-other",
+      679
+     ],
+     [
+      "test-other",
+      776
+     ],
+     [
+      "test-other",
+      873
+     ],
+     [
+      "test-other",
+      970
+     ],
+     [
+      "test-other",
+      1067
+     ],
+     [
+      "test-other",
+      1164
+     ],
+     [
+      "test-other",
+      1261
+     ],
+     [
+      "test-other",
+      1358
+     ],
+     [
+      "test-other",
+      1455
+     ],
+     [
+      "test-other",
+      1552
+     ],
+     [
+      "test-other",
+      1649
+     ],
+     [
+      "test-other",
+      1746
+     ],
+     [
+      "test-other",
+      1843
+     ],
+     [
+      "test-other",
+      1940
+     ],
+     [
+      "test-other",
+      2037
+     ],
+     [
+      "test-other",
+      2134
+     ],
+     [
+      "test-other",
+      2231
+     ],
+     [
+      "test-other",
+      2328
+     ],
+     [
+      "test-other",
+      2425
+     ],
+     [
+      "test-other",
+      2522
+     ],
+     [
+      "test-other",
+      2619
+     ],
+     [
+      "test-other",
+      2716
+     ],
+     [
+      "test-other",
+      2813
+     ]
+    ],
+    "keys": [
+     "test-clean:0",
+     "test-clean:43",
+     "test-clean:86",
+     "test-clean:129",
+     "test-clean:172",
+     "test-clean:215",
+     "test-clean:258",
+     "test-clean:301",
+     "test-clean:344",
+     "test-clean:387",
+     "test-clean:430",
+     "test-clean:473",
+     "test-clean:516",
+     "test-clean:559",
+     "test-clean:602",
+     "test-clean:645",
+     "test-clean:688",
+     "test-clean:731",
+     "test-clean:774",
+     "test-clean:817",
+     "test-clean:860",
+     "test-clean:903",
+     "test-clean:946",
+     "test-clean:989",
+     "test-clean:1032",
+     "test-clean:1075",
+     "test-clean:1118",
+     "test-clean:1161",
+     "test-clean:1204",
+     "test-clean:1247",
+     "test-clean:1290",
+     "test-clean:1333",
+     "test-clean:1376",
+     "test-clean:1419",
+     "test-clean:1462",
+     "test-clean:1505",
+     "test-clean:1548",
+     "test-clean:1591",
+     "test-clean:1634",
+     "test-clean:1677",
+     "test-clean:1720",
+     "test-clean:1763",
+     "test-clean:1806",
+     "test-clean:1849",
+     "test-clean:1892",
+     "test-clean:1935",
+     "test-clean:1978",
+     "test-clean:2021",
+     "test-clean:2064",
+     "test-clean:2107",
+     "test-clean:2150",
+     "test-clean:2193",
+     "test-clean:2236",
+     "test-clean:2279",
+     "test-clean:2322",
+     "test-clean:2365",
+     "test-clean:2408",
+     "test-clean:2451",
+     "test-clean:2494",
+     "test-clean:2537",
+     "test-other:0",
+     "test-other:97",
+     "test-other:194",
+     "test-other:291",
+     "test-other:388",
+     "test-other:485",
+     "test-other:582",
+     "test-other:679",
+     "test-other:776",
+     "test-other:873",
+     "test-other:970",
+     "test-other:1067",
+     "test-other:1164",
+     "test-other:1261",
+     "test-other:1358",
+     "test-other:1455",
+     "test-other:1552",
+     "test-other:1649",
+     "test-other:1746",
+     "test-other:1843",
+     "test-other:1940",
+     "test-other:2037",
+     "test-other:2134",
+     "test-other:2231",
+     "test-other:2328",
+     "test-other:2425",
+     "test-other:2522",
+     "test-other:2619",
+     "test-other:2716",
+     "test-other:2813"
+    ]
+   },
+   "long27": {
+    "n": 27,
+    "pairs": [
+     [
+      "test-clean",
+      1
+     ],
+     [
+      "test-clean",
+      130
+     ],
+     [
+      "test-clean",
+      245
+     ],
+     [
+      "test-clean",
+      258
+     ],
+     [
+      "test-clean",
+      319
+     ],
+     [
+      "test-clean",
+      464
+     ],
+     [
+      "test-clean",
+      550
+     ],
+     [
+      "test-clean",
+      567
+     ],
+     [
+      "test-clean",
+      686
+     ],
+     [
+      "test-clean",
+      1008
+     ],
+     [
+      "test-clean",
+      1029
+     ],
+     [
+      "test-clean",
+      1286
+     ],
+     [
+      "test-clean",
+      1455
+     ],
+     [
+      "test-clean",
+      1533
+     ],
+     [
+      "test-clean",
+      1701
+     ],
+     [
+      "test-clean",
+      1705
+     ],
+     [
+      "test-clean",
+      1790
+     ],
+     [
+      "test-other",
+      8
+     ],
+     [
+      "test-other",
+      173
+     ],
+     [
+      "test-other",
+      284
+     ],
+     [
+      "test-other",
+      354
+     ],
+     [
+      "test-other",
+      509
+     ],
+     [
+      "test-other",
+      595
+     ],
+     [
+      "test-other",
+      678
+     ],
+     [
+      "test-other",
+      1406
+     ],
+     [
+      "test-other",
+      1586
+     ],
+     [
+      "test-other",
+      2285
+     ]
+    ],
+    "keys": [
+     "known:258",
+     "known:567",
+     "known:1008",
+     "known:1029",
+     "known:1455",
+     "known:1533",
+     "known:1701",
+     "test-clean_long:1",
+     "test-clean_long:130",
+     "test-clean_long:245",
+     "test-clean_long:319",
+     "test-clean_long:464",
+     "test-clean_long:550",
+     "test-clean_long:686",
+     "test-clean_long:1286",
+     "test-clean_long:1705",
+     "test-clean_long:1790",
+     "test-other_long:8",
+     "test-other_long:173",
+     "test-other_long:284",
+     "test-other_long:354",
+     "test-other_long:509",
+     "test-other_long:595",
+     "test-other_long:678",
+     "test-other_long:1406",
+     "test-other_long:1586",
+     "test-other_long:2285"
+    ]
+   },
+   "tv": {
+    "n": 1,
+    "keys": [
+     "tv"
+    ],
+    "note": "testing_video_english_16k.wav; no LibriSpeech pair"
+   },
+   "canaries": {
+    "n": 12,
+    "keys": [
+     "known:1008",
+     "known:1533",
+     "known:1701",
+     "known:567",
+     "known:1029",
+     "known:1455",
+     "known:1790",
+     "known:258",
+     "test-clean_long:319",
+     "test-other_long:354",
+     "test-other:2702",
+     "test-clean:1630"
+    ],
+    "resolved_pairs": [
+     [
+      "test-clean",
+      258
+     ],
+     [
+      "test-clean",
+      319
+     ],
+     [
+      "test-clean",
+      567
+     ],
+     [
+      "test-clean",
+      1008
+     ],
+     [
+      "test-clean",
+      1029
+     ],
+     [
+      "test-clean",
+      1455
+     ],
+     [
+      "test-clean",
+      1533
+     ],
+     [
+      "test-clean",
+      1630
+     ],
+     [
+      "test-clean",
+      1701
+     ],
+     [
+      "test-clean",
+      1790
+     ],
+     [
+      "test-other",
+      354
+     ],
+     [
+      "test-other",
+      2702
+     ]
+    ]
+   },
+   "u24_paced22": {
+    "n": 22,
+    "composition": "CANARY_12 (12) + first 10 Libri90 clips (10)",
+    "keys": [
+     "known:1008",
+     "known:1533",
+     "known:1701",
+     "known:567",
+     "known:1029",
+     "known:1455",
+     "known:1790",
+     "known:258",
+     "test-clean_long:319",
+     "test-other_long:354",
+     "test-other:2702",
+     "test-clean:1630",
+     "test-clean:0",
+     "test-clean:43",
+     "test-clean:86",
+     "test-clean:129",
+     "test-clean:172",
+     "test-clean:215",
+     "test-clean:258",
+     "test-clean:301",
+     "test-clean:344",
+     "test-clean:387"
+    ],
+    "source_protocol": "experiments/paced_token_latency.py (u24_paced22)"
+   },
+   "held_out_libri_pair_count": 118,
+   "held_out_libri_pairs": [
+    [
+     "test-clean",
+     0
+    ],
+    [
+     "test-clean",
+     1
+    ],
+    [
+     "test-clean",
+     43
+    ],
+    [
+     "test-clean",
+     86
+    ],
+    [
+     "test-clean",
+     129
+    ],
+    [
+     "test-clean",
+     130
+    ],
+    [
+     "test-clean",
+     172
+    ],
+    [
+     "test-clean",
+     215
+    ],
+    [
+     "test-clean",
+     245
+    ],
+    [
+     "test-clean",
+     258
+    ],
+    [
+     "test-clean",
+     301
+    ],
+    [
+     "test-clean",
+     319
+    ],
+    [
+     "test-clean",
+     344
+    ],
+    [
+     "test-clean",
+     387
+    ],
+    [
+     "test-clean",
+     430
+    ],
+    [
+     "test-clean",
+     464
+    ],
+    [
+     "test-clean",
+     473
+    ],
+    [
+     "test-clean",
+     516
+    ],
+    [
+     "test-clean",
+     550
+    ],
+    [
+     "test-clean",
+     559
+    ],
+    [
+     "test-clean",
+     567
+    ],
+    [
+     "test-clean",
+     602
+    ],
+    [
+     "test-clean",
+     645
+    ],
+    [
+     "test-clean",
+     686
+    ],
+    [
+     "test-clean",
+     688
+    ],
+    [
+     "test-clean",
+     731
+    ],
+    [
+     "test-clean",
+     774
+    ],
+    [
+     "test-clean",
+     817
+    ],
+    [
+     "test-clean",
+     860
+    ],
+    [
+     "test-clean",
+     903
+    ],
+    [
+     "test-clean",
+     946
+    ],
+    [
+     "test-clean",
+     989
+    ],
+    [
+     "test-clean",
+     1008
+    ],
+    [
+     "test-clean",
+     1029
+    ],
+    [
+     "test-clean",
+     1032
+    ],
+    [
+     "test-clean",
+     1075
+    ],
+    [
+     "test-clean",
+     1118
+    ],
+    [
+     "test-clean",
+     1161
+    ],
+    [
+     "test-clean",
+     1204
+    ],
+    [
+     "test-clean",
+     1247
+    ],
+    [
+     "test-clean",
+     1286
+    ],
+    [
+     "test-clean",
+     1290
+    ],
+    [
+     "test-clean",
+     1333
+    ],
+    [
+     "test-clean",
+     1376
+    ],
+    [
+     "test-clean",
+     1419
+    ],
+    [
+     "test-clean",
+     1455
+    ],
+    [
+     "test-clean",
+     1462
+    ],
+    [
+     "test-clean",
+     1505
+    ],
+    [
+     "test-clean",
+     1533
+    ],
+    [
+     "test-clean",
+     1548
+    ],
+    [
+     "test-clean",
+     1591
+    ],
+    [
+     "test-clean",
+     1630
+    ],
+    [
+     "test-clean",
+     1634
+    ],
+    [
+     "test-clean",
+     1677
+    ],
+    [
+     "test-clean",
+     1701
+    ],
+    [
+     "test-clean",
+     1705
+    ],
+    [
+     "test-clean",
+     1720
+    ],
+    [
+     "test-clean",
+     1763
+    ],
+    [
+     "test-clean",
+     1790
+    ],
+    [
+     "test-clean",
+     1806
+    ],
+    [
+     "test-clean",
+     1849
+    ],
+    [
+     "test-clean",
+     1892
+    ],
+    [
+     "test-clean",
+     1935
+    ],
+    [
+     "test-clean",
+     1978
+    ],
+    [
+     "test-clean",
+     2021
+    ],
+    [
+     "test-clean",
+     2064
+    ],
+    [
+     "test-clean",
+     2107
+    ],
+    [
+     "test-clean",
+     2150
+    ],
+    [
+     "test-clean",
+     2193
+    ],
+    [
+     "test-clean",
+     2236
+    ],
+    [
+     "test-clean",
+     2279
+    ],
+    [
+     "test-clean",
+     2322
+    ],
+    [
+     "test-clean",
+     2365
+    ],
+    [
+     "test-clean",
+     2408
+    ],
+    [
+     "test-clean",
+     2451
+    ],
+    [
+     "test-clean",
+     2494
+    ],
+    [
+     "test-clean",
+     2537
+    ],
+    [
+     "test-other",
+     0
+    ],
+    [
+     "test-other",
+     8
+    ],
+    [
+     "test-other",
+     97
+    ],
+    [
+     "test-other",
+     173
+    ],
+    [
+     "test-other",
+     194
+    ],
+    [
+     "test-other",
+     284
+    ],
+    [
+     "test-other",
+     291
+    ],
+    [
+     "test-other",
+     354
+    ],
+    [
+     "test-other",
+     388
+    ],
+    [
+     "test-other",
+     485
+    ],
+    [
+     "test-other",
+     509
+    ],
+    [
+     "test-other",
+     582
+    ],
+    [
+     "test-other",
+     595
+    ],
+    [
+     "test-other",
+     678
+    ],
+    [
+     "test-other",
+     679
+    ],
+    [
+     "test-other",
+     776
+    ],
+    [
+     "test-other",
+     873
+    ],
+    [
+     "test-other",
+     970
+    ],
+    [
+     "test-other",
+     1067
+    ],
+    [
+     "test-other",
+     1164
+    ],
+    [
+     "test-other",
+     1261
+    ],
+    [
+     "test-other",
+     1358
+    ],
+    [
+     "test-other",
+     1406
+    ],
+    [
+     "test-other",
+     1455
+    ],
+    [
+     "test-other",
+     1552
+    ],
+    [
+     "test-other",
+     1586
+    ],
+    [
+     "test-other",
+     1649
+    ],
+    [
+     "test-other",
+     1746
+    ],
+    [
+     "test-other",
+     1843
+    ],
+    [
+     "test-other",
+     1940
+    ],
+    [
+     "test-other",
+     2037
+    ],
+    [
+     "test-other",
+     2134
+    ],
+    [
+     "test-other",
+     2231
+    ],
+    [
+     "test-other",
+     2285
+    ],
+    [
+     "test-other",
+     2328
+    ],
+    [
+     "test-other",
+     2425
+    ],
+    [
+     "test-other",
+     2522
+    ],
+    [
+     "test-other",
+     2619
+    ],
+    [
+     "test-other",
+     2702
+    ],
+    [
+     "test-other",
+     2716
+    ],
+    [
+     "test-other",
+     2813
+    ]
+   ]
+  },
+  "note": "dev_screen-only run: locked Libri90/long27/TV/CANARY_12/u24_paced22 are never run or loaded for inference here; locked_eval_fence guards the separate one-shot run."
+ },
+ "step1_advisory": {
+  "policy": "ADVISORY_NOT_HARD_VETO",
+  "advisory_only": true,
+  "hard_veto": false,
+  "blocks_rts": false,
+  "advisory_threshold_percent": 4.5,
+  "metric": "hf_open_asr_leaderboard",
+  "source": {
+   "path": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\results\\wave17_step1_exp11_replay.json",
+   "exists": true,
+   "sha256": "d9599ddd71f1b257dd8f85f768814b7596e7a5658edee5b92576b0dbefbfe0e4",
+   "size_bytes": 11919583,
+   "error": null,
+   "loaded": true
+  },
+  "note": "Step-1 <=4.5% replay unlock is ADVISORY, not a hard veto: 5.538% still has potential.  RTS is gated by measured Step-3 timing, graph controls and dev_screen evidence, never vetoed by this advisory number.",
+  "available": true,
+  "step1_mid_hr_subset_oasr_wer_percent": 5.538285340314136,
+  "step1_all_configs_oasr_wer_percent": 5.530104712041885,
+  "meets_advisory_4_5": false,
+  "step1_measurement_label": "MEASURED_REPLAY_ZERO_ORT",
+  "step1_experiment_id": "wave17_step1_exp11_replay",
+  "reason": "advisory only; Step-1 OASR final committed WER recorded but never vetoes RTS"
+ },
+ "step3_gate": {
+  "policy": "MEASURED_STEP3_TIMING_ONLY_NO_EXTRAPOLATION",
+  "available": true,
+  "candidates": {
+   "rts_q5_e7": {
+    "config": "rts_q5_e7",
+    "step3_key": "q5_e7",
+    "Q": 5,
+    "E": 7,
+    "enabled": false,
+    "reasons": [
+     "Step-3 timing-fit verdict is 'FAIL', not FIT"
+    ],
+    "measured_T_ms_p50": 75.2028,
+    "measured_T_ms_p95": 92.0727,
+    "measured_n": 10,
+    "step3_verdict": "FAIL",
+    "verdict_consistent": true,
+    "recomputed_fit": {
+     "hop_s": 0.4,
+     "encoder_rtf_p50": 0.188007,
+     "encoder_rtf_p95": 0.230182,
+     "projected_compute_rtf_p50": 0.208567,
+     "projected_compute_rtf_p95": 0.250742,
+     "lag_lower_bound_s_p50": 0.483427,
+     "rtf_fit": false,
+     "lag_fit": true,
+     "verdict": "FAIL"
+    }
+   },
+   "rts_q6_e9": {
+    "config": "rts_q6_e9",
+    "step3_key": "q6_e9",
+    "Q": 6,
+    "E": 9,
+    "enabled": false,
+    "reasons": [
+     "Step-3 timing-fit verdict is 'RTF_FIT_LAG_FAIL', not FIT"
+    ],
+    "measured_T_ms_p50": 78.926,
+    "measured_T_ms_p95": 119.5873,
+    "measured_n": 10,
+    "step3_verdict": "RTF_FIT_LAG_FAIL",
+    "verdict_consistent": true,
+    "recomputed_fit": {
+     "hop_s": 0.48,
+     "encoder_rtf_p50": 0.164429,
+     "encoder_rtf_p95": 0.24914,
+     "projected_compute_rtf_p50": 0.184989,
+     "projected_compute_rtf_p95": 0.2697,
+     "lag_lower_bound_s_p50": 0.568795,
+     "rtf_fit": true,
+     "lag_fit": false,
+     "verdict": "RTF_FIT_LAG_FAIL"
+    }
+   }
+  },
+  "overall_verdict": "NONE_ENABLED",
+  "blocks_candidates": true,
+  "source": {
+   "path": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\results\\wave17_step3_small_e_baseline.json",
+   "exists": true,
+   "sha256": "9ecb1cb70ded09b83f2ac29f525a0ca069e3f58a6698b35d74ec508eeecd3e77",
+   "size_bytes": 1552022,
+   "error": null,
+   "loaded": true
+  },
+  "timing_complete": true,
+  "step3_measurement_label": "MEASURED",
+  "required_ort_version": "1.22.0",
+  "step3_timestamp_iso": "2026-12-26T02:19:18+0530",
+  "step3_experiment_id": "wave17_step3_small_e_baseline",
+  "overhead_rtf": 0.02056,
+  "overhead_rtf_source": "MEASURED_MEDIAN_PACED_BASELINE_COMPUTE_MINUS_ENC_RTF",
+  "overhead_rtf_ok": true,
+  "enabled_candidates": [],
+  "gate_digest": "f0f89dca34922869cc084c4f614aaeacdb618ed662e88d76591ac615192f5f66"
+ },
+ "graph_control": {
+  "phase": "graph_control",
+  "passed": true,
+  "configs_checked": [
+   "rts_q5_e7",
+   "rts_q6_e9"
+  ],
+  "n_configs_checked": 2,
+  "checks": {
+   "whole_utterance_bit_exact": {
+    "passed": true,
+    "n_rows": 2,
+    "configs": [
+     "rts_q5_e7",
+     "rts_q6_e9"
+    ],
+    "rows": [
+     {
+      "config": "rts_q5_e7",
+      "passed": true,
+      "details": {
+       "E_whole": 75,
+       "shapes_equal": true,
+       "max_abs_diff": 0.0,
+       "tokens_equal": true,
+       "text_equal": true,
+       "reference_api": "se.single_shot_encode + se.batch_tdt",
+       "n_tokens": 27
+      }
+     },
+     {
+      "config": "rts_q6_e9",
+      "passed": true,
+      "details": {
+       "E_whole": 75,
+       "shapes_equal": true,
+       "max_abs_diff": 0.0,
+       "tokens_equal": true,
+       "text_equal": true,
+       "reference_api": "se.single_shot_encode + se.batch_tdt",
+       "n_tokens": 27
+      }
+     }
+    ]
+   },
+   "per_hop_full_refresh_bit_exact": {
+    "passed": true,
+    "n_rows": 2,
+    "configs": [
+     "rts_q5_e7",
+     "rts_q6_e9"
+    ],
+    "rows": [
+     {
+      "config": "rts_q5_e7",
+      "passed": true,
+      "details": {
+       "n_hops_checked": 15,
+       "max_abs_diff": 0.0,
+       "hops": [
+        {
+         "hop": 0,
+         "is_tail": false,
+         "mel_end": 56,
+         "E_whole": 7,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 1,
+         "is_tail": false,
+         "mel_end": 96,
+         "E_whole": 12,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 2,
+         "is_tail": false,
+         "mel_end": 136,
+         "E_whole": 17,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 3,
+         "is_tail": false,
+         "mel_end": 176,
+         "E_whole": 22,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 4,
+         "is_tail": false,
+         "mel_end": 216,
+         "E_whole": 27,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 5,
+         "is_tail": false,
+         "mel_end": 256,
+         "E_whole": 32,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 6,
+         "is_tail": false,
+         "mel_end": 296,
+         "E_whole": 37,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 7,
+         "is_tail": false,
+         "mel_end": 336,
+         "E_whole": 42,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 8,
+         "is_tail": false,
+         "mel_end": 376,
+         "E_whole": 47,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 9,
+         "is_tail": false,
+         "mel_end": 416,
+         "E_whole": 52,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 10,
+         "is_tail": false,
+         "mel_end": 456,
+         "E_whole": 57,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 11,
+         "is_tail": false,
+         "mel_end": 496,
+         "E_whole": 62,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 12,
+         "is_tail": false,
+         "mel_end": 536,
+         "E_whole": 67,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 13,
+         "is_tail": false,
+         "mel_end": 576,
+         "E_whole": 72,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 14,
+         "is_tail": true,
+         "mel_end": 597,
+         "E_whole": 75,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        }
+       ],
+       "reference_api": "se.single_shot_encode(prefix) per hop"
+      }
+     },
+     {
+      "config": "rts_q6_e9",
+      "passed": true,
+      "details": {
+       "n_hops_checked": 12,
+       "max_abs_diff": 0.0,
+       "hops": [
+        {
+         "hop": 0,
+         "is_tail": false,
+         "mel_end": 72,
+         "E_whole": 9,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 1,
+         "is_tail": false,
+         "mel_end": 120,
+         "E_whole": 15,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 2,
+         "is_tail": false,
+         "mel_end": 168,
+         "E_whole": 21,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 3,
+         "is_tail": false,
+         "mel_end": 216,
+         "E_whole": 27,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 4,
+         "is_tail": false,
+         "mel_end": 264,
+         "E_whole": 33,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 5,
+         "is_tail": false,
+         "mel_end": 312,
+         "E_whole": 39,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 6,
+         "is_tail": false,
+         "mel_end": 360,
+         "E_whole": 45,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 7,
+         "is_tail": false,
+         "mel_end": 408,
+         "E_whole": 51,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 8,
+         "is_tail": false,
+         "mel_end": 456,
+         "E_whole": 57,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 9,
+         "is_tail": false,
+         "mel_end": 504,
+         "E_whole": 63,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 10,
+         "is_tail": false,
+         "mel_end": 552,
+         "E_whole": 69,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        },
+        {
+         "hop": 11,
+         "is_tail": true,
+         "mel_end": 597,
+         "E_whole": 75,
+         "shapes_equal": true,
+         "max_abs_diff": 0.0
+        }
+       ],
+       "reference_api": "se.single_shot_encode(prefix) per hop"
+      }
+     }
+    ]
+   },
+   "state_geometry_assertions": {
+    "passed": true,
+    "n_rows": 2,
+    "configs": [
+     "rts_q5_e7",
+     "rts_q6_e9"
+    ],
+    "rows": [
+     {
+      "config": "rts_q5_e7",
+      "passed": true,
+      "details": {
+       "n_hops_audited": 15,
+       "n_state_digests": 15,
+       "n_full_hops": 14,
+       "n_tail_hops": 1,
+       "decoded_frames_contiguous": true,
+       "window_cap_reached": true,
+       "steady_past_len_and_t_total_ok": true,
+       "dropped_tail_rows_ok": true,
+       "tail_cleared_non_resumable": true,
+       "final_state": {
+        "anchor": 75,
+        "past_len": 0,
+        "decoded_frontier": 75,
+        "n_calls": 15,
+        "finished": true,
+        "resumable": false,
+        "n_mel": 597,
+        "T_expected": 75,
+        "compute_mode": "frozen_prefix",
+        "geometry": {
+         "name": "rts_q5_e7",
+         "core_q": 5,
+         "refresh": 2,
+         "E": 7,
+         "window": 60,
+         "hop_s": 0.4,
+         "refresh_s": 0.16,
+         "window_s": 4.8,
+         "conv_halo": "mean",
+         "single_fused_call_per_hop": true
+        },
+        "graph_calls": 15,
+        "separate_refresh_calls": 0,
+        "n_chunks": 15,
+        "past_global_start": 75,
+        "past_global_end": 75,
+        "past_key_width": 0,
+        "state_digest": "61b195e30e335775bf46bf7eb958ddf8592f83bc4916bc3aa351190edd98543f"
+       },
+       "digest_chain": [
+        "bc17c45f4255e962900c542b234382651816db35f5c3ba256008e202f524b33c",
+        "b43f6b42526f360b31502238f652aadc229bedd9b0eb196898dbeaf89a227cee",
+        "fc68b85d8cf697fc4e49a804ccba7923ad67c1a5f51fd975f19d0ab1401a163d",
+        "4d8a32bbe33775c013aa503fdfe241dafcd7d5bfc9007b870232aebd5888b27f",
+        "9ae4cd3e090e22f585ed933b43684307b4e947b6a0b6461c642a8747b470d9ee",
+        "d7b5dd0f9537676725a1efa3432a3058062e275b24c66030e67754cce5201def",
+        "19cdb242887d2ed0187a29f87b7b957c8daa9c3f7767fe0a834a8819479d37f4",
+        "1dc571e420665880ec737ff6f14c62f7001b0bc897cdebe5a4ad1c246172da38",
+        "71bba276fda81bbd8776d0bf42545b1183b6daf45bda77fa8316fc6ae947e8af",
+        "e1552d8a5947566f143d107d87de5184cceabea0ec18f67cba7773a6d985b178",
+        "5b1321787356a5ac0079445bb4d7dbb2e54c59600452d3c012fd2b7a95d5a8c7",
+        "315923e89abb394d477ca75f6819765510fc27655bcf6d77d061a9b4f4b6931c",
+        "c1f8ce3cce9d128065667049f8ad935728877e6be909a2fee8af8e25e467bed0",
+        "724d1219ff7b77a93bf24ff12eeb64340b60afafd96a4693dd2f66d2d25db440",
+        "61b195e30e335775bf46bf7eb958ddf8592f83bc4916bc3aa351190edd98543f"
+       ],
+       "hops": [
+        {
+         "chunk": 0,
+         "hop": 0,
+         "compute_mode": "frozen_prefix",
+         "is_first": true,
+         "is_tail": false,
+         "anchor_before": 0,
+         "anchor_after": 5,
+         "past_len_before": 0,
+         "past_len_after": 5,
+         "decoded_frontier_before": 0,
+         "decoded_frontier_after": 7,
+         "E_call": 7,
+         "T_new": 7,
+         "T_total": 7,
+         "core": 7,
+         "decode_global_start": 0,
+         "decode_global_end": 7,
+         "window_start_mel": 0,
+         "window_end_mel": 56,
+         "window_mel": 56,
+         "sub_start": 0,
+         "audio_ready_s": 0.566,
+         "enc_s": 0.06349,
+         "halo_scale": 1.0,
+         "relpos_T_total": 7,
+         "relpos_cols_needed": 13,
+         "keep_lo": 0,
+         "keep_hi": 5,
+         "dropped_tail_rows": 2,
+         "state_digest_after": "bc17c45f4255e962900c542b234382651816db35f5c3ba256008e202f524b33c",
+         "graph_call_index": 1,
+         "plan": {
+          "hop": 0,
+          "compute_mode": "frozen_prefix",
+          "is_first": true,
+          "is_tail": false,
+          "anchor_before": 0,
+          "anchor_after": 5,
+          "past_len_before": 0,
+          "past_len_after": 5,
+          "decoded_frontier_before": 0,
+          "decoded_frontier_after": 7,
+          "core_q": 5,
+          "refresh": 2,
+          "E_geom": 7,
+          "window_start": 0,
+          "window_end": 7,
+          "window_rows": 7,
+          "decode_rel_start": 0,
+          "decode_rel_end": 7,
+          "decode_global_start": 0,
+          "decode_global_end": 7,
+          "refresh_global_start": 0,
+          "refresh_global_end": 2,
+          "refresh_kind": "initial_context",
+          "new_global_start": 2,
+          "new_global_end": 7,
+          "graph_E": 7,
+          "graph_T_total": 7,
+          "graph_cache_len": 0,
+          "relpos_T_total": 7,
+          "relpos_E": 7,
+          "relpos_T_rel": 13,
+          "relpos_cols_needed": 13,
+          "mel_start": 0,
+          "mel_end": 56,
+          "sub_start": 0,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 5,
+          "next_past_len": 5,
+          "dropped_tail_rows": 2,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 1,
+         "hop": 1,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 5,
+         "anchor_after": 10,
+         "past_len_before": 5,
+         "past_len_after": 10,
+         "decoded_frontier_before": 7,
+         "decoded_frontier_after": 12,
+         "E_call": 7,
+         "T_new": 7,
+         "T_total": 12,
+         "core": 5,
+         "decode_global_start": 7,
+         "decode_global_end": 12,
+         "window_start_mel": 32,
+         "window_end_mel": 96,
+         "window_mel": 64,
+         "sub_start": 1,
+         "audio_ready_s": 0.966,
+         "enc_s": 0.080672,
+         "halo_scale": 1.0,
+         "relpos_T_total": 12,
+         "relpos_cols_needed": 18,
+         "keep_lo": 0,
+         "keep_hi": 10,
+         "dropped_tail_rows": 2,
+         "state_digest_after": "b43f6b42526f360b31502238f652aadc229bedd9b0eb196898dbeaf89a227cee",
+         "graph_call_index": 2,
+         "plan": {
+          "hop": 1,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 5,
+          "anchor_after": 10,
+          "past_len_before": 5,
+          "past_len_after": 10,
+          "decoded_frontier_before": 7,
+          "decoded_frontier_after": 12,
+          "core_q": 5,
+          "refresh": 2,
+          "E_geom": 7,
+          "window_start": 5,
+          "window_end": 12,
+          "window_rows": 7,
+          "decode_rel_start": 2,
+          "decode_rel_end": 7,
+          "decode_global_start": 7,
+          "decode_global_end": 12,
+          "refresh_global_start": 5,
+          "refresh_global_end": 7,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 7,
+          "new_global_end": 12,
+          "graph_E": 7,
+          "graph_T_total": 12,
+          "graph_cache_len": 5,
+          "relpos_T_total": 12,
+          "relpos_E": 7,
+          "relpos_T_rel": 23,
+          "relpos_cols_needed": 18,
+          "mel_start": 32,
+          "mel_end": 96,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 10,
+          "next_past_len": 10,
+          "dropped_tail_rows": 2,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 2,
+         "hop": 2,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 10,
+         "anchor_after": 15,
+         "past_len_before": 10,
+         "past_len_after": 15,
+         "decoded_frontier_before": 12,
+         "decoded_frontier_after": 17,
+         "E_call": 7,
+         "T_new": 7,
+         "T_total": 17,
+         "core": 5,
+         "decode_global_start": 12,
+         "decode_global_end": 17,
+         "window_start_mel": 72,
+         "window_end_mel": 136,
+         "window_mel": 64,
+         "sub_start": 1,
+         "audio_ready_s": 1.366,
+         "enc_s": 0.067642,
+         "halo_scale": 1.0,
+         "relpos_T_total": 17,
+         "relpos_cols_needed": 23,
+         "keep_lo": 0,
+         "keep_hi": 15,
+         "dropped_tail_rows": 2,
+         "state_digest_after": "fc68b85d8cf697fc4e49a804ccba7923ad67c1a5f51fd975f19d0ab1401a163d",
+         "graph_call_index": 3,
+         "plan": {
+          "hop": 2,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 10,
+          "anchor_after": 15,
+          "past_len_before": 10,
+          "past_len_after": 15,
+          "decoded_frontier_before": 12,
+          "decoded_frontier_after": 17,
+          "core_q": 5,
+          "refresh": 2,
+          "E_geom": 7,
+          "window_start": 10,
+          "window_end": 17,
+          "window_rows": 7,
+          "decode_rel_start": 2,
+          "decode_rel_end": 7,
+          "decode_global_start": 12,
+          "decode_global_end": 17,
+          "refresh_global_start": 10,
+          "refresh_global_end": 12,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 12,
+          "new_global_end": 17,
+          "graph_E": 7,
+          "graph_T_total": 17,
+          "graph_cache_len": 10,
+          "relpos_T_total": 17,
+          "relpos_E": 7,
+          "relpos_T_rel": 33,
+          "relpos_cols_needed": 23,
+          "mel_start": 72,
+          "mel_end": 136,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 15,
+          "next_past_len": 15,
+          "dropped_tail_rows": 2,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 3,
+         "hop": 3,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 15,
+         "anchor_after": 20,
+         "past_len_before": 15,
+         "past_len_after": 20,
+         "decoded_frontier_before": 17,
+         "decoded_frontier_after": 22,
+         "E_call": 7,
+         "T_new": 7,
+         "T_total": 22,
+         "core": 5,
+         "decode_global_start": 17,
+         "decode_global_end": 22,
+         "window_start_mel": 112,
+         "window_end_mel": 176,
+         "window_mel": 64,
+         "sub_start": 1,
+         "audio_ready_s": 1.766,
+         "enc_s": 0.067605,
+         "halo_scale": 1.0,
+         "relpos_T_total": 22,
+         "relpos_cols_needed": 28,
+         "keep_lo": 0,
+         "keep_hi": 20,
+         "dropped_tail_rows": 2,
+         "state_digest_after": "4d8a32bbe33775c013aa503fdfe241dafcd7d5bfc9007b870232aebd5888b27f",
+         "graph_call_index": 4,
+         "plan": {
+          "hop": 3,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 15,
+          "anchor_after": 20,
+          "past_len_before": 15,
+          "past_len_after": 20,
+          "decoded_frontier_before": 17,
+          "decoded_frontier_after": 22,
+          "core_q": 5,
+          "refresh": 2,
+          "E_geom": 7,
+          "window_start": 15,
+          "window_end": 22,
+          "window_rows": 7,
+          "decode_rel_start": 2,
+          "decode_rel_end": 7,
+          "decode_global_start": 17,
+          "decode_global_end": 22,
+          "refresh_global_start": 15,
+          "refresh_global_end": 17,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 17,
+          "new_global_end": 22,
+          "graph_E": 7,
+          "graph_T_total": 22,
+          "graph_cache_len": 15,
+          "relpos_T_total": 22,
+          "relpos_E": 7,
+          "relpos_T_rel": 43,
+          "relpos_cols_needed": 28,
+          "mel_start": 112,
+          "mel_end": 176,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 20,
+          "next_past_len": 20,
+          "dropped_tail_rows": 2,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 4,
+         "hop": 4,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 20,
+         "anchor_after": 25,
+         "past_len_before": 20,
+         "past_len_after": 25,
+         "decoded_frontier_before": 22,
+         "decoded_frontier_after": 27,
+         "E_call": 7,
+         "T_new": 7,
+         "T_total": 27,
+         "core": 5,
+         "decode_global_start": 22,
+         "decode_global_end": 27,
+         "window_start_mel": 152,
+         "window_end_mel": 216,
+         "window_mel": 64,
+         "sub_start": 1,
+         "audio_ready_s": 2.166,
+         "enc_s": 0.074634,
+         "halo_scale": 1.0,
+         "relpos_T_total": 27,
+         "relpos_cols_needed": 33,
+         "keep_lo": 0,
+         "keep_hi": 25,
+         "dropped_tail_rows": 2,
+         "state_digest_after": "9ae4cd3e090e22f585ed933b43684307b4e947b6a0b6461c642a8747b470d9ee",
+         "graph_call_index": 5,
+         "plan": {
+          "hop": 4,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 20,
+          "anchor_after": 25,
+          "past_len_before": 20,
+          "past_len_after": 25,
+          "decoded_frontier_before": 22,
+          "decoded_frontier_after": 27,
+          "core_q": 5,
+          "refresh": 2,
+          "E_geom": 7,
+          "window_start": 20,
+          "window_end": 27,
+          "window_rows": 7,
+          "decode_rel_start": 2,
+          "decode_rel_end": 7,
+          "decode_global_start": 22,
+          "decode_global_end": 27,
+          "refresh_global_start": 20,
+          "refresh_global_end": 22,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 22,
+          "new_global_end": 27,
+          "graph_E": 7,
+          "graph_T_total": 27,
+          "graph_cache_len": 20,
+          "relpos_T_total": 27,
+          "relpos_E": 7,
+          "relpos_T_rel": 53,
+          "relpos_cols_needed": 33,
+          "mel_start": 152,
+          "mel_end": 216,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 25,
+          "next_past_len": 25,
+          "dropped_tail_rows": 2,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 5,
+         "hop": 5,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 25,
+         "anchor_after": 30,
+         "past_len_before": 25,
+         "past_len_after": 30,
+         "decoded_frontier_before": 27,
+         "decoded_frontier_after": 32,
+         "E_call": 7,
+         "T_new": 7,
+         "T_total": 32,
+         "core": 5,
+         "decode_global_start": 27,
+         "decode_global_end": 32,
+         "window_start_mel": 192,
+         "window_end_mel": 256,
+         "window_mel": 64,
+         "sub_start": 1,
+         "audio_ready_s": 2.566,
+         "enc_s": 0.062618,
+         "halo_scale": 1.0,
+         "relpos_T_total": 32,
+         "relpos_cols_needed": 38,
+         "keep_lo": 0,
+         "keep_hi": 30,
+         "dropped_tail_rows": 2,
+         "state_digest_after": "d7b5dd0f9537676725a1efa3432a3058062e275b24c66030e67754cce5201def",
+         "graph_call_index": 6,
+         "plan": {
+          "hop": 5,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 25,
+          "anchor_after": 30,
+          "past_len_before": 25,
+          "past_len_after": 30,
+          "decoded_frontier_before": 27,
+          "decoded_frontier_after": 32,
+          "core_q": 5,
+          "refresh": 2,
+          "E_geom": 7,
+          "window_start": 25,
+          "window_end": 32,
+          "window_rows": 7,
+          "decode_rel_start": 2,
+          "decode_rel_end": 7,
+          "decode_global_start": 27,
+          "decode_global_end": 32,
+          "refresh_global_start": 25,
+          "refresh_global_end": 27,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 27,
+          "new_global_end": 32,
+          "graph_E": 7,
+          "graph_T_total": 32,
+          "graph_cache_len": 25,
+          "relpos_T_total": 32,
+          "relpos_E": 7,
+          "relpos_T_rel": 63,
+          "relpos_cols_needed": 38,
+          "mel_start": 192,
+          "mel_end": 256,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 30,
+          "next_past_len": 30,
+          "dropped_tail_rows": 2,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 6,
+         "hop": 6,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 30,
+         "anchor_after": 35,
+         "past_len_before": 30,
+         "past_len_after": 35,
+         "decoded_frontier_before": 32,
+         "decoded_frontier_after": 37,
+         "E_call": 7,
+         "T_new": 7,
+         "T_total": 37,
+         "core": 5,
+         "decode_global_start": 32,
+         "decode_global_end": 37,
+         "window_start_mel": 232,
+         "window_end_mel": 296,
+         "window_mel": 64,
+         "sub_start": 1,
+         "audio_ready_s": 2.966,
+         "enc_s": 0.073466,
+         "halo_scale": 1.0,
+         "relpos_T_total": 37,
+         "relpos_cols_needed": 43,
+         "keep_lo": 0,
+         "keep_hi": 35,
+         "dropped_tail_rows": 2,
+         "state_digest_after": "19cdb242887d2ed0187a29f87b7b957c8daa9c3f7767fe0a834a8819479d37f4",
+         "graph_call_index": 7,
+         "plan": {
+          "hop": 6,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 30,
+          "anchor_after": 35,
+          "past_len_before": 30,
+          "past_len_after": 35,
+          "decoded_frontier_before": 32,
+          "decoded_frontier_after": 37,
+          "core_q": 5,
+          "refresh": 2,
+          "E_geom": 7,
+          "window_start": 30,
+          "window_end": 37,
+          "window_rows": 7,
+          "decode_rel_start": 2,
+          "decode_rel_end": 7,
+          "decode_global_start": 32,
+          "decode_global_end": 37,
+          "refresh_global_start": 30,
+          "refresh_global_end": 32,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 32,
+          "new_global_end": 37,
+          "graph_E": 7,
+          "graph_T_total": 37,
+          "graph_cache_len": 30,
+          "relpos_T_total": 37,
+          "relpos_E": 7,
+          "relpos_T_rel": 73,
+          "relpos_cols_needed": 43,
+          "mel_start": 232,
+          "mel_end": 296,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 35,
+          "next_past_len": 35,
+          "dropped_tail_rows": 2,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 7,
+         "hop": 7,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 35,
+         "anchor_after": 40,
+         "past_len_before": 35,
+         "past_len_after": 40,
+         "decoded_frontier_before": 37,
+         "decoded_frontier_after": 42,
+         "E_call": 7,
+         "T_new": 7,
+         "T_total": 42,
+         "core": 5,
+         "decode_global_start": 37,
+         "decode_global_end": 42,
+         "window_start_mel": 272,
+         "window_end_mel": 336,
+         "window_mel": 64,
+         "sub_start": 1,
+         "audio_ready_s": 3.366,
+         "enc_s": 0.07422,
+         "halo_scale": 1.0,
+         "relpos_T_total": 42,
+         "relpos_cols_needed": 48,
+         "keep_lo": 0,
+         "keep_hi": 40,
+         "dropped_tail_rows": 2,
+         "state_digest_after": "1dc571e420665880ec737ff6f14c62f7001b0bc897cdebe5a4ad1c246172da38",
+         "graph_call_index": 8,
+         "plan": {
+          "hop": 7,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 35,
+          "anchor_after": 40,
+          "past_len_before": 35,
+          "past_len_after": 40,
+          "decoded_frontier_before": 37,
+          "decoded_frontier_after": 42,
+          "core_q": 5,
+          "refresh": 2,
+          "E_geom": 7,
+          "window_start": 35,
+          "window_end": 42,
+          "window_rows": 7,
+          "decode_rel_start": 2,
+          "decode_rel_end": 7,
+          "decode_global_start": 37,
+          "decode_global_end": 42,
+          "refresh_global_start": 35,
+          "refresh_global_end": 37,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 37,
+          "new_global_end": 42,
+          "graph_E": 7,
+          "graph_T_total": 42,
+          "graph_cache_len": 35,
+          "relpos_T_total": 42,
+          "relpos_E": 7,
+          "relpos_T_rel": 83,
+          "relpos_cols_needed": 48,
+          "mel_start": 272,
+          "mel_end": 336,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 40,
+          "next_past_len": 40,
+          "dropped_tail_rows": 2,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 8,
+         "hop": 8,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 40,
+         "anchor_after": 45,
+         "past_len_before": 40,
+         "past_len_after": 45,
+         "decoded_frontier_before": 42,
+         "decoded_frontier_after": 47,
+         "E_call": 7,
+         "T_new": 7,
+         "T_total": 47,
+         "core": 5,
+         "decode_global_start": 42,
+         "decode_global_end": 47,
+         "window_start_mel": 312,
+         "window_end_mel": 376,
+         "window_mel": 64,
+         "sub_start": 1,
+         "audio_ready_s": 3.766,
+         "enc_s": 0.067601,
+         "halo_scale": 1.0,
+         "relpos_T_total": 47,
+         "relpos_cols_needed": 53,
+         "keep_lo": 0,
+         "keep_hi": 45,
+         "dropped_tail_rows": 2,
+         "state_digest_after": "71bba276fda81bbd8776d0bf42545b1183b6daf45bda77fa8316fc6ae947e8af",
+         "graph_call_index": 9,
+         "plan": {
+          "hop": 8,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 40,
+          "anchor_after": 45,
+          "past_len_before": 40,
+          "past_len_after": 45,
+          "decoded_frontier_before": 42,
+          "decoded_frontier_after": 47,
+          "core_q": 5,
+          "refresh": 2,
+          "E_geom": 7,
+          "window_start": 40,
+          "window_end": 47,
+          "window_rows": 7,
+          "decode_rel_start": 2,
+          "decode_rel_end": 7,
+          "decode_global_start": 42,
+          "decode_global_end": 47,
+          "refresh_global_start": 40,
+          "refresh_global_end": 42,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 42,
+          "new_global_end": 47,
+          "graph_E": 7,
+          "graph_T_total": 47,
+          "graph_cache_len": 40,
+          "relpos_T_total": 47,
+          "relpos_E": 7,
+          "relpos_T_rel": 93,
+          "relpos_cols_needed": 53,
+          "mel_start": 312,
+          "mel_end": 376,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 45,
+          "next_past_len": 45,
+          "dropped_tail_rows": 2,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 9,
+         "hop": 9,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 45,
+         "anchor_after": 50,
+         "past_len_before": 45,
+         "past_len_after": 50,
+         "decoded_frontier_before": 47,
+         "decoded_frontier_after": 52,
+         "E_call": 7,
+         "T_new": 7,
+         "T_total": 52,
+         "core": 5,
+         "decode_global_start": 47,
+         "decode_global_end": 52,
+         "window_start_mel": 352,
+         "window_end_mel": 416,
+         "window_mel": 64,
+         "sub_start": 1,
+         "audio_ready_s": 4.166,
+         "enc_s": 0.058461,
+         "halo_scale": 1.0,
+         "relpos_T_total": 52,
+         "relpos_cols_needed": 58,
+         "keep_lo": 0,
+         "keep_hi": 50,
+         "dropped_tail_rows": 2,
+         "state_digest_after": "e1552d8a5947566f143d107d87de5184cceabea0ec18f67cba7773a6d985b178",
+         "graph_call_index": 10,
+         "plan": {
+          "hop": 9,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 45,
+          "anchor_after": 50,
+          "past_len_before": 45,
+          "past_len_after": 50,
+          "decoded_frontier_before": 47,
+          "decoded_frontier_after": 52,
+          "core_q": 5,
+          "refresh": 2,
+          "E_geom": 7,
+          "window_start": 45,
+          "window_end": 52,
+          "window_rows": 7,
+          "decode_rel_start": 2,
+          "decode_rel_end": 7,
+          "decode_global_start": 47,
+          "decode_global_end": 52,
+          "refresh_global_start": 45,
+          "refresh_global_end": 47,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 47,
+          "new_global_end": 52,
+          "graph_E": 7,
+          "graph_T_total": 52,
+          "graph_cache_len": 45,
+          "relpos_T_total": 52,
+          "relpos_E": 7,
+          "relpos_T_rel": 103,
+          "relpos_cols_needed": 58,
+          "mel_start": 352,
+          "mel_end": 416,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 50,
+          "next_past_len": 50,
+          "dropped_tail_rows": 2,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 10,
+         "hop": 10,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 50,
+         "anchor_after": 55,
+         "past_len_before": 50,
+         "past_len_after": 55,
+         "decoded_frontier_before": 52,
+         "decoded_frontier_after": 57,
+         "E_call": 7,
+         "T_new": 7,
+         "T_total": 57,
+         "core": 5,
+         "decode_global_start": 52,
+         "decode_global_end": 57,
+         "window_start_mel": 392,
+         "window_end_mel": 456,
+         "window_mel": 64,
+         "sub_start": 1,
+         "audio_ready_s": 4.566,
+         "enc_s": 0.07407,
+         "halo_scale": 1.0,
+         "relpos_T_total": 57,
+         "relpos_cols_needed": 63,
+         "keep_lo": 0,
+         "keep_hi": 55,
+         "dropped_tail_rows": 2,
+         "state_digest_after": "5b1321787356a5ac0079445bb4d7dbb2e54c59600452d3c012fd2b7a95d5a8c7",
+         "graph_call_index": 11,
+         "plan": {
+          "hop": 10,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 50,
+          "anchor_after": 55,
+          "past_len_before": 50,
+          "past_len_after": 55,
+          "decoded_frontier_before": 52,
+          "decoded_frontier_after": 57,
+          "core_q": 5,
+          "refresh": 2,
+          "E_geom": 7,
+          "window_start": 50,
+          "window_end": 57,
+          "window_rows": 7,
+          "decode_rel_start": 2,
+          "decode_rel_end": 7,
+          "decode_global_start": 52,
+          "decode_global_end": 57,
+          "refresh_global_start": 50,
+          "refresh_global_end": 52,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 52,
+          "new_global_end": 57,
+          "graph_E": 7,
+          "graph_T_total": 57,
+          "graph_cache_len": 50,
+          "relpos_T_total": 57,
+          "relpos_E": 7,
+          "relpos_T_rel": 113,
+          "relpos_cols_needed": 63,
+          "mel_start": 392,
+          "mel_end": 456,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 55,
+          "next_past_len": 55,
+          "dropped_tail_rows": 2,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 11,
+         "hop": 11,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 55,
+         "anchor_after": 60,
+         "past_len_before": 55,
+         "past_len_after": 60,
+         "decoded_frontier_before": 57,
+         "decoded_frontier_after": 62,
+         "E_call": 7,
+         "T_new": 7,
+         "T_total": 62,
+         "core": 5,
+         "decode_global_start": 57,
+         "decode_global_end": 62,
+         "window_start_mel": 432,
+         "window_end_mel": 496,
+         "window_mel": 64,
+         "sub_start": 1,
+         "audio_ready_s": 4.966,
+         "enc_s": 0.075047,
+         "halo_scale": 1.0,
+         "relpos_T_total": 62,
+         "relpos_cols_needed": 68,
+         "keep_lo": 0,
+         "keep_hi": 60,
+         "dropped_tail_rows": 2,
+         "state_digest_after": "315923e89abb394d477ca75f6819765510fc27655bcf6d77d061a9b4f4b6931c",
+         "graph_call_index": 12,
+         "plan": {
+          "hop": 11,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 55,
+          "anchor_after": 60,
+          "past_len_before": 55,
+          "past_len_after": 60,
+          "decoded_frontier_before": 57,
+          "decoded_frontier_after": 62,
+          "core_q": 5,
+          "refresh": 2,
+          "E_geom": 7,
+          "window_start": 55,
+          "window_end": 62,
+          "window_rows": 7,
+          "decode_rel_start": 2,
+          "decode_rel_end": 7,
+          "decode_global_start": 57,
+          "decode_global_end": 62,
+          "refresh_global_start": 55,
+          "refresh_global_end": 57,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 57,
+          "new_global_end": 62,
+          "graph_E": 7,
+          "graph_T_total": 62,
+          "graph_cache_len": 55,
+          "relpos_T_total": 62,
+          "relpos_E": 7,
+          "relpos_T_rel": 123,
+          "relpos_cols_needed": 68,
+          "mel_start": 432,
+          "mel_end": 496,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 60,
+          "next_past_len": 60,
+          "dropped_tail_rows": 2,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 12,
+         "hop": 12,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 60,
+         "anchor_after": 65,
+         "past_len_before": 60,
+         "past_len_after": 60,
+         "decoded_frontier_before": 62,
+         "decoded_frontier_after": 67,
+         "E_call": 7,
+         "T_new": 7,
+         "T_total": 67,
+         "core": 5,
+         "decode_global_start": 62,
+         "decode_global_end": 67,
+         "window_start_mel": 472,
+         "window_end_mel": 536,
+         "window_mel": 64,
+         "sub_start": 1,
+         "audio_ready_s": 5.366,
+         "enc_s": 0.05831,
+         "halo_scale": 1.0,
+         "relpos_T_total": 67,
+         "relpos_cols_needed": 73,
+         "keep_lo": 5,
+         "keep_hi": 65,
+         "dropped_tail_rows": 2,
+         "state_digest_after": "c1f8ce3cce9d128065667049f8ad935728877e6be909a2fee8af8e25e467bed0",
+         "graph_call_index": 13,
+         "plan": {
+          "hop": 12,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 60,
+          "anchor_after": 65,
+          "past_len_before": 60,
+          "past_len_after": 60,
+          "decoded_frontier_before": 62,
+          "decoded_frontier_after": 67,
+          "core_q": 5,
+          "refresh": 2,
+          "E_geom": 7,
+          "window_start": 60,
+          "window_end": 67,
+          "window_rows": 7,
+          "decode_rel_start": 2,
+          "decode_rel_end": 7,
+          "decode_global_start": 62,
+          "decode_global_end": 67,
+          "refresh_global_start": 60,
+          "refresh_global_end": 62,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 62,
+          "new_global_end": 67,
+          "graph_E": 7,
+          "graph_T_total": 67,
+          "graph_cache_len": 60,
+          "relpos_T_total": 67,
+          "relpos_E": 7,
+          "relpos_T_rel": 133,
+          "relpos_cols_needed": 73,
+          "mel_start": 472,
+          "mel_end": 536,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 5,
+          "keep_hi": 65,
+          "next_past_len": 60,
+          "dropped_tail_rows": 2,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 13,
+         "hop": 13,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 65,
+         "anchor_after": 70,
+         "past_len_before": 60,
+         "past_len_after": 60,
+         "decoded_frontier_before": 67,
+         "decoded_frontier_after": 72,
+         "E_call": 7,
+         "T_new": 7,
+         "T_total": 67,
+         "core": 5,
+         "decode_global_start": 67,
+         "decode_global_end": 72,
+         "window_start_mel": 512,
+         "window_end_mel": 576,
+         "window_mel": 64,
+         "sub_start": 1,
+         "audio_ready_s": 5.766,
+         "enc_s": 0.085825,
+         "halo_scale": 1.0,
+         "relpos_T_total": 67,
+         "relpos_cols_needed": 73,
+         "keep_lo": 5,
+         "keep_hi": 65,
+         "dropped_tail_rows": 2,
+         "state_digest_after": "724d1219ff7b77a93bf24ff12eeb64340b60afafd96a4693dd2f66d2d25db440",
+         "graph_call_index": 14,
+         "plan": {
+          "hop": 13,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 65,
+          "anchor_after": 70,
+          "past_len_before": 60,
+          "past_len_after": 60,
+          "decoded_frontier_before": 67,
+          "decoded_frontier_after": 72,
+          "core_q": 5,
+          "refresh": 2,
+          "E_geom": 7,
+          "window_start": 65,
+          "window_end": 72,
+          "window_rows": 7,
+          "decode_rel_start": 2,
+          "decode_rel_end": 7,
+          "decode_global_start": 67,
+          "decode_global_end": 72,
+          "refresh_global_start": 65,
+          "refresh_global_end": 67,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 67,
+          "new_global_end": 72,
+          "graph_E": 7,
+          "graph_T_total": 67,
+          "graph_cache_len": 60,
+          "relpos_T_total": 67,
+          "relpos_E": 7,
+          "relpos_T_rel": 133,
+          "relpos_cols_needed": 73,
+          "mel_start": 512,
+          "mel_end": 576,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 5,
+          "keep_hi": 65,
+          "next_past_len": 60,
+          "dropped_tail_rows": 2,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 14,
+         "hop": 14,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": true,
+         "anchor_before": 70,
+         "anchor_after": 75,
+         "past_len_before": 60,
+         "past_len_after": 0,
+         "decoded_frontier_before": 72,
+         "decoded_frontier_after": 75,
+         "E_call": 5,
+         "T_new": 5,
+         "T_total": 65,
+         "core": 3,
+         "decode_global_start": 72,
+         "decode_global_end": 75,
+         "window_start_mel": 552,
+         "window_end_mel": 597,
+         "window_mel": 45,
+         "sub_start": 1,
+         "audio_ready_s": 5.976,
+         "enc_s": 0.060918,
+         "halo_scale": 1.0,
+         "relpos_T_total": 65,
+         "relpos_cols_needed": 69,
+         "keep_lo": null,
+         "keep_hi": null,
+         "dropped_tail_rows": 0,
+         "state_digest_after": "61b195e30e335775bf46bf7eb958ddf8592f83bc4916bc3aa351190edd98543f",
+         "graph_call_index": 15,
+         "plan": {
+          "hop": 14,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": true,
+          "anchor_before": 70,
+          "anchor_after": 75,
+          "past_len_before": 60,
+          "past_len_after": 0,
+          "decoded_frontier_before": 72,
+          "decoded_frontier_after": 75,
+          "core_q": 5,
+          "refresh": 2,
+          "E_geom": 7,
+          "window_start": 70,
+          "window_end": 75,
+          "window_rows": 5,
+          "decode_rel_start": 2,
+          "decode_rel_end": 5,
+          "decode_global_start": 72,
+          "decode_global_end": 75,
+          "refresh_global_start": 70,
+          "refresh_global_end": 72,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 72,
+          "new_global_end": 75,
+          "graph_E": 5,
+          "graph_T_total": 65,
+          "graph_cache_len": 60,
+          "relpos_T_total": 65,
+          "relpos_E": 5,
+          "relpos_T_rel": 129,
+          "relpos_cols_needed": 69,
+          "mel_start": 552,
+          "mel_end": 597,
+          "sub_start": 1,
+          "tail_n_mel": 597,
+          "keep_lo": null,
+          "keep_hi": null,
+          "next_past_len": 0,
+          "dropped_tail_rows": 0,
+          "cleared_cache_rows": 60,
+          "resumable_after": false,
+          "finished_after": true
+         }
+        }
+       ]
+      }
+     },
+     {
+      "config": "rts_q6_e9",
+      "passed": true,
+      "details": {
+       "n_hops_audited": 12,
+       "n_state_digests": 12,
+       "n_full_hops": 11,
+       "n_tail_hops": 1,
+       "decoded_frames_contiguous": true,
+       "window_cap_reached": true,
+       "steady_past_len_and_t_total_ok": true,
+       "dropped_tail_rows_ok": true,
+       "tail_cleared_non_resumable": true,
+       "final_state": {
+        "anchor": 75,
+        "past_len": 0,
+        "decoded_frontier": 75,
+        "n_calls": 12,
+        "finished": true,
+        "resumable": false,
+        "n_mel": 597,
+        "T_expected": 75,
+        "compute_mode": "frozen_prefix",
+        "geometry": {
+         "name": "rts_q6_e9",
+         "core_q": 6,
+         "refresh": 3,
+         "E": 9,
+         "window": 60,
+         "hop_s": 0.48,
+         "refresh_s": 0.24,
+         "window_s": 4.8,
+         "conv_halo": "mean",
+         "single_fused_call_per_hop": true
+        },
+        "graph_calls": 12,
+        "separate_refresh_calls": 0,
+        "n_chunks": 12,
+        "past_global_start": 75,
+        "past_global_end": 75,
+        "past_key_width": 0,
+        "state_digest": "ee78abb3dc90699d506c0aaec5130f50cb6f46ca9ebd2c32fa2e4c896653b1fc"
+       },
+       "digest_chain": [
+        "7cc6d434ab7fc315a2e6f81fb72f7130c00c6545b3a57dadad93b9ed4c3b4628",
+        "4570ea5542468f859c424e7c7cc5d8bcd59174272c0ca486df6febc14feb84d0",
+        "02bc4508ea72b55b218d9e616caa760c14321d93914dbf9bb7b0fa81c844e0b6",
+        "c687638a35f595ad5a0961f764f5de1ccdd80244ccdf5bf93a99a991fe9cb663",
+        "eb21ccdaddeb291654f8acc62b4d9b2333517ecf2542b315b0ed5bfbc507aed7",
+        "6a2e512b8e0c65fd979b43cdb95695da0bd0285705d5ba2c016ab6ed10d6ac84",
+        "fdf21bb24c71fec021c1c80e503357b6d5fb2cf0e5f4db12b7dca1b88006c4fa",
+        "ef8417b668d034a5b753b8dfda707fe6e28a0dbf82a622049b61c549ff9ad645",
+        "f936a25a4da9c22fac628ee1ce7653871367c3cf759ae66141d41f4992498f8a",
+        "c74ee1af1b9fcc327e9988ee0750567691b4dc295612cc3dac1b043defb3affa",
+        "b71ed1b606b49a2ed9c5c9361acc04d08e87fe3b2d75824dbb34818d8388b07e",
+        "ee78abb3dc90699d506c0aaec5130f50cb6f46ca9ebd2c32fa2e4c896653b1fc"
+       ],
+       "hops": [
+        {
+         "chunk": 0,
+         "hop": 0,
+         "compute_mode": "frozen_prefix",
+         "is_first": true,
+         "is_tail": false,
+         "anchor_before": 0,
+         "anchor_after": 6,
+         "past_len_before": 0,
+         "past_len_after": 6,
+         "decoded_frontier_before": 0,
+         "decoded_frontier_after": 9,
+         "E_call": 9,
+         "T_new": 9,
+         "T_total": 9,
+         "core": 9,
+         "decode_global_start": 0,
+         "decode_global_end": 9,
+         "window_start_mel": 0,
+         "window_end_mel": 72,
+         "window_mel": 72,
+         "sub_start": 0,
+         "audio_ready_s": 0.726,
+         "enc_s": 0.053598,
+         "halo_scale": 1.0,
+         "relpos_T_total": 9,
+         "relpos_cols_needed": 17,
+         "keep_lo": 0,
+         "keep_hi": 6,
+         "dropped_tail_rows": 3,
+         "state_digest_after": "7cc6d434ab7fc315a2e6f81fb72f7130c00c6545b3a57dadad93b9ed4c3b4628",
+         "graph_call_index": 1,
+         "plan": {
+          "hop": 0,
+          "compute_mode": "frozen_prefix",
+          "is_first": true,
+          "is_tail": false,
+          "anchor_before": 0,
+          "anchor_after": 6,
+          "past_len_before": 0,
+          "past_len_after": 6,
+          "decoded_frontier_before": 0,
+          "decoded_frontier_after": 9,
+          "core_q": 6,
+          "refresh": 3,
+          "E_geom": 9,
+          "window_start": 0,
+          "window_end": 9,
+          "window_rows": 9,
+          "decode_rel_start": 0,
+          "decode_rel_end": 9,
+          "decode_global_start": 0,
+          "decode_global_end": 9,
+          "refresh_global_start": 0,
+          "refresh_global_end": 3,
+          "refresh_kind": "initial_context",
+          "new_global_start": 3,
+          "new_global_end": 9,
+          "graph_E": 9,
+          "graph_T_total": 9,
+          "graph_cache_len": 0,
+          "relpos_T_total": 9,
+          "relpos_E": 9,
+          "relpos_T_rel": 17,
+          "relpos_cols_needed": 17,
+          "mel_start": 0,
+          "mel_end": 72,
+          "sub_start": 0,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 6,
+          "next_past_len": 6,
+          "dropped_tail_rows": 3,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 1,
+         "hop": 1,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 6,
+         "anchor_after": 12,
+         "past_len_before": 6,
+         "past_len_after": 12,
+         "decoded_frontier_before": 9,
+         "decoded_frontier_after": 15,
+         "E_call": 9,
+         "T_new": 9,
+         "T_total": 15,
+         "core": 6,
+         "decode_global_start": 9,
+         "decode_global_end": 15,
+         "window_start_mel": 40,
+         "window_end_mel": 120,
+         "window_mel": 80,
+         "sub_start": 1,
+         "audio_ready_s": 1.206,
+         "enc_s": 0.060434,
+         "halo_scale": 1.0,
+         "relpos_T_total": 15,
+         "relpos_cols_needed": 23,
+         "keep_lo": 0,
+         "keep_hi": 12,
+         "dropped_tail_rows": 3,
+         "state_digest_after": "4570ea5542468f859c424e7c7cc5d8bcd59174272c0ca486df6febc14feb84d0",
+         "graph_call_index": 2,
+         "plan": {
+          "hop": 1,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 6,
+          "anchor_after": 12,
+          "past_len_before": 6,
+          "past_len_after": 12,
+          "decoded_frontier_before": 9,
+          "decoded_frontier_after": 15,
+          "core_q": 6,
+          "refresh": 3,
+          "E_geom": 9,
+          "window_start": 6,
+          "window_end": 15,
+          "window_rows": 9,
+          "decode_rel_start": 3,
+          "decode_rel_end": 9,
+          "decode_global_start": 9,
+          "decode_global_end": 15,
+          "refresh_global_start": 6,
+          "refresh_global_end": 9,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 9,
+          "new_global_end": 15,
+          "graph_E": 9,
+          "graph_T_total": 15,
+          "graph_cache_len": 6,
+          "relpos_T_total": 15,
+          "relpos_E": 9,
+          "relpos_T_rel": 29,
+          "relpos_cols_needed": 23,
+          "mel_start": 40,
+          "mel_end": 120,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 12,
+          "next_past_len": 12,
+          "dropped_tail_rows": 3,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 2,
+         "hop": 2,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 12,
+         "anchor_after": 18,
+         "past_len_before": 12,
+         "past_len_after": 18,
+         "decoded_frontier_before": 15,
+         "decoded_frontier_after": 21,
+         "E_call": 9,
+         "T_new": 9,
+         "T_total": 21,
+         "core": 6,
+         "decode_global_start": 15,
+         "decode_global_end": 21,
+         "window_start_mel": 88,
+         "window_end_mel": 168,
+         "window_mel": 80,
+         "sub_start": 1,
+         "audio_ready_s": 1.686,
+         "enc_s": 0.062376,
+         "halo_scale": 1.0,
+         "relpos_T_total": 21,
+         "relpos_cols_needed": 29,
+         "keep_lo": 0,
+         "keep_hi": 18,
+         "dropped_tail_rows": 3,
+         "state_digest_after": "02bc4508ea72b55b218d9e616caa760c14321d93914dbf9bb7b0fa81c844e0b6",
+         "graph_call_index": 3,
+         "plan": {
+          "hop": 2,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 12,
+          "anchor_after": 18,
+          "past_len_before": 12,
+          "past_len_after": 18,
+          "decoded_frontier_before": 15,
+          "decoded_frontier_after": 21,
+          "core_q": 6,
+          "refresh": 3,
+          "E_geom": 9,
+          "window_start": 12,
+          "window_end": 21,
+          "window_rows": 9,
+          "decode_rel_start": 3,
+          "decode_rel_end": 9,
+          "decode_global_start": 15,
+          "decode_global_end": 21,
+          "refresh_global_start": 12,
+          "refresh_global_end": 15,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 15,
+          "new_global_end": 21,
+          "graph_E": 9,
+          "graph_T_total": 21,
+          "graph_cache_len": 12,
+          "relpos_T_total": 21,
+          "relpos_E": 9,
+          "relpos_T_rel": 41,
+          "relpos_cols_needed": 29,
+          "mel_start": 88,
+          "mel_end": 168,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 18,
+          "next_past_len": 18,
+          "dropped_tail_rows": 3,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 3,
+         "hop": 3,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 18,
+         "anchor_after": 24,
+         "past_len_before": 18,
+         "past_len_after": 24,
+         "decoded_frontier_before": 21,
+         "decoded_frontier_after": 27,
+         "E_call": 9,
+         "T_new": 9,
+         "T_total": 27,
+         "core": 6,
+         "decode_global_start": 21,
+         "decode_global_end": 27,
+         "window_start_mel": 136,
+         "window_end_mel": 216,
+         "window_mel": 80,
+         "sub_start": 1,
+         "audio_ready_s": 2.166,
+         "enc_s": 0.06839,
+         "halo_scale": 1.0,
+         "relpos_T_total": 27,
+         "relpos_cols_needed": 35,
+         "keep_lo": 0,
+         "keep_hi": 24,
+         "dropped_tail_rows": 3,
+         "state_digest_after": "c687638a35f595ad5a0961f764f5de1ccdd80244ccdf5bf93a99a991fe9cb663",
+         "graph_call_index": 4,
+         "plan": {
+          "hop": 3,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 18,
+          "anchor_after": 24,
+          "past_len_before": 18,
+          "past_len_after": 24,
+          "decoded_frontier_before": 21,
+          "decoded_frontier_after": 27,
+          "core_q": 6,
+          "refresh": 3,
+          "E_geom": 9,
+          "window_start": 18,
+          "window_end": 27,
+          "window_rows": 9,
+          "decode_rel_start": 3,
+          "decode_rel_end": 9,
+          "decode_global_start": 21,
+          "decode_global_end": 27,
+          "refresh_global_start": 18,
+          "refresh_global_end": 21,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 21,
+          "new_global_end": 27,
+          "graph_E": 9,
+          "graph_T_total": 27,
+          "graph_cache_len": 18,
+          "relpos_T_total": 27,
+          "relpos_E": 9,
+          "relpos_T_rel": 53,
+          "relpos_cols_needed": 35,
+          "mel_start": 136,
+          "mel_end": 216,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 24,
+          "next_past_len": 24,
+          "dropped_tail_rows": 3,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 4,
+         "hop": 4,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 24,
+         "anchor_after": 30,
+         "past_len_before": 24,
+         "past_len_after": 30,
+         "decoded_frontier_before": 27,
+         "decoded_frontier_after": 33,
+         "E_call": 9,
+         "T_new": 9,
+         "T_total": 33,
+         "core": 6,
+         "decode_global_start": 27,
+         "decode_global_end": 33,
+         "window_start_mel": 184,
+         "window_end_mel": 264,
+         "window_mel": 80,
+         "sub_start": 1,
+         "audio_ready_s": 2.646,
+         "enc_s": 0.054704,
+         "halo_scale": 1.0,
+         "relpos_T_total": 33,
+         "relpos_cols_needed": 41,
+         "keep_lo": 0,
+         "keep_hi": 30,
+         "dropped_tail_rows": 3,
+         "state_digest_after": "eb21ccdaddeb291654f8acc62b4d9b2333517ecf2542b315b0ed5bfbc507aed7",
+         "graph_call_index": 5,
+         "plan": {
+          "hop": 4,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 24,
+          "anchor_after": 30,
+          "past_len_before": 24,
+          "past_len_after": 30,
+          "decoded_frontier_before": 27,
+          "decoded_frontier_after": 33,
+          "core_q": 6,
+          "refresh": 3,
+          "E_geom": 9,
+          "window_start": 24,
+          "window_end": 33,
+          "window_rows": 9,
+          "decode_rel_start": 3,
+          "decode_rel_end": 9,
+          "decode_global_start": 27,
+          "decode_global_end": 33,
+          "refresh_global_start": 24,
+          "refresh_global_end": 27,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 27,
+          "new_global_end": 33,
+          "graph_E": 9,
+          "graph_T_total": 33,
+          "graph_cache_len": 24,
+          "relpos_T_total": 33,
+          "relpos_E": 9,
+          "relpos_T_rel": 65,
+          "relpos_cols_needed": 41,
+          "mel_start": 184,
+          "mel_end": 264,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 30,
+          "next_past_len": 30,
+          "dropped_tail_rows": 3,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 5,
+         "hop": 5,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 30,
+         "anchor_after": 36,
+         "past_len_before": 30,
+         "past_len_after": 36,
+         "decoded_frontier_before": 33,
+         "decoded_frontier_after": 39,
+         "E_call": 9,
+         "T_new": 9,
+         "T_total": 39,
+         "core": 6,
+         "decode_global_start": 33,
+         "decode_global_end": 39,
+         "window_start_mel": 232,
+         "window_end_mel": 312,
+         "window_mel": 80,
+         "sub_start": 1,
+         "audio_ready_s": 3.126,
+         "enc_s": 0.068107,
+         "halo_scale": 1.0,
+         "relpos_T_total": 39,
+         "relpos_cols_needed": 47,
+         "keep_lo": 0,
+         "keep_hi": 36,
+         "dropped_tail_rows": 3,
+         "state_digest_after": "6a2e512b8e0c65fd979b43cdb95695da0bd0285705d5ba2c016ab6ed10d6ac84",
+         "graph_call_index": 6,
+         "plan": {
+          "hop": 5,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 30,
+          "anchor_after": 36,
+          "past_len_before": 30,
+          "past_len_after": 36,
+          "decoded_frontier_before": 33,
+          "decoded_frontier_after": 39,
+          "core_q": 6,
+          "refresh": 3,
+          "E_geom": 9,
+          "window_start": 30,
+          "window_end": 39,
+          "window_rows": 9,
+          "decode_rel_start": 3,
+          "decode_rel_end": 9,
+          "decode_global_start": 33,
+          "decode_global_end": 39,
+          "refresh_global_start": 30,
+          "refresh_global_end": 33,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 33,
+          "new_global_end": 39,
+          "graph_E": 9,
+          "graph_T_total": 39,
+          "graph_cache_len": 30,
+          "relpos_T_total": 39,
+          "relpos_E": 9,
+          "relpos_T_rel": 77,
+          "relpos_cols_needed": 47,
+          "mel_start": 232,
+          "mel_end": 312,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 36,
+          "next_past_len": 36,
+          "dropped_tail_rows": 3,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 6,
+         "hop": 6,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 36,
+         "anchor_after": 42,
+         "past_len_before": 36,
+         "past_len_after": 42,
+         "decoded_frontier_before": 39,
+         "decoded_frontier_after": 45,
+         "E_call": 9,
+         "T_new": 9,
+         "T_total": 45,
+         "core": 6,
+         "decode_global_start": 39,
+         "decode_global_end": 45,
+         "window_start_mel": 280,
+         "window_end_mel": 360,
+         "window_mel": 80,
+         "sub_start": 1,
+         "audio_ready_s": 3.606,
+         "enc_s": 0.057382,
+         "halo_scale": 1.0,
+         "relpos_T_total": 45,
+         "relpos_cols_needed": 53,
+         "keep_lo": 0,
+         "keep_hi": 42,
+         "dropped_tail_rows": 3,
+         "state_digest_after": "fdf21bb24c71fec021c1c80e503357b6d5fb2cf0e5f4db12b7dca1b88006c4fa",
+         "graph_call_index": 7,
+         "plan": {
+          "hop": 6,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 36,
+          "anchor_after": 42,
+          "past_len_before": 36,
+          "past_len_after": 42,
+          "decoded_frontier_before": 39,
+          "decoded_frontier_after": 45,
+          "core_q": 6,
+          "refresh": 3,
+          "E_geom": 9,
+          "window_start": 36,
+          "window_end": 45,
+          "window_rows": 9,
+          "decode_rel_start": 3,
+          "decode_rel_end": 9,
+          "decode_global_start": 39,
+          "decode_global_end": 45,
+          "refresh_global_start": 36,
+          "refresh_global_end": 39,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 39,
+          "new_global_end": 45,
+          "graph_E": 9,
+          "graph_T_total": 45,
+          "graph_cache_len": 36,
+          "relpos_T_total": 45,
+          "relpos_E": 9,
+          "relpos_T_rel": 89,
+          "relpos_cols_needed": 53,
+          "mel_start": 280,
+          "mel_end": 360,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 42,
+          "next_past_len": 42,
+          "dropped_tail_rows": 3,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 7,
+         "hop": 7,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 42,
+         "anchor_after": 48,
+         "past_len_before": 42,
+         "past_len_after": 48,
+         "decoded_frontier_before": 45,
+         "decoded_frontier_after": 51,
+         "E_call": 9,
+         "T_new": 9,
+         "T_total": 51,
+         "core": 6,
+         "decode_global_start": 45,
+         "decode_global_end": 51,
+         "window_start_mel": 328,
+         "window_end_mel": 408,
+         "window_mel": 80,
+         "sub_start": 1,
+         "audio_ready_s": 4.086,
+         "enc_s": 0.052537,
+         "halo_scale": 1.0,
+         "relpos_T_total": 51,
+         "relpos_cols_needed": 59,
+         "keep_lo": 0,
+         "keep_hi": 48,
+         "dropped_tail_rows": 3,
+         "state_digest_after": "ef8417b668d034a5b753b8dfda707fe6e28a0dbf82a622049b61c549ff9ad645",
+         "graph_call_index": 8,
+         "plan": {
+          "hop": 7,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 42,
+          "anchor_after": 48,
+          "past_len_before": 42,
+          "past_len_after": 48,
+          "decoded_frontier_before": 45,
+          "decoded_frontier_after": 51,
+          "core_q": 6,
+          "refresh": 3,
+          "E_geom": 9,
+          "window_start": 42,
+          "window_end": 51,
+          "window_rows": 9,
+          "decode_rel_start": 3,
+          "decode_rel_end": 9,
+          "decode_global_start": 45,
+          "decode_global_end": 51,
+          "refresh_global_start": 42,
+          "refresh_global_end": 45,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 45,
+          "new_global_end": 51,
+          "graph_E": 9,
+          "graph_T_total": 51,
+          "graph_cache_len": 42,
+          "relpos_T_total": 51,
+          "relpos_E": 9,
+          "relpos_T_rel": 101,
+          "relpos_cols_needed": 59,
+          "mel_start": 328,
+          "mel_end": 408,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 48,
+          "next_past_len": 48,
+          "dropped_tail_rows": 3,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 8,
+         "hop": 8,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 48,
+         "anchor_after": 54,
+         "past_len_before": 48,
+         "past_len_after": 54,
+         "decoded_frontier_before": 51,
+         "decoded_frontier_after": 57,
+         "E_call": 9,
+         "T_new": 9,
+         "T_total": 57,
+         "core": 6,
+         "decode_global_start": 51,
+         "decode_global_end": 57,
+         "window_start_mel": 376,
+         "window_end_mel": 456,
+         "window_mel": 80,
+         "sub_start": 1,
+         "audio_ready_s": 4.566,
+         "enc_s": 0.053761,
+         "halo_scale": 1.0,
+         "relpos_T_total": 57,
+         "relpos_cols_needed": 65,
+         "keep_lo": 0,
+         "keep_hi": 54,
+         "dropped_tail_rows": 3,
+         "state_digest_after": "f936a25a4da9c22fac628ee1ce7653871367c3cf759ae66141d41f4992498f8a",
+         "graph_call_index": 9,
+         "plan": {
+          "hop": 8,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 48,
+          "anchor_after": 54,
+          "past_len_before": 48,
+          "past_len_after": 54,
+          "decoded_frontier_before": 51,
+          "decoded_frontier_after": 57,
+          "core_q": 6,
+          "refresh": 3,
+          "E_geom": 9,
+          "window_start": 48,
+          "window_end": 57,
+          "window_rows": 9,
+          "decode_rel_start": 3,
+          "decode_rel_end": 9,
+          "decode_global_start": 51,
+          "decode_global_end": 57,
+          "refresh_global_start": 48,
+          "refresh_global_end": 51,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 51,
+          "new_global_end": 57,
+          "graph_E": 9,
+          "graph_T_total": 57,
+          "graph_cache_len": 48,
+          "relpos_T_total": 57,
+          "relpos_E": 9,
+          "relpos_T_rel": 113,
+          "relpos_cols_needed": 65,
+          "mel_start": 376,
+          "mel_end": 456,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 54,
+          "next_past_len": 54,
+          "dropped_tail_rows": 3,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 9,
+         "hop": 9,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 54,
+         "anchor_after": 60,
+         "past_len_before": 54,
+         "past_len_after": 60,
+         "decoded_frontier_before": 57,
+         "decoded_frontier_after": 63,
+         "E_call": 9,
+         "T_new": 9,
+         "T_total": 63,
+         "core": 6,
+         "decode_global_start": 57,
+         "decode_global_end": 63,
+         "window_start_mel": 424,
+         "window_end_mel": 504,
+         "window_mel": 80,
+         "sub_start": 1,
+         "audio_ready_s": 5.046,
+         "enc_s": 0.062067,
+         "halo_scale": 1.0,
+         "relpos_T_total": 63,
+         "relpos_cols_needed": 71,
+         "keep_lo": 0,
+         "keep_hi": 60,
+         "dropped_tail_rows": 3,
+         "state_digest_after": "c74ee1af1b9fcc327e9988ee0750567691b4dc295612cc3dac1b043defb3affa",
+         "graph_call_index": 10,
+         "plan": {
+          "hop": 9,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 54,
+          "anchor_after": 60,
+          "past_len_before": 54,
+          "past_len_after": 60,
+          "decoded_frontier_before": 57,
+          "decoded_frontier_after": 63,
+          "core_q": 6,
+          "refresh": 3,
+          "E_geom": 9,
+          "window_start": 54,
+          "window_end": 63,
+          "window_rows": 9,
+          "decode_rel_start": 3,
+          "decode_rel_end": 9,
+          "decode_global_start": 57,
+          "decode_global_end": 63,
+          "refresh_global_start": 54,
+          "refresh_global_end": 57,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 57,
+          "new_global_end": 63,
+          "graph_E": 9,
+          "graph_T_total": 63,
+          "graph_cache_len": 54,
+          "relpos_T_total": 63,
+          "relpos_E": 9,
+          "relpos_T_rel": 125,
+          "relpos_cols_needed": 71,
+          "mel_start": 424,
+          "mel_end": 504,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 0,
+          "keep_hi": 60,
+          "next_past_len": 60,
+          "dropped_tail_rows": 3,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 10,
+         "hop": 10,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": false,
+         "anchor_before": 60,
+         "anchor_after": 66,
+         "past_len_before": 60,
+         "past_len_after": 60,
+         "decoded_frontier_before": 63,
+         "decoded_frontier_after": 69,
+         "E_call": 9,
+         "T_new": 9,
+         "T_total": 69,
+         "core": 6,
+         "decode_global_start": 63,
+         "decode_global_end": 69,
+         "window_start_mel": 472,
+         "window_end_mel": 552,
+         "window_mel": 80,
+         "sub_start": 1,
+         "audio_ready_s": 5.526,
+         "enc_s": 0.075066,
+         "halo_scale": 1.0,
+         "relpos_T_total": 69,
+         "relpos_cols_needed": 77,
+         "keep_lo": 6,
+         "keep_hi": 66,
+         "dropped_tail_rows": 3,
+         "state_digest_after": "b71ed1b606b49a2ed9c5c9361acc04d08e87fe3b2d75824dbb34818d8388b07e",
+         "graph_call_index": 11,
+         "plan": {
+          "hop": 10,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": false,
+          "anchor_before": 60,
+          "anchor_after": 66,
+          "past_len_before": 60,
+          "past_len_after": 60,
+          "decoded_frontier_before": 63,
+          "decoded_frontier_after": 69,
+          "core_q": 6,
+          "refresh": 3,
+          "E_geom": 9,
+          "window_start": 60,
+          "window_end": 69,
+          "window_rows": 9,
+          "decode_rel_start": 3,
+          "decode_rel_end": 9,
+          "decode_global_start": 63,
+          "decode_global_end": 69,
+          "refresh_global_start": 60,
+          "refresh_global_end": 63,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 63,
+          "new_global_end": 69,
+          "graph_E": 9,
+          "graph_T_total": 69,
+          "graph_cache_len": 60,
+          "relpos_T_total": 69,
+          "relpos_E": 9,
+          "relpos_T_rel": 137,
+          "relpos_cols_needed": 77,
+          "mel_start": 472,
+          "mel_end": 552,
+          "sub_start": 1,
+          "tail_n_mel": null,
+          "keep_lo": 6,
+          "keep_hi": 66,
+          "next_past_len": 60,
+          "dropped_tail_rows": 3,
+          "cleared_cache_rows": 0,
+          "resumable_after": true,
+          "finished_after": false
+         }
+        },
+        {
+         "chunk": 11,
+         "hop": 11,
+         "compute_mode": "frozen_prefix",
+         "is_first": false,
+         "is_tail": true,
+         "anchor_before": 66,
+         "anchor_after": 75,
+         "past_len_before": 60,
+         "past_len_after": 0,
+         "decoded_frontier_before": 69,
+         "decoded_frontier_after": 75,
+         "E_call": 9,
+         "T_new": 9,
+         "T_total": 69,
+         "core": 6,
+         "decode_global_start": 69,
+         "decode_global_end": 75,
+         "window_start_mel": 520,
+         "window_end_mel": 597,
+         "window_mel": 77,
+         "sub_start": 1,
+         "audio_ready_s": 5.976,
+         "enc_s": 0.069173,
+         "halo_scale": 1.0,
+         "relpos_T_total": 69,
+         "relpos_cols_needed": 77,
+         "keep_lo": null,
+         "keep_hi": null,
+         "dropped_tail_rows": 0,
+         "state_digest_after": "ee78abb3dc90699d506c0aaec5130f50cb6f46ca9ebd2c32fa2e4c896653b1fc",
+         "graph_call_index": 12,
+         "plan": {
+          "hop": 11,
+          "compute_mode": "frozen_prefix",
+          "is_first": false,
+          "is_tail": true,
+          "anchor_before": 66,
+          "anchor_after": 75,
+          "past_len_before": 60,
+          "past_len_after": 0,
+          "decoded_frontier_before": 69,
+          "decoded_frontier_after": 75,
+          "core_q": 6,
+          "refresh": 3,
+          "E_geom": 9,
+          "window_start": 66,
+          "window_end": 75,
+          "window_rows": 9,
+          "decode_rel_start": 3,
+          "decode_rel_end": 9,
+          "decode_global_start": 69,
+          "decode_global_end": 75,
+          "refresh_global_start": 66,
+          "refresh_global_end": 69,
+          "refresh_kind": "old_tail_refresh",
+          "new_global_start": 69,
+          "new_global_end": 75,
+          "graph_E": 9,
+          "graph_T_total": 69,
+          "graph_cache_len": 60,
+          "relpos_T_total": 69,
+          "relpos_E": 9,
+          "relpos_T_rel": 137,
+          "relpos_cols_needed": 77,
+          "mel_start": 520,
+          "mel_end": 597,
+          "sub_start": 1,
+          "tail_n_mel": 597,
+          "keep_lo": null,
+          "keep_hi": null,
+          "next_past_len": 0,
+          "dropped_tail_rows": 0,
+          "cleared_cache_rows": 60,
+          "resumable_after": false,
+          "finished_after": true
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "zero_stale_tail_perturbation": {
+    "passed": true,
+    "n_rows": 2,
+    "configs": [
+     "rts_q5_e7",
+     "rts_q6_e9"
+    ],
+    "rows": [
+     {
+      "config": "rts_q5_e7",
+      "passed": true,
+      "details": {
+       "tampered_full_hops": 14,
+       "poisoned_columns_per_hop": 2,
+       "feeds_identical": true,
+       "frames_identical": true,
+       "state_identical": true,
+       "normal_feed_digests": [
+        "54b0f08a898fd32e042d96a45eb686f63758ec463b05404ce3e3b5f5d05cd0ef",
+        "80c68b26c6f345b2ce6cbcfdccaf5655f702c86ec971ff83d7441aa2a6121710",
+        "ce17f960a202ddb922c5267214030253f702871a004a90a0d10d97686e03941c",
+        "b93b1c473d86589c69822faeff207371a52cae73b853b0fafebc1676954582bd",
+        "541c1d4a1c518e4571dea79a69a25eb327f495edf76d7abbda8e6c6ac3af9456",
+        "38b629733aa267a2f1928d2e816b30d67363df5dfec7d797b6e094dac181840b",
+        "d7d69ba174890ad7e53cecf7b81692289382ae3de2b9a88422e26b34f7666f14",
+        "10480bcf86a8fe256b74b18ef77bb185fed661df978b95bdf512812c129c5462",
+        "893ba646bbe6c59d57c7cb07cad1998b958b5c6ce16a80d31f0b4bc9480cdfa7",
+        "fe54135582e859f7faccb17a6bfc44f7ef6d36f2d7c00341e9eb962809ca3fc7",
+        "f7db445d240f3519cfee1c5e252897c3744ae0f8e7f747c939d2146267696fd2",
+        "4bc9384df687ee0780468d07d10513ef49eda98b3e7aaeeba20451e1c21db282",
+        "323405d8b17fe9170273dee30318e772b4b8b487844f2b2c610cd6fb6e9a426f",
+        "0a2fa8ba90ecfcda8e7098caec3aa7bb2be21a1ed8b736c0ed369930bffb9e6a",
+        "c5df3d37fe5856571e64c9dee3d43491aa27515833de01e8afaae13989caccb5"
+       ],
+       "tampered_feed_digests": [
+        "54b0f08a898fd32e042d96a45eb686f63758ec463b05404ce3e3b5f5d05cd0ef",
+        "80c68b26c6f345b2ce6cbcfdccaf5655f702c86ec971ff83d7441aa2a6121710",
+        "ce17f960a202ddb922c5267214030253f702871a004a90a0d10d97686e03941c",
+        "b93b1c473d86589c69822faeff207371a52cae73b853b0fafebc1676954582bd",
+        "541c1d4a1c518e4571dea79a69a25eb327f495edf76d7abbda8e6c6ac3af9456",
+        "38b629733aa267a2f1928d2e816b30d67363df5dfec7d797b6e094dac181840b",
+        "d7d69ba174890ad7e53cecf7b81692289382ae3de2b9a88422e26b34f7666f14",
+        "10480bcf86a8fe256b74b18ef77bb185fed661df978b95bdf512812c129c5462",
+        "893ba646bbe6c59d57c7cb07cad1998b958b5c6ce16a80d31f0b4bc9480cdfa7",
+        "fe54135582e859f7faccb17a6bfc44f7ef6d36f2d7c00341e9eb962809ca3fc7",
+        "f7db445d240f3519cfee1c5e252897c3744ae0f8e7f747c939d2146267696fd2",
+        "4bc9384df687ee0780468d07d10513ef49eda98b3e7aaeeba20451e1c21db282",
+        "323405d8b17fe9170273dee30318e772b4b8b487844f2b2c610cd6fb6e9a426f",
+        "0a2fa8ba90ecfcda8e7098caec3aa7bb2be21a1ed8b736c0ed369930bffb9e6a",
+        "c5df3d37fe5856571e64c9dee3d43491aa27515833de01e8afaae13989caccb5"
+       ],
+       "perturbation": "overwrite dropped present_key/value columns [past_len+Q : past_len+E) with 1e6+k",
+       "note": "dropped tail columns are sliced away and never re-fed; outputs identical under corruption"
+      }
+     },
+     {
+      "config": "rts_q6_e9",
+      "passed": true,
+      "details": {
+       "tampered_full_hops": 11,
+       "poisoned_columns_per_hop": 3,
+       "feeds_identical": true,
+       "frames_identical": true,
+       "state_identical": true,
+       "normal_feed_digests": [
+        "92c2d1aab42c7adc1d2e0e3fb4e78731cc9b576544d69541fc9b7e68b98858f5",
+        "1b8a5dc1f361c47b9ecad3aaaeed2cadfbd7653b8fc066ebaa176c57c32b5ba2",
+        "1995d128eeec2bfce28e4f34835652ee24d8b15382fd6976f42abe1408672c85",
+        "08468e9fdc6457ff49a94b13509ca11b9e5e8e57d84d2bfc83d543b9bade90c1",
+        "16b63c67fcf1cfe5f5485f997e3ed172d68abb615f9308fea186bc0e506fb468",
+        "37c033abfc9a4a68f8ee633d5a56259e191ee9839b3549d876763c97c0eba97e",
+        "ed5f01be6f5c06493f236db0b50b559a0fedc3e224c9c9551d5de6f0c0d629f9",
+        "873e9cdf0878436b2bee560ad434a0654a4b6dec6ec9835e18ffa948febb0aa9",
+        "a2b06dc46bb82aa23b68a7284ece23428d3cc817969054296169a80cef005d5e",
+        "c7ab1d9dc5052dcb63a237d4d8d35eb1447aa710f533f5018bc452b614fe070f",
+        "ad30ecb0618023ca26c2dda2dd0e8e07897a369b2c01cd3f2097ec1244d06122",
+        "34e70f54270966db259763ac8344fa95a88f95ec4e0d5de64de37b5bc748f076"
+       ],
+       "tampered_feed_digests": [
+        "92c2d1aab42c7adc1d2e0e3fb4e78731cc9b576544d69541fc9b7e68b98858f5",
+        "1b8a5dc1f361c47b9ecad3aaaeed2cadfbd7653b8fc066ebaa176c57c32b5ba2",
+        "1995d128eeec2bfce28e4f34835652ee24d8b15382fd6976f42abe1408672c85",
+        "08468e9fdc6457ff49a94b13509ca11b9e5e8e57d84d2bfc83d543b9bade90c1",
+        "16b63c67fcf1cfe5f5485f997e3ed172d68abb615f9308fea186bc0e506fb468",
+        "37c033abfc9a4a68f8ee633d5a56259e191ee9839b3549d876763c97c0eba97e",
+        "ed5f01be6f5c06493f236db0b50b559a0fedc3e224c9c9551d5de6f0c0d629f9",
+        "873e9cdf0878436b2bee560ad434a0654a4b6dec6ec9835e18ffa948febb0aa9",
+        "a2b06dc46bb82aa23b68a7284ece23428d3cc817969054296169a80cef005d5e",
+        "c7ab1d9dc5052dcb63a237d4d8d35eb1447aa710f533f5018bc452b614fe070f",
+        "ad30ecb0618023ca26c2dda2dd0e8e07897a369b2c01cd3f2097ec1244d06122",
+        "34e70f54270966db259763ac8344fa95a88f95ec4e0d5de64de37b5bc748f076"
+       ],
+       "perturbation": "overwrite dropped present_key/value columns [past_len+Q : past_len+E) with 1e6+k",
+       "note": "dropped tail columns are sliced away and never re-fed; outputs identical under corruption"
+      }
+     }
+    ]
+   },
+   "single_fused_call_per_hop": {
+    "passed": true,
+    "n_rows": 2,
+    "configs": [
+     "rts_q5_e7",
+     "rts_q6_e9"
+    ],
+    "rows": [
+     {
+      "config": "rts_q5_e7",
+      "passed": true,
+      "details": {
+       "n_hops": 15,
+       "graph_calls": 15,
+       "separate_refresh_calls": 0,
+       "graph_calls_equal_hops": true,
+       "full_hop_E_list": [
+        7
+       ],
+       "expected_E": 7,
+       "refresh_rows_per_hop": 2
+      }
+     },
+     {
+      "config": "rts_q6_e9",
+      "passed": true,
+      "details": {
+       "n_hops": 12,
+       "graph_calls": 12,
+       "separate_refresh_calls": 0,
+       "graph_calls_equal_hops": true,
+       "full_hop_E_list": [
+        9
+       ],
+       "expected_E": 9,
+       "refresh_rows_per_hop": 3
+      }
+     }
+    ]
+   },
+   "no_large_encoder_serialization": {
+    "passed": true,
+    "n_rows": 2,
+    "configs": [
+     "rts_q5_e7",
+     "rts_q6_e9"
+    ],
+    "rows": [
+     {
+      "config": "rts_q5_e7",
+      "passed": true,
+      "details": {
+       "cache_hit": true,
+       "cache_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache\\q5",
+       "cache_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache\\q5\\stateful_encoder_la5_g4789f7f8f5_src652282309_1797237234955680000.onnx",
+       "cache_bytes": 586545005,
+       "linpos_hit": true,
+       "linpos_bytes": 66139934,
+       "cache_unchanged": true,
+       "large_encoder_serialization_calls": 0,
+       "serialized_encoder_bytes": 0,
+       "note": "build_encoder_session with direct_path cache hit; no build_patched_encoder_bytes / ONNX write"
+      }
+     },
+     {
+      "config": "rts_q6_e9",
+      "passed": true,
+      "details": {
+       "cache_hit": true,
+       "cache_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache\\q6",
+       "cache_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache\\q6\\stateful_encoder_la6_g4789f7f8f5_src652282309_1797237234955680000.onnx",
+       "cache_bytes": 586545005,
+       "linpos_hit": true,
+       "linpos_bytes": 66139934,
+       "cache_unchanged": true,
+       "large_encoder_serialization_calls": 0,
+       "serialized_encoder_bytes": 0,
+       "note": "build_encoder_session with direct_path cache hit; no build_patched_encoder_bytes / ONNX write"
+      }
+     }
+    ]
+   }
+  },
+  "whole_utterance_bit_exact": true,
+  "bit_exact_all_hops": true,
+  "state_geometry_assertions_passed": true,
+  "state_hash_chain_passed": true,
+  "zero_stale_tail_passed": true,
+  "single_call_fused_passed": true,
+  "no_large_serialization_passed": true,
+  "digest": "93b0fb58570b4433472aff80c3a134249ff51cb2845012e955cc2f26325a8c27"
+ },
+ "dev_screen": {
+  "dataset": "dev_screen",
+  "n_clips": 30,
+  "expected_keys": [
+   "test-clean:1699",
+   "test-clean:974",
+   "test-clean:2442",
+   "test-clean:1039",
+   "test-clean:2140",
+   "test-clean:1088",
+   "test-clean:421",
+   "test-clean:1408",
+   "test-clean:796",
+   "test-clean:1397",
+   "test-clean:1783",
+   "test-clean:2526",
+   "test-clean:1460",
+   "test-clean:717",
+   "test-clean:422",
+   "test-clean:1235",
+   "test-clean:2033",
+   "test-clean:2189",
+   "test-clean:237",
+   "test-clean:2528",
+   "test-other:1122",
+   "test-other:2713",
+   "test-other:534",
+   "test-other:1342",
+   "test-other:550",
+   "test-other:988",
+   "test-other:656",
+   "test-other:597",
+   "test-other:193",
+   "test-other:381"
+  ],
+  "composition": {
+   "test-clean": 20,
+   "test-other": 10
+  },
+  "configs": {
+   "rts_q5_e7": {
+    "config": "rts_q5_e7",
+    "step3_key": "q5_e7",
+    "role": "candidate",
+    "geometry": {
+     "name": "rts_q5_e7",
+     "core_q": 5,
+     "refresh": 2,
+     "E": 7,
+     "window": 60,
+     "hop_s": 0.4,
+     "refresh_s": 0.16,
+     "window_s": 4.8,
+     "conv_halo": "mean",
+     "single_fused_call_per_hop": true
+    },
+    "raw_geometry": {
+     "name": "rts_q5_e7_raw_no_refresh",
+     "core_q": 5,
+     "refresh": 0,
+     "E": 5,
+     "window": 60,
+     "hop_s": 0.4,
+     "refresh_s": 0.0,
+     "window_s": 4.8,
+     "conv_halo": "mean",
+     "single_fused_call_per_hop": true
+    },
+    "conv_halo": "mean",
+    "arms": {
+     "rts": {
+      "arm": "rts",
+      "role": "candidate",
+      "config": "rts_q5_e7",
+      "runtime_eligible": true,
+      "control_only": false,
+      "n_rows": 0,
+      "n_expected": 30,
+      "keys_complete": false,
+      "complete": false,
+      "all_paced": false,
+      "row_ids": [],
+      "keys": [],
+      "primary_scorer": "hf_open_asr_leaderboard",
+      "oasr_wer_percent": null,
+      "oasr": {
+       "S": 0,
+       "D": 0,
+       "I": 0,
+       "H": 0,
+       "N": 0,
+       "edits": 0,
+       "n_rows_with_scores": 0,
+       "pooled_wer": null,
+       "pooled_wer_percent": null
+      },
+      "official_scoring": null,
+      "offline_reference": null,
+      "audio_s": 0,
+      "compute_s": 0,
+      "enc_s": 0,
+      "dec_s": 0,
+      "frontend_s": 0,
+      "controller_s": 0,
+      "other_python_s": 0,
+      "compute_rtf": null,
+      "enc_rtf": null,
+      "dec_rtf": null,
+      "frontend_rtf": null,
+      "controller_rtf": null,
+      "other_python_rtf": null,
+      "compute_rtf_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "enc_call_ms_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "wall_lag_p50_s": null,
+      "wall_lag_p95_s": null,
+      "wall_lag_max_s": null,
+      "wall_lag_n_tokens": 0,
+      "wall_lag_per_row_p50_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "wall_lag_per_row_p95_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "ttft_s_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "late_feed_count": 0,
+      "max_feed_lateness_s": null,
+      "fell_behind_audio_rows": 0,
+      "n_hops_total": 0,
+      "n_graph_calls_total": 0,
+      "separate_refresh_calls_total": 0,
+      "fused_single_call_all_rows": false,
+      "refresh_rows_per_hop_values": [],
+      "empty_count": 0,
+      "loop_4gram_count": 0,
+      "collapsed_count": 0,
+      "n_joins": 0,
+      "n_blank_joins": 0,
+      "blank_rate": null,
+      "duration_hist": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "duration_hist_normalized": null,
+      "emitting_frame": {
+       "teacher_emitting_frames": 0,
+       "hyp_emitting_frames": 0,
+       "matched_frames": 0,
+       "matched_frame_tokens": 0,
+       "emitting_frame_recall": null,
+       "emitting_frame_token_recall": null
+      },
+      "alignment_clock": "model_clock",
+      "paced": true,
+      "gate_eligible": false,
+      "stream_time_measured": true,
+      "gate_eligible_reason": "model_clock fallback: token event audio time uses the frozen TDT frame grid t_s=(frame+1)*0.08, not independent acoustic forced alignment; per the Wave-17 evaluation contract this is paced model-clock lag, not gate-eligible acoustic lag",
+      "lag_definition": "sequential work-conserving 1x stream clock: A_k=max(D_k,C_{k-1}), C_k=A_k+work_k; feed boundaries include exact RTS hop windows (mel 8*(E+t*Q)); a committed token's visible time is the hop where the word clock commits its word (frozen anchor or EOS); lag = C_commit - stream_start - t_s with t_s=(frame+1)*0.08 (model clock)",
+      "compute_rtf_includes": [
+       "frontend_normalizer",
+       "single_fused_encoder_call_including_tail_refresh",
+       "tdt_decoder",
+       "word_clock_controller",
+       "python_adapter_overhead"
+      ],
+      "measurement_label": "MEASURED"
+     },
+     "raw_no_refresh": {
+      "arm": "raw_no_refresh",
+      "role": "control_raw_no_refresh",
+      "config": "rts_q5_e7",
+      "runtime_eligible": false,
+      "control_only": true,
+      "n_rows": 0,
+      "n_expected": 30,
+      "keys_complete": false,
+      "complete": false,
+      "all_paced": false,
+      "row_ids": [],
+      "keys": [],
+      "primary_scorer": "hf_open_asr_leaderboard",
+      "oasr_wer_percent": null,
+      "oasr": {
+       "S": 0,
+       "D": 0,
+       "I": 0,
+       "H": 0,
+       "N": 0,
+       "edits": 0,
+       "n_rows_with_scores": 0,
+       "pooled_wer": null,
+       "pooled_wer_percent": null
+      },
+      "official_scoring": null,
+      "offline_reference": null,
+      "audio_s": 0,
+      "compute_s": 0,
+      "enc_s": 0,
+      "dec_s": 0,
+      "frontend_s": 0,
+      "controller_s": 0,
+      "other_python_s": 0,
+      "compute_rtf": null,
+      "enc_rtf": null,
+      "dec_rtf": null,
+      "frontend_rtf": null,
+      "controller_rtf": null,
+      "other_python_rtf": null,
+      "compute_rtf_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "enc_call_ms_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "wall_lag_p50_s": null,
+      "wall_lag_p95_s": null,
+      "wall_lag_max_s": null,
+      "wall_lag_n_tokens": 0,
+      "wall_lag_per_row_p50_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "wall_lag_per_row_p95_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "ttft_s_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "late_feed_count": 0,
+      "max_feed_lateness_s": null,
+      "fell_behind_audio_rows": 0,
+      "n_hops_total": 0,
+      "n_graph_calls_total": 0,
+      "separate_refresh_calls_total": 0,
+      "fused_single_call_all_rows": false,
+      "refresh_rows_per_hop_values": [],
+      "empty_count": 0,
+      "loop_4gram_count": 0,
+      "collapsed_count": 0,
+      "n_joins": 0,
+      "n_blank_joins": 0,
+      "blank_rate": null,
+      "duration_hist": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "duration_hist_normalized": null,
+      "emitting_frame": {
+       "teacher_emitting_frames": 0,
+       "hyp_emitting_frames": 0,
+       "matched_frames": 0,
+       "matched_frame_tokens": 0,
+       "emitting_frame_recall": null,
+       "emitting_frame_token_recall": null
+      },
+      "alignment_clock": "model_clock",
+      "paced": true,
+      "gate_eligible": false,
+      "stream_time_measured": true,
+      "gate_eligible_reason": "model_clock fallback: token event audio time uses the frozen TDT frame grid t_s=(frame+1)*0.08, not independent acoustic forced alignment; per the Wave-17 evaluation contract this is paced model-clock lag, not gate-eligible acoustic lag",
+      "lag_definition": "sequential work-conserving 1x stream clock: A_k=max(D_k,C_{k-1}), C_k=A_k+work_k; feed boundaries include exact RTS hop windows (mel 8*(E+t*Q)); a committed token's visible time is the hop where the word clock commits its word (frozen anchor or EOS); lag = C_commit - stream_start - t_s with t_s=(frame+1)*0.08 (model clock)",
+      "compute_rtf_includes": [
+       "frontend_normalizer",
+       "single_fused_encoder_call_including_tail_refresh",
+       "tdt_decoder",
+       "word_clock_controller",
+       "python_adapter_overhead"
+      ],
+      "measurement_label": "MEASURED"
+     },
+     "whole_prefix_oracle": {
+      "arm": "whole_prefix_oracle",
+      "role": "control_whole_prefix_oracle",
+      "config": "rts_q5_e7",
+      "runtime_eligible": false,
+      "control_only": true,
+      "n_rows": 0,
+      "n_expected": 30,
+      "keys_complete": false,
+      "complete": false,
+      "all_paced": false,
+      "row_ids": [],
+      "keys": [],
+      "primary_scorer": "hf_open_asr_leaderboard",
+      "oasr_wer_percent": null,
+      "oasr": {
+       "S": 0,
+       "D": 0,
+       "I": 0,
+       "H": 0,
+       "N": 0,
+       "edits": 0,
+       "n_rows_with_scores": 0,
+       "pooled_wer": null,
+       "pooled_wer_percent": null
+      },
+      "official_scoring": null,
+      "offline_reference": null,
+      "audio_s": 0,
+      "compute_s": 0,
+      "enc_s": 0,
+      "dec_s": 0,
+      "frontend_s": 0,
+      "controller_s": 0,
+      "other_python_s": 0,
+      "compute_rtf": null,
+      "enc_rtf": null,
+      "dec_rtf": null,
+      "frontend_rtf": null,
+      "controller_rtf": null,
+      "other_python_rtf": null,
+      "compute_rtf_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "enc_call_ms_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "wall_lag_p50_s": null,
+      "wall_lag_p95_s": null,
+      "wall_lag_max_s": null,
+      "wall_lag_n_tokens": 0,
+      "wall_lag_per_row_p50_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "wall_lag_per_row_p95_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "ttft_s_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "late_feed_count": 0,
+      "max_feed_lateness_s": null,
+      "fell_behind_audio_rows": 0,
+      "n_hops_total": 0,
+      "n_graph_calls_total": 0,
+      "separate_refresh_calls_total": 0,
+      "fused_single_call_all_rows": false,
+      "refresh_rows_per_hop_values": [],
+      "empty_count": 0,
+      "loop_4gram_count": 0,
+      "collapsed_count": 0,
+      "n_joins": 0,
+      "n_blank_joins": 0,
+      "blank_rate": null,
+      "duration_hist": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "duration_hist_normalized": null,
+      "emitting_frame": {
+       "teacher_emitting_frames": 0,
+       "hyp_emitting_frames": 0,
+       "matched_frames": 0,
+       "matched_frame_tokens": 0,
+       "emitting_frame_recall": null,
+       "emitting_frame_token_recall": null
+      },
+      "alignment_clock": "model_clock",
+      "paced": true,
+      "gate_eligible": false,
+      "stream_time_measured": true,
+      "gate_eligible_reason": "model_clock fallback: token event audio time uses the frozen TDT frame grid t_s=(frame+1)*0.08, not independent acoustic forced alignment; per the Wave-17 evaluation contract this is paced model-clock lag, not gate-eligible acoustic lag",
+      "lag_definition": "sequential work-conserving 1x stream clock: A_k=max(D_k,C_{k-1}), C_k=A_k+work_k; feed boundaries include exact RTS hop windows (mel 8*(E+t*Q)); a committed token's visible time is the hop where the word clock commits its word (frozen anchor or EOS); lag = C_commit - stream_start - t_s with t_s=(frame+1)*0.08 (model clock)",
+      "compute_rtf_includes": [
+       "frontend_normalizer",
+       "single_fused_encoder_call_including_tail_refresh",
+       "tdt_decoder",
+       "word_clock_controller",
+       "python_adapter_overhead"
+      ],
+      "measurement_label": "MEASURED"
+     }
+    },
+    "deltas_pp": {
+     "rts_minus_raw_no_refresh_pp": null,
+     "rts_minus_whole_prefix_oracle_pp": null,
+     "raw_minus_whole_prefix_oracle_pp": null,
+     "oracle_minus_offline_reference_pp": null
+    },
+    "offline_reference_oasr_wer_percent": null
+   },
+   "rts_q6_e9": {
+    "config": "rts_q6_e9",
+    "step3_key": "q6_e9",
+    "role": "candidate",
+    "geometry": {
+     "name": "rts_q6_e9",
+     "core_q": 6,
+     "refresh": 3,
+     "E": 9,
+     "window": 60,
+     "hop_s": 0.48,
+     "refresh_s": 0.24,
+     "window_s": 4.8,
+     "conv_halo": "mean",
+     "single_fused_call_per_hop": true
+    },
+    "raw_geometry": {
+     "name": "rts_q6_e9_raw_no_refresh",
+     "core_q": 6,
+     "refresh": 0,
+     "E": 6,
+     "window": 60,
+     "hop_s": 0.48,
+     "refresh_s": 0.0,
+     "window_s": 4.8,
+     "conv_halo": "mean",
+     "single_fused_call_per_hop": true
+    },
+    "conv_halo": "mean",
+    "arms": {
+     "rts": {
+      "arm": "rts",
+      "role": "candidate",
+      "config": "rts_q6_e9",
+      "runtime_eligible": true,
+      "control_only": false,
+      "n_rows": 0,
+      "n_expected": 30,
+      "keys_complete": false,
+      "complete": false,
+      "all_paced": false,
+      "row_ids": [],
+      "keys": [],
+      "primary_scorer": "hf_open_asr_leaderboard",
+      "oasr_wer_percent": null,
+      "oasr": {
+       "S": 0,
+       "D": 0,
+       "I": 0,
+       "H": 0,
+       "N": 0,
+       "edits": 0,
+       "n_rows_with_scores": 0,
+       "pooled_wer": null,
+       "pooled_wer_percent": null
+      },
+      "official_scoring": null,
+      "offline_reference": null,
+      "audio_s": 0,
+      "compute_s": 0,
+      "enc_s": 0,
+      "dec_s": 0,
+      "frontend_s": 0,
+      "controller_s": 0,
+      "other_python_s": 0,
+      "compute_rtf": null,
+      "enc_rtf": null,
+      "dec_rtf": null,
+      "frontend_rtf": null,
+      "controller_rtf": null,
+      "other_python_rtf": null,
+      "compute_rtf_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "enc_call_ms_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "wall_lag_p50_s": null,
+      "wall_lag_p95_s": null,
+      "wall_lag_max_s": null,
+      "wall_lag_n_tokens": 0,
+      "wall_lag_per_row_p50_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "wall_lag_per_row_p95_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "ttft_s_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "late_feed_count": 0,
+      "max_feed_lateness_s": null,
+      "fell_behind_audio_rows": 0,
+      "n_hops_total": 0,
+      "n_graph_calls_total": 0,
+      "separate_refresh_calls_total": 0,
+      "fused_single_call_all_rows": false,
+      "refresh_rows_per_hop_values": [],
+      "empty_count": 0,
+      "loop_4gram_count": 0,
+      "collapsed_count": 0,
+      "n_joins": 0,
+      "n_blank_joins": 0,
+      "blank_rate": null,
+      "duration_hist": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "duration_hist_normalized": null,
+      "emitting_frame": {
+       "teacher_emitting_frames": 0,
+       "hyp_emitting_frames": 0,
+       "matched_frames": 0,
+       "matched_frame_tokens": 0,
+       "emitting_frame_recall": null,
+       "emitting_frame_token_recall": null
+      },
+      "alignment_clock": "model_clock",
+      "paced": true,
+      "gate_eligible": false,
+      "stream_time_measured": true,
+      "gate_eligible_reason": "model_clock fallback: token event audio time uses the frozen TDT frame grid t_s=(frame+1)*0.08, not independent acoustic forced alignment; per the Wave-17 evaluation contract this is paced model-clock lag, not gate-eligible acoustic lag",
+      "lag_definition": "sequential work-conserving 1x stream clock: A_k=max(D_k,C_{k-1}), C_k=A_k+work_k; feed boundaries include exact RTS hop windows (mel 8*(E+t*Q)); a committed token's visible time is the hop where the word clock commits its word (frozen anchor or EOS); lag = C_commit - stream_start - t_s with t_s=(frame+1)*0.08 (model clock)",
+      "compute_rtf_includes": [
+       "frontend_normalizer",
+       "single_fused_encoder_call_including_tail_refresh",
+       "tdt_decoder",
+       "word_clock_controller",
+       "python_adapter_overhead"
+      ],
+      "measurement_label": "MEASURED"
+     },
+     "raw_no_refresh": {
+      "arm": "raw_no_refresh",
+      "role": "control_raw_no_refresh",
+      "config": "rts_q6_e9",
+      "runtime_eligible": false,
+      "control_only": true,
+      "n_rows": 0,
+      "n_expected": 30,
+      "keys_complete": false,
+      "complete": false,
+      "all_paced": false,
+      "row_ids": [],
+      "keys": [],
+      "primary_scorer": "hf_open_asr_leaderboard",
+      "oasr_wer_percent": null,
+      "oasr": {
+       "S": 0,
+       "D": 0,
+       "I": 0,
+       "H": 0,
+       "N": 0,
+       "edits": 0,
+       "n_rows_with_scores": 0,
+       "pooled_wer": null,
+       "pooled_wer_percent": null
+      },
+      "official_scoring": null,
+      "offline_reference": null,
+      "audio_s": 0,
+      "compute_s": 0,
+      "enc_s": 0,
+      "dec_s": 0,
+      "frontend_s": 0,
+      "controller_s": 0,
+      "other_python_s": 0,
+      "compute_rtf": null,
+      "enc_rtf": null,
+      "dec_rtf": null,
+      "frontend_rtf": null,
+      "controller_rtf": null,
+      "other_python_rtf": null,
+      "compute_rtf_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "enc_call_ms_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "wall_lag_p50_s": null,
+      "wall_lag_p95_s": null,
+      "wall_lag_max_s": null,
+      "wall_lag_n_tokens": 0,
+      "wall_lag_per_row_p50_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "wall_lag_per_row_p95_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "ttft_s_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "late_feed_count": 0,
+      "max_feed_lateness_s": null,
+      "fell_behind_audio_rows": 0,
+      "n_hops_total": 0,
+      "n_graph_calls_total": 0,
+      "separate_refresh_calls_total": 0,
+      "fused_single_call_all_rows": false,
+      "refresh_rows_per_hop_values": [],
+      "empty_count": 0,
+      "loop_4gram_count": 0,
+      "collapsed_count": 0,
+      "n_joins": 0,
+      "n_blank_joins": 0,
+      "blank_rate": null,
+      "duration_hist": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "duration_hist_normalized": null,
+      "emitting_frame": {
+       "teacher_emitting_frames": 0,
+       "hyp_emitting_frames": 0,
+       "matched_frames": 0,
+       "matched_frame_tokens": 0,
+       "emitting_frame_recall": null,
+       "emitting_frame_token_recall": null
+      },
+      "alignment_clock": "model_clock",
+      "paced": true,
+      "gate_eligible": false,
+      "stream_time_measured": true,
+      "gate_eligible_reason": "model_clock fallback: token event audio time uses the frozen TDT frame grid t_s=(frame+1)*0.08, not independent acoustic forced alignment; per the Wave-17 evaluation contract this is paced model-clock lag, not gate-eligible acoustic lag",
+      "lag_definition": "sequential work-conserving 1x stream clock: A_k=max(D_k,C_{k-1}), C_k=A_k+work_k; feed boundaries include exact RTS hop windows (mel 8*(E+t*Q)); a committed token's visible time is the hop where the word clock commits its word (frozen anchor or EOS); lag = C_commit - stream_start - t_s with t_s=(frame+1)*0.08 (model clock)",
+      "compute_rtf_includes": [
+       "frontend_normalizer",
+       "single_fused_encoder_call_including_tail_refresh",
+       "tdt_decoder",
+       "word_clock_controller",
+       "python_adapter_overhead"
+      ],
+      "measurement_label": "MEASURED"
+     },
+     "whole_prefix_oracle": {
+      "arm": "whole_prefix_oracle",
+      "role": "control_whole_prefix_oracle",
+      "config": "rts_q6_e9",
+      "runtime_eligible": false,
+      "control_only": true,
+      "n_rows": 0,
+      "n_expected": 30,
+      "keys_complete": false,
+      "complete": false,
+      "all_paced": false,
+      "row_ids": [],
+      "keys": [],
+      "primary_scorer": "hf_open_asr_leaderboard",
+      "oasr_wer_percent": null,
+      "oasr": {
+       "S": 0,
+       "D": 0,
+       "I": 0,
+       "H": 0,
+       "N": 0,
+       "edits": 0,
+       "n_rows_with_scores": 0,
+       "pooled_wer": null,
+       "pooled_wer_percent": null
+      },
+      "official_scoring": null,
+      "offline_reference": null,
+      "audio_s": 0,
+      "compute_s": 0,
+      "enc_s": 0,
+      "dec_s": 0,
+      "frontend_s": 0,
+      "controller_s": 0,
+      "other_python_s": 0,
+      "compute_rtf": null,
+      "enc_rtf": null,
+      "dec_rtf": null,
+      "frontend_rtf": null,
+      "controller_rtf": null,
+      "other_python_rtf": null,
+      "compute_rtf_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "enc_call_ms_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "wall_lag_p50_s": null,
+      "wall_lag_p95_s": null,
+      "wall_lag_max_s": null,
+      "wall_lag_n_tokens": 0,
+      "wall_lag_per_row_p50_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "wall_lag_per_row_p95_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "ttft_s_stats": {
+       "n": 0,
+       "mean": null,
+       "p50": null,
+       "p95": null,
+       "min": null,
+       "max": null
+      },
+      "late_feed_count": 0,
+      "max_feed_lateness_s": null,
+      "fell_behind_audio_rows": 0,
+      "n_hops_total": 0,
+      "n_graph_calls_total": 0,
+      "separate_refresh_calls_total": 0,
+      "fused_single_call_all_rows": false,
+      "refresh_rows_per_hop_values": [],
+      "empty_count": 0,
+      "loop_4gram_count": 0,
+      "collapsed_count": 0,
+      "n_joins": 0,
+      "n_blank_joins": 0,
+      "blank_rate": null,
+      "duration_hist": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "duration_hist_normalized": null,
+      "emitting_frame": {
+       "teacher_emitting_frames": 0,
+       "hyp_emitting_frames": 0,
+       "matched_frames": 0,
+       "matched_frame_tokens": 0,
+       "emitting_frame_recall": null,
+       "emitting_frame_token_recall": null
+      },
+      "alignment_clock": "model_clock",
+      "paced": true,
+      "gate_eligible": false,
+      "stream_time_measured": true,
+      "gate_eligible_reason": "model_clock fallback: token event audio time uses the frozen TDT frame grid t_s=(frame+1)*0.08, not independent acoustic forced alignment; per the Wave-17 evaluation contract this is paced model-clock lag, not gate-eligible acoustic lag",
+      "lag_definition": "sequential work-conserving 1x stream clock: A_k=max(D_k,C_{k-1}), C_k=A_k+work_k; feed boundaries include exact RTS hop windows (mel 8*(E+t*Q)); a committed token's visible time is the hop where the word clock commits its word (frozen anchor or EOS); lag = C_commit - stream_start - t_s with t_s=(frame+1)*0.08 (model clock)",
+      "compute_rtf_includes": [
+       "frontend_normalizer",
+       "single_fused_encoder_call_including_tail_refresh",
+       "tdt_decoder",
+       "word_clock_controller",
+       "python_adapter_overhead"
+      ],
+      "measurement_label": "MEASURED"
+     }
+    },
+    "deltas_pp": {
+     "rts_minus_raw_no_refresh_pp": null,
+     "rts_minus_whole_prefix_oracle_pp": null,
+     "raw_minus_whole_prefix_oracle_pp": null,
+     "oracle_minus_offline_reference_pp": null
+    },
+    "offline_reference_oasr_wer_percent": null
+   }
+  },
+  "graph_control_digest": "93b0fb58570b4433472aff80c3a134249ff51cb2845012e955cc2f26325a8c27",
+  "all_configs_complete": false
+ },
+ "dev_screen_selection": {
+  "selected": null,
+  "verdict": "NO_CANDIDATE_PASSES_DEV_SCREEN",
+  "candidates": {
+   "rts_q5_e7": {
+    "config": "rts_q5_e7",
+    "passed": false,
+    "checks": {
+     "step3_timing_fit_enabled": false,
+     "rts_complete_dev_screen": false,
+     "rts_all_paced": false,
+     "rts_no_empty": true,
+     "rts_no_loop_4gram": true,
+     "rts_no_collapse": true,
+     "rts_compute_rtf_le_0_20": false,
+     "rts_wall_lag_p50_le_0_56": false,
+     "rts_beats_raw_no_refresh": false,
+     "controls_raw_and_oracle_complete": false,
+     "official_oasr_crosscheck_ok": false
+    },
+    "reasons": [
+     "failed: step3_timing_fit_enabled",
+     "failed: rts_complete_dev_screen",
+     "failed: rts_all_paced",
+     "failed: rts_compute_rtf_le_0_20",
+     "failed: rts_wall_lag_p50_le_0_56",
+     "failed: rts_beats_raw_no_refresh",
+     "failed: controls_raw_and_oracle_complete",
+     "failed: official_oasr_crosscheck_ok"
+    ],
+    "rts_oasr_wer_percent": null,
+    "raw_no_refresh_oasr_wer_percent": null,
+    "whole_prefix_oracle_oasr_wer_percent": null,
+    "rts_compute_rtf": null,
+    "rts_wall_lag_p50_s": null,
+    "rts_wall_lag_p95_s": null
+   },
+   "rts_q6_e9": {
+    "config": "rts_q6_e9",
+    "passed": false,
+    "checks": {
+     "step3_timing_fit_enabled": false,
+     "rts_complete_dev_screen": false,
+     "rts_all_paced": false,
+     "rts_no_empty": true,
+     "rts_no_loop_4gram": true,
+     "rts_no_collapse": true,
+     "rts_compute_rtf_le_0_20": false,
+     "rts_wall_lag_p50_le_0_56": false,
+     "rts_beats_raw_no_refresh": false,
+     "controls_raw_and_oracle_complete": false,
+     "official_oasr_crosscheck_ok": false
+    },
+    "reasons": [
+     "failed: step3_timing_fit_enabled",
+     "failed: rts_complete_dev_screen",
+     "failed: rts_all_paced",
+     "failed: rts_compute_rtf_le_0_20",
+     "failed: rts_wall_lag_p50_le_0_56",
+     "failed: rts_beats_raw_no_refresh",
+     "failed: controls_raw_and_oracle_complete",
+     "failed: official_oasr_crosscheck_ok"
+    ],
+    "rts_oasr_wer_percent": null,
+    "raw_no_refresh_oasr_wer_percent": null,
+    "whole_prefix_oracle_oasr_wer_percent": null,
+    "rts_compute_rtf": null,
+    "rts_wall_lag_p50_s": null,
+    "rts_wall_lag_p95_s": null
+   }
+  },
+  "primary_scorer": "hf_open_asr_leaderboard",
+  "selection_scope": "dev_screen_only",
+  "candidate_arm": "rts",
+  "control_arms_never_selected": [
+   "raw_no_refresh",
+   "whole_prefix_oracle"
+  ],
+  "selection_rule": "Among Step-3-FIT candidates whose RTS arm is complete 30/30 on dev_screen, all paced, empty=0, loop_4gram=0, collapsed=0, total compute_rtf<=0.20 (incl. frontend/normalizer, single fused encoder call with refresh, TDT decoder, word-clock controller, Python), paced work-conserving wall_lag_p50<=0.56s, official OASR WER strictly better than the paired raw/no-refresh control, and raw+oracle control arms complete: pick the lowest official OASR WER (tie-break compute_rtf, wall_lag_p95, name).",
+  "advisory_step1_is_not_a_veto": true,
+  "locked_eval_used_for_selection": false
+ },
+ "controls": {
+  "A_whole_window_full_refresh_reproduces_stock_offline_reference": {
+   "description": "whole-prefix full-refresh mode rebuilds cache_len=0/zero conv/sub_start=0/halo=0 each hop; graph-control asserts bit-exact equality with se.single_shot_encode per call and whole-utterance; oracle arm vs offline ref",
+   "graph_control_bit_exact_all_hops": true,
+   "graph_control_whole_utterance_bit_exact": true,
+   "per_config": {
+    "rts_q5_e7": {
+     "oracle_full_refresh_oasr_wer_percent": null,
+     "offline_reference_oasr_wer_percent": null,
+     "delta_pp": null,
+     "oracle_compute_rtf": null
+    },
+    "rts_q6_e9": {
+     "oracle_full_refresh_oasr_wer_percent": null,
+     "offline_reference_oasr_wer_percent": null,
+     "delta_pp": null,
+     "oracle_compute_rtf": null
+    }
+   }
+  },
+  "B_raw_no_refresh_baseline": {
+   "description": "same RTS runner with S=0 (E=Q): no old-tail refresh, silent refutation control",
+   "per_config": {
+    "rts_q5_e7": {
+     "raw_no_refresh_oasr_wer_percent": null,
+     "rts_minus_raw_no_refresh_pp": null,
+     "raw_compute_rtf": null,
+     "raw_wall_lag_p50_s": null,
+     "raw_empty_count": 0,
+     "raw_loop_4gram_count": 0
+    },
+    "rts_q6_e9": {
+     "raw_no_refresh_oasr_wer_percent": null,
+     "rts_minus_raw_no_refresh_pp": null,
+     "raw_compute_rtf": null,
+     "raw_wall_lag_p50_s": null,
+     "raw_empty_count": 0,
+     "raw_loop_4gram_count": 0
+    }
+   }
+  },
+  "C_whole_prefix_oracle": {
+   "description": "whole-prefix full re-encode per hop (oracle control, never runtime-eligible)",
+   "per_config": {
+    "rts_q5_e7": {
+     "whole_prefix_oracle_oasr_wer_percent": null,
+     "rts_oasr_wer_percent": null,
+     "rts_minus_oracle_pp": null,
+     "oracle_compute_rtf": null,
+     "oracle_wall_lag_p50_s": null,
+     "oracle_control_only": true
+    },
+    "rts_q6_e9": {
+     "whole_prefix_oracle_oasr_wer_percent": null,
+     "rts_oasr_wer_percent": null,
+     "rts_minus_oracle_pp": null,
+     "oracle_compute_rtf": null,
+     "oracle_wall_lag_p50_s": null,
+     "oracle_control_only": true
+    }
+   }
+  },
+  "D_cache_rewind_hash_state_geometry_zero_stale_tail": {
+   "description": "pure state-transition/hash audit helpers + real graph-control per-hop hash chain and dropped-tail-present-KV perturbation test",
+   "graph_control_state_geometry_passed": true,
+   "graph_control_state_hash_chain_passed": true,
+   "graph_control_zero_stale_tail_passed": true,
+   "graph_control_digest": "93b0fb58570b4433472aff80c3a134249ff51cb2845012e955cc2f26325a8c27"
+  },
+  "E_no_large_encoder_serialization": {
+   "description": "pre-existing Step-3 cached patched graph reused via build_encoder_session; GraphCacheMissingError raised at the boundary if absent; no encoder ONNX build/write",
+   "graph_control_no_large_serialization_passed": true,
+   "serialize_calls_allowed": 0
+  }
+ },
+ "frozen_config": null,
+ "locked_eval_fence": {
+  "fence": "locked_eval",
+  "open": false,
+  "locked_eval_allowed": false,
+  "locked_eval_run": false,
+  "requirements": {
+   "frozen_config": {
+    "ok": false,
+    "reasons": [
+     "frozen_config missing"
+    ],
+    "frozen_config_sha256": null
+   },
+   "step3_timing_fit": {
+    "ok": false,
+    "reasons": [
+     "no frozen selected config to verify against Step-3 gate"
+    ],
+    "candidate": {}
+   },
+   "graph_control": {
+    "ok": true,
+    "reasons": [],
+    "digest": "93b0fb58570b4433472aff80c3a134249ff51cb2845012e955cc2f26325a8c27",
+    "configs_checked": [
+     "rts_q5_e7",
+     "rts_q6_e9"
+    ]
+   },
+   "dev_screen_evidence": {
+    "ok": false,
+    "reasons": [
+     "dev_screen selection candidate None did not pass all checks"
+    ],
+    "selected": null,
+    "selection_digest": "01b513d74fbefd8014e47d0a0724a3b78d1db5e7fcfd3243012411756f30b09c"
+   },
+   "step1_advisory_4_5_not_a_veto": {
+    "ok": true,
+    "hard_veto": false,
+    "policy": "ADVISORY_NOT_HARD_VETO",
+    "step1_mid_hr_subset_oasr_wer_percent": 5.538285340314136,
+    "note": "advisory only; 5.538% still has potential and never closes the fence"
+   }
+  },
+  "reasons": [
+   "frozen_config missing",
+   "no frozen selected config to verify against Step-3 gate",
+   "dev_screen selection candidate None did not pass all checks"
+  ],
+  "primary_scorer": "hf_open_asr_leaderboard",
+  "step1_advisory_is_never_a_veto": true
+ },
+ "locked_eval_summary": null,
+ "state_transition_harness": null,
+ "runtime": {
+  "ort_version": "1.22.0",
+  "required_ort_version": "1.22.0",
+  "ort_version_asserted": true,
+  "threads": 2,
+  "threads_asserted": true,
+  "ep": "CPUExecutionProvider",
+  "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "heavy_lock_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\heavy_eval.lock",
+  "heavy_lock_asserted_for_all_ort_phases": true,
+  "one_encoder_session_asserted": true,
+  "max_concurrent_encoder_sessions": 1,
+  "encoder_sessions_acquired": 2,
+  "session_guard": {
+   "max_concurrent_encoder_sessions": 1,
+   "total_encoder_sessions_acquired": 2,
+   "active_encoder_sessions": 0,
+   "phases": [
+    "graph_control_q5",
+    "graph_control_q6"
+   ],
+   "one_encoder_session_asserted": true
+  },
+  "phases": [
+   {
+    "phase": "graph_control_q5",
+    "ort_version": "1.22.0",
+    "required_ort_version": "1.22.0",
+    "ort_version_asserted": true,
+    "threads": 2,
+    "threads_asserted": true,
+    "heavy_lock_held": true,
+    "lock_wait_s": 0.0,
+    "min_free_bytes": 2147483648,
+    "disk_preflight": [
+     {
+      "path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache",
+      "probe_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache",
+      "free_bytes": 7464607744,
+      "required_free_bytes": 2147483648,
+      "free_gib": 6.952,
+      "ok": true
+     },
+     {
+      "path": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\results\\wave17_step5_rts.json",
+      "probe_path": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\results",
+      "free_bytes": 7464607744,
+      "required_free_bytes": 2147483648,
+      "free_gib": 6.952,
+      "ok": true
+     },
+     {
+      "path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\wave17_splits.json",
+      "probe_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17",
+      "free_bytes": 7464607744,
+      "required_free_bytes": 2147483648,
+      "free_gib": 6.952,
+      "ok": true
+     },
+     {
+      "path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\step5_ckpt",
+      "probe_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\step5_ckpt",
+      "free_bytes": 7464607744,
+      "required_free_bytes": 2147483648,
+      "free_gib": 6.952,
+      "ok": true
+     }
+    ],
+    "disk_ok": true,
+    "one_encoder_session_asserted": true,
+    "cold_start_s": 13.108,
+    "configs": [
+     "rts_q5_e7"
+    ],
+    "rows_run": 6,
+    "config_infos": [
+     {
+      "config": "rts_q5_e7",
+      "geometry": {
+       "name": "rts_q5_e7",
+       "core_q": 5,
+       "refresh": 2,
+       "E": 7,
+       "window": 60,
+       "hop_s": 0.4,
+       "refresh_s": 0.16,
+       "window_s": 4.8,
+       "conv_halo": "mean",
+       "single_fused_call_per_hop": true
+      },
+      "control_mel_frames": 597,
+      "control_T_expected": 75,
+      "cache_info": {
+       "cache_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache\\q5",
+       "cache_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache\\q5\\stateful_encoder_la5_g4789f7f8f5_src652282309_1797237234955680000.onnx",
+       "cache_hit": true,
+       "cache_bytes": 586545005,
+       "linpos_cache_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache\\q5\\stateful_encoder_la5_g4789f7f8f5_src652282309_1797237234955680000.linpos.npz",
+       "linpos_hit": true,
+       "linpos_bytes": 66139934,
+       "graph_opts": [
+        "linpos_cache",
+        "linpos_pt",
+        "dw_exact",
+        "nomask",
+        "pre_nomask",
+        "conv_halo"
+       ],
+       "q": 5,
+       "large_encoder_serialization_allowed": false
+      }
+     }
+    ],
+    "measurement": "MEASURED"
+   },
+   {
+    "phase": "graph_control_q6",
+    "ort_version": "1.22.0",
+    "required_ort_version": "1.22.0",
+    "ort_version_asserted": true,
+    "threads": 2,
+    "threads_asserted": true,
+    "heavy_lock_held": true,
+    "lock_wait_s": 0.0,
+    "min_free_bytes": 2147483648,
+    "disk_preflight": [
+     {
+      "path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache",
+      "probe_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache",
+      "free_bytes": 7464415232,
+      "required_free_bytes": 2147483648,
+      "free_gib": 6.9518,
+      "ok": true
+     },
+     {
+      "path": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\results\\wave17_step5_rts.json",
+      "probe_path": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\results",
+      "free_bytes": 7464415232,
+      "required_free_bytes": 2147483648,
+      "free_gib": 6.9518,
+      "ok": true
+     },
+     {
+      "path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\wave17_splits.json",
+      "probe_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17",
+      "free_bytes": 7464415232,
+      "required_free_bytes": 2147483648,
+      "free_gib": 6.9518,
+      "ok": true
+     },
+     {
+      "path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\step5_ckpt",
+      "probe_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\step5_ckpt",
+      "free_bytes": 7464415232,
+      "required_free_bytes": 2147483648,
+      "free_gib": 6.9518,
+      "ok": true
+     }
+    ],
+    "disk_ok": true,
+    "one_encoder_session_asserted": true,
+    "cold_start_s": 10.417,
+    "configs": [
+     "rts_q6_e9"
+    ],
+    "rows_run": 6,
+    "config_infos": [
+     {
+      "config": "rts_q6_e9",
+      "geometry": {
+       "name": "rts_q6_e9",
+       "core_q": 6,
+       "refresh": 3,
+       "E": 9,
+       "window": 60,
+       "hop_s": 0.48,
+       "refresh_s": 0.24,
+       "window_s": 4.8,
+       "conv_halo": "mean",
+       "single_fused_call_per_hop": true
+      },
+      "control_mel_frames": 597,
+      "control_T_expected": 75,
+      "cache_info": {
+       "cache_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache\\q6",
+       "cache_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache\\q6\\stateful_encoder_la6_g4789f7f8f5_src652282309_1797237234955680000.onnx",
+       "cache_hit": true,
+       "cache_bytes": 586545005,
+       "linpos_cache_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache\\q6\\stateful_encoder_la6_g4789f7f8f5_src652282309_1797237234955680000.linpos.npz",
+       "linpos_hit": true,
+       "linpos_bytes": 66139934,
+       "graph_opts": [
+        "linpos_cache",
+        "linpos_pt",
+        "dw_exact",
+        "nomask",
+        "pre_nomask",
+        "conv_halo"
+       ],
+       "q": 6,
+       "large_encoder_serialization_allowed": false
+      }
+     }
+    ],
+    "measurement": "MEASURED"
+   }
+  ],
+  "model": {
+   "encoder_weights": "unmodified frozen encoder.int8.onnx (same single model; no teacher/sidecar)",
+   "weights_modified": false,
+   "evidence": null
+  },
+  "single_model_no_teacher_no_sidecar": true
+ },
+ "phases": [
+  {
+   "phase": "graph_control_q5",
+   "ort_version": "1.22.0",
+   "required_ort_version": "1.22.0",
+   "ort_version_asserted": true,
+   "threads": 2,
+   "threads_asserted": true,
+   "heavy_lock_held": true,
+   "lock_wait_s": 0.0,
+   "min_free_bytes": 2147483648,
+   "disk_preflight": [
+    {
+     "path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache",
+     "probe_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache",
+     "free_bytes": 7464607744,
+     "required_free_bytes": 2147483648,
+     "free_gib": 6.952,
+     "ok": true
+    },
+    {
+     "path": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\results\\wave17_step5_rts.json",
+     "probe_path": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\results",
+     "free_bytes": 7464607744,
+     "required_free_bytes": 2147483648,
+     "free_gib": 6.952,
+     "ok": true
+    },
+    {
+     "path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\wave17_splits.json",
+     "probe_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17",
+     "free_bytes": 7464607744,
+     "required_free_bytes": 2147483648,
+     "free_gib": 6.952,
+     "ok": true
+    },
+    {
+     "path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\step5_ckpt",
+     "probe_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\step5_ckpt",
+     "free_bytes": 7464607744,
+     "required_free_bytes": 2147483648,
+     "free_gib": 6.952,
+     "ok": true
+    }
+   ],
+   "disk_ok": true,
+   "one_encoder_session_asserted": true,
+   "cold_start_s": 13.108,
+   "configs": [
+    "rts_q5_e7"
+   ],
+   "rows_run": 6,
+   "config_infos": [
+    {
+     "config": "rts_q5_e7",
+     "geometry": {
+      "name": "rts_q5_e7",
+      "core_q": 5,
+      "refresh": 2,
+      "E": 7,
+      "window": 60,
+      "hop_s": 0.4,
+      "refresh_s": 0.16,
+      "window_s": 4.8,
+      "conv_halo": "mean",
+      "single_fused_call_per_hop": true
+     },
+     "control_mel_frames": 597,
+     "control_T_expected": 75,
+     "cache_info": {
+      "cache_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache\\q5",
+      "cache_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache\\q5\\stateful_encoder_la5_g4789f7f8f5_src652282309_1797237234955680000.onnx",
+      "cache_hit": true,
+      "cache_bytes": 586545005,
+      "linpos_cache_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache\\q5\\stateful_encoder_la5_g4789f7f8f5_src652282309_1797237234955680000.linpos.npz",
+      "linpos_hit": true,
+      "linpos_bytes": 66139934,
+      "graph_opts": [
+       "linpos_cache",
+       "linpos_pt",
+       "dw_exact",
+       "nomask",
+       "pre_nomask",
+       "conv_halo"
+      ],
+      "q": 5,
+      "large_encoder_serialization_allowed": false
+     }
+    }
+   ],
+   "measurement": "MEASURED"
+  },
+  {
+   "phase": "graph_control_q6",
+   "ort_version": "1.22.0",
+   "required_ort_version": "1.22.0",
+   "ort_version_asserted": true,
+   "threads": 2,
+   "threads_asserted": true,
+   "heavy_lock_held": true,
+   "lock_wait_s": 0.0,
+   "min_free_bytes": 2147483648,
+   "disk_preflight": [
+    {
+     "path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache",
+     "probe_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache",
+     "free_bytes": 7464415232,
+     "required_free_bytes": 2147483648,
+     "free_gib": 6.9518,
+     "ok": true
+    },
+    {
+     "path": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\results\\wave17_step5_rts.json",
+     "probe_path": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\results",
+     "free_bytes": 7464415232,
+     "required_free_bytes": 2147483648,
+     "free_gib": 6.9518,
+     "ok": true
+    },
+    {
+     "path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\wave17_splits.json",
+     "probe_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17",
+     "free_bytes": 7464415232,
+     "required_free_bytes": 2147483648,
+     "free_gib": 6.9518,
+     "ok": true
+    },
+    {
+     "path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\step5_ckpt",
+     "probe_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\step5_ckpt",
+     "free_bytes": 7464415232,
+     "required_free_bytes": 2147483648,
+     "free_gib": 6.9518,
+     "ok": true
+    }
+   ],
+   "disk_ok": true,
+   "one_encoder_session_asserted": true,
+   "cold_start_s": 10.417,
+   "configs": [
+    "rts_q6_e9"
+   ],
+   "rows_run": 6,
+   "config_infos": [
+    {
+     "config": "rts_q6_e9",
+     "geometry": {
+      "name": "rts_q6_e9",
+      "core_q": 6,
+      "refresh": 3,
+      "E": 9,
+      "window": 60,
+      "hop_s": 0.48,
+      "refresh_s": 0.24,
+      "window_s": 4.8,
+      "conv_halo": "mean",
+      "single_fused_call_per_hop": true
+     },
+     "control_mel_frames": 597,
+     "control_T_expected": 75,
+     "cache_info": {
+      "cache_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache\\q6",
+      "cache_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache\\q6\\stateful_encoder_la6_g4789f7f8f5_src652282309_1797237234955680000.onnx",
+      "cache_hit": true,
+      "cache_bytes": 586545005,
+      "linpos_cache_path": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache\\q6\\stateful_encoder_la6_g4789f7f8f5_src652282309_1797237234955680000.linpos.npz",
+      "linpos_hit": true,
+      "linpos_bytes": 66139934,
+      "graph_opts": [
+       "linpos_cache",
+       "linpos_pt",
+       "dw_exact",
+       "nomask",
+       "pre_nomask",
+       "conv_halo"
+      ],
+      "q": 6,
+      "large_encoder_serialization_allowed": false
+     }
+    }
+   ],
+   "measurement": "MEASURED"
+  }
+ ],
+ "written_paths": {
+  "out_json": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\results\\wave17_step5_rts.json",
+  "locked_out_json": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\results\\wave17_step5_rts_locked.json",
+  "step1_json": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\results\\wave17_step1_exp11_replay.json",
+  "step3_json": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\results\\wave17_step3_small_e_baseline.json",
+  "split_json": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\wave17_splits.json",
+  "ckpt_dir": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\step5_ckpt",
+  "cache_root": "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\wave17\\onnx_cache",
+  "model_dir": "C:\\Users\\Keshav suthar\\Desktop\\frost-asr\\models-native\\parakeet06b-v2"
+ },
+ "notes": [
+  "RTS is Q5/E7 and Q6/E9 only, subject to measured Step-3 timing (no extrapolated fit).",
+  "Step-1 4.5% replay unlock is ADVISORY ONLY, never a hard veto; 5.538% still has potential.",
+  "Only one encoder session and the same frozen encoder+decoder+joiner weights are used; no teacher/sidecar at runtime.",
+  "Tail refresh is a short contiguous old tail rebuilt inside ONE 24-layer layer-by-layer call per hop; sparse TDT-visited frames are never fed through DWConv.",
+  "Full-refresh/oracle control rebuilds the whole prefix from cache_len=0 and is asserted bit-exact vs single_shot_encode in graph control.",
+  "dev_screen selection uses official wave17_eval_contract:oasr_wer; locked evaluation is fenced and not run by default.",
+  "All lag rows are model-clock paced work-conserving lags and gate_eligible=false per Wave-17 contract."
+ ]
+}
