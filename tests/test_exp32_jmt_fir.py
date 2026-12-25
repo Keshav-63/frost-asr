@@ -721,6 +721,15 @@ def test_encoder_cache_miss_refused_before_large_build(tmp_path):
     assert got["large_encoder_serialization"] is False
 
 
+def test_encoder_memory_only_contract_requires_explicit_opt_in():
+    with pytest.raises(jmt.ProbeError, match="memory-only"):
+        jmt.require_encoder_cache_hit("encoder.onnx", None, 5, ())
+    got = jmt.require_encoder_cache_hit("encoder.onnx", None, 5, (), allow_memory_only=True)
+    assert got["memory_only"] is True
+    assert got["large_encoder_serialization"] is False
+    assert got["encoder_cache_path"] is None
+
+
 def frozen_probe_fixture(tmp_path):
     model_path = tmp_path / "fit.npz"
     np.savez_compressed(model_path, U=np.ones((2, 2), dtype=np.float32), V=np.ones((3, 2), dtype=np.float32))

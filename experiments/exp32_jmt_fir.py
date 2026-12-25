@@ -426,6 +426,7 @@ def extract_step3_contract(doc: dict, *, n_train: int = 20, n_dev: int = 10,
     return {
         "core_q": q, "lookahead": a, "raw_dev_screen_oasr_wer_percent": float(wer),
         "raw_blank_rate": float(blank), "splits": book, "encoder_cache_dir": cache_dir,
+        "encoder_memory_only": bool(selected.get("encoder_memory_only") or doc.get("encoder_memory_only")),
         "step3_selected_geometry": to_jsonable(selected),
     }
 
@@ -786,9 +787,14 @@ def prepare_normalized_item(item: dict, core_q: int, lookahead: int) -> dict:
     return item
 
 
-def require_encoder_cache_hit(encoder_path: str | Path, cache_dir: str | Path, core_q: int,
-                              graph_opts: Sequence[str]) -> dict:
-    """Refuse cache misses BEFORE any helper can serialize a large encoder."""
+def require_encoder_cache_hit(encoder_path: str | Path, cache_dir: str | Path | None, core_q: int,
+                              graph_opts: Sequence[str], *, allow_memory_only: bool = False) -> dict:
+    """Require an existing graph cache or an explicit in-memory rebuild contract."""
+    if cache_dir is None:
+        if allow_memory_only:
+            return {"memory_only": True, "large_encoder_serialization": False,
+                    "encoder_cache_path": None, "encoder_cache_bytes": None}
+        raise ProbeError("Step-3 encoder cache directory is required unless memory-only mode is explicit")
     cache = se._cache_file(Path(cache_dir), int(core_q), Path(encoder_path), tuple(graph_opts))
     if not cache.exists() or cache.stat().st_size <= 10_000_000:
         raise ProbeError(f"Step-3 patched encoder cache HIT required (no large serialization allowed): {cache}")
@@ -1765,8 +1771,8 @@ def run_probe(args) -> dict:
     signatures = {role: [feature_signature(item, role, q, a, joiner_sha, U64) for item in items]
                   for role, items in items_by_role.items()}
     cache_dir = args.encoder_cache_dir or contract.get("encoder_cache_dir")
-    if not cache_dir:
-        raise ProbeError("pass --encoder-cache-dir pointing at Step 3's existing cache (cache miss is forbidden)")
+    if not cache_dir and not contract.get("encoder_memory_only"):
+        raise ProbeError("pass --encoder-cache-dir or use a Step-3 memory-only encoder contract")
 
     runtime = {"ort_version": None, "threads": REQUIRED_THREADS, "inter_op_threads": 1,
                "ep": "CPUExecutionProvider", "cpu": platform.processor() or platform.machine(),
@@ -1775,10 +1781,13 @@ def run_probe(args) -> dict:
         return {"status": "DRY_RUN_NO_ORT_NO_LOCK", "contract": contract, "runtime": runtime,
                 "counts": {k: len(v) for k, v in items_by_role.items()}}
 
-    # Feature extraction/resume: one encoder session, and only on a cache hit.
+    # Feature extraction/resume: one encoder session, using either an existing
+    # graph cache or Step 3's explicit in-memory rebuild contract.
     # Evidence is collected even for a fully cached resume so a later freeze is
     # bound to the exact patched encoder used by this probe.
-    encoder_evidence = require_encoder_cache_hit(model_dir / "encoder.int8.onnx", cache_dir, q, encoder_graph_opts())
+    encoder_evidence = require_encoder_cache_hit(
+        model_dir / "encoder.int8.onnx", cache_dir, q, encoder_graph_opts(),
+        allow_memory_only=bool(contract.get("encoder_memory_only")))
     missing = [(role, item, sig) for role, items in items_by_role.items()
                for item, sig in zip(items, signatures[role]) if feature_store.load(sig) is None]
     lock_wait_s = 0.0
@@ -1787,9 +1796,10 @@ def run_probe(args) -> dict:
             lock_wait_s += lock.wait_s
             import onnxruntime as ort
             runtime["ort_version"] = require_ort_122(ort.__version__)
-            session = se.build_encoder_session(model_dir / "encoder.int8.onnx", lookahead_q=q,
-                                               threads=REQUIRED_THREADS, cache_dir=Path(cache_dir),
-                                               verbose=True, check=True, graph_opts=encoder_graph_opts())
+            session = se.build_encoder_session(
+                model_dir / "encoder.int8.onnx", lookahead_q=q, threads=REQUIRED_THREADS,
+                cache_dir=(Path(cache_dir) if cache_dir else None),
+                verbose=True, check=True, graph_opts=encoder_graph_opts())
             decoder = se.TDTDecoder(model_dir, threads=REQUIRED_THREADS)
             try:
                 for role, item, sig in missing:
@@ -1970,9 +1980,12 @@ def run_locked_eval(args) -> dict:
     for item in items:
         prepare_normalized_item(item, q, a)
     cache_dir = args.encoder_cache_dir or probe["step3_contract"].get("encoder_cache_dir")
-    if not cache_dir:
-        raise LockedEvalRefused("existing Step-3 encoder cache dir required")
-    encoder_evidence = require_encoder_cache_hit(model_dir / "encoder.int8.onnx", cache_dir, q, encoder_graph_opts())
+    memory_only = bool(probe["step3_contract"].get("encoder_memory_only"))
+    if not cache_dir and not memory_only:
+        raise LockedEvalRefused("existing Step-3 cache dir or memory-only contract required")
+    encoder_evidence = require_encoder_cache_hit(
+        model_dir / "encoder.int8.onnx", cache_dir, q, encoder_graph_opts(),
+        allow_memory_only=memory_only)
     if encoder_evidence != frozen.get("encoder_cache"):
         raise LockedEvalRefused("patched-encoder cache/path/hash differs from the frozen probe")
     # Create the one-shot marker only after every pure preflight passes, but
@@ -1984,9 +1997,10 @@ def run_locked_eval(args) -> dict:
     with HeavyLock(verbose=True, max_wait_s=args.lock_max_wait) as lock:
         import onnxruntime as ort
         require_ort_122(ort.__version__)
-        session = se.build_encoder_session(model_dir / "encoder.int8.onnx", lookahead_q=q,
-                                           threads=REQUIRED_THREADS, cache_dir=Path(cache_dir), verbose=True,
-                                           check=True, graph_opts=encoder_graph_opts())
+        session = se.build_encoder_session(
+            model_dir / "encoder.int8.onnx", lookahead_q=q, threads=REQUIRED_THREADS,
+            cache_dir=(Path(cache_dir) if cache_dir else None), verbose=True,
+            check=True, graph_opts=encoder_graph_opts())
         raw_tdt = se.TDTDecoder(model_dir, threads=REQUIRED_THREADS)
         try:
             with tempfile.TemporaryDirectory(prefix="exp32_locked_tiny_joiner_", dir=str(args.work_dir)) as td:
