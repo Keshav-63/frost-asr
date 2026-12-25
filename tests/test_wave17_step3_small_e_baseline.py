@@ -1563,3 +1563,11 @@ def test_split_error_writes_minimal_error_json(tmp_path, capsys):
     doc = json.loads(out.read_text(encoding="utf-8"))
     assert doc["measurement_label"] == "NOT_MEASURED" and doc["complete"] is False
     assert doc["gate_verdict"] == "BLOCKED" and "split error" in doc["error"]
+
+
+def test_chunk_work_seconds_uses_paced_chunk_records_not_missing_top_level_keys():
+    chunks = [{"enc_s": 0.25, "dec_s": 0.01}, {"enc_s": 0.5}, {"dec_s": 0.02}]
+    enc, dec = s3.chunk_work_seconds(chunks)
+    assert enc == pytest.approx(0.75)
+    assert dec == pytest.approx(0.03)
+    assert s3.chunk_work_seconds([]) == (0.0, 0.0)

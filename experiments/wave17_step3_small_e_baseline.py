@@ -1620,6 +1620,13 @@ def evaluate_unpaced_item(encoder, tdt_decoder, session, raw_mel: np.ndarray, it
     return row
 
 
+def chunk_work_seconds(chunks: Sequence[dict]) -> tuple[float, float]:
+    """Sum encoder/decoder work from a paced timeline's chunk records."""
+    enc = sum(float(c.get("enc_s") or 0.0) for c in chunks)
+    dec = sum(float(c.get("dec_s") or 0.0) for c in chunks)
+    return enc, dec
+
+
 def evaluate_paced_item(encoder, tdt_decoder, session, raw_mel: np.ndarray, item: dict,
                         cfg: GeometryConfig, wn, *, clock=None,
                         measurement_label: str = "MEASURED") -> dict:
@@ -1662,13 +1669,16 @@ def evaluate_paced_item(encoder, tdt_decoder, session, raw_mel: np.ndarray, item
     chunks_compact = _compact_timeline_chunks(trow["chunks"])
     chunk_ms = [float(c["compute_ms"]) for c in chunks_compact]
     cstats = numeric_stats(chunk_ms, digits=3)
+    # paced_token_latency stores per-chunk encoder/decoder work; it does not
+    # expose top-level enc_s/dec_s keys.
+    enc_s, dec_s = chunk_work_seconds(trow["chunks"])
     row.update({
         "row_id": rid,
         "paced": True, "alignment_clock": "model_clock", "gate_eligible": False,
         "gate_eligible_reason": MODEL_CLOCK_GATE_REASON,
         "stream_time_measured": True, "latency": latency, "latency_reason": None,
         "compute_s": round(float(trow["compute_s"]), 6),
-        "enc_s": round(float(trow["enc_s"]), 6), "dec_s": round(float(trow["dec_s"]), 6),
+        "enc_s": round(enc_s, 6), "dec_s": round(dec_s, 6),
         "enc_rtf": round(float(trow["enc_rtf"]), 6),
         "dec_rtf": round(float(trow["dec_rtf"]), 6),
         "compute_rtf": round(float(trow["compute_rtf"]), 6),
