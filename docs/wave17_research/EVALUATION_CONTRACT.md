@@ -1,70 +1,85 @@
-# Wave-17 Evaluation Contract (HF-primary)
+# Wave-17 Evaluation Contract (Open ASR Leaderboard primary)
 
 ## Decision
 
-Wave-17 uses **Hugging Face WER semantics as the primary word-error metric** for LibriSpeech,
-dev_screen, and locked Libri90 evaluation. Existing `whisper_proxy`, `frost.wer`, OASR-component,
-and AA-duration metrics are separate units and are never substituted for HF WER or used in the same
-percentage-point subtraction.
+Wave-17 uses the **official Hugging Face Open ASR Leaderboard component protocol as the primary ASR
+word-error metric** for LibriSpeech, dev_screen, and locked Libri90 evaluation. This is the meaningful
+HF/OASR comparison required by the execution plan and preserves normal ASR case/punctuation handling.
+
+Raw Hugging Face `evaluate.load("wer")` output is retained only as a separately labeled diagnostic.
+It is **not** the gate metric: on LibriSpeech its case- and punctuation-sensitive comparison produces
+approximately 96% WER for ordinary mixed-case/punctuated Parakeet output against uppercase,
+unpunctuated references. That value is valid under raw HF semantics but is not the Open-ASR leaderboard
+comparison and must not be used with the 4% target.
+
+Legacy `whisper_proxy`, `frost.wer`, OASR-component, AA-duration, raw-HF, and macro-utterance metrics
+remain separate units. Never substitute one for another or subtract percentages across families.
 
 The numerical Wave-17 engineering gates (`4.0%`, `4.5%` replay unlock, and `>=2 pp` JMT-FIR
-improvement) are **redeclared under HF WER** for new Wave-17 decisions. They are not claimed to be
-numerically equivalent to the old Whisper-proxy gates. U24/U24H14/sibling anchors must be rescored
-from raw stored texts or rerun as controls so Pareto comparisons use HF-on-HF values. A separate
-legacy table may preserve the old numbers for traceability.
+improvement) are **redeclared under official OASR WER** for new Wave-17 decisions. They are not claimed
+to be numerically equivalent to old Whisper-proxy gates. U24/U24H14/sibling anchors must be rescored
+from raw stored texts or rerun as controls so Pareto comparisons use OASR-on-OASR values.
 
-## HF WER implementation
+## Primary scorer: official OASR components
 
-Primary sources:
+Implementation: `experiments/wave17_eval_contract.py:oasr_wer`.
 
-- [Hugging Face `evaluate` WER source](https://github.com/huggingface/evaluate/blob/main/metrics/wer/wer.py)
-- [Hugging Face WER card](https://github.com/huggingface/evaluate/blob/main/metrics/wer/README.md)
-- [JiWER official repository](https://github.com/jitsi/jiwer)
+Primary sources and provenance:
 
-Local implementation: `experiments/wave17_eval_contract.py`.
+- [Hugging Face Open ASR Leaderboard](https://github.com/huggingface/open_asr_leaderboard)
+- Vendored normalizer/evaluator revision: `huggingface/open_asr_leaderboard@fc2f8dd5a42b`
+- [KaldiAlign](https://github.com/pzelasko/kaldialign)
 
-- Installed backend: `jiwer==4.0.0`, called through `jiwer.process_words` because the old
-  `compute_measures` API is absent.
-- Transform: `wer_default` (strip/collapse whitespace and split into words).
-- **No lowercasing, punctuation removal, contraction/number expansion, Whisper normalization, or
-  compound merging.** Case and punctuation errors count.
-- Alignment: unit-cost word Levenshtein; reference is the first argument.
-- Primary aggregation: pooled micro `(S+D+I)/(H+S+D)`, matching HF's default multi-utterance
-  aggregation. Per-utterance macro WER is separately labeled and never the primary value.
-- Fractions use `*_wer`; percentages use `*_wer_percent`.
-- Empty references contribute insertions but zero reference words. Zero total reference words is an
-  error, not an invented zero-WER result.
+Protocol:
 
-Tests: `tests/test_wave17_eval_contract.py` (**5 passed**).
+1. `EnglishTextNormalizer` on reference and hypothesis.
+2. `kaldialign.edit_distance(..., merge_compounds=True)`; split/joined compounds such as
+  `white paper` / `whitepaper` receive zero error in either direction.
+3. Primary aggregation is pooled micro `(S+D+I)/ref_len`, crosschecked against
+  `align_manifests` in `oasr_wer(...)`.
+4. Fractions use `*_wer`; percentages use `*_wer_percent`. Macro-utterance WER is separate.
 
-## Scorer boundaries
+## Raw HF diagnostic
+
+`experiments/wave17_eval_contract.py:hf_wer` implements
+[Hugging Face `evaluate` WER](https://github.com/huggingface/evaluate/blob/main/metrics/wer/wer.py)
+with installed `jiwer==4.0.0`:
+
+- `process_words` + `wer_default` (strip/collapse whitespace only).
+- Case and punctuation are preserved; no Whisper normalization or compound merging.
+- Unit-cost word Levenshtein with pooled `(S+D+I)/(H+S+D)` aggregation.
+
+This scorer is labeled `hf_wer`, never `hf_open_asr_leaderboard`, and is not compared numerically with
+OASR or legacy Whisper-proxy values.
+
+## Other scorer boundaries
 
 | Metric | Usage |
 |---|---|
-| `hf_wer` | Primary LibriSpeech/dev_screen/Libri90 metric |
-| `whisper_proxy` | Legacy comparison only, with explicit normalizer; fail loudly if unavailable |
-| OASR component + `kaldialign(merge_compounds=True)` | Earnings22/Open-ASR protocol only |
-| AA duration-weighted | Separate AA-method metric only |
-| `frost.wer` | Internal diagnostic only; never HF/OASR |
+| `hf_open_asr_leaderboard` | **Primary LibriSpeech/dev_screen/Libri90 metric** |
+| `hf_wer` | Raw HF diagnostic only |
+| `whisper_proxy` | Legacy comparison only; explicit normalizer, no compound merge |
+| OASR + AA duration-weighted | Separate AA-method metric only, never pooled-OASR substitution |
+| `frost.wer` | Internal diagnostic only |
 
-Punctuation/case stripping is permitted only inside the **commit reconciliation algorithm**. Raw
-output text is passed to HF WER without that normalization.
+Punctuation/case stripping is permitted only inside the **commit reconciliation algorithm**. Raw output
+text is passed to each scorer according to that scorer's own documented transform.
 
 ## Mid-utterance and preview scoring
 
 1. Audio cutoff is `prefix_end_s = now_s - h_right*0.08`. Mid-utterance ticks satisfy
-   `0 < prefix_end_s < duration`; EOS/horizon-padded ticks are excluded.
+  `0 < prefix_end_s < duration`; EOS/horizon-padded ticks are excluded.
 2. Freeze a candidate-independent reference-word timeline before scoring. Preferred: independent
-   forced alignment (`alignment_clock="acoustic_forced"`). Fallback: a frozen offline-model timeline
-   (`alignment_clock="model_clock"`). Never derive the timeline from each candidate's own future.
-3. Score visible prefix text against only reference words due at that cutoff. Do not score against
-   the full future reference and do not choose the reference-prefix length by minimizing edit
-   distance and then call it WER.
-4. If no valid frozen timeline exists, set prefix WER to null with a reason. PWER can be reported as
-   a different, explicitly named metric; it is not final WER.
+  forced alignment (`alignment_clock="acoustic_forced"`). Fallback: frozen offline-model timeline
+  (`alignment_clock="model_clock"`). Never derive the timeline from each candidate's own future.
+3. Score visible prefix text against only reference words due at that cutoff. Do not use the full
+  future reference and do not choose the reference-prefix length by minimizing edit distance and then
+  call it WER.
+4. If no valid frozen timeline exists, prefix WER is null with a reason. PWER may be reported as a
+  different, explicitly named metric.
 5. EOS final committed WER uses the full reference and includes all uncommitted/deleted words.
 6. `ticks[].observation_text` is not assumed to be the actual LA-visible snapshot. Persist visible
-   text per tick or label the proxy explicitly.
+  text per tick or label the proxy explicitly.
 
 ## Pacing, lag, coverage, and stability
 
@@ -100,3 +115,7 @@ All model/rank/lambda/window/mask/threshold choices are frozen on `calib_train`,
 `dev_screen`. Locked Libri90, long27, TV, canaries, and u24_paced22 run once afterward. Any baseline
 rerun is a control measurement, not a tuning pass. Raw references and hypotheses are retained in
 checkpoints so official rescoring does not require another inference run.
+
+Tests: `tests/test_wave17_eval_contract.py` (**8 passed**), including case/punctuation normalization,
+both compound directions, manifest crosscheck, real substitutions, raw-HF distinction, and pooled
+aggregation.

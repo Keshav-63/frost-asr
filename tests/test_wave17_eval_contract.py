@@ -4,7 +4,14 @@ import math
 
 import pytest
 
-from experiments.wave17_eval_contract import hf_wer, hf_wer_per_utterance, pooled_hf_wer_from_rows
+from experiments.wave17_eval_contract import (
+    hf_wer,
+    hf_wer_per_utterance,
+    oasr_wer,
+    oasr_wer_per_utterance,
+    pooled_hf_wer_from_rows,
+    pooled_oasr_wer_from_rows,
+)
 
 
 def test_hf_wer_pools_counts_not_macro_average():
@@ -56,3 +63,29 @@ def test_pool_from_rows_matches_direct_hf_wer():
     assert pooled["S"] == direct["S"]
     assert pooled["D"] == direct["D"]
     assert math.isfinite(pooled["pooled_wer_percent"])
+
+
+def test_oasr_normalizes_case_punctuation_and_compound_boundaries():
+    assert oasr_wer_per_utterance("Hello, world!", "hello world")["wer"] == pytest.approx(0.0)
+    assert oasr_wer_per_utterance("a white paper", "a whitepaper")["wer"] == pytest.approx(0.0)
+    assert oasr_wer_per_utterance("a whitepaper", "a white paper")["wer"] == pytest.approx(0.0)
+    # Raw HF WER deliberately remains a different metric.
+    assert hf_wer_per_utterance("Hello, world!", "hello world")["wer"] == pytest.approx(1.0)
+
+
+def test_oasr_pools_and_manifest_crosscheck():
+    refs = ["Hello, world!", "a white paper", "short"]
+    hyps = ["hello world", "a whitepaper", "short"]
+    out = oasr_wer(refs, hyps)
+    assert out["pooled_wer"] == pytest.approx(0.0)
+    assert out["align_manifests_crosscheck"]["match"] is True
+    assert out["scorer"] == "hf_open_asr_leaderboard"
+    rows = [oasr_wer_per_utterance(r, h) for r, h in zip(refs, hyps)]
+    assert pooled_oasr_wer_from_rows(rows)["pooled_wer"] == pytest.approx(0.0)
+
+
+def test_oasr_counts_real_substitutions():
+    out = oasr_wer(["the power", "there"], ["the powerful", "their"])
+    assert out["S"] == 2
+    assert out["N"] == 3
+    assert out["pooled_wer"] == pytest.approx(2 / 3)
