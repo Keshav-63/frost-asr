@@ -2847,7 +2847,7 @@ def main(argv=None) -> int:
         cache_by_q = {}
         for q in sorted({CONFIGS[n].core_q for n in CONFIG_ORDER}):
             cache_by_q[str(int(q))] = encoder_cache_info(
-                cache_dir_for_q(paths.cache_root, q), q, enc_path)
+                cache_dir_for_q(paths.cache_root, q) if paths.write_cache else None, q, enc_path)
         result["runtime"]["encoder_cache_by_q"] = cache_by_q
         rb = result.get("raw_best_step3_geometry")
         if isinstance(rb, dict):
@@ -2855,12 +2855,24 @@ def main(argv=None) -> int:
             rb["encoder_cache_hit"] = bool(info.get("cache_hit") or info.get("memory_only"))
             rb["encoder_cache_path"] = info.get("cache_path")
             rb["encoder_memory_only"] = bool(info.get("memory_only"))
+            rb["encoder_cache_dir"] = info.get("cache_dir")
             rb["linpos_cache_hit"] = bool(info.get("linpos_hit"))
             if isinstance(result.get("raw_step3_baseline"), dict):
                 result["raw_step3_baseline"].update({
                     "encoder_cache_hit": rb["encoder_cache_hit"],
                     "encoder_cache_path": rb["encoder_cache_path"],
+                    "encoder_cache_dir": rb["encoder_cache_dir"],
+                    "encoder_memory_only": rb["encoder_memory_only"],
                     "linpos_cache_hit": rb["linpos_cache_hit"]})
+    if not paths.write_cache:
+        # Full checkpoint resumes may not reopen the source encoder; preserve the
+        # explicit in-memory contract independently of cache-file inspection.
+        for key in ("raw_best_step3_geometry", "raw_step3_baseline"):
+            rb = result.get(key)
+            if isinstance(rb, dict):
+                rb.update({"encoder_cache_hit": True, "encoder_memory_only": True,
+                           "encoder_cache_dir": None, "encoder_cache_path": None,
+                           "linpos_cache_hit": False})
     _write_json_atomic(paths.out_json, result)
     _print_summary(result)
     print(f"[wave17-step3] wrote {paths.out_json} exit={exit_code}", flush=True)
