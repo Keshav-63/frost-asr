@@ -281,6 +281,30 @@ def test_teacher_trace_skipped_frames_have_no_invented_state_and_delta_zero_targ
     np.testing.assert_allclose(target["residual"], teacher["z_off"] - expected_z, atol=1e-6)
 
 
+def test_teacher_target_allows_repeated_frame_for_duration_zero_emissions():
+    w = tiny_weights(8)
+    dec = TinyDecoder(d=w.joint_dim, token_dim=w.token_dim)
+    hidden = np.random.default_rng(81).standard_normal((2, w.enc_dim)).astype(np.float32)
+    original_join = jmt.joiner_logits_pairs
+    calls = {"n": 0}
+
+    def forced_logits(weights, enc, pred, correction=None):
+        logits, z = original_join(weights, enc, pred, correction)
+        logits[:] = -10
+        logits[0, 1] = 10  # nonblank at the same frame
+        duration = 0 if calls["n"] == 0 else 2
+        logits[0, weights.token_dim + duration] = 20
+        calls["n"] += 1
+        return logits, z
+
+    with mock.patch.object(jmt, "joiner_logits_pairs", side_effect=forced_logits):
+        teacher = jmt.teacher_forced_trace(hidden, dec, w)
+        with mock.patch.object(jmt, "joiner_logits_pairs", original_join):
+            target = jmt.aligned_training_target(teacher, hidden, w)
+    np.testing.assert_array_equal(teacher["frames"], [0, 0])
+    assert target["residual"].shape == (2, w.joint_dim)
+
+
 class FakeProductionTDT:
     """Deterministic 1025-way/5-duration fake; no ORT."""
     VOCAB = jmt.TOKEN_DIM
@@ -495,6 +519,15 @@ def test_step3_contract_reuses_exact_splits_and_never_reselects_geometry():
     assert got["splits"]["calib_train"] == book["calib_train"][:20]
     assert got["splits"]["calib_dev"] == book["calib_dev"][:10]
     assert got["splits"]["dev_screen"] == book["dev_screen"]
+    memory_doc = {"splits": book,
+                  "raw_best_step3_geometry": {"core_q": 5, "lookahead": 3,
+                                              "dev_screen_oasr_wer_percent": 7.25,
+                                              "blank_rate": 0.61, "encoder_memory_only": True,
+                                              "encoder_cache_dir": None},
+                  "phases": [{"encoder_cache_dir": "stale-nested-cache-path"}]}
+    memory = jmt.extract_step3_contract(memory_doc, n_train=20, n_dev=10)
+    assert memory["encoder_memory_only"] is True
+    assert memory["encoder_cache_dir"] is None
     bad = copy.deepcopy(doc)
     bad["splits"]["dev_screen"][0] = bad["splits"]["calib_train"][0]
     with pytest.raises(ValueError, match="overlap"):

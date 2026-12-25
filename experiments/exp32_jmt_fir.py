@@ -421,12 +421,13 @@ def extract_step3_contract(doc: dict, *, n_train: int = 20, n_dev: int = 10,
     cache_dir = None
     if isinstance(selected, dict):
         cache_dir = selected.get("encoder_cache_dir", selected.get("cache_dir"))
-    if cache_dir is None:
+    memory_only = bool(selected.get("encoder_memory_only") or doc.get("encoder_memory_only"))
+    if cache_dir is None and not memory_only:
         cache_dir = _first_named(doc, ("encoder_cache_dir", "geometry_cache_dir", "onnx_cache_dir"))
     return {
         "core_q": q, "lookahead": a, "raw_dev_screen_oasr_wer_percent": float(wer),
         "raw_blank_rate": float(blank), "splits": book, "encoder_cache_dir": cache_dir,
-        "encoder_memory_only": bool(selected.get("encoder_memory_only") or doc.get("encoder_memory_only")),
+        "encoder_memory_only": memory_only,
         "step3_selected_geometry": to_jsonable(selected),
     }
 
@@ -728,8 +729,10 @@ def aligned_training_target(teacher: dict, stream_hidden: np.ndarray, weights: J
         raise AlignmentError("bad streaming hidden shape")
     if DELTA != 0:
         raise AssertionError("Step-4 probe is delta=0 only")
-    if len(frames) == 0 or np.any(frames < 0) or np.any(frames >= len(x)) or np.any(np.diff(frames) <= 0):
-        raise AlignmentError("teacher frame indices are not strictly increasing in-range indices")
+    # TDT duration=0 permits multiple nonblank emissions at the SAME frame.
+    # Indices must therefore be nondecreasing, not strictly increasing.
+    if len(frames) == 0 or np.any(frames < 0) or np.any(frames >= len(x)) or np.any(np.diff(frames) < 0):
+        raise AlignmentError("teacher frame indices are not nondecreasing in-range indices")
     # delta=0: no shift, interpolation, duration expansion, or nearest-frame guess.
     stream_at_teacher = x[frames]
     _logits, z_stream = joiner_logits_pairs(weights, stream_at_teacher, teacher["predictor"])
