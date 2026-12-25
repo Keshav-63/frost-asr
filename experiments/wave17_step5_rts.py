@@ -22,9 +22,13 @@ is ``P = t*Q`` (frames before P are frozen K/V + conv state):
   (all-False with L = W, valid for ``nomask``), and per-layer DQL ranges are
   recomputed inside the call over the new window.  No sparse TDT-visited
   frame gathering exists: every refresh is a contiguous tail.
-* Decoded rows: call 0 decodes all E rows ``[0, E)``; every later call decodes
-  the trailing Q rows ``[S, E)`` = global frames ``[P+S, P+Q+S)``.  Hence the
-  frame stream fed to incremental TDT is exactly ``0 .. T_expected-1`` once.
+* Decoded rows: every non-tail call decodes the FIRST Q stable rows ``[0, Q)``
+  = global frames ``[P, P+Q)``.  The S lookahead rows stay undecoded and mutable,
+  so ``decoded_frontier == anchor == P+Q`` after the call.  A tail call decodes
+  ALL remaining rows ``[0, window_rows)`` = global ``[P, T_expected)``, including
+  when ``window_rows <= S``.  Thus refreshed old-tail rows are consumed on the
+  next call and the TDT frame stream is exactly ``0 .. T_expected-1`` once.  This
+  is stable-core decoding with mutable lookahead, NOT a TDT token-rewind mechanism.
 * Cache update after a full call: new past = present KV columns ``[lo, hi)``
   with ``hi = past_len + Q`` (the last S present columns are *dropped* and
   rebuilt next call) and conv_state_next = Slice(conv_in, [Q:Q+4]) (conv
@@ -565,10 +569,12 @@ def validate_plan_state(geom: RTSGeometry, state: RTSPlanState, *,
         raise RTSStateAuditError(
             f"past_len={state.past_len} != expected {exp_past} "
             f"(anchor={state.anchor}, W={geom.window}, mode={compute_mode})")
-    exp_frontier = 0 if state.n_calls == 0 else state.anchor + int(geom.refresh)
+    # Non-tail calls decode only stable core rows [P,P+Q), never the mutable
+    # S-row lookahead.  Consequently the decode frontier is exactly the anchor.
+    exp_frontier = int(state.anchor)
     if state.decoded_frontier != exp_frontier:
         raise RTSStateAuditError(
-            f"decoded_frontier={state.decoded_frontier} != expected {exp_frontier} "
+            f"decoded_frontier={state.decoded_frontier} != anchor/expected {exp_frontier} "
             f"(anchor={state.anchor}, S={geom.refresh}, n_calls={state.n_calls})")
     if state.n_calls == 0 and state.anchor != 0:
         raise RTSStateAuditError(f"n_calls=0 requires anchor=0, got {state.anchor}")
@@ -618,10 +624,13 @@ def _make_common_plan_fields(geom: RTSGeometry, state: RTSPlanState, *, is_tail:
     first = state.n_calls == 0
     window_end = int((n_mel_window_end + se.SUBSAMPLE - 1) // se.SUBSAMPLE) if is_tail else P + e
     window_rows = window_end - P
-    dec_rel_start = 0 if first else s
-    dec_rel_end = window_rows
-    dec_g_start = P + dec_rel_start
-    dec_g_end = window_end
+    # Stable-core schedule: non-tail calls expose only the first Q rows.  The
+    # final tail drains every undecoded row, including a short old-tail-only
+    # window (window_rows <= S); no mutable lookahead is decoded early.
+    dec_rel_start = 0
+    dec_rel_end = window_rows if is_tail else q
+    dec_g_start = P
+    dec_g_end = window_end if is_tail else P + q
     if dec_g_start != state.decoded_frontier:
         raise RTSStateAuditError(
             f"decode start {dec_g_start} != decoded frontier {state.decoded_frontier}")
@@ -656,12 +665,15 @@ def _make_common_plan_fields(geom: RTSGeometry, state: RTSPlanState, *, is_tail:
             f"(mel=[{mel_start},{mel_end}), sub_start={sub_start}, mode={compute_mode})")
     relpos_T = graph_T
     relpos_E = graph_E
+    # A short first tail can contain fewer than S rows.  Clip only the metadata
+    # span to the actual window; the graph/cache schedule itself is unchanged.
+    refresh_end = min(P + s, window_end) if s > 0 else P
     if compute_mode == "full_refresh":
         refresh_kind = "full_prefix_rebuild"
-        r_start, r_end = (P, P + s) if s > 0 else (P, P)
+        r_start, r_end = P, refresh_end
     elif s > 0:
         refresh_kind = "initial_context" if first else "old_tail_refresh"
-        r_start, r_end = P, P + s
+        r_start, r_end = P, refresh_end
     else:
         refresh_kind = "none"
         r_start, r_end = P, P
@@ -678,7 +690,7 @@ def _make_common_plan_fields(geom: RTSGeometry, state: RTSPlanState, *, is_tail:
         "decode_global_start": int(dec_g_start), "decode_global_end": int(dec_g_end),
         "refresh_global_start": int(r_start), "refresh_global_end": int(r_end),
         "refresh_kind": refresh_kind,
-        "new_global_start": int(P + (s if s > 0 else 0)), "new_global_end": int(window_end),
+        "new_global_start": int(r_end), "new_global_end": int(window_end),
         "graph_E": int(graph_E), "graph_T_total": int(graph_T), "graph_cache_len": int(graph_cache),
         "relpos_T_total": int(relpos_T), "relpos_E": int(relpos_E),
         "relpos_T_rel": int(2 * relpos_T - 1),
@@ -716,7 +728,7 @@ def make_full_plan(geom: RTSGeometry, state: RTSPlanState, *, compute_mode: str 
     common.update({
         "hop": int(state.n_calls),
         "anchor_after": int(anchor_after), "past_len_after": int(next_past),
-        "decoded_frontier_after": int(common["window_end"]),
+        "decoded_frontier_after": int(anchor_after),
         "keep_lo": keep_lo, "keep_hi": keep_hi, "next_past_len": int(next_past),
         "dropped_tail_rows": int(dropped_tail), "cleared_cache_rows": int(cleared),
         "resumable_after": True, "finished_after": False,
@@ -726,7 +738,6 @@ def make_full_plan(geom: RTSGeometry, state: RTSPlanState, *, compute_mode: str 
 
 def make_tail_plan(geom: RTSGeometry, state: RTSPlanState, n_mel: int, *,
                    compute_mode: str = "frozen_prefix") -> RTSCallPlan:
-    s = int(geom.refresh)
     n_mel = int(n_mel)
     if n_mel < 0:
         raise ValueError("n_mel must be >= 0")
@@ -742,9 +753,8 @@ def make_tail_plan(geom: RTSGeometry, state: RTSPlanState, n_mel: int, *,
                                       n_mel_window_end=n_mel)
     if common["window_end"] != T_expected:
         raise RTSStateAuditError(f"tail window end {common['window_end']} != T_expected={T_expected}")
-    if common["window_rows"] <= s:
-        raise RTSStateAuditError(
-            f"tail window rows {common['window_rows']} must exceed S={s} when rows remain")
+    # window_rows <= S is valid: those mutable old-tail rows were deliberately
+    # left undecoded by the preceding stable-core call and are all drained now.
     common.update({
         "hop": int(state.n_calls),
         "anchor_after": int(T_expected), "past_len_after": 0,
@@ -808,7 +818,7 @@ def validate_plan(plan: RTSCallPlan, geom: RTSGeometry, state: Optional[RTSPlanS
         if not plan.is_first and plan.anchor_before <= 0:
             raise RTSStateAuditError("non-first plan with anchor<=0")
     if plan.is_tail:
-        if plan.window_rows != plan.window_end - plan.anchor_before or plan.window_rows <= s:
+        if plan.window_rows != plan.window_end - plan.anchor_before or plan.window_rows <= 0:
             raise RTSStateAuditError("tail window rows invalid")
         if plan.anchor_after != plan.window_end or plan.decoded_frontier_after != plan.window_end:
             raise RTSStateAuditError("tail plan must finish at window_end")
@@ -819,25 +829,28 @@ def validate_plan(plan: RTSCallPlan, geom: RTSGeometry, state: Optional[RTSPlanS
             raise RTSStateAuditError("full plan window rows must equal E")
         if plan.anchor_after != plan.anchor_before + q:
             raise RTSStateAuditError("full plan anchor must advance by Q")
-        if plan.decoded_frontier_after != plan.window_end:
-            raise RTSStateAuditError("full plan decoded frontier must be window end")
+        if plan.decoded_frontier_after != plan.anchor_after:
+            raise RTSStateAuditError("non-tail decoded frontier must equal the advanced anchor P+Q")
         if plan.finished_after or not plan.resumable_after:
             raise RTSStateAuditError("full plan must remain active/resumable")
-    exp_dec_start = 0 if plan.is_first else s
-    if plan.decode_rel_start != exp_dec_start or plan.decode_rel_end != plan.window_rows:
-        raise RTSStateAuditError("decode rows must be contiguous [0,E) first call else [S,E)")
-    if plan.decode_global_start != plan.anchor_before + plan.decode_rel_start:
-        raise RTSStateAuditError("decode global start mismatch")
-    if plan.decode_global_end != plan.window_end or plan.decode_global_end <= plan.decode_global_start:
+    exp_dec_end = plan.window_rows if plan.is_tail else q
+    if plan.decode_rel_start != 0 or plan.decode_rel_end != exp_dec_end:
+        raise RTSStateAuditError(
+            "decode rows must be stable core [0,Q) non-tail and all remaining [0,window_rows) on tail")
+    if plan.decode_global_start != plan.anchor_before:
+        raise RTSStateAuditError("decode global start must equal anchor P")
+    exp_dec_global_end = plan.window_end if plan.is_tail else plan.anchor_after
+    if plan.decode_global_end != exp_dec_global_end or plan.decode_global_end <= plan.decode_global_start:
         raise RTSStateAuditError("decode global end mismatch/empty")
     if plan.decode_global_start != plan.decoded_frontier_before:
         raise RTSStateAuditError("decode rows must start at the decoded frontier (no gaps/dupes)")
     # No arbitrary sparse visited frames: refresh and new spans are contiguous and cover the window.
     if s > 0:
-        if plan.refresh_global_start != plan.anchor_before or plan.refresh_global_end != plan.anchor_before + s:
-            raise RTSStateAuditError("refresh span must be contiguous [anchor, anchor+S)")
+        exp_refresh_end = min(plan.anchor_before + s, plan.window_end)
+        if plan.refresh_global_start != plan.anchor_before or plan.refresh_global_end != exp_refresh_end:
+            raise RTSStateAuditError("refresh span must be contiguous [anchor,min(anchor+S,window_end))")
         if plan.new_global_start != plan.refresh_global_end or plan.new_global_end != plan.window_end:
-            raise RTSStateAuditError("new frames span must be contiguous [anchor+S, window_end)")
+            raise RTSStateAuditError("new frames span must be contiguous [refresh_end, window_end)")
     else:
         if plan.refresh_global_start != plan.refresh_global_end or plan.new_global_start != plan.anchor_before:
             raise RTSStateAuditError("S=0 raw geometry cannot declare a refresh span")
@@ -942,7 +955,8 @@ def simulate_rts_transitions(geom: RTSGeometry, total_mel: int, *, feed_step_mel
         raise RTSStateAuditError(
             f"simulation decoded frontier {state.decoded_frontier} != T_expected {T_expected}")
     if not state.finished:
-        # finish() marks an exact-boundary utterance finished/non-resumable without a tail call
+        # Only an empty utterance or an exact S=0 boundary can finish without a
+        # tail call.  S>0 always leaves mutable lookahead for the tail to drain.
         state = RTSPlanState(anchor=state.anchor, past_len=state.past_len,
                              decoded_frontier=state.decoded_frontier, n_calls=state.n_calls,
                              finished=True, resumable=False)
@@ -1319,10 +1333,14 @@ def _infer_ort_session(obj) -> bool:
 class RTSEncoder:
     """Contiguous fused tail-refresh runner over the existing patched encoder graph.
 
-    One ORT session, one graph call per hop, no separate refresh call.  Feeds match
-    ``StatefulParakeetEncoder._run_chunk`` for ``core_q=Q, lookahead=S, L=W, cache_window=W,
-    mask_mode='chunk_full'`` bit-for-bit; only the decoded row slice differs
-    (first call all E rows, later calls trailing rows [S, E)).
+    One ORT session, one graph call per hop, no separate refresh call.  Feeds and
+    stable-core decode match ``StatefulParakeetEncoder._run_chunk`` for
+    ``core_q=Q, lookahead=S, L=W, cache_window=W, mask_mode='chunk_full'``:
+    non-tail calls return the FIRST Q rows ``[0,Q)`` and leave all S lookahead
+    rows undecoded/mutable.  The single RTS finish tail returns all remaining
+    rows ``[0,window_rows)`` (which may exceed Q, and may be <=S).  Full-refresh
+    uses the same global spans ``[P,P+Q)`` and ``[P,T_expected)`` over whole-prefix
+    outputs.  No TDT token rewind is implemented or implied.
     """
 
     def __init__(self, session, geom: RTSGeometry, *, conv_halo: str = RTS_HALO,
@@ -1855,8 +1873,8 @@ class RTSEncoder:
             if plan.is_tail:
                 break
         if not self._finished:
-            # decoded frontier reached T_expected with no tail call (or empty audio):
-            # mark non-resumable so the state can never be silently reused.
+            # Empty audio or an exact S=0 boundary can reach T_expected without
+            # a tail.  S>0 instead drains its mutable lookahead in a tail call.
             self._finished = True
             self._resumable = False
         return out
@@ -3269,12 +3287,26 @@ def _run_graph_control_for_config(session, tdt_decoder, cfg: RTSCandidate,
     chunks = list(rts_engine.chunks)
     frames_cat = np.concatenate([c.frames for c in chunks], axis=0) if chunks else np.zeros((0, se.ENC_DIM), np.float32)
     T_exp = int((control_mel.shape[1] + se.SUBSAMPLE - 1) // se.SUBSAMPLE)
-    contig = bool(frames_cat.shape == (T_exp, se.ENC_DIM)) and all(
+    decode_spans = [(int(c.decode_global_start), int(c.decode_global_end)) for c in chunks]
+    decoded_rows = [i for a, b in decode_spans for i in range(a, b)]
+    contig = bool(frames_cat.shape == (T_exp, se.ENC_DIM) and decoded_rows == list(range(T_exp))) and all(
         int(chunks[i].decoded_frontier_after) == int(chunks[i + 1].decoded_frontier_before)
         for i in range(len(chunks) - 1)) and (not chunks or (chunks[0].decoded_frontier_before == 0
                                                               and chunks[-1].decoded_frontier_after == T_exp))
     full_hops = [c for c in chunks if not c.is_tail]
     tail_hops = [c for c in chunks if c.is_tail]
+    stable_core_ok = all(
+        int(c.core) == int(geom.core_q)
+        and (int(c.decode_global_start), int(c.decode_global_end)) == (int(c.anchor_before), int(c.anchor_after))
+        and int(c.decoded_frontier_after) == int(c.anchor_after)
+        and int(c.plan["decode_rel_start"]) == 0 and int(c.plan["decode_rel_end"]) == int(geom.core_q)
+        for c in full_hops)
+    tail_all_remaining_ok = all(
+        (int(c.decode_global_start), int(c.decode_global_end)) == (int(c.anchor_before), T_exp)
+        and int(c.core) == int(c.window_rows)
+        and int(c.plan["decode_rel_start"]) == 0 and int(c.plan["decode_rel_end"]) == int(c.window_rows)
+        and int(c.decoded_frontier_after) == T_exp
+        for c in tail_hops)
     window_cap_reached = any(int(c.past_len_after) == int(geom.window) for c in full_hops)
     steady_ok = all(int(c.past_len_before) == min(int(c.anchor_before), int(geom.window))
                     and int(c.T_total) == int(c.past_len_before) + int(c.E_call)
@@ -3284,12 +3316,15 @@ def _run_graph_control_for_config(session, tdt_decoder, cfg: RTSCandidate,
     digests = [c.state_digest_after for c in chunks if c.state_digest_after]
     state_final = rts_engine.state_summary(include_digest=True)
     tail_cleared = (not tail_hops) or (state_final["past_key_width"] == 0 and state_final["resumable"] is False)
-    geom_passed = bool(chunks and contig and window_cap_reached and steady_ok and dropped_ok and tail_cleared
-                       and len(digests) == len(chunks))
+    geom_passed = bool(chunks and contig and stable_core_ok and tail_all_remaining_ok and window_cap_reached
+                       and steady_ok and dropped_ok and tail_cleared and len(digests) == len(chunks))
     rows.append(_row("state_geometry_assertions", geom_passed, {
         "n_hops_audited": len(chunks), "n_state_digests": len(digests),
         "n_full_hops": len(full_hops), "n_tail_hops": len(tail_hops),
-        "decoded_frames_contiguous": bool(contig), "window_cap_reached": bool(window_cap_reached),
+        "decoded_frames_contiguous": bool(contig), "stable_core_decode_ok": bool(stable_core_ok),
+        "tail_decodes_all_remaining_ok": bool(tail_all_remaining_ok),
+        "decode_spans": [list(x) for x in decode_spans],
+        "window_cap_reached": bool(window_cap_reached),
         "steady_past_len_and_t_total_ok": bool(steady_ok), "dropped_tail_rows_ok": bool(dropped_ok),
         "tail_cleared_non_resumable": bool(tail_cleared),
         "final_state": state_final, "digest_chain": digests,
@@ -3744,6 +3779,10 @@ def assemble_result(*, split_manifest: dict, step1_advisory: dict, step3_gate: d
             "refresh_is_contiguous_tail_only": True,
             "sparse_visited_frame_refresh_supported": False,
             "single_fused_24layer_call_per_hop": True,
+            "decode_schedule": "stable_core_first_Q_non_tail_all_remaining_tail",
+            "non_tail_decode_global": "[P,P+Q)",
+            "tail_decode_global": "[P,T_expected)",
+            "tdt_token_rewind": False,
         },
         "thresholds": {
             "hard_compute_rtf": HARD_COMPUTE_RTF, "hard_wall_lag_p50_max_s": HARD_WALL_LAG_MAX_S,
@@ -3809,6 +3848,7 @@ def assemble_result(*, split_manifest: dict, step1_advisory: dict, step3_gate: d
             "Step-1 4.5% replay unlock is ADVISORY ONLY, never a hard veto; 5.538% still has potential.",
             "Only one encoder session and the same frozen encoder+decoder+joiner weights are used; no teacher/sidecar at runtime.",
             "Tail refresh is a short contiguous old tail rebuilt inside ONE 24-layer layer-by-layer call per hop; sparse TDT-visited frames are never fed through DWConv.",
+            "Decoder schedule is stable-core only: non-tail [P,P+Q), tail [P,T_expected); mutable lookahead is never decoded early and no TDT token rewind is used.",
             "Full-refresh/oracle control rebuilds the whole prefix from cache_len=0 and is asserted bit-exact vs single_shot_encode in graph control.",
             "dev_screen selection uses official wave17_eval_contract:oasr_wer; locked evaluation is fenced and not run by default.",
             "All lag rows are model-clock paced work-conserving lags and gate_eligible=false per Wave-17 contract.",

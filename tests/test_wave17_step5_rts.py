@@ -390,18 +390,18 @@ def test_plans_are_contiguous_with_contiguous_refresh_and_tail_exact():
         for i, p in enumerate(plans):
             s5.validate_plan(p, geom)
             assert p.hop == i
-            assert p.decoded_frontier_before == cursor
+            assert p.decoded_frontier_before == cursor == p.anchor_before
             cursor = p.decoded_frontier_after
             assert p.decode_global_start == p.decoded_frontier_before
-            if p.is_first:
-                assert (p.decode_rel_start, p.decode_rel_end) == (0, e)
-                assert p.refresh_kind == "initial_context"
-            else:
-                assert (p.decode_rel_start, p.decode_rel_end) == (s, p.window_rows)
-                assert p.refresh_kind == "old_tail_refresh"
+            assert p.decode_rel_start == 0
+            assert p.refresh_kind == ("initial_context" if p.is_first else "old_tail_refresh")
             if not p.is_first:
                 assert p.anchor_before % q == 0
             if not p.is_tail:
+                # Stable core only: [0,Q) / global [P,P+Q), never lookahead.
+                assert (p.decode_rel_start, p.decode_rel_end) == (0, q)
+                assert (p.decode_global_start, p.decode_global_end) == (p.anchor_before, p.anchor_after)
+                assert p.decoded_frontier_after == p.anchor_after
                 assert p.window_rows == e and p.anchor_after == p.anchor_before + q
                 assert p.new_global_start == p.anchor_before + s and p.new_global_end == p.window_end
                 assert p.refresh_global_start == p.anchor_before and p.refresh_global_end == p.anchor_before + s
@@ -409,6 +409,9 @@ def test_plans_are_contiguous_with_contiguous_refresh_and_tail_exact():
                 assert p.keep_hi == p.past_len_before + q
                 assert p.past_len_after == min(p.anchor_after, geom.window)
             else:
+                # Tail drains all remaining rows, including refreshed old-tail rows.
+                assert (p.decode_rel_start, p.decode_rel_end) == (0, p.window_rows)
+                assert (p.decode_global_start, p.decode_global_end) == (p.anchor_before, sim["T_expected"])
                 assert p.resumable_after is False and p.finished_after is True
                 assert p.past_len_after == 0 and p.next_past_len == 0
                 assert p.cleared_cache_rows == p.past_len_before
@@ -456,22 +459,41 @@ def test_plan_short_utterance_is_single_first_tail_call():
     s5.validate_plan(p, geom)
 
 
-def test_plan_exact_multiple_needs_no_tail_call():
+@pytest.mark.parametrize("n_mel,t_expected", [(8, 1), (16, 2), (24, 3)])
+def test_short_first_tail_window_rows_at_most_s_decodes_every_row(n_mel, t_expected):
+    geom = s5.RTS_CONFIGS["rts_q6_e9"].geometry  # S=3
+    sim = s5.simulate_rts_transitions(geom, n_mel)
+    assert sim["n_full_calls"] == 0 and sim["n_tail_calls"] == 1
+    p = sim["plans"][0]
+    assert p.is_first and p.is_tail and p.window_rows == t_expected <= geom.refresh
+    assert (p.decode_rel_start, p.decode_rel_end) == (0, t_expected)
+    assert (p.decode_global_start, p.decode_global_end) == (0, t_expected)
+    assert (p.refresh_global_start, p.refresh_global_end) == (0, t_expected)
+    assert (p.new_global_start, p.new_global_end) == (t_expected, t_expected)
+    assert p.decoded_frontier_after == t_expected
+    s5.validate_plan(p, geom)
+
+
+def test_plan_exact_multiple_drains_mutable_lookahead_in_tail():
     geom = s5.RTS_CONFIGS["rts_q5_e7"].geometry
-    # T_expected = E + 2Q = 17 frames -> mel 136: two full calls decode all 17 frames
+    # T_expected=E+2Q=17: three full calls commit stable cores through frame 15;
+    # the exact window boundary still needs a two-row old-lookahead tail [15,17).
     sim = s5.simulate_rts_transitions(geom, 8 * 17)
-    assert sim["n_full_calls"] == 3 and sim["n_tail_calls"] == 0
+    assert sim["n_full_calls"] == 3 and sim["n_tail_calls"] == 1
     assert sim["final_state"].decoded_frontier == 17
     assert sim["final_state"].finished and not sim["final_state"].resumable
-    # T_expected = E + 2Q with a partial last mel frame block (135 mel -> ceil=17) still no tail
+    exact_tail = sim["plans"][-1]
+    assert exact_tail.window_rows == geom.refresh == 2
+    assert (exact_tail.decode_global_start, exact_tail.decode_global_end) == (15, 17)
+    # With 133 mel the third full window is not ready: two full calls commit [0,10),
+    # then one partial tail decodes ALL seven remaining rows [10,17), not only [12,17).
     sim2 = s5.simulate_rts_transitions(geom, 8 * 17 - 3)
     assert sim2["T_expected"] == 17
-    # full call requires n_mel >= 8*17 exactly; with 133 mel only 2 full calls, then tail decodes remaining 2?
-    # 133 mel -> T_expected=17, full calls ready at 56 and 96 -> decoded frontier 12; tail call E=17-10=7 (partial)
     assert sim2["n_full_calls"] == 2 and sim2["n_tail_calls"] == 1
     tail = sim2["plans"][-1]
     assert tail.is_tail and tail.window_end == 17 and tail.tail_n_mel == 133
-    assert (tail.decode_global_start, tail.decode_global_end) == (12, 17)
+    assert tail.window_rows == 7
+    assert (tail.decode_global_start, tail.decode_global_end) == (10, 17)
     s5.validate_plan(tail, geom, None)
 
 
@@ -498,9 +520,9 @@ def test_validate_plan_rejects_sparse_or_mismatched_geometry():
         s5.validate_plan(s5.RTSCallPlan(**bad4), geom, st)
     # after tail the state is non-resumable and any new plan request raises
     st_after = s5.advance_state(geom, st, p)
-    assert st_after.anchor == 5 and st_after.decoded_frontier == 7
+    assert st_after.anchor == 5 and st_after.decoded_frontier == 5
     with pytest.raises(s5.StaleTailStateError):
-        s5.try_plan_next(geom, s5.RTSPlanState(anchor=5, past_len=5, decoded_frontier=7, n_calls=1,
+        s5.try_plan_next(geom, s5.RTSPlanState(anchor=5, past_len=5, decoded_frontier=5, n_calls=1,
                                                finished=True, resumable=True), 200, audio_closed=True)
 
 
@@ -550,9 +572,13 @@ def test_full_refresh_plan_geometry():
         assert p.mel_start == 0 and p.sub_start == 0
         assert p.refresh_kind == "full_prefix_rebuild"
         assert p.keep_lo is None and p.keep_hi is None
-    assert plans[0].window_end == 9 and plans[0].decode_global_start == 0
-    assert plans[1].window_end == 15 and (plans[1].decode_global_start, plans[1].decode_global_end) == (9, 15)
+    assert plans[0].window_end == 9
+    assert (plans[0].decode_global_start, plans[0].decode_global_end) == (0, 6)
+    assert plans[0].decoded_frontier_after == plans[0].anchor_after == 6
+    assert plans[1].window_end == 15 and (plans[1].decode_global_start, plans[1].decode_global_end) == (6, 12)
     assert plans[-1].is_tail and plans[-1].window_end == sim["T_expected"]
+    assert (plans[-1].decode_global_start, plans[-1].decode_global_end) == (
+        plans[-1].anchor_before, sim["T_expected"])
 
 
 # ---------------------------------------------------------------------------
@@ -627,7 +653,7 @@ def test_state_digest_sensitivity_and_validate_past_state():
 
 def test_audit_transition_accepts_exact_slice_and_rejects_stale_tail_after_state():
     geom = s5.RTS_CONFIGS["rts_q5_e7"].geometry
-    before = s5.RTSPlanState(anchor=10, past_len=10, decoded_frontier=12, n_calls=1)
+    before = s5.RTSPlanState(anchor=10, past_len=10, decoded_frontier=10, n_calls=2)
     plan = s5.make_full_plan(geom, before)
     after = s5.advance_state(geom, before, plan)
     rng = np.random.default_rng(3)
@@ -665,14 +691,14 @@ def test_audit_transition_accepts_exact_slice_and_rejects_stale_tail_after_state
 
 
 # ---------------------------------------------------------------------------
-# RTSEncoder with FakeSession: feed parity vs stock, trailing rows, rewind
+# RTSEncoder with FakeSession: feed/core parity vs stock, stable rows, cache rewind
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("name", ["rts_q5_e7", "rts_q6_e9"])
 def test_rts_encoder_feeds_and_state_match_stock_stateful_encoder(name):
     cfg = s5.RTS_CONFIGS[name]
     geom = cfg.geometry
     q, s, w = geom.core_q, geom.refresh, int(geom.window)
-    # exact multiple T_expected = E + 2Q -> 3 full calls, no tail call needed on either side
+    # Three full windows are ready; their S lookahead rows remain undecoded until finish().
     n_mel = 8 * (geom.E + 2 * geom.core_q)
     mel = np.ascontiguousarray(np.random.default_rng(5).standard_normal((se.N_MELS, n_mel)).astype(np.float32) * 0.1)
     sess_stock = FakeSession(core_q=q)
@@ -700,38 +726,79 @@ def test_rts_encoder_feeds_and_state_match_stock_stateful_encoder(name):
                 assert np.array_equal(fs[nm], fr[nm]), (k, nm)
     # live cache state after every full call equals the stock stateful encoder state
     assert rts.state_summary()["anchor"] == stock.frames
+    assert rts.state_summary()["decoded_frontier"] == stock.frames
     assert rts._past_len == stock.past_len
     for k in range(se.NL):
         assert np.array_equal(rts._conv_state[f"conv_state_{k}"], stock._conv_state[f"conv_state_{k}"])
         assert np.array_equal(rts._past_key[f"past_key_{k}"], stock._past_key[f"past_key_{k}"])
         assert np.array_equal(rts._past_value[f"past_value_{k}"], stock._past_value[f"past_value_{k}"])
-    # decoded frames are the trailing Q rows of the same graph outputs (first call: all E rows)
+    # Every full call decodes the FIRST Q stable rows, exactly like the stock core schedule.
     out_log = sess_rts.outputs_log
     assert len(out_log) == len(rts_chunks)
     concat = []
     for ci, c in enumerate(rts_chunks):
         full_out = out_log[ci]["outputs"][0].T  # [E_call, 1024]
-        if c.is_first:
-            exp = full_out[: geom.E]
-        else:
-            exp = full_out[s: c.E_call]
+        exp = full_out[:geom.core_q]
         assert np.array_equal(c.frames, exp)
+        assert (c.decode_global_start, c.decode_global_end) == (c.anchor_before, c.anchor_after)
+        assert c.decoded_frontier_after == c.anchor_after
         concat.append(c.frames)
     cat = np.concatenate(concat, axis=0)
-    T_exp = int(math.ceil(n_mel / 8.0))
-    assert cat.shape == (T_exp, se.ENC_DIM)
-    # contiguous frames: all frames once
+    assert cat.shape == (stock.frames, se.ENC_DIM)
+    # contiguous stable-core frames only; S mutable lookahead rows are not fed to TDT yet
     src = []
     for c in rts_chunks:
         src.extend(range(c.decode_global_start, c.decode_global_end))
-    assert src == list(range(T_exp))
-    # RTS finish on the exact boundary runs no tail call and marks the cache non-resumable
-    assert rts.finish() == []
+    assert src == list(range(stock.frames))
+    # Exact full-window boundary: finish drains the remaining S rows in one tail.
+    tail_chunks = list(rts.finish())
+    assert len(tail_chunks) == 1 and tail_chunks[0].is_tail
+    assert tail_chunks[0].window_rows == geom.refresh
+    assert (tail_chunks[0].decode_global_start, tail_chunks[0].decode_global_end) == (
+        stock.frames, int(math.ceil(n_mel / 8.0)))
     st = rts.state_summary()
     assert st["finished"] is True and st["resumable"] is False
 
 
-def test_rts_encoder_trailing_decode_rows_and_tail_cache_cleanup():
+def test_q6_e9_decode_spans_match_step3_q6_a3_core_spans():
+    geom = s5.RTS_CONFIGS["rts_q6_e9"].geometry
+    step3_cfg = s5.s3.CONFIGS["q6a3"]
+    assert (step3_cfg.core_q, step3_cfg.lookahead, step3_cfg.E) == (6, 3, 9)
+    assert (geom.core_q, geom.refresh, geom.E) == (6, 3, 9)
+    # Three full Q6/A3 cores plus a six-row tail: stock Step3 and RTS must emit
+    # identical global core spans and identical stable/refreshed frame values.
+    n_mel = 8 * 24
+    mel = np.ascontiguousarray(
+        np.random.default_rng(61).standard_normal((se.N_MELS, n_mel)).astype(np.float32) * 0.1)
+    sess_stock, sess_rts = FakeSession(core_q=6), FakeSession(core_q=6)
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        stock = se.StatefulParakeetEncoder(
+            sess_stock, core_q=6, lookahead=3, left_cache=60, cache_window=60,
+            mask_mode="chunk_full", hide_lookahead_keys=False, use_iobinding=False,
+            conv_halo="mean", relpos_single_max=False)
+        stock_chunks = list(stock.feed_mel(mel)) + list(stock.finish())
+    rts = s5.RTSEncoder(sess_rts, geom, conv_halo="mean", compute_mode="frozen_prefix",
+                        relpos_single_max=False, use_iobinding=False, state_audit="hash")
+    rts_chunks = list(rts.feed_mel(mel)) + list(rts.finish())
+    stock_spans = [(int(c.emitted_before), int(c.emitted_after)) for c in stock_chunks]
+    rts_spans = [(int(c.decode_global_start), int(c.decode_global_end)) for c in rts_chunks]
+    assert stock_spans == [(0, 6), (6, 12), (12, 18), (18, 24)]
+    assert rts_spans == stock_spans
+    assert len(rts_chunks) == len(stock_chunks) == 4
+    for stock_c, rts_c in zip(stock_chunks, rts_chunks):
+        assert rts_c.core == stock_c.core
+        assert np.array_equal(rts_c.frames, stock_c.frames)
+    for c in rts_chunks[:-1]:
+        assert not c.is_tail and c.decoded_frontier_after == c.anchor_after
+        assert (c.plan["decode_rel_start"], c.plan["decode_rel_end"]) == (0, 6)
+    # The tail includes refreshed old-tail rows [18,21), not just new rows [21,24).
+    assert rts_chunks[-1].is_tail and rts_chunks[-1].core == 6
+    assert np.array_equal(rts_chunks[-1].frames[:3], sess_rts.outputs_log[-1]["outputs"][0].T[:3])
+
+
+def test_rts_encoder_stable_core_rows_and_tail_cache_cleanup():
     cfg = s5.RTS_CONFIGS["rts_q5_e7"]
     geom = cfg.geometry
     n_mel = 8 * 50 + 3  # T_expected=51
@@ -739,14 +806,17 @@ def test_rts_encoder_trailing_decode_rows_and_tail_cache_cleanup():
     sess = FakeSession(core_q=geom.core_q)
     eng = s5.RTSEncoder(sess, geom, conv_halo="mean", use_iobinding=False, state_audit="hash")
     chunks = list(eng.feed_mel(mel)) + list(eng.finish())
-    assert chunks[0].is_first and chunks[0].core == geom.E
-    assert chunks[0].decode_global_start == 0 and chunks[0].decode_global_end == geom.E
-    for c in chunks[1:-1]:
+    assert chunks[0].is_first and chunks[0].core == geom.core_q
+    assert (chunks[0].decode_global_start, chunks[0].decode_global_end) == (0, geom.core_q)
+    for c in chunks[:-1]:
         assert not c.is_tail and c.core == geom.core_q
-        assert c.decode_global_start == c.anchor_before + geom.refresh
-        assert c.decode_global_end == c.window_end
+        assert (c.decode_global_start, c.decode_global_end) == (c.anchor_before, c.anchor_after)
+        assert c.decoded_frontier_after == c.anchor_after
+        assert (c.plan["decode_rel_start"], c.plan["decode_rel_end"]) == (0, geom.core_q)
     last = chunks[-1]
     assert last.is_tail
+    assert (last.decode_global_start, last.decode_global_end) == (last.anchor_before, 51)
+    assert (last.plan["decode_rel_start"], last.plan["decode_rel_end"]) == (0, last.window_rows)
     assert last.past_len_after == 0 and last.keep_lo is None and last.keep_hi is None
     assert eng.state_summary()["past_key_width"] == 0
     st = eng.state_summary()
@@ -764,6 +834,31 @@ def test_rts_encoder_trailing_decode_rows_and_tail_cache_cleanup():
     assert st2["anchor"] == 0 and st2["past_len"] == 0 and st2["finished"] is False and st2["resumable"] is True
     chunks2 = list(eng.feed_mel(mel)) + list(eng.finish())
     assert [c.decode_global_start for c in chunks2] == [c.decode_global_start for c in chunks]
+
+
+def test_refreshed_old_tail_rows_are_not_skipped_on_exact_window_boundary():
+    geom = s5.RTS_CONFIGS["rts_q6_e9"].geometry
+    n_mel = 8 * geom.E  # one full E=9 call, then exactly S=3 rows remain undecoded
+    mel = np.ascontiguousarray(
+        np.random.default_rng(93).standard_normal((se.N_MELS, n_mel)).astype(np.float32) * 0.1)
+    sess = FakeSession(core_q=geom.core_q)
+    eng = s5.RTSEncoder(sess, geom, conv_halo="mean", use_iobinding=False, state_audit="hash")
+    chunks = list(eng.feed_mel(mel)) + list(eng.finish())
+    assert len(chunks) == 2
+    full, tail = chunks
+    assert not full.is_tail and (full.decode_global_start, full.decode_global_end) == (0, 6)
+    assert full.decoded_frontier_after == full.anchor_after == 6
+    assert tail.is_tail and tail.window_rows == geom.refresh == 3
+    assert (tail.decode_global_start, tail.decode_global_end) == (6, 9)
+    assert (tail.plan["decode_rel_start"], tail.plan["decode_rel_end"]) == (0, 3)
+    # Tail frames come from the refreshed call's FIRST three rows [6,9).  They
+    # are not skipped, and they are not the stale mutable rows [6,9) from call0.
+    refreshed = sess.outputs_log[1]["outputs"][0].T[:3]
+    stale_call0_lookahead = sess.outputs_log[0]["outputs"][0].T[6:9]
+    assert np.array_equal(tail.frames, refreshed)
+    assert not np.array_equal(tail.frames, stale_call0_lookahead)
+    decoded = [i for c in chunks for i in range(c.decode_global_start, c.decode_global_end)]
+    assert decoded == list(range(9))
 
 
 def test_rts_encoder_zero_stale_tail_under_poisoned_present_tail():
@@ -835,7 +930,7 @@ def test_rts_encoder_full_refresh_feeds_equal_single_shot_encode_feeds_and_rows(
     for k in fs:
         assert np.array_equal(fs[k], fe[k]), k
     assert np.array_equal(np.ascontiguousarray(d["outputs"][0].T), out_ss)
-    # 2) full-refresh streaming over hops: decoded rows are whole-prefix rows [0,E) then [p-Q,p)
+    # 2) full-refresh streaming: stable rows [P,P+Q), then all remaining [P,T_expected)
     sess = FakeSession(core_q=geom.core_q)
     eng2 = s5.RTSEncoder(sess, geom, conv_halo="mean", compute_mode="full_refresh",
                          use_iobinding=False, state_audit="cheap")
@@ -851,12 +946,16 @@ def test_rts_encoder_full_refresh_feeds_equal_single_shot_encode_feeds_and_rows(
         assert c.frames.shape[0] == c.core
         concat.append(c.frames)
     assert cursor == T_exp and np.concatenate(concat, axis=0).shape == (T_exp, se.ENC_DIM)
-    # first call decodes [0,E); subsequent full calls decode last Q rows of the whole-prefix output
+    # Full calls decode stable global core rows [P,P+Q), never mutable lookahead.
     first = chunks[0]
-    assert first.decode_global_start == 0 and first.decode_global_end == geom.E
+    assert (first.decode_global_start, first.decode_global_end) == (0, geom.core_q)
+    assert first.decoded_frontier_after == first.anchor_after == geom.core_q
     second = chunks[1]
-    assert second.decode_global_end == geom.E + geom.core_q
-    assert second.decode_global_start == second.decode_global_end - geom.core_q
+    assert (second.decode_global_start, second.decode_global_end) == (
+        geom.core_q, 2 * geom.core_q)
+    assert second.decoded_frontier_after == second.anchor_after == 2 * geom.core_q
+    tail = chunks[-1]
+    assert tail.is_tail and (tail.decode_global_start, tail.decode_global_end) == (tail.anchor_before, T_exp)
     # no cache state was created/used by full_refresh
     assert eng2.state_summary()["past_key_width"] == 0
     assert eng2._separate_refresh_calls == 0
@@ -1430,19 +1529,20 @@ def test_graph_cache_policy_has_no_onnx_build_or_serialization_calls():
 def test_offline_math_example_invariants():
     # Hand-checked plan values for Q5/E7, W=60 at anchor 60 and anchor 10
     geom = s5.RTS_CONFIGS["rts_q5_e7"].geometry
-    st = s5.RTSPlanState(anchor=60, past_len=60, decoded_frontier=62, n_calls=12)
+    st = s5.RTSPlanState(anchor=60, past_len=60, decoded_frontier=60, n_calls=12)
     p = s5.make_full_plan(geom, st)
     assert (p.window_start, p.window_end) == (60, 67)
     assert (p.refresh_global_start, p.refresh_global_end) == (60, 62)
     assert (p.new_global_start, p.new_global_end) == (62, 67)
-    assert (p.decode_global_start, p.decode_global_end) == (62, 67)
+    assert (p.decode_global_start, p.decode_global_end) == (60, 65)
+    assert (p.decode_rel_start, p.decode_rel_end) == (0, 5)
     assert (p.graph_E, p.graph_T_total, p.graph_cache_len) == (7, 67, 60)
     assert (p.mel_start, p.mel_end, p.sub_start) == (472, 536, 1)
     assert (p.keep_lo, p.keep_hi, p.dropped_tail_rows) == (5, 65, 2)
-    assert (p.past_len_after, p.anchor_after, p.decoded_frontier_after) == (60, 65, 67)
+    assert (p.past_len_after, p.anchor_after, p.decoded_frontier_after) == (60, 65, 65)
     assert (p.relpos_T_total, p.relpos_T_rel, p.relpos_cols_needed) == (67, 133, 73)
     after = s5.advance_state(geom, st, p)
-    assert after.anchor == 65 and after.past_len == 60 and after.decoded_frontier == 67
+    assert after.anchor == 65 and after.past_len == 60 and after.decoded_frontier == 65
     assert s5._expected_past_len(geom, after.anchor) == 60
 
 
@@ -1544,6 +1644,16 @@ def test_graph_control_for_config_passes_with_fake_session(tmp_path):
     assert all(h["max_abs_diff"] == 0.0 for h in det_hop["hops"])
     det_state = by["state_geometry_assertions"]["details"]
     assert det_state["window_cap_reached"] is True and det_state["decoded_frames_contiguous"] is True
+    assert det_state["stable_core_decode_ok"] is True and det_state["tail_decodes_all_remaining_ok"] is True
+    for hop in det_state["hops"]:
+        if hop["is_tail"]:
+            assert hop["decode_global_start"] == hop["anchor_before"]
+            assert hop["decode_global_end"] == det_state["final_state"]["T_expected"]
+        else:
+            assert hop["core"] == cfg.geometry.core_q
+            assert hop["decode_global_start"] == hop["anchor_before"]
+            assert hop["decode_global_end"] == hop["anchor_after"]
+            assert hop["decoded_frontier_after"] == hop["anchor_after"]
     assert det_state["tail_cleared_non_resumable"] is True and det_state["dropped_tail_rows_ok"] is True
     assert det_state["n_hops_audited"] == det_state["n_state_digests"] == len(det_state["digest_chain"])
     assert det_state["final_state"]["finished"] is True and det_state["final_state"]["resumable"] is False

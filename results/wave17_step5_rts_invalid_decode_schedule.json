@@ -1,0 +1,77 @@
+{
+  "schema": "wave17.step5.invalid_decode_schedule.v1",
+  "measurement_label": "INVALID_HARNESS_DIAGNOSTIC_NOT_MODEL_VERDICT",
+  "complete": false,
+  "timestamp_iso": "2026-12-26T03:15:18+0530",
+  "script_sha256_at_stop": "1c90a4d506d61a3ed41d3af701d2ff3525a2cc9c07c747cb0477633fb7c98996",
+  "reason": "Stopped deliberately: call0 decoded mutable lookahead and later calls decoded trailing Q rows, while KV/conv advances by first Q stable rows. Refreshed old-tail rows were discarded from TDT. Whole-prefix control is therefore invalid despite encoder bit parity.",
+  "groups_INVALID_HARNESS": {
+    "rts_q5_e7:raw_no_refresh": {
+      "rows": 30,
+      "complete_30_rows": true,
+      "pooled_oasr_wer_percent_INVALID_HARNESS": 58.125,
+      "compute_rtf_INVALID_HARNESS": 0.159493,
+      "empty_rows": 9
+    },
+    "rts_q5_e7:rts": {
+      "rows": 30,
+      "complete_30_rows": true,
+      "pooled_oasr_wer_percent_INVALID_HARNESS": 69.375,
+      "compute_rtf_INVALID_HARNESS": 0.198328,
+      "empty_rows": 11
+    },
+    "rts_q5_e7:whole_prefix_oracle": {
+      "rows": 30,
+      "complete_30_rows": true,
+      "pooled_oasr_wer_percent_INVALID_HARNESS": 98.75,
+      "compute_rtf_INVALID_HARNESS": 0.821267,
+      "empty_rows": 0
+    },
+    "rts_q6_e9:raw_no_refresh": {
+      "rows": 30,
+      "complete_30_rows": true,
+      "pooled_oasr_wer_percent_INVALID_HARNESS": 52.03125,
+      "compute_rtf_INVALID_HARNESS": 0.124147,
+      "empty_rows": 6
+    },
+    "rts_q6_e9:rts": {
+      "rows": 30,
+      "complete_30_rows": true,
+      "pooled_oasr_wer_percent_INVALID_HARNESS": 60.625,
+      "compute_rtf_INVALID_HARNESS": 0.150496,
+      "empty_rows": 9
+    },
+    "rts_q6_e9:whole_prefix_oracle": {
+      "rows": 13,
+      "complete_30_rows": false,
+      "pooled_oasr_wer_percent_INVALID_HARNESS": 95.522388,
+      "compute_rtf_INVALID_HARNESS": 0.824768,
+      "empty_rows": 0
+    }
+  },
+  "example": {
+    "key": "test-clean:1039",
+    "hypothesis": "Yeah.",
+    "offline_reference": "or of the habits of our people. It is quite impossible",
+    "first_hop_decode": [
+      0,
+      7
+    ],
+    "second_hop_decode": [
+      7,
+      12
+    ],
+    "expected_stable_core_decode": [
+      [
+        0,
+        5
+      ],
+      [
+        5,
+        10
+      ]
+    ]
+  },
+  "disposition": "Rejected checkpoint deleted after this JSON was saved. Do not use these WER/RTF/lag values for selection, promotion, or final Pareto claims.",
+  "locked_eval_run": false
+}
