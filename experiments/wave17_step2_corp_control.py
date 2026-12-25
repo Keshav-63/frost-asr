@@ -1577,7 +1577,6 @@ def run(args) -> int:
                 runtime["encoder_sessions_created"] += 1
                 runtime["encoder_session_order"].append("controlled")
                 with _one_encoder_session(model, threads) as (sess, base_names, tap_names):
-                    del model
                     gc.collect()
                     if tap_names:
                         raise RuntimeError(f"unexpected tap outputs on controlled session: {tap_names[:3]}")
@@ -1605,7 +1604,6 @@ def run(args) -> int:
                 runtime["encoder_sessions_created"] += 1
                 runtime["encoder_session_order"].append("stock_control")
                 with _one_encoder_session(stock_model, threads) as (sess2, base_names2, tap_names2):
-                    del stock_model
                     gc.collect()
                     if tap_names2:
                         raise RuntimeError(f"unexpected tap outputs on stock control session: {tap_names2[:3]}")

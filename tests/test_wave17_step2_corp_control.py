@@ -6,6 +6,7 @@ graphs (layer count 1-2) and synthetic checkpoints under pytest tmp_path.
 from __future__ import annotations
 
 import copy
+import inspect
 import json
 from pathlib import Path
 
@@ -739,3 +740,11 @@ def test_real_r4_fold_plan_metadata_if_present():
                for e in plan["layers"])
     assert all(e["wo"]["applied"] and e["wo"]["matrix_sha256"] for e in plan["layers"])
     assert len(json.dumps(plan)) < 100_000
+
+
+def test_run_deletes_each_encoder_model_exactly_once():
+    # Regression for the post-evaluation UnboundLocalError: the context manager is
+    # followed by one cleanup deletion, with no second deletion inside its body.
+    source = inspect.getsource(step2.run)
+    assert source.count("del model\n") == 1
+    assert source.count("del stock_model\n") == 1
