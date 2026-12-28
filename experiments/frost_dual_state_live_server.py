@@ -131,6 +131,9 @@ class DualHandler(base.Handler):
 
         path = urlparse(self.path).path
         if path in ("/dual_state_live.css", "/dual_state_live.js"):
+            if not self._host_ok():
+                self._json(403, {"error": "bad host"})
+                return
             file = UI_DIR / path.rsplit("/", 1)[-1]
             if file.exists():
                 body = file.read_bytes()

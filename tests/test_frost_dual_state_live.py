@@ -72,3 +72,91 @@ def test_start_request_is_fixed_q8a6_and_validates_json_shape():
     assert resolved["provisional"]["enabled"] is True
     err, _ = live.dual_resolve_start_request([])
     assert err is not None
+
+
+def test_ui_has_accessible_controls_and_separate_dual_state_regions():
+    from html.parser import HTMLParser
+
+    class PageParser(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.ids = set()
+            self.labels_for = set()
+            self.buttons = []
+            self._button = None
+
+        def handle_starttag(self, tag, attrs):
+            attrs = dict(attrs)
+            if "id" in attrs:
+                self.ids.add(attrs["id"])
+            if tag == "label" and "for" in attrs:
+                self.labels_for.add(attrs["for"])
+            if tag == "button":
+                self._button = []
+            if tag in {"section", "div", "span", "output"} and attrs.get("aria-live"):
+                self.ids.add(attrs.get("id"))
+
+        def handle_data(self, data):
+            if self._button is not None:
+                self._button.append(data)
+
+        def handle_endtag(self, tag):
+            if tag == "button" and self._button is not None:
+                self.buttons.append(" ".join("".join(self._button).split()))
+                self._button = None
+
+    parser = PageParser()
+    parser.feed((ROOT / "web_ui" / "dual_state_live.html").read_text(encoding="utf-8"))
+    assert {"micButton", "stopButton", "fileInput", "fileButton", "demoButton",
+            "committedText", "previewText", "finalText", "eventLog", "status"} <= parser.ids
+    assert {"fileInput"} <= parser.labels_for
+    assert "Start microphone" in parser.buttons
+    assert "Stop" in parser.buttons
+    assert "Play audio file" in parser.buttons
+    assert any("interface demo" in button.lower() for button in parser.buttons)
+
+
+def test_ui_demo_is_explicitly_synthetic_and_not_an_asr_claim():
+    html = (ROOT / "web_ui" / "dual_state_live.html").read_text(encoding="utf-8")
+    script = (ROOT / "web_ui" / "dual_state_live.js").read_text(encoding="utf-8")
+    assert "UI demo" in html and "no ASR" in html
+    assert "synthetic" in script.lower()
+    assert "model_clock" in script
+    for unsupported in ("4.0625%", "0.313 s", "production ready", "acoustic latency"):
+        assert unsupported not in html
+
+
+def test_static_routes_serve_assets_and_reject_nonlocal_host():
+    import http.client
+    import threading
+    from http.server import ThreadingHTTPServer
+
+    live.DualHandler.page_html = (ROOT / "web_ui" / "dual_state_live.html").read_bytes()
+    live.DualHandler.worklet_js = (ROOT / "web_ui" / "frost-capture.worklet.js").read_bytes()
+    server = ThreadingHTTPServer(("127.0.0.1", 0), live.DualHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        port = server.server_address[1]
+        for path, marker in (("/", b"Dual-state live"),
+                             ("/dual_state_live.css", b".transcript-card"),
+                             ("/dual_state_live.js", b"FrostDualLive"),
+                             ("/frost-capture.worklet.js", b"FrostCaptureProcessor")):
+            connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            connection.request("GET", path, headers={"Host": f"127.0.0.1:{port}"})
+            response = connection.getresponse()
+            body = response.read()
+            connection.close()
+            assert response.status == 200, path
+            assert marker in body, path
+
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        connection.request("GET", "/dual_state_live.js", headers={"Host": "evil.example"})
+        response = connection.getresponse()
+        response.read()
+        connection.close()
+        assert response.status == 403
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)

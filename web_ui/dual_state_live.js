@@ -1,0 +1,515 @@
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const ui = {
+    status: $("status"), statusText: $("statusText"), sessionLabel: $("sessionLabel"),
+    streamState: $("streamState"), micButton: $("micButton"), stopButton: $("stopButton"),
+    fileInput: $("fileInput"), fileButton: $("fileButton"), muteFile: $("muteFile"),
+    demoButton: $("demoButton"), demoNotice: $("demoNotice"),
+    committedText: $("committedText"), previewText: $("previewText"), finalText: $("finalText"),
+    finalBadge: $("finalBadge"), transcriptText: $("transcriptText"), emptyState: $("emptyState"),
+    transcriptDisplay: $("transcriptDisplay"), audioTime: $("audioTime"), eventCount: $("eventCount"),
+    tokenCount: $("tokenCount"), eventLog: $("eventLog"), clearLogButton: $("clearLogButton"),
+    levelFill: $("levelFill"), audioLevel: $("audioLevel")
+  };
+
+  let mode = "idle";
+  let sid = null;
+  let eventSource = null;
+  let audioContext = null;
+  let microphone = null;
+  let captureSource = null;
+  let workletNode = null;
+  let workletSink = null;
+  let workletLoaded = false;
+  let workletFlushResolve = null;
+  let processorNode = null;
+  let carry = [];
+  let fileSource = null;
+  let fileTimer = null;
+  let sendChain = Promise.resolve();
+  let sentAudioSeconds = 0;
+  let totalEvents = 0;
+  let demoActive = false;
+  let demoTimers = [];
+
+  function errorMessage(error) {
+    return error && error.message ? error.message : String(error);
+  }
+
+  function updateControls() {
+    const busy = Boolean(sid) || ["starting", "live", "stopping", "demo"].includes(mode);
+    ui.micButton.disabled = busy;
+    ui.fileInput.disabled = busy;
+    ui.fileButton.disabled = busy || !(ui.fileInput.files && ui.fileInput.files.length);
+    ui.stopButton.disabled = mode !== "live";
+    ui.demoButton.disabled = busy;
+    const labels = {idle: "Idle", starting: "Starting", live: "Live", stopping: "Finalizing",
+      done: "Ready", error: "Error", demo: "UI demo"};
+    ui.streamState.textContent = labels[mode] || mode;
+    ui.streamState.dataset.state = mode === "live" ? "live" : (mode === "error" ? "error" : "idle");
+    ui.sessionLabel.textContent = sid ? `Session ${sid}` : (demoActive ? "Synthetic UI demo" : "No active session");
+  }
+
+  function setStatus(message, nextMode) {
+    if (nextMode) mode = nextMode;
+    ui.statusText.textContent = message;
+    ui.status.dataset.state = mode === "error" ? "error" : (mode === "demo" ? "demo" :
+      (["starting", "live", "stopping"].includes(mode) ? "live" : "idle"));
+    updateControls();
+  }
+
+  function setTranscript(committed, preview) {
+    ui.committedText.textContent = committed || "";
+    ui.previewText.textContent = preview || "";
+    const hasText = Boolean(committed || preview);
+    ui.transcriptText.hidden = !hasText;
+    ui.emptyState.hidden = hasText;
+    ui.transcriptDisplay.scrollTop = ui.transcriptDisplay.scrollHeight;
+  }
+
+  function setLevel(peak) {
+    const value = Math.max(0, Math.min(100, Math.round((Number(peak) || 0) * 100)));
+    ui.levelFill.style.width = `${value}%`;
+    ui.audioLevel.setAttribute("aria-valuenow", String(value));
+  }
+
+  function clearEventLog() {
+    ui.eventLog.replaceChildren();
+    const empty = document.createElement("li");
+    empty.id = "eventEmpty";
+    empty.className = "event-empty";
+    empty.textContent = "Session events will appear here.";
+    ui.eventLog.appendChild(empty);
+    totalEvents = 0;
+    ui.eventCount.textContent = "0";
+  }
+
+  function resetTranscript() {
+    setTranscript("", "");
+    ui.finalText.textContent = "The finalized transcript will be preserved here when you stop.";
+    ui.finalText.dataset.final = "false";
+    ui.finalBadge.textContent = "Waiting";
+    ui.finalBadge.dataset.final = "false";
+    ui.audioTime.textContent = "0.0 s";
+    ui.tokenCount.textContent = "—";
+    sentAudioSeconds = 0;
+    setLevel(0);
+    clearEventLog();
+  }
+
+  function logEvent(event) {
+    const placeholder = $("eventEmpty");
+    if (placeholder) placeholder.remove();
+    totalEvents += 1;
+    ui.eventCount.textContent = String(totalEvents);
+    const item = document.createElement("li");
+    const kind = String(event.event_type || "unknown");
+    item.className = "event-item";
+    item.dataset.kind = kind;
+    const dot = document.createElement("span");
+    dot.className = "event-dot";
+    dot.setAttribute("aria-hidden", "true");
+    const body = document.createElement("div");
+    const name = document.createElement("span");
+    name.className = "event-name";
+    name.textContent = kind;
+    const detail = document.createElement("span");
+    detail.className = "event-detail";
+    const details = [];
+    if (event.synthetic) details.push("synthetic · no ASR");
+    if (event.alignment_clock) details.push(event.alignment_clock);
+    if (event.revision !== undefined) details.push(`revision ${event.revision}`);
+    if (event.error) details.push(String(event.error));
+    detail.textContent = details.join(" · ");
+    body.append(name, detail);
+    const time = document.createElement("span");
+    time.className = "event-time";
+    time.textContent = Number.isFinite(Number(event.event_wall_s)) ? `+${Number(event.event_wall_s).toFixed(2)}s` : "wall";
+    item.append(dot, body, time);
+    ui.eventLog.appendChild(item);
+    while (ui.eventLog.children.length > 120) ui.eventLog.firstElementChild.remove();
+    ui.eventLog.scrollTop = ui.eventLog.scrollHeight;
+  }
+
+  function finishDone() {
+    const hadError = mode === "error";
+    if (eventSource) {
+      eventSource.close();
+      eventSource = null;
+    }
+    if (fileTimer) {
+      clearInterval(fileTimer);
+      fileTimer = null;
+    }
+    fileSource = null;
+    sid = null;
+    cleanupCapture();
+    mode = hadError ? "error" : (demoActive ? "done" : "done");
+    if (!hadError) {
+      setStatus(demoActive ? "Interface demo complete · no ASR was run." : "Session closed. Start another when ready.", "done");
+    } else {
+      updateControls();
+    }
+  }
+
+  function handleEvent(event) {
+    if (!event || typeof event !== "object") return;
+    logEvent(event);
+    const synthetic = Boolean(event.synthetic);
+    switch (event.event_type) {
+      case "started":
+        if (synthetic) setStatus("UI demo · synthetic events only · no ASR.", "demo");
+        else setStatus("Engine ready. Waiting for audio…");
+        break;
+      case "words_committed":
+        setTranscript(String(event.text || ""), "");
+        if (synthetic) setStatus("UI demo · committed event rendered · no ASR.", "demo");
+        else setStatus(`Streaming · committed revision ${event.revision ?? "—"}`);
+        break;
+      case "preview_updated": {
+        const committed = String(event.committed_text || "");
+        const preview = String(event.preview_text ?? event.text ?? "");
+        setTranscript(committed, preview);
+        if (synthetic) setStatus("UI demo · revisable preview rendered · no ASR.", "demo");
+        else setStatus(`Streaming · preview revision ${event.revision ?? "—"}`);
+        break;
+      }
+      case "segment_finalized": {
+        const final = String(event.text || "");
+        setTranscript(final, "");
+        ui.finalText.textContent = final || "No recognized speech.";
+        ui.finalText.dataset.final = "true";
+        ui.finalBadge.textContent = "Final";
+        ui.finalBadge.dataset.final = "true";
+        ui.tokenCount.textContent = String(event.final_token_count ?? 0);
+        if (event.stats && Number.isFinite(Number(event.stats.audio_s))) {
+          ui.audioTime.textContent = `${Number(event.stats.audio_s).toFixed(1)} s`;
+        }
+        if (synthetic) setStatus("UI demo · final event rendered · no ASR.", "demo");
+        else setStatus("Final transcript ready. Closing the session…");
+        break;
+      }
+      case "error":
+        setTranscript(ui.committedText.textContent, "");
+        setStatus(`Engine error: ${event.error || "unknown error"}`, "error");
+        break;
+      case "done":
+        finishDone();
+        break;
+      default:
+        break;
+    }
+  }
+
+  function ensureAudioContext() {
+    if (audioContext && audioContext.state !== "closed") return audioContext;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) throw new Error("Web Audio is not supported by this browser");
+    try {
+      audioContext = new AudioContextClass({sampleRate: 16000});
+    } catch (_) {
+      audioContext = new AudioContextClass();
+    }
+    workletLoaded = false;
+    return audioContext;
+  }
+
+  function floatToInt16(samples) {
+    const output = new Int16Array(samples.length);
+    for (let i = 0; i < samples.length; i += 1) {
+      const value = Math.max(-1, Math.min(1, samples[i]));
+      output[i] = Math.round(value * 32767);
+    }
+    return output;
+  }
+
+  function postAudio(samples, sampleRate) {
+    if (!sid || !samples.length) return;
+    const targetSid = sid;
+    sentAudioSeconds += samples.length / sampleRate;
+    ui.audioTime.textContent = `${sentAudioSeconds.toFixed(1)} s`;
+    const body = floatToInt16(samples).buffer;
+    sendChain = sendChain.catch(() => {}).then(async () => {
+      const response = await fetch(`/api/audio?sid=${encodeURIComponent(targetSid)}&sr=${sampleRate}`, {
+        method: "POST", body
+      });
+      if (!response.ok) throw new Error(`audio upload failed (${response.status})`);
+    }).catch(error => {
+      if (sid === targetSid && mode !== "stopping") setStatus(`Audio upload error: ${errorMessage(error)}`, "error");
+    });
+  }
+
+  function onBatch(samples, peak, sampleRate) {
+    setLevel(peak);
+    postAudio(samples, sampleRate || (audioContext ? audioContext.sampleRate : 16000));
+  }
+
+  function cleanupCapture() {
+    if (captureSource) {
+      try { captureSource.disconnect(); } catch (_) {}
+      captureSource = null;
+    }
+    if (workletNode) {
+      try { workletNode.port.onmessage = null; workletNode.disconnect(); } catch (_) {}
+      workletNode = null;
+    }
+    if (workletSink) {
+      try { workletSink.disconnect(); } catch (_) {}
+      workletSink = null;
+    }
+    if (processorNode) {
+      try { processorNode.onaudioprocess = null; processorNode.disconnect(); } catch (_) {}
+      processorNode = null;
+    }
+    if (microphone) {
+      microphone.getTracks().forEach(track => track.stop());
+      microphone = null;
+    }
+    carry = [];
+    setLevel(0);
+  }
+
+  async function flushCapture() {
+    if (processorNode && carry.length && audioContext) {
+      const tail = new Float32Array(carry);
+      carry = [];
+      onBatch(tail, 0, audioContext.sampleRate);
+    }
+    if (!workletNode) return;
+    const node = workletNode;
+    await new Promise(resolve => {
+      const timeout = setTimeout(() => {
+        if (workletFlushResolve) workletFlushResolve = null;
+        resolve();
+      }, 600);
+      workletFlushResolve = () => {
+        clearTimeout(timeout);
+        workletFlushResolve = null;
+        resolve();
+      };
+      try { node.port.postMessage({type: "flush"}); } catch (_) { workletFlushResolve(); }
+    });
+  }
+
+  async function openSession() {
+    resetTranscript();
+    demoActive = false;
+    document.querySelector(".demo-card").dataset.active = "false";
+    setStatus("Starting the local engine session…", "starting");
+    const response = await fetch("/api/start", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({config: "Q8A6_dual_preview"})
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || !payload.sid) throw new Error(payload.error || `session start failed (${response.status})`);
+    sid = payload.sid;
+    sendChain = Promise.resolve();
+    updateControls();
+    const source = new EventSource(`/api/events?sid=${encodeURIComponent(sid)}`);
+    eventSource = source;
+    source.onmessage = message => {
+      try { handleEvent(JSON.parse(message.data)); }
+      catch (error) { setStatus(`Invalid server event: ${errorMessage(error)}`, "error"); }
+    };
+    source.onerror = () => {
+      if (eventSource === source && sid && mode !== "stopping") {
+        setStatus("Event stream interrupted. The browser will reconnect…");
+      }
+    };
+  }
+
+  async function abortStartedSession() {
+    const targetSid = sid;
+    sid = null;
+    if (eventSource) {
+      eventSource.close();
+      eventSource = null;
+    }
+    if (targetSid) {
+      try { await fetch(`/api/stop?sid=${encodeURIComponent(targetSid)}`, {method: "POST"}); } catch (_) {}
+    }
+  }
+
+  async function startMicrophone() {
+    if (sid || ["starting", "live", "stopping", "demo"].includes(mode)) return;
+    try {
+      await openSession();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error("microphone capture is unavailable in this browser");
+      }
+      microphone = await navigator.mediaDevices.getUserMedia({audio: {
+        echoCancellation: false, noiseSuppression: false, autoGainControl: false
+      }});
+      const context = ensureAudioContext();
+      await context.resume();
+      captureSource = context.createMediaStreamSource(microphone);
+      let usingWorklet = false;
+      if (context.audioWorklet && window.AudioWorkletNode) {
+        try {
+          if (!workletLoaded) {
+            await context.audioWorklet.addModule("/frost-capture.worklet.js");
+            workletLoaded = true;
+          }
+          const batchSize = context.sampleRate === 16000 ? 1024 : Math.round(context.sampleRate * 0.064);
+          workletNode = new AudioWorkletNode(context, "frost-capture", {
+            numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1],
+            processorOptions: {batchSize, targetSampleRate: 16000}
+          });
+          workletNode.port.onmessage = message => {
+            const data = message.data;
+            if (data.type === "batch") onBatch(data.samples, data.peak, data.sr);
+            if (data.type === "flushed" && workletFlushResolve) workletFlushResolve();
+          };
+          workletSink = context.createGain();
+          workletSink.gain.value = 0;
+          captureSource.connect(workletNode);
+          workletNode.connect(workletSink);
+          workletSink.connect(context.destination);
+          usingWorklet = true;
+        } catch (_) {
+          cleanupCapture();
+          microphone = await navigator.mediaDevices.getUserMedia({audio: true});
+          captureSource = context.createMediaStreamSource(microphone);
+        }
+      }
+      if (!usingWorklet) {
+        processorNode = context.createScriptProcessor(4096, 1, 1);
+        processorNode.onaudioprocess = event => {
+          const samples = event.inputBuffer.getChannelData(0);
+          let peak = 0;
+          for (let i = 0; i < samples.length; i += 1) peak = Math.max(peak, Math.abs(samples[i]));
+          carry = carry.concat(Array.from(samples));
+          if (carry.length >= 2048) {
+            const batch = new Float32Array(carry.splice(0, carry.length));
+            onBatch(batch, peak, context.sampleRate);
+          }
+        };
+        captureSource.connect(processorNode);
+        processorNode.connect(context.destination);
+      }
+      setStatus(`Listening · ${context.sampleRate} Hz · ${usingWorklet ? "AudioWorklet" : "ScriptProcessor"}`, "live");
+    } catch (error) {
+      cleanupCapture();
+      await abortStartedSession();
+      setStatus(`Microphone could not start: ${errorMessage(error)}. Choose an audio file or run the interface demo.`, "error");
+    }
+  }
+
+  async function playAudioFile() {
+    if (sid || ["starting", "live", "stopping", "demo"].includes(mode)) return;
+    const file = ui.fileInput.files && ui.fileInput.files[0];
+    if (!file) return;
+    try {
+      setStatus("Decoding the audio file…", "starting");
+      const bytes = await file.arrayBuffer();
+      const context = ensureAudioContext();
+      await context.resume();
+      const decoded = await context.decodeAudioData(bytes);
+      const samples = decoded.getChannelData(0);
+      const sampleRate = decoded.sampleRate;
+      await openSession();
+      fileSource = context.createBufferSource();
+      fileSource.buffer = decoded;
+      if (!ui.muteFile.checked) fileSource.connect(context.destination);
+      const startAt = context.currentTime + 0.03;
+      let position = 0;
+      const quantum = Math.round(sampleRate * 0.32);
+      fileSource.onended = () => { if (mode === "live") stopSession(false); };
+      fileSource.start(startAt);
+      setStatus(`Playing ${file.name} · ${decoded.duration.toFixed(1)} s · ${sampleRate} Hz`, "live");
+      fileTimer = setInterval(() => {
+        const elapsed = context.currentTime - startAt;
+        const target = Math.min(samples.length, Math.max(0, Math.floor((elapsed + 0.05) * sampleRate)));
+        while (position < target) {
+          const end = Math.min(target, position + quantum);
+          const chunk = samples.slice(position, end);
+          position = end;
+          let peak = 0;
+          for (let i = 0; i < chunk.length; i += 8) peak = Math.max(peak, Math.abs(chunk[i]));
+          onBatch(chunk, peak, sampleRate);
+        }
+        if (position >= samples.length && elapsed >= decoded.duration && mode === "live") stopSession(false);
+      }, 100);
+    } catch (error) {
+      if (fileTimer) clearInterval(fileTimer);
+      fileTimer = null;
+      if (fileSource) {
+        try { fileSource.stop(); fileSource.disconnect(); } catch (_) {}
+        fileSource = null;
+      }
+      cleanupCapture();
+      await abortStartedSession();
+      setStatus(`Audio file could not be played: ${errorMessage(error)}`, "error");
+    }
+  }
+
+  async function stopSession(manual = true) {
+    if (mode !== "live" || !sid) return;
+    setStatus("Finalizing the transcript…", "stopping");
+    if (fileTimer) {
+      clearInterval(fileTimer);
+      fileTimer = null;
+    }
+    if (fileSource) {
+      fileSource.onended = null;
+      if (manual) { try { fileSource.stop(); } catch (_) {} }
+      try { fileSource.disconnect(); } catch (_) {}
+      fileSource = null;
+    }
+    await flushCapture();
+    cleanupCapture();
+    await sendChain.catch(() => {});
+    if (sid) {
+      try {
+        const response = await fetch(`/api/stop?sid=${encodeURIComponent(sid)}`, {method: "POST"});
+        if (!response.ok) throw new Error(`stop failed (${response.status})`);
+      } catch (error) {
+        setStatus(`Stop request failed: ${errorMessage(error)}`, "error");
+      }
+    }
+  }
+
+  function runDemo() {
+    if (sid || ["starting", "live", "stopping", "demo"].includes(mode)) return;
+    demoTimers.forEach(clearTimeout);
+    demoTimers = [];
+    resetTranscript();
+    demoActive = true;
+    document.querySelector(".demo-card").dataset.active = "true";
+    setStatus("UI demo · synthetic browser events only · no ASR.", "demo");
+    const base = {segment_id: "ui-demo", synthetic: true, alignment_clock: "model_clock", gate_eligible: false};
+    const events = [
+      {...base, event_type: "started", event_wall_s: 0},
+      {...base, event_type: "words_committed", revision: 0, revisable: false,
+        text: "Committed event", visible_text: "Committed event", tokens: [], event_wall_s: 0.2},
+      {...base, event_type: "preview_updated", revision: 1, revisable: true,
+        committed_text: "Committed event", text: "Revisable preview event", preview_text: "Revisable preview event",
+        visible_text: "Committed event Revisable preview event", tokens: [], event_wall_s: 0.4},
+      {...base, event_type: "segment_finalized", revision: 2, revisable: false,
+        text: "Finalized event", visible_text: "Finalized event", final_token_count: 0, event_wall_s: 0.6},
+      {...base, event_type: "done", event_wall_s: 0.8}
+    ];
+    events.forEach((event, index) => {
+      demoTimers.push(setTimeout(() => handleEvent(event), index * 350));
+    });
+  }
+
+  ui.micButton.addEventListener("click", startMicrophone);
+  ui.stopButton.addEventListener("click", () => stopSession(true));
+  ui.fileButton.addEventListener("click", playAudioFile);
+  ui.fileInput.addEventListener("change", updateControls);
+  ui.demoButton.addEventListener("click", runDemo);
+  ui.clearLogButton.addEventListener("click", clearEventLog);
+  window.addEventListener("pagehide", () => {
+    if (sid) navigator.sendBeacon(`/api/stop?sid=${encodeURIComponent(sid)}`);
+  });
+
+  window.FrostDualLive = Object.freeze({
+    handleEvent, startMicrophone, playAudioFile, stopSession, runDemo,
+    getState: () => ({mode, sid, demoActive, committed: ui.committedText.textContent,
+      preview: ui.previewText.textContent, final: ui.finalText.textContent, totalEvents})
+  });
+  updateControls();
+})();
