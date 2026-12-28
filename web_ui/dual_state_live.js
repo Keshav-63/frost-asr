@@ -139,11 +139,7 @@
       eventSource.close();
       eventSource = null;
     }
-    if (fileTimer) {
-      clearInterval(fileTimer);
-      fileTimer = null;
-    }
-    fileSource = null;
+    stopFilePlayback(true);
     sid = null;
     cleanupCapture();
     mode = hadError ? "error" : (demoActive ? "done" : "done");
@@ -237,11 +233,12 @@
       });
       if (!response.ok) throw new Error(`audio upload failed (${response.status})`);
     }).catch(error => {
-      if (sid === targetSid && mode !== "stopping") setStatus(`Audio upload error: ${errorMessage(error)}`, "error");
+      if (sid === targetSid) void unwindSession(`Audio upload error: ${errorMessage(error)}`);
     });
   }
 
   function onBatch(samples, peak, sampleRate) {
+    if (!sid) return;
     setLevel(peak);
     postAudio(samples, sampleRate || (audioContext ? audioContext.sampleRate : 16000));
   }
@@ -269,6 +266,34 @@
     }
     carry = [];
     setLevel(0);
+  }
+
+  function stopFilePlayback(manual) {
+    if (fileTimer) {
+      clearInterval(fileTimer);
+      fileTimer = null;
+    }
+    if (!fileSource) return;
+    fileSource.onended = null;
+    if (manual) { try { fileSource.stop(); } catch (_) {} }
+    try { fileSource.disconnect(); } catch (_) {}
+    fileSource = null;
+  }
+
+  async function unwindSession(message) {
+    const targetSid = sid;
+    sid = null;
+    stopFilePlayback(true);
+    if (eventSource) {
+      const source = eventSource;
+      eventSource = null;
+      source.close();
+    }
+    cleanupCapture();
+    setStatus(message, "error");
+    if (targetSid) {
+      try { await fetch(`/api/stop?sid=${encodeURIComponent(targetSid)}`, {method: "POST"}); } catch (_) {}
+    }
   }
 
   async function flushCapture() {
@@ -313,37 +338,44 @@
       try { handleEvent(JSON.parse(message.data)); }
       catch (error) { setStatus(`Invalid server event: ${errorMessage(error)}`, "error"); }
     };
-    source.onerror = () => {
-      if (eventSource === source && sid && mode !== "stopping") {
-        setStatus("Event stream interrupted. The browser will reconnect…");
+    source.onerror = async () => {
+      if (eventSource !== source || !sid) return;
+      const targetSid = sid;
+      try {
+        const response = await fetch(`/api/status?sid=${encodeURIComponent(targetSid)}`);
+        if (!response.ok) throw new Error(`status failed (${response.status})`);
+        const status = await response.json();
+        if (eventSource !== source || sid !== targetSid) return;
+        if (status.active !== targetSid) {
+          await unwindSession("Event stream ended: the session is no longer active on the server.");
+        } else {
+          setStatus("Event stream interrupted. The browser will reconnect…");
+        }
+      } catch (error) {
+        if (eventSource === source && sid === targetSid) {
+          await unwindSession(`Event stream failed: ${errorMessage(error)}`);
+        }
       }
     };
   }
 
-  async function abortStartedSession() {
-    const targetSid = sid;
-    sid = null;
-    if (eventSource) {
-      eventSource.close();
-      eventSource = null;
-    }
-    if (targetSid) {
-      try { await fetch(`/api/stop?sid=${encodeURIComponent(targetSid)}`, {method: "POST"}); } catch (_) {}
-    }
-  }
-
   async function startMicrophone() {
     if (sid || ["starting", "live", "stopping", "demo"].includes(mode)) return;
+    let sessionAttempted = false;
     try {
-      await openSession();
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error("microphone capture is unavailable in this browser");
       }
+      await openSession();
+      sessionAttempted = true;
+      if (!sid) { cleanupCapture(); return; }
       microphone = await navigator.mediaDevices.getUserMedia({audio: {
         echoCancellation: false, noiseSuppression: false, autoGainControl: false
       }});
+      if (!sid) { cleanupCapture(); return; }
       const context = ensureAudioContext();
       await context.resume();
+      if (!sid) { cleanupCapture(); return; }
       captureSource = context.createMediaStreamSource(microphone);
       let usingWorklet = false;
       if (context.audioWorklet && window.AudioWorkletNode) {
@@ -371,6 +403,7 @@
         } catch (_) {
           cleanupCapture();
           microphone = await navigator.mediaDevices.getUserMedia({audio: true});
+          if (!sid) { cleanupCapture(); return; }
           captureSource = context.createMediaStreamSource(microphone);
         }
       }
@@ -389,11 +422,13 @@
         captureSource.connect(processorNode);
         processorNode.connect(context.destination);
       }
+      if (!sid) { cleanupCapture(); return; }
       setStatus(`Listening · ${context.sampleRate} Hz · ${usingWorklet ? "AudioWorklet" : "ScriptProcessor"}`, "live");
     } catch (error) {
+      const ended = sessionAttempted && !sid && mode === "done";
       cleanupCapture();
-      await abortStartedSession();
-      setStatus(`Microphone could not start: ${errorMessage(error)}. Choose an audio file or run the interface demo.`, "error");
+      if (ended) return;
+      await unwindSession(`Microphone could not start: ${errorMessage(error)}. Choose an audio file or run the interface demo.`);
     }
   }
 
@@ -401,6 +436,7 @@
     if (sid || ["starting", "live", "stopping", "demo"].includes(mode)) return;
     const file = ui.fileInput.files && ui.fileInput.files[0];
     if (!file) return;
+    let sessionAttempted = false;
     try {
       setStatus("Decoding the audio file…", "starting");
       const bytes = await file.arrayBuffer();
@@ -410,6 +446,8 @@
       const samples = decoded.getChannelData(0);
       const sampleRate = decoded.sampleRate;
       await openSession();
+      sessionAttempted = true;
+      if (!sid) { cleanupCapture(); return; }
       fileSource = context.createBufferSource();
       fileSource.buffer = decoded;
       if (!ui.muteFile.checked) fileSource.connect(context.destination);
@@ -433,41 +471,33 @@
         if (position >= samples.length && elapsed >= decoded.duration && mode === "live") stopSession(false);
       }, 100);
     } catch (error) {
-      if (fileTimer) clearInterval(fileTimer);
-      fileTimer = null;
-      if (fileSource) {
-        try { fileSource.stop(); fileSource.disconnect(); } catch (_) {}
-        fileSource = null;
-      }
+      const ended = sessionAttempted && !sid && mode === "done";
+      stopFilePlayback(true);
       cleanupCapture();
-      await abortStartedSession();
-      setStatus(`Audio file could not be played: ${errorMessage(error)}`, "error");
+      if (ended) return;
+      await unwindSession(`Audio file could not be played: ${errorMessage(error)}`);
     }
   }
 
   async function stopSession(manual = true) {
     if (mode !== "live" || !sid) return;
+    const targetSid = sid;
     setStatus("Finalizing the transcript…", "stopping");
-    if (fileTimer) {
-      clearInterval(fileTimer);
-      fileTimer = null;
-    }
-    if (fileSource) {
-      fileSource.onended = null;
-      if (manual) { try { fileSource.stop(); } catch (_) {} }
-      try { fileSource.disconnect(); } catch (_) {}
-      fileSource = null;
-    }
+    stopFilePlayback(manual);
     await flushCapture();
     cleanupCapture();
     await sendChain.catch(() => {});
-    if (sid) {
-      try {
-        const response = await fetch(`/api/stop?sid=${encodeURIComponent(sid)}`, {method: "POST"});
-        if (!response.ok) throw new Error(`stop failed (${response.status})`);
-      } catch (error) {
-        setStatus(`Stop request failed: ${errorMessage(error)}`, "error");
+    if (sid !== targetSid || !targetSid) return;
+    try {
+      const response = await fetch(`/api/stop?sid=${encodeURIComponent(targetSid)}`, {method: "POST"});
+      if (response.status === 404) {
+        finishDone();
+        setStatus("Session already ended on the server.", "done");
+        return;
       }
+      if (!response.ok) throw new Error(`stop failed (${response.status})`);
+    } catch (error) {
+      if (sid === targetSid) await unwindSession(`Stop request failed: ${errorMessage(error)}`);
     }
   }
 

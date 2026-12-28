@@ -27,7 +27,7 @@ Stop the server with **Ctrl+C**. The server holds `heavy_eval.lock` for its whol
 - Two ONNX Runtime threads.
 - Memory-only patched graph construction; `--cache-dir` is rejected.
 - Loopback-only binding; non-loopback `--host` values are rejected.
-- One active utterance at a time, with idle cleanup.
+- One active utterance at a time, with idle cleanup. Terminal event buffers remain replayable for 30 seconds after active-session release, so fast initialization failures are still visible to the browser. An unexpected SSE disconnect stops the active utterance after a two-second reconnect grace unless the client returns; idle TTL remains the fallback when no SSE was connected.
 - The stable core is decoded first. The already-computed A6 lookahead rows are then speculated with TDT snapshot/restore for the revisable preview. There is no second encoder pass, second ASR model, training, or runtime teacher.
 - The existing U24 live server and validated dual-state evaluation adapter are unchanged.
 
@@ -54,7 +54,7 @@ Stop the server with **Ctrl+C**. The server holds `heavy_eval.lock` for its whol
 - `error`: a surfaced worker failure.
 - `done`: stream/session cleanup complete.
 
-Stable commit events precede their corresponding preview events. Preview decoding never mutates stable TDT state. Terminal frame ranges are clamped before SSE serialization. When live decoding is active, `event_wall_s` is read after stable decoding and again after preview decoding; the `alignment_clock` remains `model_clock`. These timestamps are **not acoustic word-end latency measurements**.
+Stable commit events precede their corresponding preview events. Preview decoding never mutates stable TDT state. Nonterminal next-core ranges retain their full Q8 extent; only chunks emitted by `encoder.finish()` are clamped to the final utterance extent. Clamping happens before SSE serialization, never by mutating an event after delivery. When live decoding is active, `event_wall_s` is read after stable decoding and again after preview decoding; the `alignment_clock` remains `model_clock`. These timestamps are **not acoustic word-end latency measurements**.
 
 ## Verification evidence
 
@@ -66,7 +66,9 @@ python -m ruff check frost/stream/dual_state_live.py experiments/frost_dual_stat
 node --check web_ui/dual_state_live.js
 ```
 
-The live tests cover event order/state isolation, terminal clamping before serialization, separate stable/preview completion clocks, stable decoder timing, PCM odd-byte/empty/resampling behavior, fixed start validation, loopback/memory-only launch guards, static routes and Host checks, accessible UI controls, and mobile zoom/hover behavior.
+**Latest result: 37 passed.** The live tests cover event order/state isolation, terminal-only clamping before serialization, separate stable/preview completion clocks, stable decoder timing, PCM odd-byte/empty/resampling behavior through the worker, full worker tail/stats/active release, fast-failure SSE replay, disconnect and idle cleanup, fixed start validation, loopback/memory-only launch guards, static routes and Host checks, accessible UI controls, and mobile zoom/hover behavior.
+
+`tests/dual_state_live_error_harness.mjs` runs seven additional real-JavaScript async scenarios inside the pytest wrapper: upload failure, stop failure, late `done`, slow microphone permission, file playback cleanup, inactive EventSource recovery, and missing microphone support.
 
 ### Real server smoke
 
@@ -78,7 +80,7 @@ A real model server received 1,600 PCM16 samples (100 ms digital silence at 16 k
 started → words_committed → preview_updated → segment_finalized → done
 ```
 
-Post-checks passed: 1,600 samples queued, terminal preview range clamped to `[2, 2]`, stable decoder time included in stats, preview completion clock not earlier than commit, `/favicon.ico` returned 204, and `/api/status` returned `active: null` after completion. This is a tiny-clip lifecycle test, not a latency or throughput benchmark.
+Post-checks passed: 1,600 samples queued, terminal preview range clamped to `[2, 2]`, stable decoder time included in stats, preview completion clock not earlier than commit, `/favicon.ico` returned 204, and `/api/status` returned `active: null` after completion. A second real 1.4 s silence stream verified that the nonterminal next-core range remains `[8, 16)` instead of being clamped to partial audio, with ordered commit/preview completion clocks. These are tiny-clip lifecycle tests, not latency or throughput benchmarks.
 
 ### Browser checks
 

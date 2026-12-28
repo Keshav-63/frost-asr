@@ -86,10 +86,9 @@ class DualStateEventStream:
         return emitted
 
     def finish(self, *, event_wall_s: float, t_expected: int) -> list[dict]:
+        """Finalize without mutating events that may already have been serialized."""
         if self.finished:
             return list(self.finalized_events)
-        for event in self.preview_events:
-            event["next_core_end"] = min(int(event["next_core_start"]) + self.core_q, int(t_expected))
         final = {
             "event_type": "segment_finalized", "segment_id": self.segment_id,
             "revision": len(self.preview_events), "revisable": False,

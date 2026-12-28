@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import threading
 import time
@@ -24,6 +25,57 @@ from frost.stream import stateful_encoder as se  # noqa: E402
 from frost.stream.dual_state_live import DualStateEventStream  # noqa: E402
 
 UI_DIR = ROOT / "web_ui"
+RECENT_SESSIONS: dict[str, tuple[float, "DualLiveSession"]] = {}
+RECENT_TTL_S = 30.0
+SSE_RECONNECT_GRACE_S = 2.0
+_SSE_LOCK = threading.Lock()
+
+
+def _prune_recent_locked(now: float) -> None:
+    expired = [sid for sid, (finished, _) in RECENT_SESSIONS.items()
+               if now - finished > RECENT_TTL_S]
+    for sid in expired:
+        del RECENT_SESSIONS[sid]
+
+
+def _retain_recent(session: "DualLiveSession") -> None:
+    now = time.monotonic()
+    with _SSE_LOCK:
+        RECENT_SESSIONS[session.sid] = (now, session)
+        _prune_recent_locked(now)
+
+
+def _get_recent(sid: str):
+    now = time.monotonic()
+    with _SSE_LOCK:
+        _prune_recent_locked(now)
+        entry = RECENT_SESSIONS.get(sid)
+        return entry[1] if entry is not None else None
+
+
+def _sse_open(session: "DualLiveSession") -> None:
+    with _SSE_LOCK:
+        session.sse_connections = getattr(session, "sse_connections", 0) + 1
+        session.sse_generation = getattr(session, "sse_generation", 0) + 1
+
+
+def _stop_if_disconnected(session: "DualLiveSession", generation: int) -> None:
+    with _SSE_LOCK:
+        disconnected = (getattr(session, "sse_connections", 0) == 0
+                        and getattr(session, "sse_generation", 0) == generation)
+    if disconnected and base._get_active() is session and not session.stop_sent:
+        session.request_stop()
+
+
+def _sse_close(session: "DualLiveSession") -> None:
+    with _SSE_LOCK:
+        session.sse_connections = max(0, getattr(session, "sse_connections", 1) - 1)
+        generation = getattr(session, "sse_generation", 0)
+        schedule = session.sse_connections == 0
+    if schedule and base._get_active() is session and not session.stop_sent:
+        timer = threading.Timer(SSE_RECONNECT_GRACE_S, _stop_if_disconnected, args=(session, generation))
+        timer.daemon = True
+        timer.start()
 
 
 def pcm_to_float32(pcm: bytes, sr: int) -> np.ndarray:
@@ -75,10 +127,10 @@ class DualLiveSession(base.LiveSession):
                 "alignment_clock": "model_clock", "graph_opts": list(encoder.graph_opts),
             })
 
-            def emit(chunks):
+            def emit(chunks, *, terminal=False):
                 events = stream.process(
                     chunks, event_wall_s=time.monotonic() - t_wall0,
-                    t_expected=int(encoder.T_expected),
+                    t_expected=int(encoder.T_expected) if terminal else None,
                     clock=lambda: time.monotonic() - t_wall0)
                 for event in events:
                     self.events.put(s3.to_jsonable(event))
@@ -100,7 +152,7 @@ class DualLiveSession(base.LiveSession):
             normalized_tail = normalizer.flush()
             if normalized_tail.shape[1]:
                 emit(encoder.feed_mel(normalized_tail))
-            emit(encoder.finish())
+            emit(encoder.finish(), terminal=True)
             final_events = stream.finish(
                 event_wall_s=time.monotonic() - t_wall0, t_expected=int(encoder.T_expected))
             audio_s = float(encoder.n_mel) / 100.0
@@ -122,18 +174,58 @@ class DualLiveSession(base.LiveSession):
             traceback.print_exc()
             self.events.put({"event_type": "error", "error": f"{type(exc).__name__}: {exc}"})
         finally:
-            base._drop_active(self.sid)
             self.events.put({"event_type": "done"})
             self.events.close()
+            _retain_recent(self)
+            base._drop_active(self.sid)
 
 
 class DualHandler(base.Handler):
     """Existing HTTP/SSE lifecycle plus the focused static UI assets."""
 
+    def _stream_events(self, session: DualLiveSession) -> None:
+        _sse_open(session)
+        try:
+            while True:
+                event, closed = session.events.get(timeout=15.0)
+                if event is None:
+                    if closed:
+                        break
+                    self.wfile.write(b": ping\n\n")
+                    self.wfile.flush()
+                    continue
+                self.wfile.write(f"data: {json.dumps(event)}\n\n".encode("utf-8"))
+                self.wfile.flush()
+                if event.get("event_type") == "done" or event.get("type") == "done":
+                    break
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            pass
+        finally:
+            _sse_close(session)
+
     def do_GET(self):
-        from urllib.parse import urlparse
+        from urllib.parse import parse_qs, urlparse
 
         path = urlparse(self.path).path
+        if path == "/api/events":
+            if not self._host_ok():
+                self._json(403, {"error": "bad host"})
+                return
+            sid = parse_qs(urlparse(self.path).query).get("sid", [""])[0]
+            session = base._get_active()
+            if session is None or session.sid != sid:
+                session = _get_recent(sid)
+            if session is None:
+                self._json(404, {"error": "no such active or recent session"})
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection = True
+            self._stream_events(session)
+            return
         if path == "/favicon.ico":
             if not self._host_ok():
                 self._json(403, {"error": "bad host"})
