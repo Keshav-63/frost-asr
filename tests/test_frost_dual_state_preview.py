@@ -1,11 +1,16 @@
 from __future__ import annotations
 
 import copy
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
+from experiments import exp1a_lookahead as e1a
+from experiments import frost_q8a6_dual_state_preview as ds
+from experiments import wave17_step3_small_e_baseline as s3
 from frost.stream import lookahead_preview as lp
+from frost.stream import stateful_encoder as se
 
 
 class FakeTDT:
@@ -37,12 +42,16 @@ class FakeTDT:
         for key, value in state.items():
             setattr(self, key, value)
 
+    def _join(self, enc_frame, dec_out):
+        return np.zeros(1030, dtype=np.float32)
+
     def feed(self, frames):
         self.feed_calls += 1
         self.n_frames += len(frames)
         emitted = []
         while self.next_frame < self.n_frames:
             frame = self.next_frame
+            self._join(None, self.dec_out)
             self.joins += 1
             if self.recorder is not None:
                 self.recorder.n_joins += 1
@@ -166,3 +175,91 @@ def test_final_identity_requires_text_ids_and_frames():
                  "trace": [{"frame": 3, "token": 1}, {"frame": 8, "token": 2}]}
     result = lp.final_identity(bad_frame, baseline)
     assert result["frames"] is False and result["passed"] is False
+
+
+def _full_chunk():
+    chunk = se.ChunkResult(
+        chunk=0, frames=np.zeros((8, 1024), dtype=np.float32), core=8, T_new=14,
+        sub_start=0, cache_len_before=0, cache_len_after=8, pos_core=0, T_total=14,
+        window_start_mel=0, window_end_mel=112, window_mel=112, audio_ready_s=1.12,
+        masked_frac=0.0, enc_s=0.01, emitted_before=0, emitted_after=8)
+    chunk.full_frames = np.zeros((14, 1024), dtype=np.float32)
+    chunk.lookahead_frames = np.zeros((6, 1024), dtype=np.float32)
+    return chunk
+
+
+def _adapter():
+    enc = object.__new__(e1a.LookaheadEncoder)
+    enc.core_q = 8
+    enc._wave17_tap_owner = None
+    enc._run_chunk = lambda *args, **kwargs: None
+    tdt = FakeTDT(next_frame=0, emit_map={2: (1, "▁core"), 8: (2, "▁preview")})
+    tdt.joins = 0
+    adapter = ds.DualStatePreviewAdapter(
+        enc, object(), s3.CONFIGS["q8a6"], np.zeros((128, 112), dtype=np.float32),
+        segment_id="test-clean:0")
+    adapter.tdt = tdt
+    adapter.join_recorder = s3.JoinStatsRecorder()
+    adapter.join_recorder.install(tdt)
+    adapter.chunks = []
+    adapter.timeline = SimpleNamespace(
+        start_abs=10.0, clock=SimpleNamespace(now=lambda: 12.4),
+        on_chunk=lambda chunk: None)
+    return adapter, enc
+
+
+def test_adapter_captures_six_rows_after_stable_core():
+    adapter, _ = _adapter()
+    adapter._consume([_full_chunk()])
+    assert len(adapter.preview_events) == 1
+    event = adapter.preview_events[0]
+    assert event["event_wall_s"] == pytest.approx(2.4)
+    assert (event["encoder_start"], event["encoder_end"]) == (8, 14)
+    assert (event["next_core_start"], event["next_core_end"]) == (8, 16)
+    assert [t["frame"] for t in event["tokens"]] == [8]
+    assert event["tokens"][0]["piece"] == "▁preview"
+    assert event["text"] == "preview"
+    assert [t["piece"] for t in adapter.tdt.trace] == ["▁core", "▁core"]
+    assert adapter.join_recorder.n_joins == adapter.tdt.joins
+
+
+def test_adapter_restores_encoder_tap_and_keeps_preview_events():
+    adapter, enc = _adapter()
+    adapter._consume([_full_chunk()])
+    adapter._tap_installed = True
+    adapter.restore()
+    assert enc._wave17_tap_owner is None
+    assert len(adapter.preview_events) == 1
+
+
+def test_evaluate_paced_item_defaults_to_stock_adapter(monkeypatch):
+    created = []
+
+    class FakeAdapter:
+        def __init__(self, *args):
+            self.tdt = SimpleNamespace(text="", trace=[])
+            self.join_recorder = object()
+            self.chunks = []
+            self.restored = False
+            created.append(self)
+
+        def restore(self):
+            self.restored = True
+
+    monkeypatch.setattr(s3, "TinyRawMelAdapter", FakeAdapter)
+    monkeypatch.setattr(s3.paced, "run_paced_utterance", lambda *args, **kwargs: {
+        "committed_text": "", "committed_tokens": [],
+        "committed_token_lag_s_stats": {"p50": None, "p95": None},
+        "TTFT_wall_s": None, "eos_finalize_s": None, "late_feed_count": 0,
+        "max_feed_lateness_s": 0.0, "fell_behind_audio": False, "feeds": [],
+        "chunks": [], "compute_s": 0.0, "enc_rtf": 0.0, "dec_rtf": 0.0,
+        "compute_rtf": 0.0, "e2e_rtf": 0.0, "wall_s": 0.0,
+    })
+    monkeypatch.setattr(s3, "compute_offline_teacher", lambda *args: {})
+    monkeypatch.setattr(s3, "_common_row_fields", lambda *args: {"hypothesis": ""})
+    monkeypatch.setattr(s3.e2e, "normalized_running_mel", lambda *args: args[0])
+    row = s3.evaluate_paced_item(
+        object(), object(), object(), np.zeros((128, 112), dtype=np.float32),
+        {"key": "x", "ref": "", "dur_s": 1.12}, s3.CONFIGS["q8a6"], None)
+    assert row["hypothesis"] == ""
+    assert len(created) == 1 and created[0].restored is True

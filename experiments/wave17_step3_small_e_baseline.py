@@ -1629,10 +1629,10 @@ def chunk_work_seconds(chunks: Sequence[dict]) -> tuple[float, float]:
 
 def evaluate_paced_item(encoder, tdt_decoder, session, raw_mel: np.ndarray, item: dict,
                         cfg: GeometryConfig, wn, *, clock=None,
-                        measurement_label: str = "MEASURED") -> dict:
+                        measurement_label: str = "MEASURED", adapter_factory=None) -> dict:
     """Paced 1x work-conserving stream-clock run + frozen offline teacher + metrics."""
     raw = np.ascontiguousarray(np.asarray(raw_mel, dtype=np.float32))
-    adapter = TinyRawMelAdapter(encoder, tdt_decoder, cfg, raw)
+    adapter = (adapter_factory or TinyRawMelAdapter)(encoder, tdt_decoder, cfg, raw)
     rid = f"dev_screen:{item['key']}:{cfg.name}"
     try:
         trow = paced.run_paced_utterance(
