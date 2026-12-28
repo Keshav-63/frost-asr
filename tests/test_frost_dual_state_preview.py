@@ -36,6 +36,10 @@ class FakeTDT:
         self.recorder = recorder
         self.feed_calls = 0
 
+    @property
+    def text(self):
+        return "".join(self.pieces).replace("▁", " ").strip()
+
     def snapshot_state(self):
         return copy.deepcopy({
             "next_frame": self.next_frame, "n_frames": self.n_frames, "joins": self.joins,
@@ -222,7 +226,7 @@ def test_adapter_captures_six_rows_after_stable_core():
     event = adapter.preview_events[0]
     assert event["event_wall_s"] == pytest.approx(2.4)
     assert (event["encoder_start"], event["encoder_end"]) == (8, 14)
-    assert (event["next_core_start"], event["next_core_end"]) == (8, 16)
+    assert (event["next_core_start"], event["next_core_end"]) == (8, 14)
     assert [t["frame"] for t in event["tokens"]] == [8]
     assert (event["tokens"][0]["local_j"], event["tokens"][0]["horizon"]) == (0, 5)
     assert event["tokens"][0]["piece"] == "▁preview"
@@ -275,12 +279,18 @@ def test_evaluate_paced_item_defaults_to_stock_adapter(monkeypatch):
 
 def _validation_row(key, *, compute_s=0.1, identity=True):
     event = lp.build_preview_event(
-        key, 0, [{"frame": 8, "token": 2, "piece": "▁x", "t_s": 0.72, "horizon": 5}],
+        key, 0, [{"frame": 8, "token": 2, "piece": "▁x", "t_s": 0.72,
+                  "horizon": 5, "local_j": 0, "chunk_index": 0}],
         encoder_start=8, encoder_end=14, next_core_start=8, next_core_end=16,
         event_wall_s=1.0)
     return {
         "key": key, "ref": "A", "hypothesis": "A", "committed_ids": [1],
-        "trace": [{"frame": 0, "token": 1}], "audio_s": 1.0, "compute_s": compute_s,
+        "trace": [{"frame": 0, "token": 1, "piece": "▁A", "t_s": 0.08}],
+        "T_expected": 16, "chunks": [{
+            "chunk": 0, "core": 8, "T_new": 14, "emitted_before": 0,
+            "emitted_after": 8, "visible_wall_s": 0.5,
+        }],
+        "audio_s": 1.0, "compute_s": compute_s,
         "final_identity": {"passed": identity}, "preview_events": [event],
         "preview_survival": lp.preview_survival([event], [{"frame": 8, "token": 2}]),
         "preview_decode_s": 0.001, "empty": False, "loop_4gram": False,
@@ -360,3 +370,61 @@ def test_baseline_loader_prefers_full_trace_checkpoint_and_requires_frames(tmp_p
            "trace": [{"frame": 3, "token": 1}]}
     full.write_text(json.dumps(row) + "\n", encoding="utf-8")
     assert ds.load_baseline_rows(baseline, full)["x"]["trace"][0]["frame"] == 3
+
+
+def test_capture_gate_rejects_empty_partial_and_bad_horizon():
+    missing = _validation_row("a")
+    missing["preview_events"] = []
+    result = ds.assemble_validation_result([missing], expected_keys=["a"], smoke_only=True)
+    assert result["gates"]["preview_capture_complete"] is False
+    bad = _validation_row("a")
+    bad["preview_events"][0]["tokens"][0]["horizon"] = -1
+    result = ds.assemble_validation_result([bad], expected_keys=["a"], smoke_only=True)
+    assert result["gates"]["preview_capture_complete"] is False
+
+
+def test_smoke_signature_must_match_model_baseline_split():
+    manifest = {"splits": {"dev_screen": [["test-clean", 1]]}, "seed": 7}
+    sig = ds.preview_checkpoint_signature(
+        manifest=manifest, model_fingerprint={"encoder": "frozen"}, baseline_sha256="base")
+    smoke = ds.assemble_validation_result(
+        [_validation_row("a")], expected_keys=["a"], smoke_only=True)
+    smoke["run_signature"] = sig
+    smoke["smoke_key"] = "a"
+    assert ds.validate_smoke_artifact(smoke, sig, "a") is True
+    changed = dict(sig)
+    changed["baseline_sha256"] = "other"
+    assert ds.validate_smoke_artifact(smoke, changed, "a") is False
+    assert ds.validate_smoke_artifact(smoke, sig, "b") is False
+    assert ds.validate_smoke_artifact({}, sig, "a") is False
+
+
+def test_event_contract_backfills_commit_final_and_visible_snapshots():
+    row = _validation_row("a")
+    ds.ensure_event_contract(row)
+    assert len(row["committed_events"]) == 1
+    assert row["committed_events"][0]["event_type"] == "words_committed"
+    assert row["committed_events"][0]["event_wall_s"] == 0.5
+    assert len(row["finalized_events"]) == 1
+    assert row["finalized_events"][0]["event_type"] == "segment_finalized"
+    assert row["finalized_events"][0]["text"] == "A"
+    preview = row["preview_events"][0]
+    assert preview["committed_text"] == "A"
+    assert preview["preview_text"] == "x"
+    assert preview["visible_text"] == "A x"
+
+
+def test_visible_revision_metric_counts_replaced_words():
+    row = _validation_row("a")
+    first = row["preview_events"][0]
+    second = copy.deepcopy(first)
+    second["revision"] = 1
+    second["text"] = "y"
+    second["visible_text"] = "A y"
+    second["tokens"] = []
+    row["preview_events"].append(second)
+    ds.ensure_event_contract(row)
+    metrics = ds.visible_revision_metrics([row])
+    assert metrics["changed_snapshots"] == 1
+    assert metrics["retracted_words"] == 1
+    assert metrics["visible_word_retraction_rate"] == 0.5

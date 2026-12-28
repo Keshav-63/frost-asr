@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import copy
+import difflib
 import functools
 import json
+import math
 import traceback
 from pathlib import Path
 from types import SimpleNamespace
@@ -24,18 +27,36 @@ class DualStatePreviewAdapter(s3.TinyRawMelAdapter):
             raise TypeError("DualStatePreviewAdapter requires exp1a_lookahead.LookaheadEncoder")
         self.segment_id = str(segment_id)
         self.preview_events: list[dict] = []
+        self.committed_events: list[dict] = []
+        self.finalized_events: list[dict] = []
         self.preview_decode_s = 0.0
+        self.t_expected = (int(raw_mel.shape[1]) + s3.se.SUBSAMPLE - 1) // s3.se.SUBSAMPLE
         super().__init__(encoder, tdt_decoder, cfg, raw_mel)
 
     def reset(self, timeline) -> None:
         super().reset(timeline)
         self.preview_events = []
+        self.committed_events = []
+        self.finalized_events = []
         self.preview_decode_s = 0.0
 
     def _consume(self, chunks) -> None:
         for ch in chunks:
             # Stable core and its timeline event are always completed first.
             super()._consume([ch])
+            stable_wall_s = float(self.timeline.clock.now()) - float(self.timeline.start_abs)
+            committed_tokens = []
+            for source in ch.tokens:
+                token = copy.deepcopy(dict(source))
+                token["lag_s"] = stable_wall_s - float(token["t_s"])
+                committed_tokens.append(token)
+            self.committed_events.append({
+                "event_type": "words_committed", "segment_id": self.segment_id,
+                "revision": int(ch.chunk), "revisable": False,
+                "text": self.tdt.text, "visible_text": self.tdt.text,
+                "tokens": committed_tokens, "event_wall_s": stable_wall_s,
+                "alignment_clock": "model_clock", "gate_eligible": False,
+            })
             if not hasattr(ch, "lookahead_frames"):
                 raise RuntimeError(f"missing lookahead capture on chunk {getattr(ch, 'chunk', '?')}")
             batch = lp.speculate_lookahead(
@@ -47,10 +68,26 @@ class DualStatePreviewAdapter(s3.TinyRawMelAdapter):
                 encoder_start=int(ch.emitted_before + ch.core),
                 encoder_end=int(ch.emitted_before + ch.T_new),
                 next_core_start=int(ch.emitted_after),
-                next_core_end=int(ch.emitted_after + self.cfg.core_q),
+                next_core_end=min(int(ch.emitted_after + self.cfg.core_q), self.t_expected),
                 event_wall_s=event_wall_s)
+            committed_text = self.tdt.text
+            event.update({
+                "committed_text": committed_text, "preview_text": event["text"],
+                "visible_text": " ".join(x for x in (committed_text, event["text"]) if x).strip(),
+            })
             self.preview_events.append(event)
             self.preview_decode_s += float(batch.decode_s)
+
+    def finish(self) -> None:
+        super().finish()
+        event_wall_s = float(self.timeline.clock.now()) - float(self.timeline.start_abs)
+        self.finalized_events.append({
+            "event_type": "segment_finalized", "segment_id": self.segment_id,
+            "revision": len(self.preview_events), "revisable": False,
+            "text": self.tdt.text, "visible_text": self.tdt.text,
+            "final_token_count": len(self.tdt.trace), "event_wall_s": event_wall_s,
+            "alignment_clock": "model_clock", "gate_eligible": False,
+        })
 
 
 def evaluate_preview_item(encoder, tdt_decoder, session, raw_mel: np.ndarray, item: dict,
@@ -75,6 +112,8 @@ def evaluate_preview_item(encoder, tdt_decoder, session, raw_mel: np.ndarray, it
     events = list(adapter.preview_events)
     row.update({
         "preview_events": events,
+        "committed_events": list(adapter.committed_events),
+        "finalized_events": list(adapter.finalized_events),
         "preview_decode_s": round(float(adapter.preview_decode_s), 6),
         "preview_survival": lp.preview_survival(events, row["trace"]),
         "preview_measurement_label": "MEASURED",
@@ -103,6 +142,8 @@ def parse_args(argv=None):
     ap.add_argument("--smoke-only", action="store_true",
                     help="run only the longest dev_screen row; required before the full run")
     ap.add_argument("--out-json", default=None)
+    ap.add_argument("--smoke-json", default=str(DEFAULT_SMOKE_OUT),
+                    help="smoke artifact used to authorize a full run; match a custom smoke --out-json")
     ap.add_argument("--split-json", default=str(s3.DEFAULT_SPLIT_JSON))
     ap.add_argument("--split-seed", type=int, default=s3.DEFAULT_SPLIT_SEED)
     ap.add_argument("--baseline-json", default=str(DEFAULT_BASELINE))
@@ -176,16 +217,143 @@ def preview_checkpoint_signature(*, manifest: dict, model_fingerprint: dict,
     })
 
 
-def _events_valid(events) -> bool:
-    for event in events:
+def _pieces_text(tokens) -> str:
+    return "".join(str(token["piece"]) for token in tokens).replace("▁", " ").strip()
+
+
+def ensure_event_contract(row: dict) -> None:
+    """Backfill stable/final events and visible snapshots, never preview capture."""
+    chunks = list(row.get("chunks") or [])
+    preview_events = list(row.get("preview_events") or [])
+    trace = list(row.get("trace") or [])
+    t_expected = int(row.get("T_expected") or (chunks[-1]["emitted_after"] if chunks else 0))
+    committed_events = []
+    stable_so_far = []
+    for index, chunk in enumerate(chunks):
+        before, after = int(chunk["emitted_before"]), int(chunk["emitted_after"])
+        tokens = [copy.deepcopy(token) for token in trace
+                  if before <= int(token["frame"]) < after]
+        preview_wall = (float(preview_events[index]["event_wall_s"])
+                        if index < len(preview_events) else 0.0)
+        wall = float(chunk.get("visible_wall_s", preview_wall))
+        for token in tokens:
+            token["lag_s"] = wall - float(token["t_s"])
+        stable_so_far.extend(tokens)
+        stable_text = _pieces_text(stable_so_far)
+        committed_events.append({
+            "event_type": "words_committed", "segment_id": str(row["key"]),
+            "revision": int(chunk["chunk"]), "revisable": False,
+            "text": stable_text, "visible_text": stable_text,
+            "tokens": tokens, "event_wall_s": wall,
+            "alignment_clock": "model_clock", "gate_eligible": False,
+        })
+        if index < len(preview_events):
+            event = preview_events[index]
+            event["next_core_end"] = min(after + 8, t_expected)
+            event["committed_text"] = stable_text
+            event["preview_text"] = str(event.get("text") or "")
+            event["visible_text"] = " ".join(
+                part for part in (stable_text, event["preview_text"]) if part).strip()
+    final_wall = (float(preview_events[-1]["event_wall_s"]) if preview_events
+                  else (float(chunks[-1].get("visible_wall_s", 0.0)) if chunks else 0.0))
+    final_text = str(row.get("hypothesis") or row.get("committed_text") or "")
+    row["committed_events"] = committed_events
+    row["finalized_events"] = [{
+        "event_type": "segment_finalized", "segment_id": str(row["key"]),
+        "revision": len(preview_events), "revisable": False,
+        "text": final_text, "visible_text": final_text,
+        "final_token_count": len(trace), "event_wall_s": final_wall,
+        "alignment_clock": "model_clock", "gate_eligible": False,
+    }]
+
+
+def _capture_complete(row: dict) -> bool:
+    chunks = list(row.get("chunks") or [])
+    events = list(row.get("preview_events") or [])
+    committed = list(row.get("committed_events") or [])
+    finalized = list(row.get("finalized_events") or [])
+    if not chunks or len(events) != len(chunks) or len(committed) != len(chunks) or len(finalized) != 1:
+        return False
+    if (finalized[0].get("event_type") != "segment_finalized"
+            or finalized[0].get("text") != str(row.get("hypothesis") or "")):
+        return False
+    t_expected = int(row.get("T_expected") or chunks[-1]["emitted_after"])
+    for chunk, event, committed_event in zip(chunks, events, committed):
+        before = int(chunk["emitted_before"])
+        core = int(chunk["core"])
+        encoder_start = before + core
+        encoder_end = before + int(chunk["T_new"])
+        next_start = int(chunk["emitted_after"])
+        next_end = min(next_start + 8, t_expected)
+        try:
+            event_wall = float(event["event_wall_s"])
+            committed_wall = float(committed_event["event_wall_s"])
+        except (KeyError, TypeError, ValueError):
+            return False
+        if not math.isfinite(event_wall) or not math.isfinite(committed_wall):
+            return False
         if (event.get("event_type") != "preview_updated" or event.get("revisable") is not True
-                or event.get("alignment_clock") != "model_clock"
-                or event.get("gate_eligible") is not False or event.get("event_wall_s") is None):
+                or event.get("alignment_clock") != "model_clock" or event.get("gate_eligible") is not False
+                or event.get("revision") != int(chunk["chunk"])
+                or event.get("encoder_start") != encoder_start or event.get("encoder_end") != encoder_end
+                or event.get("next_core_start") != next_start or event.get("next_core_end") != next_end
+                or not isinstance(event.get("committed_text"), str)
+                or not isinstance(event.get("preview_text"), str)
+                or not isinstance(event.get("visible_text"), str)
+                or committed_event.get("event_type") != "words_committed"
+                or committed_event.get("revision") != int(chunk["chunk"])):
             return False
         for token in event.get("tokens", []):
-            if token.get("lag_s") is None or token.get("horizon") is None:
+            frame = int(token["frame"])
+            local_j = frame - encoder_start
+            expected_horizon = int(chunk["T_new"]) - core - 1 - local_j
+            if (token.get("chunk_index") != int(chunk["chunk"])
+                    or token.get("local_j") != local_j or token.get("horizon") != expected_horizon
+                    or not 0 <= local_j < int(chunk["T_new"]) - core
+                    or not encoder_start <= frame < encoder_end
+                    or abs(float(token["t_s"]) - (frame + 1) * 0.08) > 1e-6
+                    or abs(float(token["lag_s"]) - (event_wall - float(token["t_s"]))) > 1e-6):
                 return False
     return True
+
+
+def validate_smoke_artifact(smoke: dict, signature: dict, expected_key: str) -> bool:
+    gates = smoke.get("gates") or {}
+    rows = smoke.get("rows") or []
+    return bool(
+        smoke.get("complete") is True and smoke.get("verdict") == "PASS"
+        and smoke.get("smoke_only") is True and smoke.get("error") is None
+        and smoke.get("run_signature") == signature and smoke.get("smoke_key") == str(expected_key)
+        and len(rows) == 1 and str(rows[0].get("key")) == str(expected_key)
+        and gates.get("final_identity_all") is True
+        and gates.get("preview_capture_complete") is True
+        and gates.get("no_error") is True)
+
+
+def visible_revision_metrics(rows) -> dict:
+    snapshots = changed = retracted = denominator = 0
+    for row in rows:
+        events = list(row.get("preview_events") or [])
+        snapshots += len(events)
+        for previous, current in zip(events, events[1:]):
+            old_text = str(previous.get("visible_text") or "")
+            new_text = str(current.get("visible_text") or "")
+            if old_text == new_text:
+                continue
+            changed += 1
+            old_words, new_words = old_text.split(), new_text.split()
+            denominator += len(old_words)
+            matcher = difflib.SequenceMatcher(a=old_words, b=new_words, autojunk=False)
+            for tag, i1, i2, _j1, _j2 in matcher.get_opcodes():
+                if tag in ("delete", "replace"):
+                    retracted += i2 - i1
+    return {
+        "visible_snapshots": snapshots, "changed_snapshots": changed,
+        "retracted_words": retracted, "previous_visible_words": denominator,
+        "visible_word_retraction_rate": (retracted / denominator if denominator else None),
+        "definition": ("word-level SequenceMatcher deletes+replacements between consecutive full "
+                       "visible preview snapshots / words in previous changed snapshots"),
+    }
 
 
 def _survival_pool(rows) -> dict:
@@ -222,9 +390,8 @@ def _preview_summary(rows) -> dict:
             "preview_frames": preview_frames, "next_core_frames": next_core_frames,
             "fraction": (preview_frames / next_core_frames if next_core_frames else None),
         },
-        "retraction_rate": None,
-        "retraction_reason": ("each lookahead frame is speculated at most once; revisions are measured "
-                              "as later committed-token survival, not repeated-display retractions"),
+        "retraction_rate": visible_revision_metrics(rows)["visible_word_retraction_rate"],
+        "visible_revisions": visible_revision_metrics(rows),
         "preview_word_wer": None,
         "preview_word_wer_reason": ("no independent frozen acoustic word timeline is integrated in this "
                                     "runner; LCS token survival is not preview WER"),
@@ -234,6 +401,8 @@ def _preview_summary(rows) -> dict:
 
 def assemble_validation_result(rows, *, expected_keys, smoke_only: bool, error=None,
                                phase_evidence=None, runtime=None, session_guard=None) -> dict:
+    for row in rows:
+        ensure_event_contract(row)
     rows = sorted(rows, key=lambda row: str(row["key"]))
     keys = [str(row["key"]) for row in rows]
     audio_s = sum(float(row.get("audio_s") or 0.0) for row in rows)
@@ -243,7 +412,7 @@ def assemble_validation_result(rows, *, expected_keys, smoke_only: bool, error=N
     gates = {
         "row_count_complete": len(rows) == len(expected_keys) and set(keys) == set(expected_keys),
         "final_identity_all": bool(rows) and all((row.get("final_identity") or {}).get("passed") for row in rows),
-        "preview_events_valid": all(_events_valid(row.get("preview_events", [])) for row in rows),
+        "preview_capture_complete": all(_capture_complete(row) for row in rows),
         "no_new_final_collapse": all(not row.get("empty") and not row.get("loop_4gram") for row in rows),
         "compute_rtf_le_0_20": compute_rtf is not None and compute_rtf <= 0.20,
         "no_error": error is None,
@@ -306,12 +475,6 @@ def main(argv=None) -> int:
         all_items = s3.load_pair_items(manifest["splits"]["dev_screen"], role="dev_screen")
         items = [select_smoke_item(all_items)] if smoke_only else all_items
         expected_keys = [str(item["key"]) for item in items]
-        if not smoke_only:
-            if not DEFAULT_SMOKE_OUT.exists():
-                raise RuntimeError(f"smoke gate artifact missing: {DEFAULT_SMOKE_OUT}; run --smoke-only first")
-            smoke = json.loads(DEFAULT_SMOKE_OUT.read_text(encoding="utf-8"))
-            if not smoke.get("complete") or smoke.get("verdict") != "PASS":
-                raise RuntimeError("smoke gate did not pass; full dev_screen is refused")
         baseline_path = Path(args.baseline_json).resolve()
         baseline_rows_path = Path(args.baseline_rows_jsonl).resolve()
         baseline_by_key = load_baseline_rows(baseline_path, baseline_rows_path)
@@ -321,6 +484,15 @@ def main(argv=None) -> int:
         signature = preview_checkpoint_signature(
             manifest=manifest, model_fingerprint=s3.model_fingerprint(paths.model_dir),
             baseline_sha256=baseline_sha256)
+        if not smoke_only:
+            smoke_path = Path(args.smoke_json).resolve()
+            if not smoke_path.exists():
+                raise RuntimeError(f"smoke gate artifact missing: {smoke_path}; run --smoke-only first")
+            smoke = json.loads(smoke_path.read_text(encoding="utf-8"))
+            expected_smoke_key = str(select_smoke_item(all_items)["key"])
+            if not validate_smoke_artifact(smoke, signature, expected_smoke_key):
+                raise RuntimeError(
+                    f"smoke gate is missing, stale, or bound to a different run: {smoke_path}")
         ckpt = s3.make_checkpoint(paths.ckpt_dir, signature)
         expected_ids = {f"dev_screen:{key}:{CONFIG_NAME}" for key in expected_keys}
         done = {key: value for key, value in ckpt.load_rows().items() if key in expected_ids}
@@ -357,6 +529,8 @@ def main(argv=None) -> int:
     result = assemble_validation_result(
         rows, expected_keys=expected_keys, smoke_only=smoke_only, error=error,
         phase_evidence=phase_evidence, runtime=runtime, session_guard=guard.stats())
+    result["run_signature"] = signature if "signature" in locals() else None
+    result["smoke_key"] = expected_keys[0] if smoke_only and expected_keys else None
     result["script_sha256"] = s3.sha256_file(Path(__file__).resolve())
     result["written_paths"] = s3.paths_dict(paths)
     s3._write_json_atomic(paths.out_json, result)

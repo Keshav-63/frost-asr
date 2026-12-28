@@ -20,7 +20,7 @@ This validates fast **preview**, not immutable final-word delivery. The stable t
 | Total compute RTF | **0.133607 ≤ 0.20** |
 | New empty outputs | **0** |
 | New loop-4-gram detections | **0** |
-| Preview events valid and isolated | **PASS** |
+| Preview capture complete and isolated | **PASS** |
 | Locked evaluation | **Not run or unlocked** |
 
 Baseline versus validation:
@@ -34,12 +34,17 @@ Baseline versus validation:
 
 The small RTF/lag differences are separate-run measurements and are **not claimed as a preview-caused speedup**. The measured additional speculative decoder work was **0.540053 s total**, approximately **0.00225 RTF** over the full evaluation audio.
 
+## Post-review contract hardening
+
+The final artifacts include strict per-chunk capture/horizon/frame validation, a smoke artifact bound to the exact model/baseline/split signature and smoke key, actual next-core extents, and complete preview/commit/final event records with visible snapshots. Metadata corrections were regenerated from checkpoints without another inference run.
+
 ## Measured preview behavior
 
 - Preview events: **386**
 - Preview tokens: **888**
 - Empty preview events: **42** (tail or no-token windows)
-- Overall encoder-frame coverage: **68.23%** of next-core frames; full lookahead windows cover six of eight core frames (75%), while tails and the final two frames per hop are not all previewable.
+- Actual next-core encoder-frame coverage: **2107/2774 = 75.955%**. Terminal regions are empty and tail lengths are clamped to each utterance's real `T_expected`; nonexistent frames are excluded.
+- Committed events: **386**; segment-finalized events: **30**
 - Pooled LCS token survival against later committed tokens: **743/888 = 83.67%**
 
 Survival measures agreement with later committed tokens. It is **not preview WER** and does not establish that the preview text is correct.
@@ -75,7 +80,7 @@ A future UI can show preview text gray/italic and committed text solid. Preview 
 
 - All preview and stable lag values are **model-clock**, not independently aligned acoustic word-end lag.
 - Preview-word WER is **null**: no independent frozen acoustic word timeline is integrated in this runner.
-- Repeated-display retraction rate is **null**: each lookahead frame is speculated at most once; later disagreement is measured as committed-token survival instead.
+- Visible revision analysis covers **386 snapshots**, **343 changed snapshots**, and **386 retracted words** across **5,803 words in previous changed snapshots**: visible-word retraction rate **6.65%**. This is a custom word-level SequenceMatcher delete/replace rate between consecutive full visible snapshots, not UPWR or acoustic preview WER.
 - The preview does not cover every frame or every token, and empty preview events are expected on some tails.
 - The initial smoke attempt failed because horizon origins and compact-baseline traces were wrong. That artifact is preserved as `results/frost_q8a6_dual_state_preview_smoke_initial_failure.json`; the implementation was corrected and retested before the passing runs.
 - No locked Libri90, long27, TV, canary, or u24_paced22 evaluation was performed.
@@ -88,7 +93,7 @@ A future UI can show preview text gray/italic and committed text solid. Preview 
 
 ```powershell
 python -m pytest tests/test_frost_dual_state_preview.py tests/test_wave17_step3_small_e_baseline.py -q
-# 58 passed
+# 62 passed
 
 python -m experiments.frost_q8a6_dual_state_preview --smoke-only --lock-max-wait 120 --model-dir "C:\Users\Keshav suthar\Desktop\frost-asr\models-native\parakeet06b-v2"
 python -m experiments.frost_q8a6_dual_state_preview --lock-max-wait 120 --model-dir "C:\Users\Keshav suthar\Desktop\frost-asr\models-native\parakeet06b-v2"
