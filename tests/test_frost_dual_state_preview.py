@@ -2,16 +2,22 @@ from __future__ import annotations
 
 import copy
 import json
+import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
-from experiments import exp1a_lookahead as e1a
-from experiments import frost_q8a6_dual_state_preview as ds
-from experiments import wave17_step3_small_e_baseline as s3
-from frost.stream import lookahead_preview as lp
-from frost.stream import stateful_encoder as se
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from experiments import exp1a_lookahead as e1a  # noqa: E402
+from experiments import frost_q8a6_dual_state_preview as ds  # noqa: E402
+from experiments import wave17_step3_small_e_baseline as s3  # noqa: E402
+from frost.stream import lookahead_preview as lp  # noqa: E402
+from frost.stream import stateful_encoder as se  # noqa: E402
 
 
 class FakeTDT:
@@ -304,6 +310,8 @@ def test_result_fails_closed_on_final_identity_or_rtf_regression():
         [_validation_row("a"), _validation_row("b")], expected_keys=["a", "b"], smoke_only=False)
     assert good["complete"] is True and good["verdict"] == "PASS"
     assert good["preview"]["lag_stats"]["p50"] == 0.28
+    assert good["preview"]["preview_word_wer"] is None
+    assert "no independent" in good["preview"]["preview_word_wer_reason"]
     bad_identity = ds.assemble_validation_result(
         [_validation_row("a", identity=False)], expected_keys=["a"], smoke_only=True)
     assert bad_identity["complete"] is False and bad_identity["verdict"] == "FAIL"

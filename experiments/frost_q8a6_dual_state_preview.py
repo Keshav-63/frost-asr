@@ -225,6 +225,9 @@ def _preview_summary(rows) -> dict:
         "retraction_rate": None,
         "retraction_reason": ("each lookahead frame is speculated at most once; revisions are measured "
                               "as later committed-token survival, not repeated-display retractions"),
+        "preview_word_wer": None,
+        "preview_word_wer_reason": ("no independent frozen acoustic word timeline is integrated in this "
+                                    "runner; LCS token survival is not preview WER"),
         "estimated_lag_claim": False,
     }
 
