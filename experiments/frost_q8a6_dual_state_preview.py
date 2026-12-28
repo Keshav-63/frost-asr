@@ -40,7 +40,7 @@ class DualStatePreviewAdapter(s3.TinyRawMelAdapter):
                 raise RuntimeError(f"missing lookahead capture on chunk {getattr(ch, 'chunk', '?')}")
             batch = lp.speculate_lookahead(
                 self.tdt, ch.lookahead_frames, chunk_index=int(ch.chunk),
-                emitted_before=int(ch.emitted_before), join_recorder=self.join_recorder)
+                emitted_before=int(ch.emitted_before + ch.core), join_recorder=self.join_recorder)
             event_wall_s = float(self.timeline.clock.now()) - float(self.timeline.start_abs)
             event = lp.build_preview_event(
                 self.segment_id, int(ch.chunk), batch.tokens,
@@ -92,6 +92,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = ROOT / "results" / "frost_q8a6_dual_state_preview.json"
 DEFAULT_SMOKE_OUT = ROOT / "results" / "frost_q8a6_dual_state_preview_smoke.json"
 DEFAULT_BASELINE = ROOT / "results" / "wave17_step3_q8a6_paced.json"
+DEFAULT_BASELINE_ROWS = s3.TMP / "wave17" / "step3_q8a6_paced_ckpt" / "rows.jsonl"
 DEFAULT_CKPT = s3.TMP / "frost_dual_state_preview" / "ckpt"
 CONFIG_NAME = "q8a6"
 PREVIEW_CONTRACT_VERSION = 1
@@ -105,6 +106,7 @@ def parse_args(argv=None):
     ap.add_argument("--split-json", default=str(s3.DEFAULT_SPLIT_JSON))
     ap.add_argument("--split-seed", type=int, default=s3.DEFAULT_SPLIT_SEED)
     ap.add_argument("--baseline-json", default=str(DEFAULT_BASELINE))
+    ap.add_argument("--baseline-rows-jsonl", default=str(DEFAULT_BASELINE_ROWS))
     ap.add_argument("--ckpt-dir", default=str(DEFAULT_CKPT))
     ap.add_argument("--cache-dir", default=str(s3.DEFAULT_CACHE_ROOT))
     ap.add_argument("--model-dir", default=str(s3.DEFAULT_MODEL_DIR))
@@ -133,6 +135,22 @@ def load_frozen_split(path) -> dict:
             f"rows={len(pairs)} clean={clean} other={other}")
     manifest["loaded_from"] = str(path)
     return manifest
+
+
+def load_baseline_rows(baseline_path, rows_jsonl_path) -> dict[str, dict]:
+    """Load full baseline traces; compact result JSON alone cannot prove frame identity."""
+    rows_jsonl_path = Path(rows_jsonl_path)
+    if rows_jsonl_path.exists():
+        rows = [json.loads(line) for line in rows_jsonl_path.read_text(encoding="utf-8").splitlines()
+                if line.strip()]
+    else:
+        payload = json.loads(Path(baseline_path).read_text(encoding="utf-8"))
+        rows = payload["summary"]["rows"]
+    if not rows or any(not row.get("trace") for row in rows):
+        raise RuntimeError(
+            f"full baseline frame traces are required; compact JSON has none and checkpoint is "
+            f"missing/incomplete: {rows_jsonl_path}")
+    return {str(row["key"]): row for row in rows}
 
 
 def select_smoke_item(items):
@@ -292,9 +310,11 @@ def main(argv=None) -> int:
             if not smoke.get("complete") or smoke.get("verdict") != "PASS":
                 raise RuntimeError("smoke gate did not pass; full dev_screen is refused")
         baseline_path = Path(args.baseline_json).resolve()
-        baseline_payload = json.loads(baseline_path.read_text(encoding="utf-8"))
-        baseline_by_key = {str(row["key"]): row for row in baseline_payload["summary"]["rows"]}
+        baseline_rows_path = Path(args.baseline_rows_jsonl).resolve()
+        baseline_by_key = load_baseline_rows(baseline_path, baseline_rows_path)
         baseline_sha256 = s3.sha256_file(baseline_path)
+        if baseline_rows_path.exists():
+            baseline_sha256 += ":" + s3.sha256_file(baseline_rows_path)
         signature = preview_checkpoint_signature(
             manifest=manifest, model_fingerprint=s3.model_fingerprint(paths.model_dir),
             baseline_sha256=baseline_sha256)

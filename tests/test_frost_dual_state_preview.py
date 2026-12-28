@@ -218,6 +218,7 @@ def test_adapter_captures_six_rows_after_stable_core():
     assert (event["encoder_start"], event["encoder_end"]) == (8, 14)
     assert (event["next_core_start"], event["next_core_end"]) == (8, 16)
     assert [t["frame"] for t in event["tokens"]] == [8]
+    assert (event["tokens"][0]["local_j"], event["tokens"][0]["horizon"]) == (0, 5)
     assert event["tokens"][0]["piece"] == "▁preview"
     assert event["text"] == "preview"
     assert [t["piece"] for t in adapter.tdt.trace] == ["▁core", "▁core"]
@@ -339,3 +340,15 @@ def test_frozen_split_rejects_non_disjoint_or_wrong_dev_composition(tmp_path):
     path.write_text(json.dumps({"splits": {"dev_screen": []}, "disjoint": False}), encoding="utf-8")
     with pytest.raises(s3.SplitDisciplineError):
         ds.load_frozen_split(path)
+
+
+def test_baseline_loader_prefers_full_trace_checkpoint_and_requires_frames(tmp_path):
+    baseline = tmp_path / "baseline.json"
+    baseline.write_text(json.dumps({"summary": {"rows": [{"key": "x", "hypothesis": "a"}]}}), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="frame traces"):
+        ds.load_baseline_rows(baseline, tmp_path / "missing.jsonl")
+    full = tmp_path / "rows.jsonl"
+    row = {"key": "x", "hypothesis": "a", "committed_ids": [1],
+           "trace": [{"frame": 3, "token": 1}]}
+    full.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    assert ds.load_baseline_rows(baseline, full)["x"]["trace"][0]["frame"] == 3
