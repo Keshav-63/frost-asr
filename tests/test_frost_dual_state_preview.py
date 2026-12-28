@@ -263,3 +263,59 @@ def test_evaluate_paced_item_defaults_to_stock_adapter(monkeypatch):
         {"key": "x", "ref": "", "dur_s": 1.12}, s3.CONFIGS["q8a6"], None)
     assert row["hypothesis"] == ""
     assert len(created) == 1 and created[0].restored is True
+
+
+def _validation_row(key, *, compute_s=0.1, identity=True):
+    event = lp.build_preview_event(
+        key, 0, [{"frame": 8, "token": 2, "piece": "▁x", "t_s": 0.72, "horizon": 5}],
+        encoder_start=8, encoder_end=14, next_core_start=8, next_core_end=16,
+        event_wall_s=1.0)
+    return {
+        "key": key, "ref": "A", "hypothesis": "A", "committed_ids": [1],
+        "trace": [{"frame": 0, "token": 1}], "audio_s": 1.0, "compute_s": compute_s,
+        "final_identity": {"passed": identity}, "preview_events": [event],
+        "preview_survival": lp.preview_survival([event], [{"frame": 8, "token": 2}]),
+        "preview_decode_s": 0.001, "empty": False, "loop_4gram": False,
+    }
+
+
+def test_smoke_selects_longest_dev_row_without_new_dataset():
+    items = [{"key": "a", "dur_s": 2.0}, {"key": "b", "dur_s": 20.0},
+             {"key": "c", "dur_s": 5.0}]
+    assert ds.select_smoke_item(items)["key"] == "b"
+
+
+def test_checkpoint_rejects_changed_preview_contract(tmp_path):
+    manifest = {"splits": {"dev_screen": [["test-clean", 1]]}, "seed": 7}
+    kwargs = {"manifest": manifest, "model_fingerprint": {"encoder": "frozen"}}
+    sig = ds.preview_checkpoint_signature(**kwargs, baseline_sha256="baseline-a")
+    ckpt = s3.paced.Checkpoint(tmp_path / "ckpt", sig)
+    ckpt.append({"row_id": "x", "value": 1})
+    s3.paced.Checkpoint(tmp_path / "ckpt", sig).load_rows()
+    changed = ds.preview_checkpoint_signature(**kwargs, baseline_sha256="baseline-b")
+    with pytest.raises(RuntimeError, match="different run signature"):
+        s3.paced.Checkpoint(tmp_path / "ckpt", changed)
+
+
+def test_result_fails_closed_on_final_identity_or_rtf_regression():
+    good = ds.assemble_validation_result(
+        [_validation_row("a"), _validation_row("b")], expected_keys=["a", "b"], smoke_only=False)
+    assert good["complete"] is True and good["verdict"] == "PASS"
+    assert good["preview"]["lag_stats"]["p50"] == 0.28
+    bad_identity = ds.assemble_validation_result(
+        [_validation_row("a", identity=False)], expected_keys=["a"], smoke_only=True)
+    assert bad_identity["complete"] is False and bad_identity["verdict"] == "FAIL"
+    bad_rtf = ds.assemble_validation_result(
+        [_validation_row("a", compute_s=0.5)], expected_keys=["a"], smoke_only=True)
+    assert bad_rtf["complete"] is False and bad_rtf["verdict"] == "FAIL"
+    assert bad_rtf["gates"]["compute_rtf_le_0_20"] is False
+
+
+def test_locked_eval_is_not_exposed():
+    args = ds.parse_args([])
+    assert args.smoke_only is False
+    assert not hasattr(args, "run_locked_eval")
+    with pytest.raises(SystemExit):
+        ds.parse_args(["--run-locked-eval"])
+    result = ds.assemble_validation_result([_validation_row("a")], expected_keys=["a"], smoke_only=True)
+    assert result["locked_eval_allowed"] is False and result["locked_eval_run"] is False

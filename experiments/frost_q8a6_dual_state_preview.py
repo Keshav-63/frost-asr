@@ -2,6 +2,13 @@
 """Q8/A6 same-model lookahead preview validation (no training)."""
 from __future__ import annotations
 
+import argparse
+import functools
+import json
+import traceback
+from pathlib import Path
+from types import SimpleNamespace
+
 import numpy as np
 
 from experiments import exp1a_lookahead as e1a
@@ -76,3 +83,244 @@ def evaluate_preview_item(encoder, tdt_decoder, session, raw_mel: np.ndarray, it
         "final_identity": lp.final_identity(row, baseline_by_key[key]),
     })
     return row
+
+
+# ---------------------------------------------------------------------------
+# Resumable dev_screen validation runner
+# ---------------------------------------------------------------------------
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_OUT = ROOT / "results" / "frost_q8a6_dual_state_preview.json"
+DEFAULT_SMOKE_OUT = ROOT / "results" / "frost_q8a6_dual_state_preview_smoke.json"
+DEFAULT_BASELINE = ROOT / "results" / "wave17_step3_q8a6_paced.json"
+DEFAULT_CKPT = s3.TMP / "frost_dual_state_preview" / "ckpt"
+CONFIG_NAME = "q8a6"
+PREVIEW_CONTRACT_VERSION = 1
+
+
+def parse_args(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--smoke-only", action="store_true",
+                    help="run only the longest dev_screen row; required before the full run")
+    ap.add_argument("--out-json", default=None)
+    ap.add_argument("--split-json", default=str(s3.DEFAULT_SPLIT_JSON))
+    ap.add_argument("--split-seed", type=int, default=s3.DEFAULT_SPLIT_SEED)
+    ap.add_argument("--baseline-json", default=str(DEFAULT_BASELINE))
+    ap.add_argument("--ckpt-dir", default=str(DEFAULT_CKPT))
+    ap.add_argument("--cache-dir", default=str(s3.DEFAULT_CACHE_ROOT))
+    ap.add_argument("--model-dir", default=str(s3.DEFAULT_MODEL_DIR))
+    ap.add_argument("--threads", type=int, default=s3.REQUIRED_THREADS)
+    ap.add_argument("--lock-max-wait", type=float, default=None)
+    return ap.parse_args(argv)
+
+
+def select_smoke_item(items):
+    if not items:
+        raise ValueError("cannot select a smoke row from an empty dev_screen")
+    return max(items, key=lambda item: float(item.get("dur_s") or 0.0))
+
+
+def preview_checkpoint_signature(*, manifest: dict, model_fingerprint: dict,
+                                 baseline_sha256: str) -> dict:
+    return s3.to_jsonable({
+        "schema": "frost.q8a6_dual_state_preview.v1", "phase": "paced_preview",
+        "preview_contract_version": PREVIEW_CONTRACT_VERSION,
+        "model_fingerprint": model_fingerprint, "baseline_sha256": str(baseline_sha256),
+        "config": CONFIG_NAME, "core_q": 8, "lookahead": 6, "E": 14,
+        "threads": s3.REQUIRED_THREADS, "graph_opts": list(s3.GRAPH_OPTS),
+        "normalizer": s3.NORMALIZER_KIND, "L": s3.BASELINE_L, "W": s3.BASELINE_W,
+        "rate": s3.RATE, "feed_ms": s3.FEED_MS,
+        "dev_screen_pairs": manifest["splits"]["dev_screen"],
+        "split_digest": s3.split_digest(manifest),
+        "preview_semantics": "stable_core_then_snapshot_speculate_A6_restore_display_only",
+        "scorer_contract": {"final": s3.PRIMARY_SCORER, "preview": "model_clock_survival_only"},
+    })
+
+
+def _events_valid(events) -> bool:
+    for event in events:
+        if (event.get("event_type") != "preview_updated" or event.get("revisable") is not True
+                or event.get("alignment_clock") != "model_clock"
+                or event.get("gate_eligible") is not False or event.get("event_wall_s") is None):
+            return False
+        for token in event.get("tokens", []):
+            if token.get("lag_s") is None or token.get("horizon") is None:
+                return False
+    return True
+
+
+def _survival_pool(rows) -> dict:
+    by_horizon = {}
+    for horizon in range(6):
+        matched = n = 0
+        for row in rows:
+            cell = (row.get("preview_survival") or {}).get("by_horizon", {}).get(str(horizon), {})
+            matched += int(cell.get("matched") or 0)
+            n += int(cell.get("n") or 0)
+        by_horizon[str(horizon)] = {
+            "matched": matched, "n": n, "survival": (matched / n if n else None)}
+    return {"by_horizon": by_horizon, "pooled": dict(by_horizon["0"])}
+
+
+def _preview_summary(rows) -> dict:
+    events = [event for row in rows for event in row.get("preview_events", [])]
+    lags = [float(token["lag_s"]) for event in events for token in event.get("tokens", [])]
+    by_horizon = {}
+    for horizon in range(6):
+        values = [float(token["lag_s"]) for event in events for token in event.get("tokens", [])
+                  if int(token["horizon"]) == horizon]
+        by_horizon[str(horizon)] = s3.numeric_stats(values)
+    preview_frames = sum(max(0, int(e["encoder_end"]) - int(e["encoder_start"])) for e in events)
+    next_core_frames = sum(max(0, int(e["next_core_end"]) - int(e["next_core_start"])) for e in events)
+    return {
+        "alignment_clock": "model_clock", "gate_eligible": False,
+        "event_count": len(events), "token_count": len(lags),
+        "empty_event_count": sum(not event.get("tokens") for event in events),
+        "lag_stats": s3.numeric_stats(lags), "lag_by_horizon": by_horizon,
+        "survival": _survival_pool(rows),
+        "preview_decode_s": round(sum(float(row.get("preview_decode_s") or 0.0) for row in rows), 6),
+        "encoder_frame_coverage": {
+            "preview_frames": preview_frames, "next_core_frames": next_core_frames,
+            "fraction": (preview_frames / next_core_frames if next_core_frames else None),
+        },
+        "retraction_rate": None,
+        "retraction_reason": ("each lookahead frame is speculated at most once; revisions are measured "
+                              "as later committed-token survival, not repeated-display retractions"),
+        "estimated_lag_claim": False,
+    }
+
+
+def assemble_validation_result(rows, *, expected_keys, smoke_only: bool, error=None,
+                               phase_evidence=None, runtime=None, session_guard=None) -> dict:
+    rows = sorted(rows, key=lambda row: str(row["key"]))
+    keys = [str(row["key"]) for row in rows]
+    audio_s = sum(float(row.get("audio_s") or 0.0) for row in rows)
+    compute_s = sum(float(row.get("compute_s") or 0.0) for row in rows)
+    compute_rtf = compute_s / audio_s if audio_s > 0 else None
+    stable_lags = [float(x) for row in rows for x in (row.get("latency") or {}).get("token_lags_s", [])]
+    gates = {
+        "row_count_complete": len(rows) == len(expected_keys) and set(keys) == set(expected_keys),
+        "final_identity_all": bool(rows) and all((row.get("final_identity") or {}).get("passed") for row in rows),
+        "preview_events_valid": all(_events_valid(row.get("preview_events", [])) for row in rows),
+        "no_new_final_collapse": all(not row.get("empty") and not row.get("loop_4gram") for row in rows),
+        "compute_rtf_le_0_20": compute_rtf is not None and compute_rtf <= 0.20,
+        "no_error": error is None,
+    }
+    complete = all(gates.values())
+    refs = [str(row.get("ref") or "") for row in rows]
+    hyps = [str(row.get("hypothesis") or "") for row in rows]
+    final_oasr = s3.eval_contract.oasr_wer(refs, hyps) if rows else None
+    return s3.to_jsonable({
+        "schema": "frost.q8a6_dual_state_preview.v1", "measurement_label": "MEASURED" if complete else "PARTIAL",
+        "complete": complete, "verdict": "PASS" if complete else "FAIL", "error": error,
+        "smoke_only": bool(smoke_only), "expected_keys": list(expected_keys), "rows_completed": len(rows),
+        "selection_allowed": False, "locked_eval_allowed": False, "locked_eval_run": False,
+        "primary_scorer": s3.PRIMARY_SCORER, "final_oasr": final_oasr,
+        "audio_s": round(audio_s, 6), "compute_s": round(compute_s, 6),
+        "compute_rtf": (round(compute_rtf, 6) if compute_rtf is not None else None),
+        "stable_model_clock_lag": s3.numeric_stats(stable_lags),
+        "preview": _preview_summary(rows), "gates": gates, "rows": rows,
+        "phase_evidence": list(phase_evidence or []), "runtime": runtime or {},
+        "session_guard": session_guard or {},
+        "notes": [
+            "Preview is revisable and separate from final committed output.",
+            "Preview lag and survival use model-clock frame timestamps, not independent acoustic alignment.",
+            "No locked evaluation was run or unlocked by this result.",
+        ],
+    })
+
+
+def _paths(args, smoke_only: bool) -> s3.RunPaths:
+    out = args.out_json or (DEFAULT_SMOKE_OUT if smoke_only else DEFAULT_OUT)
+    return s3.RunPaths(
+        out_json=Path(out).resolve(), split_json=Path(args.split_json).resolve(),
+        ckpt_dir=Path(args.ckpt_dir).resolve(), cache_root=Path(args.cache_dir).resolve(),
+        model_dir=Path(args.model_dir).resolve(), write_cache=False)
+
+
+def main(argv=None) -> int:
+    args = parse_args(argv)
+    try:
+        s3.require_threads_2(args.threads)
+        if args.lock_max_wait is not None and args.lock_max_wait < 0:
+            raise ValueError("--lock-max-wait must be >= 0")
+    except Exception as exc:
+        print(f"[dual-preview] argument error: {exc}", flush=True)
+        return 2
+
+    smoke_only = bool(args.smoke_only)
+    paths = _paths(args, smoke_only)
+    guard = s3.EncoderSessionGuard()
+    phase_evidence = []
+    runtime = {"ort_version": None, "cpu": s3._cpu_name(), "encoder_memory_only": True}
+    error = None
+    exit_code = 0
+    done = {}
+    items = []
+    expected_keys = []
+    manifest = None
+    try:
+        inputs = s3.collect_split_inputs(s3.TMP)
+        manifest = s3.build_or_load_split_manifest(paths.split_json, inputs, seed=args.split_seed)
+        all_items = s3.load_pair_items(manifest["splits"]["dev_screen"], role="dev_screen")
+        items = [select_smoke_item(all_items)] if smoke_only else all_items
+        expected_keys = [str(item["key"]) for item in items]
+        if not smoke_only:
+            if not DEFAULT_SMOKE_OUT.exists():
+                raise RuntimeError(f"smoke gate artifact missing: {DEFAULT_SMOKE_OUT}; run --smoke-only first")
+            smoke = json.loads(DEFAULT_SMOKE_OUT.read_text(encoding="utf-8"))
+            if not smoke.get("complete") or smoke.get("verdict") != "PASS":
+                raise RuntimeError("smoke gate did not pass; full dev_screen is refused")
+        baseline_path = Path(args.baseline_json).resolve()
+        baseline_payload = json.loads(baseline_path.read_text(encoding="utf-8"))
+        baseline_by_key = {str(row["key"]): row for row in baseline_payload["summary"]["rows"]}
+        baseline_sha256 = s3.sha256_file(baseline_path)
+        signature = preview_checkpoint_signature(
+            manifest=manifest, model_fingerprint=s3.model_fingerprint(paths.model_dir),
+            baseline_sha256=baseline_sha256)
+        ckpt = s3.make_checkpoint(paths.ckpt_dir, signature)
+        expected_ids = {f"dev_screen:{key}:{CONFIG_NAME}" for key in expected_keys}
+        done = {key: value for key, value in ckpt.load_rows().items() if key in expected_ids}
+        pending = [(s3.CONFIGS[CONFIG_NAME], item) for item in items
+                   if f"dev_screen:{item['key']}:{CONFIG_NAME}" not in done]
+        print(f"[dual-preview] resume {len(done)}/{len(items)}; pending={len(pending)}", flush=True)
+        if pending:
+            s3.check_paths_disk(paths)
+            runtime["model_evidence"] = s3.model_file_evidence(paths.model_dir)
+            enc_path = Path(s3.se.resolve_model_paths(paths.model_dir).encoder)
+            run_args = SimpleNamespace(threads=s3.REQUIRED_THREADS,
+                                       _pacing_by_config={CONFIG_NAME: True})
+            paced_fn = functools.partial(evaluate_preview_item, baseline_by_key=baseline_by_key)
+            with s3.HeavyLock(verbose=True, max_wait_s=args.lock_max_wait) as lock:
+                _, evidence = s3.run_baseline_q_phase(
+                    paths=paths, q=8, pending=pending, ckpt=ckpt, done=done,
+                    args=run_args, lock=lock, guard=guard, enc_path=enc_path,
+                    make_encoder=e1a.LookaheadEncoder, paced_fn=paced_fn)
+            runtime["ort_version"] = evidence["ort_version"]
+            phase_evidence.append(evidence)
+        else:
+            phase_evidence.append({"phase": "baseline_q8", "skipped": "all requested rows checkpointed"})
+        done = {key: value for key, value in ckpt.load_rows().items() if key in expected_ids}
+    except KeyboardInterrupt:
+        error = "KeyboardInterrupt"
+        exit_code = 130
+    except Exception as exc:  # noqa: BLE001
+        traceback.print_exc()
+        error = f"{type(exc).__name__}: {exc}"
+        exit_code = 1
+
+    rows = [done[f"dev_screen:{key}:{CONFIG_NAME}"] for key in expected_keys
+            if f"dev_screen:{key}:{CONFIG_NAME}" in done]
+    result = assemble_validation_result(
+        rows, expected_keys=expected_keys, smoke_only=smoke_only, error=error,
+        phase_evidence=phase_evidence, runtime=runtime, session_guard=guard.stats())
+    result["script_sha256"] = s3.sha256_file(Path(__file__).resolve())
+    result["written_paths"] = s3.paths_dict(paths)
+    s3._write_json_atomic(paths.out_json, result)
+    print(f"[dual-preview] verdict={result['verdict']} rows={len(rows)}/{len(expected_keys)} "
+          f"RTF={result['compute_rtf']} preview_lag50={result['preview']['lag_stats']['p50']} "
+          f"-> {paths.out_json}", flush=True)
+    return exit_code if result["complete"] else (exit_code or 1)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
