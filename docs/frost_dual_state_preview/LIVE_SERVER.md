@@ -1,0 +1,99 @@
+# Frost dual-state live server
+
+A localhost developer console for real-time Q8/A6 transcription. It exposes three distinct states: revisable preview, committed text, and finalized transcript.
+
+## Start
+
+From the repository root, with the local Parakeet ONNX model directory:
+
+```powershell
+python -m experiments.frost_dual_state_live_server `
+  --port 8766 `
+  --model-dir "C:\Users\Keshav suthar\Desktop\frost-asr\models-native\parakeet06b-v2"
+```
+
+Open **http://127.0.0.1:8766/** in Chrome or Edge.
+
+- **Start microphone**: grant microphone access, speak, then select **Stop**.
+- **Play audio file**: choose a browser-decodable audio file. It is streamed to the engine in real time; local playback can be muted.
+- **Run interface demo**: renders five explicitly synthetic browser events. The demo uses no audio and no ASR; its labels are not transcription results.
+- **Event log**: inspect the actual SSE event sequence and revisions.
+
+Stop the server with **Ctrl+C**. The server holds `heavy_eval.lock` for its whole ORT lifetime, so do not run another heavy ORT evaluation concurrently.
+
+## Runtime contract
+
+- One Q8/A6 encoder session and one incremental TDT decoder.
+- Two ONNX Runtime threads.
+- Memory-only patched graph construction; `--cache-dir` is rejected.
+- Loopback-only binding; non-loopback `--host` values are rejected.
+- One active utterance at a time, with idle cleanup.
+- The stable core is decoded first. The already-computed A6 lookahead rows are then speculated with TDT snapshot/restore for the revisable preview. There is no second encoder pass, second ASR model, training, or runtime teacher.
+- The existing U24 live server and validated dual-state evaluation adapter are unchanged.
+
+## Browser API
+
+| Route | Contract |
+|---|---|
+| `POST /api/start` | JSON `{}` or `{"config":"Q8A6_dual_preview"}`; returns a session `sid`. |
+| `POST /api/audio?sid=<sid>&sr=16000` | Binary little-endian PCM16 mono. The server resamples non-16 kHz input; maximum request size is 1 MiB. |
+| `GET /api/events?sid=<sid>` | Server-sent events until `done`. |
+| `POST /api/stop?sid=<sid>` | Flush audio/tail state and finalize the utterance. |
+| `GET /api/status?sid=<sid>` | Active session and ownership status. |
+| `GET /` | Developer console. |
+| `GET /dual_state_live.css` | Console styles. |
+| `GET /dual_state_live.js` | Capture, SSE reconciliation, and demo logic. |
+| `GET /frost-capture.worklet.js` | AudioWorklet microphone capture; ScriptProcessor fallback remains available. |
+
+### Event semantics
+
+- `started`: engine/session metadata.
+- `words_committed`: full stable `text`, newly committed `tokens`, `revisable: false`.
+- `preview_updated`: `committed_text`, revisable `preview_text`, combined `visible_text`, frame provenance, and `revisable: true`. Empty previews are valid on tails and uncovered regions.
+- `segment_finalized`: authoritative final `text`, token count, and compute/audio statistics.
+- `error`: a surfaced worker failure.
+- `done`: stream/session cleanup complete.
+
+Stable commit events precede their corresponding preview events. Preview decoding never mutates stable TDT state. Terminal frame ranges are clamped before SSE serialization. When live decoding is active, `event_wall_s` is read after stable decoding and again after preview decoding; the `alignment_clock` remains `model_clock`. These timestamps are **not acoustic word-end latency measurements**.
+
+## Verification evidence
+
+### Pure tests
+
+```powershell
+python -m pytest tests/test_frost_dual_state_live.py tests/test_frost_dual_state_preview.py -q
+python -m ruff check frost/stream/dual_state_live.py experiments/frost_dual_state_live_server.py tests/test_frost_dual_state_live.py --output-format concise
+node --check web_ui/dual_state_live.js
+```
+
+The live tests cover event order/state isolation, terminal clamping before serialization, separate stable/preview completion clocks, stable decoder timing, PCM odd-byte/empty/resampling behavior, fixed start validation, loopback/memory-only launch guards, static routes and Host checks, accessible UI controls, and mobile zoom/hover behavior.
+
+### Real server smoke
+
+Artifact: `results/frost_dual_state_live_server_smoke.json`.
+
+A real model server received 1,600 PCM16 samples (100 ms digital silence at 16 kHz) through `/api/audio`, followed by `/api/stop`:
+
+```text
+started → words_committed → preview_updated → segment_finalized → done
+```
+
+Post-checks passed: 1,600 samples queued, terminal preview range clamped to `[2, 2]`, stable decoder time included in stats, preview completion clock not earlier than commit, `/favicon.ico` returned 204, and `/api/status` returned `active: null` after completion. This is a tiny-clip lifecycle test, not a latency or throughput benchmark.
+
+### Browser checks
+
+- The synthetic demo rendered commit, preview, final, and done states and restored the controls.
+- A 1.4 s silence WAV streamed through the real browser file-input path produced nine SSE events and released the session; no speech was expected or recognized.
+- Simulated microphone denial displayed a recovery message, re-enabled file/demo controls, and released the real backend session without recording audio.
+- Fresh-tab console errors: **0**. Failed requests: **0**. Favicon: **204**.
+- Rendered at **1440×1000** and **390×844** with no horizontal overflow. The accessibility tree exposes labeled controls, status, transcript regions, and event log.
+- JavaScript syntax check passed.
+
+Lighthouse is unavailable in this OpenCode desktop harness, so no Lighthouse score is claimed. Mobile touch behavior still needs confirmation on physical hardware; viewport emulation does not prove real-device tap, safe-area, or microphone behavior.
+
+## Remaining human checks and limits
+
+- Speak through the microphone and try representative audio files to judge recognition quality on your own audio. No live speech-accuracy claim was made from silence or synthetic events.
+- No acoustic-latency, preview-WER, production-readiness, or locked-evaluation claim is included.
+- Preview text can revise or disappear. Do not treat it as immutable output.
+- The console is a local developer tool, not an authenticated multi-user/production server.

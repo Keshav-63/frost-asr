@@ -76,7 +76,11 @@ class DualLiveSession(base.LiveSession):
             })
 
             def emit(chunks):
-                for event in stream.process(chunks, event_wall_s=time.monotonic() - t_wall0):
+                events = stream.process(
+                    chunks, event_wall_s=time.monotonic() - t_wall0,
+                    t_expected=int(encoder.T_expected),
+                    clock=lambda: time.monotonic() - t_wall0)
+                for event in events:
                     self.events.put(s3.to_jsonable(event))
 
             while True:
@@ -130,6 +134,14 @@ class DualHandler(base.Handler):
         from urllib.parse import urlparse
 
         path = urlparse(self.path).path
+        if path == "/favicon.ico":
+            if not self._host_ok():
+                self._json(403, {"error": "bad host"})
+                return
+            self.send_response(204)
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.end_headers()
+            return
         if path in ("/dual_state_live.css", "/dual_state_live.js"):
             if not self._host_ok():
                 self._json(403, {"error": "bad host"})
@@ -162,6 +174,12 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     if int(args.threads) != 2:
         print("dual-live: exactly two ORT threads are required", file=sys.stderr)
+        return 2
+    if args.host not in ("127.0.0.1", "localhost", "::1"):
+        print("dual-live: only loopback hosts are supported", file=sys.stderr)
+        return 2
+    if args.cache_dir is not None:
+        print("dual-live: graph construction is memory-only; omit --cache-dir", file=sys.stderr)
         return 2
 
     base.IDLE_TTL_S = float(args.idle_ttl)

@@ -151,6 +151,13 @@ def test_static_routes_serve_assets_and_reject_nonlocal_host():
             assert marker in body, path
 
         connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        connection.request("GET", "/favicon.ico", headers={"Host": f"127.0.0.1:{port}"})
+        response = connection.getresponse()
+        response.read()
+        connection.close()
+        assert response.status == 204
+
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
         connection.request("GET", "/dual_state_live.js", headers={"Host": "evil.example"})
         response = connection.getresponse()
         response.read()
@@ -160,3 +167,61 @@ def test_static_routes_serve_assets_and_reject_nonlocal_host():
         server.shutdown()
         server.server_close()
         thread.join(timeout=5)
+
+
+@pytest.mark.parametrize("args", (["--host", "0.0.0.0"], ["--cache-dir", "disk-cache"]))
+def test_server_rejects_nonlocal_or_disk_backed_launch_before_model_loading(args, monkeypatch):
+    monkeypatch.setattr(live.base, "set_high_priority", lambda _: None)
+    monkeypatch.setattr(live.base, "resample_to_16k", lambda *args: None)
+
+    def unexpected_model_load(_):
+        raise AssertionError("model loading must not happen for an invalid launch")
+
+    monkeypatch.setattr(live.se, "resolve_model_paths", unexpected_model_load)
+    assert live.main(args) == 2
+
+
+def test_emitted_preview_is_clamped_before_serialization():
+    chunk = _full_chunk()
+    chunk.frames = np.zeros((4, 1024), dtype=np.float32)
+    chunk.core = chunk.T_new = chunk.emitted_after = 4
+    chunk.T_total = 4
+    chunk.lookahead_frames = np.zeros((0, 1024), dtype=np.float32)
+    stream = DualStateEventStream(FakeTDT(next_frame=0), s3.JoinStatsRecorder(), "terminal")
+    emitted = stream.process([chunk], event_wall_s=1.0, t_expected=4)
+    serialized = json.loads(json.dumps(emitted))
+    stream.finish(event_wall_s=1.1, t_expected=4)
+    assert serialized[1]["next_core_start"] == 4
+    assert serialized[1]["next_core_end"] == 4
+
+
+def test_live_clock_is_read_after_stable_and_preview_decode():
+    tdt = FakeTDT(next_frame=0, emit_map={8: (2, "▁preview")})
+    recorder = s3.JoinStatsRecorder()
+    recorder.install(tdt)
+    stream = DualStateEventStream(tdt, recorder, "clock")
+    times = iter((2.4, 2.5))
+    events = stream.process([_full_chunk()], event_wall_s=0.0, clock=lambda: next(times))
+    assert events[0]["event_wall_s"] == 2.4
+    assert events[1]["event_wall_s"] == 2.5
+    assert events[1]["tokens"][0]["lag_s"] == pytest.approx(2.5 - 0.72)
+
+
+def test_stable_decode_time_is_tracked_for_live_compute_stats():
+    stream = DualStateEventStream(FakeTDT(next_frame=0), s3.JoinStatsRecorder(), "stats")
+    chunk = _full_chunk()
+    stream.process([chunk], event_wall_s=1.0)
+    assert stream.stable_decode_s > 0.0
+    assert chunk.dec_s >= stream.stable_decode_s
+
+
+def test_mobile_controls_preserve_zoom_and_gate_hover_to_capable_pointers():
+    html = (ROOT / "web_ui" / "dual_state_live.html").read_text(encoding="utf-8")
+    css = (ROOT / "web_ui" / "dual_state_live.css").read_text(encoding="utf-8")
+    assert "viewport-fit=cover" in html
+    assert "user-scalable=no" not in html and "maximum-scale=1" not in html
+    assert 'name="theme-color"' in html
+    assert "@media (hover: hover) and (pointer: fine)" in css
+    assert "@media (pointer: coarse)" in css
+    coarse = css.split("@media (pointer: coarse)", 1)[1]
+    assert "font-size: 16px" in coarse
