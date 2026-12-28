@@ -113,6 +113,28 @@ def parse_args(argv=None):
     return ap.parse_args(argv)
 
 
+def load_frozen_split(path) -> dict:
+    """Load the previously validated split without rebuilding retired metadata."""
+    path = Path(path)
+    if not path.exists():
+        raise s3.SplitDisciplineError(f"frozen split manifest is required but missing: {path}")
+    try:
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        dev = manifest["splits"]["dev_screen"]
+        manifest["split_book"]
+    except Exception as exc:
+        raise s3.SplitDisciplineError(f"invalid frozen split {path}: {exc}") from exc
+    pairs = [s3.normalize_pair(pair) for pair in dev]
+    clean = sum(split == "test-clean" for split, _ in pairs)
+    other = sum(split == "test-other" for split, _ in pairs)
+    if manifest.get("disjoint") is not True or len(pairs) != 30 or (clean, other) != (20, 10):
+        raise s3.SplitDisciplineError(
+            f"frozen split fails disjoint/dev_screen contract: disjoint={manifest.get('disjoint')} "
+            f"rows={len(pairs)} clean={clean} other={other}")
+    manifest["loaded_from"] = str(path)
+    return manifest
+
+
 def select_smoke_item(items):
     if not items:
         raise ValueError("cannot select a smoke row from an empty dev_screen")
@@ -259,8 +281,7 @@ def main(argv=None) -> int:
     expected_keys = []
     manifest = None
     try:
-        inputs = s3.collect_split_inputs(s3.TMP)
-        manifest = s3.build_or_load_split_manifest(paths.split_json, inputs, seed=args.split_seed)
+        manifest = load_frozen_split(paths.split_json)
         all_items = s3.load_pair_items(manifest["splits"]["dev_screen"], role="dev_screen")
         items = [select_smoke_item(all_items)] if smoke_only else all_items
         expected_keys = [str(item["key"]) for item in items]

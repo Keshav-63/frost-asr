@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import json
 from types import SimpleNamespace
 
 import numpy as np
@@ -319,3 +320,22 @@ def test_locked_eval_is_not_exposed():
         ds.parse_args(["--run-locked-eval"])
     result = ds.assemble_validation_result([_validation_row("a")], expected_keys=["a"], smoke_only=True)
     assert result["locked_eval_allowed"] is False and result["locked_eval_run"] is False
+
+
+def test_frozen_split_load_does_not_require_missing_wavefront_metadata(tmp_path):
+    pairs = [["test-clean", i] for i in range(20)] + [["test-other", i] for i in range(10)]
+    manifest = {"schema_version": "wave17.split.v1", "seed": 7,
+                "splits": {"dev_screen": pairs}, "split_book": {"dev_screen": pairs},
+                "disjoint": True}
+    path = tmp_path / "split.json"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    loaded = ds.load_frozen_split(path)
+    assert loaded["loaded_from"] == str(path)
+    assert len(loaded["splits"]["dev_screen"]) == 30
+
+
+def test_frozen_split_rejects_non_disjoint_or_wrong_dev_composition(tmp_path):
+    path = tmp_path / "bad.json"
+    path.write_text(json.dumps({"splits": {"dev_screen": []}, "disjoint": False}), encoding="utf-8")
+    with pytest.raises(s3.SplitDisciplineError):
+        ds.load_frozen_split(path)
