@@ -71,6 +71,15 @@ def test_start_request_is_fixed_q8a6_and_validates_json_shape():
     assert resolved["normalizer"] == "running"
     assert resolved["final_pass"] == "off"
     assert resolved["provisional"]["enabled"] is True
+    for name, expected_eos in (
+        ("Q8H8_N8_16_P3Z", "p3z"),
+        ("Q8H14_N8_16_P3Z", "p3z"),
+        ("Q8A6_DEVL_utt", "always"),
+    ):
+        err, res = live.dual_resolve_start_request({"config": name})
+        assert err is None and res["cfg"].name == name and res["final_pass"] == expected_eos
+    err, _ = live.dual_resolve_start_request({"config": "unknown_mode"})
+    assert err is not None
     err, _ = live.dual_resolve_start_request([])
     assert err is not None
 

@@ -97,17 +97,32 @@ def pcm_to_float32(pcm: bytes, sr: int) -> np.ndarray:
     return np.ascontiguousarray(base.resample_to_16k(samples, int(sr)), dtype=np.float32)
 
 
+LIVE_MODE_SPECS: dict[str, dict] = {
+    "Q8A6_dual_preview": dict(chunk0_a=6, norm_q=8, norm_a=6, eos_mode="off",
+                              norm_label="running_aligned_Q8_A6"),
+    "Q8H8_N8_16_P3Z":    dict(chunk0_a=8, norm_q=8, norm_a=16, eos_mode="p3z",
+                              norm_label="running_aligned_Q8_A16_c0A8"),
+    "Q8H14_N8_16_P3Z":   dict(chunk0_a=16, norm_q=8, norm_a=16, eos_mode="p3z",
+                              norm_label="running_aligned_Q8_A16_c0A16"),
+    "Q8A6_DEVL_utt":     dict(chunk0_a=6, norm_q=8, norm_a=6, eos_mode="always",
+                              norm_label="running_aligned_Q8_A6_eos_utt"),
+}
+DEFAULT_LIVE_CONFIG = "Q8A6_dual_preview"
+
+
 def dual_resolve_start_request(req: dict):
-    """Fixed Q8/A6 start contract; no experimental geometry or final-pass options."""
+    """Validate dual-state start contract against the supported frozen modes."""
     if not isinstance(req, dict):
         return "json object required", None
-    if req.get("config", "Q8A6_dual_preview") != "Q8A6_dual_preview":
-        return "only Q8A6_dual_preview is supported by this server", None
-    cfg = SimpleNamespace(name="Q8A6_dual_preview")
+    name = str(req.get("config", DEFAULT_LIVE_CONFIG))
+    spec = LIVE_MODE_SPECS.get(name)
+    if spec is None:
+        return f"unsupported config {name!r}; choose from {sorted(LIVE_MODE_SPECS)}", None
+    cfg = SimpleNamespace(name=name, **spec)
     provisional = {"requested": True, "enabled": True, "active": True,
                    "config": "A6_same_encoder", "reason": None}
     return None, {"cfg": cfg, "normalizer": "running",
-                  "provisional": provisional, "final_pass": "off"}
+                  "provisional": provisional, "final_pass": spec["eos_mode"]}
 
 
 class DualLiveSession(base.LiveSession):
@@ -116,21 +131,30 @@ class DualLiveSession(base.LiveSession):
     def _worker(self) -> None:
         t_wall0 = time.monotonic()
         try:
+            mode_name = str(getattr(self.cfg, "name", DEFAULT_LIVE_CONFIG))
+            spec = LIVE_MODE_SPECS.get(mode_name, LIVE_MODE_SPECS[DEFAULT_LIVE_CONFIG])
+            c0a = int(spec["chunk0_a"])
+            nq, na = int(spec["norm_q"]), int(spec["norm_a"])
+            eos_mode = str(spec["eos_mode"])
             encoder = e1a.LookaheadEncoder(
                 base.ENGINE["enc_sess"], core_q=8, lookahead=6,
                 left_cache=s3.BASELINE_L, cache_window=s3.BASELINE_W,
                 mask_mode="chunk_full", hide_lookahead_keys=False,
-                use_iobinding=True, conv_halo="mean")
+                use_iobinding=True, conv_halo="mean",
+                chunk0_lookahead=(c0a if c0a != 6 else None),
+                chunk0_conv_halo=("mean" if c0a != 6 else None))
             tdt = se.IncrementalTDT(base.ENGINE["tdt"], collect_join_stats=True)
             recorder = s3.JoinStatsRecorder()
             recorder.install(tdt)
             stream = DualStateEventStream(tdt, recorder, self.sid)
             mel = se.StreamingLogMel()
             normalizer = se.RunningNormalizer()
-            normalizer.set_encoder_geometry(8, 6)
+            normalizer.set_encoder_geometry(nq, na)
+            raw_chunks: list[np.ndarray] = []
             self.events.put({
-                "event_type": "started", "sid": self.sid, "config": "Q8A6_dual_preview",
-                "normalizer": "running_aligned_Q8_A6", "preview": "revisable_A6_same_encoder",
+                "event_type": "started", "sid": self.sid, "config": mode_name,
+                "normalizer": spec["norm_label"], "preview": "revisable_A6_same_encoder",
+                "eos_mode": eos_mode,
                 "alignment_clock": "model_clock", "graph_opts": list(encoder.graph_opts),
             })
 
@@ -147,6 +171,8 @@ class DualLiveSession(base.LiveSession):
             def feed_samples(samples: np.ndarray) -> None:
                 for offset in range(0, len(samples), 1600):
                     raw = mel.process(samples[offset:offset + 1600])
+                    if eos_mode != "off" and raw.shape[1]:
+                        raw_chunks.append(np.ascontiguousarray(raw, dtype=np.float32))
                     normalized = normalizer.update(raw)
                     emit(encoder.feed_mel(normalized))
 
@@ -174,6 +200,8 @@ class DualLiveSession(base.LiveSession):
                 feed_samples(resampler.flush())
             tail = mel.flush()
             if tail.shape[1]:
+                if eos_mode != "off":
+                    raw_chunks.append(np.ascontiguousarray(tail, dtype=np.float32))
                 emit(encoder.feed_mel(normalizer.update(tail)))
             normalized_tail = normalizer.flush()
             if normalized_tail.shape[1]:
@@ -181,10 +209,37 @@ class DualLiveSession(base.LiveSession):
             emit(encoder.finish(), terminal=True)
             final_events = stream.finish(
                 event_wall_s=time.monotonic() - t_wall0, t_expected=int(encoder.T_expected))
+            eos_refine_s = 0.0
+            eos_refined = False
+            if eos_mode != "off" and raw_chunks:
+                raw_full = np.ascontiguousarray(np.concatenate(raw_chunks, axis=1), dtype=np.float32)
+                should_refine = (eos_mode == "always")
+                if eos_mode == "p3z":
+                    det = se.CollapseDetector()
+                    for ch in stream.chunks:
+                        lo = int(ch.pos_core)
+                        hi = min(int(raw_full.shape[1]), lo + se.SUBSAMPLE * int(ch.core))
+                        ch.raw_mel_max = float(np.max(raw_full[:, lo:hi])) if hi > lo else None
+                        det.update(ch)
+                    det.finish(stream.chunks)
+                    should_refine = det.alert is not None
+                if should_refine:
+                    t_ref0 = time.perf_counter()
+                    u_mel = np.ascontiguousarray(se.normalize_utterance_raw(raw_full), dtype=np.float32)
+                    frames = se.single_shot_encode(base.ENGINE["enc_sess"], u_mel)
+                    ref_text, _joins, ref_trace = se.batch_tdt(
+                        base.ENGINE["tdt"], frames, return_trace=True)
+                    eos_refine_s = time.perf_counter() - t_ref0
+                    eos_refined = True
+                    if final_events:
+                        final_events[-1]["text"] = str(ref_text)
+                        final_events[-1]["visible_text"] = str(ref_text)
+                        final_events[-1]["final_token_count"] = len(ref_trace)
+                        final_events[-1]["text_source"] = "eos_single_shot_utt"
             audio_s = float(encoder.n_mel) / 100.0
             enc_s = sum(float(chunk.enc_s) for chunk in stream.chunks)
             dec_s = sum(float(chunk.dec_s) for chunk in stream.chunks)
-            compute_s = enc_s + dec_s + float(stream.preview_decode_s)
+            compute_s = enc_s + dec_s + float(stream.preview_decode_s) + eos_refine_s
             resampler_stats = resampler.stats() if resampler is not None else {
                 "backend": "passthrough", "sr_in": se.SAMPLE_RATE, "target_sr": se.SAMPLE_RATE,
                 "warnings": [],
@@ -196,6 +251,8 @@ class DualLiveSession(base.LiveSession):
                     "chunks": len(stream.chunks), "tokens": len(tdt.trace),
                     "enc_s": round(enc_s, 6), "dec_s": round(dec_s, 6),
                     "preview_decode_s": round(float(stream.preview_decode_s), 6),
+                    "eos_refine_s": round(eos_refine_s, 6),
+                    "eos_refined": eos_refined,
                     "compute_rtf": round(compute_s / audio_s, 6) if audio_s > 0 else None,
                     "alignment_clock": "model_clock",
                     "resampler": resampler_stats,
@@ -285,6 +342,7 @@ class DualHandler(base.Handler):
 
 
 def main(argv=None) -> int:
+    global DEFAULT_LIVE_CONFIG
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--port", type=int, default=8766)
     ap.add_argument("--host", default="127.0.0.1")
@@ -292,6 +350,8 @@ def main(argv=None) -> int:
     ap.add_argument("--idle-ttl", type=float, default=60.0)
     ap.add_argument("--model-dir", default=None)
     ap.add_argument("--cache-dir", default=None)
+    ap.add_argument("--config", choices=tuple(LIVE_MODE_SPECS.keys()), default=DEFAULT_LIVE_CONFIG,
+                    help="default start config when request omits config")
     ap.add_argument("--verbose-build", action="store_true")
     ap.add_argument("--no-high-priority", action="store_true")
     args = ap.parse_args(argv)
@@ -319,6 +379,7 @@ def main(argv=None) -> int:
             base.ENGINE["tdt"] = se.TDTDecoder(paths.model_dir, threads=2)
             print(f"[dual-live] engine ready in {time.perf_counter() - t0:.1f}s", flush=True)
 
+            DEFAULT_LIVE_CONFIG = str(args.config)
             base.LiveSession = DualLiveSession
             base.resolve_start_request = dual_resolve_start_request
             DualHandler.page_html = ((UI_DIR / "dual_state_live.html").read_bytes()

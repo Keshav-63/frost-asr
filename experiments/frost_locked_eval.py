@@ -60,6 +60,7 @@ WAVE15 = TMP / "wave15"
 
 ARMS = {
     "q8a6_base":    dict(chunk0_a=6,  norm_q=8, norm_a=6,  tau=None),
+    "q8h8_n8_16":   dict(chunk0_a=8,  norm_q=8, norm_a=16, tau=None),
     "q8h14_n8_6":   dict(chunk0_a=16, norm_q=8, norm_a=6,  tau=None),
     "q8h14_n8_16":  dict(chunk0_a=16, norm_q=8, norm_a=16, tau=None),
     "q8h14_c0a20":  dict(chunk0_a=20, norm_q=8, norm_a=6,  tau=None),
