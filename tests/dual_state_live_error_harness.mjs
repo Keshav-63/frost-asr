@@ -257,3 +257,71 @@ test("missing microphone support is rejected before starting a backend session",
   assert.equal(env.api.getState().mode, "error");
   assert.equal(env.byId.get("micButton").disabled, false);
 });
+
+test("AudioWorklet fallback keeps raw DSP constraints and records fallback metadata", async () => {
+  const constraintsSeen = [];
+  const env = setup({getUserMedia: async c => {
+    constraintsSeen.push(c);
+    return {getTracks: () => [{stopped: false, stop() { this.stopped = true; }}]};
+  }});
+  env.context.AudioWorkletNode = function FailingWorklet() { throw new Error("worklet boom"); };
+  await env.api.startMicrophone();
+  assert.equal(constraintsSeen.length, 2);
+  const expectedRaw = {audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}};
+  assert.deepEqual(JSON.parse(JSON.stringify(constraintsSeen[0])), expectedRaw);
+  assert.deepEqual(JSON.parse(JSON.stringify(constraintsSeen[1])), expectedRaw);
+  assert.equal(env.api.getState().dspMode, "raw_scriptprocessor_fallback");
+  assert.match(env.api.getState().dspFallbackReason, /worklet boom/);
+  assert.match(env.byId.get("statusText").textContent, /DSP raw_scriptprocessor_fallback/);
+});
+
+test("downmixBufferToMono preserves L-only, R-only, anti-phase, and identical stereo", () => {
+  const env = setup();
+  const n = 800;
+  const sig = new Float32Array(n);
+  const neg = new Float32Array(n);
+  const zero = new Float32Array(n);
+  for (let i = 0; i < n; i += 1) {
+    sig[i] = 0.4 * Math.sin(2 * Math.PI * 440 * i / 16000);
+    neg[i] = -sig[i];
+  }
+  const rmsDb = arr => {
+    let s = 0;
+    for (let i = 0; i < arr.length; i += 1) s += arr[i] * arr[i];
+    return 20 * Math.log10(Math.max(Math.sqrt(s / arr.length), 1e-12));
+  };
+  const ref = rmsDb(sig);
+  for (const [label, chs, expectWarn] of [
+    ["L-only", [sig, zero], true],
+    ["R-only", [zero, sig], true],
+    ["anti-phase", [sig, neg], true],
+    ["identical", [sig, sig], false],
+  ]) {
+    const out = env.api.downmixBufferToMono({
+      numberOfChannels: 2,
+      getChannelData: i => chs[i],
+    });
+    assert.ok(Math.abs(rmsDb(out.samples) - ref) <= 0.1, `${label} lost >0.1 dB`);
+    assert.equal(Boolean(out.warning), expectWarn, label);
+  }
+});
+
+test("fileSource.onended flushes 100% of remaining samples before stop", async () => {
+  let uploadedBytes = 0;
+  const env = setup({fetch: async url => {
+    if (url === "/api/start") return response(200, {sid: "session-1"});
+    if (url.startsWith("/api/audio")) {
+      return response(200, {queued: 1});
+    }
+    if (url.startsWith("/api/stop")) return response(200, {ok: true});
+    throw new Error(`unexpected ${url}`);
+  }});
+  env.byId.get("fileInput").files = [{name: "tail.wav", arrayBuffer: async () => new ArrayBuffer(8)}];
+  await env.api.playAudioFile();
+  env.bufferSources[0].onended();
+  await flush();
+  for (const call of env.calls) {
+    if (call.url.startsWith("/api/audio")) uploadedBytes += call.init.body.byteLength;
+  }
+  assert.equal(uploadedBytes, 1600 * 2);
+});

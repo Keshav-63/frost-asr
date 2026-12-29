@@ -104,6 +104,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from frost.stream.audio_ingest import StreamingResampler16k, resample_offline_16k  # noqa: E402
 from frost.stream.stateful_encoder import (  # noqa: E402
     DEFAULT_CONFIG, DEFAULT_PROVISIONAL_CONFIG, FINAL_PASS_AUTO_MIN_DUR_S, FINAL_PASS_MODES, PROVISIONAL_CONFIGS,
     SAMPLE_RATE, STREAM_CONFIGS, StatefulParakeetEncoder, StatefulParakeetSession, TDTDecoder,
@@ -226,21 +227,8 @@ def resolve_start_request(req: dict):
 
 
 def resample_to_16k(x: np.ndarray, sr: int) -> np.ndarray:
-    """Polyphase resample to 16 kHz (linear-interp fallback); same as web_ui/server.py."""
-    if sr == SAMPLE_RATE or len(x) == 0:
-        return x
-    try:
-        from math import gcd
-
-        from scipy.signal import resample_poly
-
-        g = gcd(int(sr), SAMPLE_RATE)
-        return resample_poly(x, SAMPLE_RATE // g, int(sr) // g)
-    except Exception:  # noqa: BLE001
-        n_out = int(round(len(x) * SAMPLE_RATE / float(sr)))
-        if n_out <= 0:
-            return np.zeros(0, dtype=np.float32)
-        return np.interp(np.linspace(0, len(x) - 1, n_out), np.arange(len(x)), x)
+    """Band-limited offline resample to 16 kHz (fails loudly if no backend exists)."""
+    return resample_offline_16k(x, int(sr), target_sr=SAMPLE_RATE)
 
 
 # ---------------------------------------------------------------------------
@@ -374,6 +362,7 @@ class LiveSession:
                              "conv_halo": encoder.conv_halo,
                              "graph_opts": list(encoder.graph_opts),
                              "iobinding": encoder.iobinding_stats})
+            resampler: StreamingResampler16k | None = None
             while True:
                 item = self.audio_q.get()
                 if item is None:
@@ -384,8 +373,18 @@ class LiveSession:
                 if not pcm:
                     continue
                 x = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
-                if int(sr) != SAMPLE_RATE:
-                    x = np.asarray(resample_to_16k(x, int(sr)), dtype=np.float32)
+                sr_int = int(sr)
+                if sr_int != SAMPLE_RATE:
+                    if resampler is None or resampler.sr_in != sr_int:
+                        if resampler is not None:
+                            tail_r = resampler.flush()
+                            if len(tail_r):
+                                for a in range(0, len(tail_r), 1600):
+                                    res = sess.feed_audio(tail_r[a:a + 1600], SAMPLE_RATE)
+                                    self._emit_chunks(res.chunks, res.audio_s, chunks, t_wall0,
+                                                      step_alert=res.collapse_alert, sess=sess)
+                        resampler = StreamingResampler16k(sr_int, target_sr=SAMPLE_RATE)
+                    x = resampler.process(x)
                 # feed in 100 ms quanta so chunks fire close to their audio-clock boundary
                 for a in range(0, len(x), 1600):
                     tb = time.monotonic()
@@ -414,6 +413,14 @@ class LiveSession:
                             self._emit_committed_collapse_degraded(alert_chunk, res, sess, t_wall0, res.audio_s)
                         elif res.provisional_chunks:
                             self._emit_provisional_step(res, sess, t_wall0, res.audio_s)
+            if resampler is not None:
+                tail_r = resampler.flush()
+                for a in range(0, len(tail_r), 1600):
+                    res = sess.feed_audio(tail_r[a:a + 1600], SAMPLE_RATE)
+                    self._emit_chunks(res.chunks, res.audio_s, chunks, t_wall0,
+                                      step_alert=res.collapse_alert, sess=sess)
+                    for ch in res.chunks:
+                        self._committed_after = max(self._committed_after, int(ch.emitted_after))
             fin = sess.finish(defer_refinement=True)
             # tail commits (committed tail chunks; provisional finish is never run by the session)
             self._emit_chunks(fin.chunks, fin.audio_s, chunks, t_wall0, sess=sess)

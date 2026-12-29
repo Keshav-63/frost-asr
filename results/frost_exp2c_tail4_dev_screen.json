@@ -1,0 +1,257 @@
+{
+ "kind": "tail4",
+ "calib_dev_scores": {
+  "0.5": 7.0248,
+  "1.0": 9.9174,
+  "2.0": 4.9587,
+  "4.0": 4.9587
+ },
+ "selected": 2.0,
+ "arm": {
+  "experiment_id": "Q8A6_EXP2C_TAIL4",
+  "evidence_label": "MEASURED",
+  "config": {
+   "Q": 8,
+   "A": 6,
+   "halo": "mean",
+   "exp2c": "tail4",
+   "selected": 2.0,
+   "calib_dev_scores": {
+    "0.5": 7.0248,
+    "1.0": 9.9174,
+    "2.0": 4.9587,
+    "4.0": 4.9587
+   }
+  },
+  "accuracy": {
+   "scorer": "official_oasr",
+   "edits": 30,
+   "S": 13,
+   "D": 13,
+   "I": 4,
+   "N": 640,
+   "wer_percent": 4.6875,
+   "other_scorers_separate": {
+    "raw_hf_wer_percent": 99.373041,
+    "whisper_proxy_wer_percent": 5.625,
+    "frost_wer_percent": 5.616225,
+    "frost_cer_percent": 3.100322
+   }
+  },
+  "paired_vs_q8a6_base": {
+   "net_edits_delta": 4,
+   "helped_clips": [],
+   "regressed_clips": [
+    [
+     "test-clean:1460",
+     9,
+     10
+    ],
+    [
+     "test-other:656",
+     5,
+     8
+    ]
+   ],
+   "bootstrap": {
+    "observed_delta_pp": 0.625,
+    "ci95_low_pp": 0.0,
+    "ci95_high_pp": 1.5937,
+    "p_two_sided_bootstrap": 0.2568
+   }
+  },
+  "compute": {
+   "enc_s": 34.369155,
+   "dec_s": 1.02165,
+   "compute_rtf": 0.147548,
+   "peak_rss_mb": 3076.12
+  },
+  "safety": {
+   "empty_outputs": 0,
+   "loop_4gram": 0,
+   "collapse_rows": 3
+  },
+  "per_clip": [
+   {
+    "key": "test-clean:1039",
+    "base_edits": 0,
+    "edits": 0,
+    "delta": 0
+   },
+   {
+    "key": "test-clean:1088",
+    "base_edits": 0,
+    "edits": 0,
+    "delta": 0
+   },
+   {
+    "key": "test-clean:1235",
+    "base_edits": 0,
+    "edits": 0,
+    "delta": 0
+   },
+   {
+    "key": "test-clean:1397",
+    "base_edits": 0,
+    "edits": 0,
+    "delta": 0
+   },
+   {
+    "key": "test-clean:1408",
+    "base_edits": 0,
+    "edits": 0,
+    "delta": 0
+   },
+   {
+    "key": "test-clean:1460",
+    "base_edits": 9,
+    "edits": 10,
+    "delta": 1
+   },
+   {
+    "key": "test-clean:1699",
+    "base_edits": 0,
+    "edits": 0,
+    "delta": 0
+   },
+   {
+    "key": "test-clean:1783",
+    "base_edits": 1,
+    "edits": 1,
+    "delta": 0
+   },
+   {
+    "key": "test-clean:2033",
+    "base_edits": 0,
+    "edits": 0,
+    "delta": 0
+   },
+   {
+    "key": "test-clean:2140",
+    "base_edits": 0,
+    "edits": 0,
+    "delta": 0
+   },
+   {
+    "key": "test-clean:2189",
+    "base_edits": 0,
+    "edits": 0,
+    "delta": 0
+   },
+   {
+    "key": "test-clean:237",
+    "base_edits": 1,
+    "edits": 1,
+    "delta": 0
+   },
+   {
+    "key": "test-clean:2442",
+    "base_edits": 0,
+    "edits": 0,
+    "delta": 0
+   },
+   {
+    "key": "test-clean:2526",
+    "base_edits": 0,
+    "edits": 0,
+    "delta": 0
+   },
+   {
+    "key": "test-clean:2528",
+    "base_edits": 0,
+    "edits": 0,
+    "delta": 0
+   },
+   {
+    "key": "test-clean:421",
+    "base_edits": 0,
+    "edits": 0,
+    "delta": 0
+   },
+   {
+    "key": "test-clean:422",
+    "base_edits": 2,
+    "edits": 2,
+    "delta": 0
+   },
+   {
+    "key": "test-clean:717",
+    "base_edits": 0,
+    "edits": 0,
+    "delta": 0
+   },
+   {
+    "key": "test-clean:796",
+    "base_edits": 1,
+    "edits": 1,
+    "delta": 0
+   },
+   {
+    "key": "test-clean:974",
+    "base_edits": 0,
+    "edits": 0,
+    "delta": 0
+   },
+   {
+    "key": "test-other:1122",
+    "base_edits": 0,
+    "edits": 0,
+    "delta": 0
+   },
+   {
+    "key": "test-other:1342",
+    "base_edits": 1,
+    "edits": 1,
+    "delta": 0
+   },
+   {
+    "key": "test-other:193",
+    "base_edits": 0,
+    "edits": 0,
+    "delta": 0
+   },
+   {
+    "key": "test-other:2713",
+    "base_edits": 0,
+    "edits": 0,
+    "delta": 0
+   },
+   {
+    "key": "test-other:381",
+    "base_edits": 0,
+    "edits": 0,
+    "delta": 0
+   },
+   {
+    "key": "test-other:534",
+    "base_edits": 2,
+    "edits": 2,
+    "delta": 0
+   },
+   {
+    "key": "test-other:550",
+    "base_edits": 3,
+    "edits": 3,
+    "delta": 0
+   },
+   {
+    "key": "test-other:597",
+    "base_edits": 1,
+    "edits": 1,
+    "delta": 0
+   },
+   {
+    "key": "test-other:656",
+    "base_edits": 5,
+    "edits": 8,
+    "delta": 3
+   },
+   {
+    "key": "test-other:988",
+    "base_edits": 0,
+    "edits": 0,
+    "delta": 0
+   }
+  ]
+ }
+}

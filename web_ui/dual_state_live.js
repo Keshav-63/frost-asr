@@ -26,6 +26,10 @@
   let workletFlushResolve = null;
   let processorNode = null;
   let carry = [];
+  let carryPeak = 0;
+  let dspMode = "idle";
+  let dspFallbackReason = null;
+  let channelWarning = null;
   let fileSource = null;
   let fileTimer = null;
   let sendChain = Promise.resolve();
@@ -265,6 +269,7 @@
       microphone = null;
     }
     carry = [];
+    carryPeak = 0;
     setLevel(0);
   }
 
@@ -296,11 +301,81 @@
     }
   }
 
+  function downmixBufferToMono(audioBuffer) {
+    const nCh = Math.max(0, Number(audioBuffer && audioBuffer.numberOfChannels) || 1);
+    const ch0 = audioBuffer.getChannelData(0);
+    if (nCh <= 1) return {samples: ch0, mode: "mono_passthrough", warning: null};
+    const channels = [];
+    const rms = [];
+    let maxRms = 0;
+    let bestCh = 0;
+    for (let c = 0; c < nCh; c += 1) {
+      const data = audioBuffer.getChannelData(c);
+      channels.push(data);
+      let sumSq = 0;
+      for (let i = 0; i < data.length; i += 1) sumSq += data[i] * data[i];
+      const r = data.length ? Math.sqrt(sumSq / data.length) : 0;
+      rms.push(r);
+      if (r > maxRms) { maxRms = r; bestCh = c; }
+    }
+    if (maxRms === 0) return {samples: ch0, mode: "silence", warning: null};
+    if (nCh === 2) {
+      const minRms = Math.min(rms[0], rms[1]);
+      if (minRms < 1e-3 * maxRms) {
+        return {
+          samples: channels[bestCh],
+          mode: `active_channel_${bestCh}`,
+          warning: `stereo channel ${1 - bestCh} near-silent; kept channel ${bestCh}`
+        };
+      }
+      let dot = 0;
+      for (let i = 0; i < ch0.length; i += 1) dot += channels[0][i] * channels[1][i];
+      const corr = dot / (rms[0] * rms[1] * ch0.length);
+      if (corr <= -0.2) {
+        return {
+          samples: channels[bestCh],
+          mode: `anti_phase_channel_${bestCh}`,
+          warning: `stereo anti-phase detected (corr=${corr.toFixed(3)}); kept channel ${bestCh}`
+        };
+      }
+      const mixed = new Float32Array(ch0.length);
+      for (let i = 0; i < ch0.length; i += 1) mixed[i] = 0.5 * (channels[0][i] + channels[1][i]);
+      return {samples: mixed, mode: "stereo_mean", warning: null};
+    }
+    const active = [];
+    for (let c = 0; c < nCh; c += 1) if (rms[c] >= 1e-3 * maxRms) active.push(c);
+    if (active.length === 1) {
+      return {
+        samples: channels[active[0]],
+        mode: `active_channel_${active[0]}`,
+        warning: `kept sole active channel ${active[0]}`
+      };
+    }
+    const mixed = new Float32Array(ch0.length);
+    for (const c of active) {
+      const data = channels[c];
+      for (let i = 0; i < data.length; i += 1) mixed[i] += data[i] / active.length;
+    }
+    let mixSq = 0;
+    for (let i = 0; i < mixed.length; i += 1) mixSq += mixed[i] * mixed[i];
+    const mixRms = mixed.length ? Math.sqrt(mixSq / mixed.length) : 0;
+    if (mixRms < 0.707 * maxRms) {
+      return {
+        samples: channels[bestCh],
+        mode: `phase_safe_channel_${bestCh}`,
+        warning: `multi-channel phase cancellation risk; kept channel ${bestCh}`
+      };
+    }
+    return {samples: mixed, mode: "active_mean", warning: null};
+  }
+
   async function flushCapture() {
     if (processorNode && carry.length && audioContext) {
       const tail = new Float32Array(carry);
+      const peak = carryPeak;
       carry = [];
-      onBatch(tail, 0, audioContext.sampleRate);
+      carryPeak = 0;
+      onBatch(tail, peak, audioContext.sampleRate);
     }
     if (!workletNode) return;
     const node = workletNode;
@@ -369,9 +444,13 @@
       await openSession();
       sessionAttempted = true;
       if (!sid) { cleanupCapture(); return; }
-      microphone = await navigator.mediaDevices.getUserMedia({audio: {
+      const rawConstraints = {audio: {
         echoCancellation: false, noiseSuppression: false, autoGainControl: false
-      }});
+      }};
+      dspMode = "raw_requested";
+      dspFallbackReason = null;
+      channelWarning = null;
+      microphone = await navigator.mediaDevices.getUserMedia(rawConstraints);
       if (!sid) { cleanupCapture(); return; }
       const context = ensureAudioContext();
       await context.resume();
@@ -392,6 +471,10 @@
           workletNode.port.onmessage = message => {
             const data = message.data;
             if (data.type === "batch") onBatch(data.samples, data.peak, data.sr);
+            if (data.type === "channel_warning" && data.warning) {
+              channelWarning = String(data.warning);
+              setStatus(`Listening · ${context.sampleRate} Hz · ${channelWarning}`, "live");
+            }
             if (data.type === "flushed" && workletFlushResolve) workletFlushResolve();
           };
           workletSink = context.createGain();
@@ -400,22 +483,40 @@
           workletNode.connect(workletSink);
           workletSink.connect(context.destination);
           usingWorklet = true;
-        } catch (_) {
+        } catch (workletError) {
+          dspFallbackReason = `AudioWorklet failed: ${errorMessage(workletError)}`;
           cleanupCapture();
-          microphone = await navigator.mediaDevices.getUserMedia({audio: true});
+          try {
+            microphone = await navigator.mediaDevices.getUserMedia(rawConstraints);
+            dspMode = "raw_scriptprocessor_fallback";
+          } catch (constraintError) {
+            dspMode = "browser_default_dsp_fallback";
+            dspFallbackReason += `; raw DSP constraints rejected: ${errorMessage(constraintError)}`;
+            microphone = await navigator.mediaDevices.getUserMedia({audio: true});
+          }
           if (!sid) { cleanupCapture(); return; }
           captureSource = context.createMediaStreamSource(microphone);
         }
       }
       if (!usingWorklet) {
+        if (dspMode === "raw_requested") {
+          dspMode = "raw_scriptprocessor_no_worklet";
+          dspFallbackReason = "AudioWorklet unavailable in browser";
+        }
         processorNode = context.createScriptProcessor(4096, 1, 1);
         processorNode.onaudioprocess = event => {
-          const samples = event.inputBuffer.getChannelData(0);
-          let peak = 0;
-          for (let i = 0; i < samples.length; i += 1) peak = Math.max(peak, Math.abs(samples[i]));
-          carry = carry.concat(Array.from(samples));
+          const mixed = downmixBufferToMono(event.inputBuffer);
+          if (mixed.warning) channelWarning = mixed.warning;
+          const samples = mixed.samples;
+          for (let i = 0; i < samples.length; i += 1) {
+            const mag = Math.abs(samples[i]);
+            if (mag > carryPeak) carryPeak = mag;
+            carry.push(samples[i]);
+          }
           if (carry.length >= 2048) {
             const batch = new Float32Array(carry.splice(0, carry.length));
+            const peak = carryPeak;
+            carryPeak = 0;
             onBatch(batch, peak, context.sampleRate);
           }
         };
@@ -423,7 +524,8 @@
         processorNode.connect(context.destination);
       }
       if (!sid) { cleanupCapture(); return; }
-      setStatus(`Listening · ${context.sampleRate} Hz · ${usingWorklet ? "AudioWorklet" : "ScriptProcessor"}`, "live");
+      const dspSuffix = dspFallbackReason ? ` · DSP ${dspMode} (${dspFallbackReason})` : ` · DSP ${dspMode}`;
+      setStatus(`Listening · ${context.sampleRate} Hz · ${usingWorklet ? "AudioWorklet" : "ScriptProcessor"}${dspSuffix}`, "live");
     } catch (error) {
       const ended = sessionAttempted && !sid && mode === "done";
       cleanupCapture();
@@ -443,7 +545,9 @@
       const context = ensureAudioContext();
       await context.resume();
       const decoded = await context.decodeAudioData(bytes);
-      const samples = decoded.getChannelData(0);
+      const mixed = downmixBufferToMono(decoded);
+      const samples = mixed.samples;
+      channelWarning = mixed.warning;
       const sampleRate = decoded.sampleRate;
       await openSession();
       sessionAttempted = true;
@@ -454,21 +558,31 @@
       const startAt = context.currentTime + 0.03;
       let position = 0;
       const quantum = Math.round(sampleRate * 0.32);
-      fileSource.onended = () => { if (mode === "live") stopSession(false); };
-      fileSource.start(startAt);
-      setStatus(`Playing ${file.name} · ${decoded.duration.toFixed(1)} s · ${sampleRate} Hz`, "live");
-      fileTimer = setInterval(() => {
-        const elapsed = context.currentTime - startAt;
-        const target = Math.min(samples.length, Math.max(0, Math.floor((elapsed + 0.05) * sampleRate)));
-        while (position < target) {
-          const end = Math.min(target, position + quantum);
+      const flushFileRange = target => {
+        const clamped = Math.min(samples.length, Math.max(position, target));
+        while (position < clamped) {
+          const end = Math.min(clamped, position + quantum);
           const chunk = samples.slice(position, end);
           position = end;
           let peak = 0;
           for (let i = 0; i < chunk.length; i += 8) peak = Math.max(peak, Math.abs(chunk[i]));
           onBatch(chunk, peak, sampleRate);
         }
-        if (position >= samples.length && elapsed >= decoded.duration && mode === "live") stopSession(false);
+      };
+      fileSource.onended = () => {
+        if (mode !== "live") return;
+        flushFileRange(samples.length);
+        stopSession(false);
+      };
+      fileSource.start(startAt);
+      const warnSuffix = channelWarning ? ` · ${channelWarning}` : "";
+      setStatus(`Playing ${file.name} · ${decoded.duration.toFixed(1)} s · ${sampleRate} Hz${warnSuffix}`, "live");
+      fileTimer = setInterval(() => {
+        const elapsed = context.currentTime - startAt;
+        flushFileRange(Math.floor((elapsed + 0.05) * sampleRate));
+        if (position >= samples.length && elapsed >= decoded.duration && mode === "live") {
+          stopSession(false);
+        }
       }, 100);
     } catch (error) {
       const ended = sessionAttempted && !sid && mode === "done";
@@ -537,8 +651,9 @@
   });
 
   window.FrostDualLive = Object.freeze({
-    handleEvent, startMicrophone, playAudioFile, stopSession, runDemo,
-    getState: () => ({mode, sid, demoActive, committed: ui.committedText.textContent,
+    handleEvent, startMicrophone, playAudioFile, stopSession, runDemo, downmixBufferToMono,
+    getState: () => ({mode, sid, demoActive, dspMode, dspFallbackReason, channelWarning,
+      committed: ui.committedText.textContent,
       preview: ui.previewText.textContent, final: ui.finalText.textContent, totalEvents})
   });
   updateControls();

@@ -22,6 +22,7 @@ from experiments import exp1a_lookahead as e1a  # noqa: E402
 from experiments import stateful_live_server as base  # noqa: E402
 from experiments import wave17_step3_small_e_baseline as s3  # noqa: E402
 from frost.stream import stateful_encoder as se  # noqa: E402
+from frost.stream.audio_ingest import StreamingResampler16k  # noqa: E402
 from frost.stream.dual_state_live import DualStateEventStream  # noqa: E402
 
 UI_DIR = ROOT / "web_ui"
@@ -78,16 +79,22 @@ def _sse_close(session: "DualLiveSession") -> None:
         timer.start()
 
 
-def pcm_to_float32(pcm: bytes, sr: int) -> np.ndarray:
-    """Decode little-endian PCM16, dropping an odd trailing byte, and resample."""
+def decode_pcm16_mono(pcm: bytes) -> np.ndarray:
+    """Decode little-endian PCM16 mono, dropping an odd trailing byte."""
     if len(pcm) % 2:
         pcm = pcm[:-1]
     if not pcm:
         return np.zeros((0,), dtype=np.float32)
-    samples = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
-    if int(sr) != se.SAMPLE_RATE:
-        samples = np.asarray(base.resample_to_16k(samples, int(sr)), dtype=np.float32)
-    return np.ascontiguousarray(samples, dtype=np.float32)
+    return np.ascontiguousarray(np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0,
+                                dtype=np.float32)
+
+
+def pcm_to_float32(pcm: bytes, sr: int) -> np.ndarray:
+    """Decode little-endian PCM16, dropping an odd trailing byte, and resample offline."""
+    samples = decode_pcm16_mono(pcm)
+    if samples.size == 0 or int(sr) == se.SAMPLE_RATE:
+        return samples
+    return np.ascontiguousarray(base.resample_to_16k(samples, int(sr)), dtype=np.float32)
 
 
 def dual_resolve_start_request(req: dict):
@@ -135,17 +142,36 @@ class DualLiveSession(base.LiveSession):
                 for event in events:
                     self.events.put(s3.to_jsonable(event))
 
-            while True:
-                item = self.audio_q.get()
-                if item is None:
-                    break
-                pcm, sr = item
-                samples = pcm_to_float32(pcm, int(sr))
+            resampler: StreamingResampler16k | None = None
+
+            def feed_samples(samples: np.ndarray) -> None:
                 for offset in range(0, len(samples), 1600):
                     raw = mel.process(samples[offset:offset + 1600])
                     normalized = normalizer.update(raw)
                     emit(encoder.feed_mel(normalized))
 
+            while True:
+                item = self.audio_q.get()
+                if item is None:
+                    break
+                pcm, sr = item
+                samples = decode_pcm16_mono(pcm)
+                if samples.size == 0:
+                    continue
+                sr_int = int(sr)
+                if sr_int != se.SAMPLE_RATE:
+                    if resampler is None or resampler.sr_in != sr_int:
+                        if resampler is not None:
+                            feed_samples(resampler.flush())
+                        resampler = StreamingResampler16k(sr_int, target_sr=se.SAMPLE_RATE)
+                    samples = resampler.process(samples)
+                elif resampler is not None:
+                    feed_samples(resampler.flush())
+                    resampler = None
+                feed_samples(samples)
+
+            if resampler is not None:
+                feed_samples(resampler.flush())
             tail = mel.flush()
             if tail.shape[1]:
                 emit(encoder.feed_mel(normalizer.update(tail)))
@@ -159,6 +185,10 @@ class DualLiveSession(base.LiveSession):
             enc_s = sum(float(chunk.enc_s) for chunk in stream.chunks)
             dec_s = sum(float(chunk.dec_s) for chunk in stream.chunks)
             compute_s = enc_s + dec_s + float(stream.preview_decode_s)
+            resampler_stats = resampler.stats() if resampler is not None else {
+                "backend": "passthrough", "sr_in": se.SAMPLE_RATE, "target_sr": se.SAMPLE_RATE,
+                "warnings": [],
+            }
             for event in final_events:
                 event["stats"] = {
                     "audio_s": round(audio_s, 3),
@@ -168,6 +198,7 @@ class DualLiveSession(base.LiveSession):
                     "preview_decode_s": round(float(stream.preview_decode_s), 6),
                     "compute_rtf": round(compute_s / audio_s, 6) if audio_s > 0 else None,
                     "alignment_clock": "model_clock",
+                    "resampler": resampler_stats,
                 }
                 self.events.put(s3.to_jsonable(event))
         except Exception as exc:  # noqa: BLE001

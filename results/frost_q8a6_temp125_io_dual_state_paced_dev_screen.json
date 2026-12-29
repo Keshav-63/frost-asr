@@ -1,0 +1,2418 @@
+{
+ "schema": "frost.step2_fast_paced_check.v1",
+ "evidence_label": "MEASURED",
+ "arm": "temp125",
+ "config": {
+  "Q": 8,
+  "A": 6,
+  "chunk0_A": 6,
+  "norm_q": 8,
+  "norm_a": 6,
+  "halo": "mean",
+  "tau": 1.25,
+  "use_iobinding": true
+ },
+ "io_stats": {
+  "builds": 622,
+  "evictions": 309,
+  "calls": 361,
+  "plain_calls": 25,
+  "fallback": 0
+ },
+ "ort_version": "1.22.0",
+ "threads": 2,
+ "locked_eval_run": false,
+ "exact_vs_ref": "30/30",
+ "ref_source": "frost_q8h14_temp125_combo_dev_screen.json:Q8A6_TEMP125",
+ "audio_s": 239.86,
+ "wall_s": 262.005,
+ "peak_rss_mb": 2536.78,
+ "main": {
+  "oasr_wer_percent": 2.8125,
+  "edits": 18,
+  "S": 13,
+  "D": 3,
+  "I": 2,
+  "frost_wer_percent": 3.74415,
+  "frost_cer_percent": 1.257678,
+  "raw_hf_wer_percent": 99.216301,
+  "whisper_proxy_wer_percent": 3.75,
+  "compute_rtf": 0.132085,
+  "enc_s": 29.913294,
+  "dec_s": 1.205215,
+  "preview_decode_s": 0.563292,
+  "bootstrap_vs_q8a6": {
+   "observed_delta_pp": -1.25,
+   "ci95_low_pp": -3.76215,
+   "ci95_high_pp": 0.36168,
+   "p_two_sided_bootstrap": 0.4672,
+   "n_boot": 10000,
+   "cluster_unit": "clip (speaker IDs unavailable locally)"
+  },
+  "regressed_clips": [
+   [
+    "test-other:597",
+    1,
+    2
+   ]
+  ]
+ },
+ "plus_p3z_stock": {
+  "oasr_wer_percent": 2.5,
+  "edits": 16,
+  "S": 12,
+  "D": 2,
+  "I": 2,
+  "frost_wer_percent": 3.432137,
+  "frost_cer_percent": 1.082188,
+  "raw_hf_wer_percent": 99.216301,
+  "whisper_proxy_wer_percent": 3.4375,
+  "compute_rtf": 0.13347,
+  "refinement_s": 0.332388,
+  "n_triggered": 1,
+  "non_flagged_bit_exact": true,
+  "bootstrap_vs_q8a6": {
+   "observed_delta_pp": -1.5625,
+   "ci95_low_pp": -4.09359,
+   "ci95_high_pp": 0.1845,
+   "p_two_sided_bootstrap": 0.2026,
+   "n_boot": 10000,
+   "cluster_unit": "clip (speaker IDs unavailable locally)"
+  },
+  "regressed_clips": [
+   [
+    "test-other:597",
+    1,
+    2
+   ]
+  ]
+ },
+ "latency_model_clock": {
+  "alignment_clock": "model_clock",
+  "gate_eligible": false,
+  "first_preview_p50_s": 1.203,
+  "first_preview_p95_s": 1.22725,
+  "first_commit_p50_s": 1.188,
+  "first_commit_p95_s": 1.22725,
+  "preview_lag_all_p50_s": 0.3185,
+  "preview_lag_all_p95_s": 0.491,
+  "preview_lag_steady_p50_s": 0.32,
+  "preview_lag_steady_p95_s": 0.4914,
+  "stable_lag_all_p50_s": 0.806,
+  "stable_lag_all_p95_s": 1.125,
+  "stable_lag_steady_p50_s": 0.809,
+  "stable_lag_steady_p95_s": 1.126
+ },
+ "preview": {
+  "survival": {
+   "by_horizon": {
+    "0": {
+     "matched": 752,
+     "n": 894,
+     "survival": 0.8411633109619687
+    },
+    "1": {
+     "matched": 694,
+     "n": 792,
+     "survival": 0.8762626262626263
+    },
+    "2": {
+     "matched": 597,
+     "n": 657,
+     "survival": 0.908675799086758
+    },
+    "3": {
+     "matched": 467,
+     "n": 495,
+     "survival": 0.9434343434343434
+    },
+    "4": {
+     "matched": 312,
+     "n": 325,
+     "survival": 0.96
+    },
+    "5": {
+     "matched": 147,
+     "n": 152,
+     "survival": 0.9671052631578947
+    }
+   },
+   "pooled": {
+    "matched": 752,
+    "n": 894,
+    "survival": 0.8411633109619687
+   }
+  },
+  "encoder_frame_coverage": {
+   "preview_frames": 2107,
+   "next_core_frames": 2774,
+   "fraction": 0.7595529920692141
+  },
+  "visible_revisions": {
+   "visible_snapshots": 386,
+   "changed_snapshots": 344,
+   "retracted_words": 386,
+   "previous_visible_words": 6042,
+   "visible_word_retraction_rate": 0.0638861304203906,
+   "definition": "word-level SequenceMatcher deletes+replacements between consecutive full visible preview snapshots / words in previous changed snapshots"
+  },
+  "preview_word_wer": null
+ },
+ "safety": {
+  "empty_outputs": 0,
+  "loop_4gram": 0,
+  "collapse_rows": 1
+ },
+ "per_clip": [
+  {
+   "key": "test-clean:1039",
+   "ref": "OR OF THE HABITS OF OUR PEOPLE IT IS QUITE IMPOSSIBLE",
+   "audio_s": 3.76,
+   "hypothesis": "Or of the habits of our people. It is quite impossible",
+   "final_hyp_with_p3z": "Or of the habits of our people. It is quite impossible",
+   "oasr_main": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 11,
+    "N": 11,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 11,
+    "N": 11,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 0,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.009635,
+   "enc_s": 0.582472,
+   "dec_s": 0.028979,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 13,
+      "n": 13,
+      "survival": 1.0
+     },
+     "1": {
+      "matched": 13,
+      "n": 13,
+      "survival": 1.0
+     },
+     "2": {
+      "matched": 10,
+      "n": 10,
+      "survival": 1.0
+     },
+     "3": {
+      "matched": 8,
+      "n": 8,
+      "survival": 1.0
+     },
+     "4": {
+      "matched": 5,
+      "n": 5,
+      "survival": 1.0
+     },
+     "5": {
+      "matched": 2,
+      "n": 2,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 13,
+     "n": 13,
+     "survival": 1.0
+    }
+   },
+   "first_preview_s": 1.25,
+   "first_commit_s": 1.25,
+   "late_feed_count": 22
+  },
+  {
+   "key": "test-clean:1088",
+   "ref": "MEN SHOULD NOT SPECULATE ABOUT THE NATURE OF GOD",
+   "audio_s": 3.52,
+   "hypothesis": "Men should not speculate about the nature of God",
+   "final_hyp_with_p3z": "Men should not speculate about the nature of God",
+   "oasr_main": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 9,
+    "N": 9,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 9,
+    "N": 9,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 0,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.008623,
+   "enc_s": 0.438506,
+   "dec_s": 0.012516,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 11,
+      "n": 12,
+      "survival": 0.9166666666666666
+     },
+     "1": {
+      "matched": 10,
+      "n": 11,
+      "survival": 0.9090909090909091
+     },
+     "2": {
+      "matched": 8,
+      "n": 9,
+      "survival": 0.8888888888888888
+     },
+     "3": {
+      "matched": 7,
+      "n": 7,
+      "survival": 1.0
+     },
+     "4": {
+      "matched": 4,
+      "n": 4,
+      "survival": 1.0
+     },
+     "5": {
+      "matched": 3,
+      "n": 3,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 11,
+     "n": 12,
+     "survival": 0.9166666666666666
+    }
+   },
+   "first_preview_s": 1.2189999999827705,
+   "first_commit_s": 1.2189999999827705,
+   "late_feed_count": 18
+  },
+  {
+   "key": "test-clean:1235",
+   "ref": "THE SIGHT OF YOU BARTLEY TO SEE YOU LIVING AND HAPPY AND SUCCESSFUL CAN I NEVER MAKE YOU UNDERSTAND WHAT THAT MEANS TO ME",
+   "audio_s": 6.97,
+   "hypothesis": "The sight of you, Bartley, to see you living and happy and successful. Can I never make you understand what that means to me?",
+   "final_hyp_with_p3z": "The sight of you, Bartley, to see you living and happy and successful. Can I never make you understand what that means to me?",
+   "oasr_main": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 24,
+    "N": 24,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 24,
+    "N": 24,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 0,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.018738,
+   "enc_s": 1.049348,
+   "dec_s": 0.042018,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 24,
+      "n": 27,
+      "survival": 0.8888888888888888
+     },
+     "1": {
+      "matched": 23,
+      "n": 25,
+      "survival": 0.92
+     },
+     "2": {
+      "matched": 20,
+      "n": 20,
+      "survival": 1.0
+     },
+     "3": {
+      "matched": 16,
+      "n": 16,
+      "survival": 1.0
+     },
+     "4": {
+      "matched": 9,
+      "n": 9,
+      "survival": 1.0
+     },
+     "5": {
+      "matched": 4,
+      "n": 4,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 24,
+     "n": 27,
+     "survival": 0.8888888888888888
+    }
+   },
+   "first_preview_s": 1.1869999999762513,
+   "first_commit_s": 1.1869999999762513,
+   "late_feed_count": 44
+  },
+  {
+   "key": "test-clean:1397",
+   "ref": "PUT THESE PLAYTHINGS ALL AWAY QUICK AND CAREFULLY AND WE WILL NOT LET THEM KNOW ANY THING ABOUT YOUR LEAVING THEM OUT",
+   "audio_s": 7.37,
+   "hypothesis": "Put these playthings all away quick and carefully and we will not let them know anything about your leaving them out",
+   "final_hyp_with_p3z": "Put these playthings all away quick and carefully and we will not let them know anything about your leaving them out",
+   "oasr_main": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 22,
+    "N": 22,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 22,
+    "N": 22,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 0,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.014886,
+   "enc_s": 0.886021,
+   "dec_s": 0.026866,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 17,
+      "n": 25,
+      "survival": 0.68
+     },
+     "1": {
+      "matched": 17,
+      "n": 22,
+      "survival": 0.7727272727272727
+     },
+     "2": {
+      "matched": 16,
+      "n": 18,
+      "survival": 0.8888888888888888
+     },
+     "3": {
+      "matched": 13,
+      "n": 13,
+      "survival": 1.0
+     },
+     "4": {
+      "matched": 10,
+      "n": 10,
+      "survival": 1.0
+     },
+     "5": {
+      "matched": 3,
+      "n": 3,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 17,
+     "n": 25,
+     "survival": 0.68
+    }
+   },
+   "first_preview_s": 1.1869999999762513,
+   "first_commit_s": 1.1869999999762513,
+   "late_feed_count": 44
+  },
+  {
+   "key": "test-clean:1408",
+   "ref": "IT IS INDEED TRUE THAT THE IMPORTANCE OF TACT AND SKILL IN THE TRAINING OF THE YOUNG AND OF CULTIVATING THEIR REASON AND SECURING THEIR AFFECTION CAN NOT BE OVERRATED",
+   "audio_s": 12.59,
+   "hypothesis": "It is, indeed, true that the importance of tact and skill in the training of the young and of cultivating their reason and securing their affection cannot be overrated",
+   "final_hyp_with_p3z": "It is, indeed, true that the importance of tact and skill in the training of the young and of cultivating their reason and securing their affection cannot be overrated",
+   "oasr_main": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 30,
+    "N": 30,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 30,
+    "N": 30,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 0,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.026663,
+   "enc_s": 2.225756,
+   "dec_s": 0.109236,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 36,
+      "n": 41,
+      "survival": 0.8780487804878049
+     },
+     "1": {
+      "matched": 33,
+      "n": 37,
+      "survival": 0.8918918918918919
+     },
+     "2": {
+      "matched": 27,
+      "n": 29,
+      "survival": 0.9310344827586207
+     },
+     "3": {
+      "matched": 21,
+      "n": 22,
+      "survival": 0.9545454545454546
+     },
+     "4": {
+      "matched": 14,
+      "n": 15,
+      "survival": 0.9333333333333333
+     },
+     "5": {
+      "matched": 7,
+      "n": 7,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 36,
+     "n": 41,
+     "survival": 0.8780487804878049
+    }
+   },
+   "first_preview_s": 1.1880000000237487,
+   "first_commit_s": 1.1880000000237487,
+   "late_feed_count": 73
+  },
+  {
+   "key": "test-clean:1460",
+   "ref": "THIS SEVERITY BY WHICH MONTROSE SULLIED HIS VICTORIES WAS THE RESULT OF PRIVATE ANIMOSITY AGAINST THE CHIEFTAIN AS MUCH AS OF ZEAL FOR THE PUBLIC CAUSE ARGYLE COLLECTING THREE THOUSAND MEN MARCHED IN QUEST OF THE ENEMY WHO HAD RETIRED WITH THEIR PLUNDER AND HE LAY AT INNERLOCHY SUPPOSING HIMSELF STILL AT A CONSIDERABLE DISTANCE FROM THEM",
+   "audio_s": 28.42,
+   "hypothesis": "This severity by which Montrose sullied his victories was the result of private animosity against the chieftain, as much as of zeal for the public cause. Argyll collecting three thousand men marched in quest of the enemy who had retired with their plunder and he lay at Inner Lochy, supposing himself still at a considerable distance from them",
+   "final_hyp_with_p3z": "This severity by which Montrose sullied his victories was the result of private animosity against the chieftain, as much as of zeal for the public cause. Argyll collecting three thousand men marched in quest of the enemy who had retired with their plunder and he lay at Inner Lochy, supposing himself still at a considerable distance from them",
+   "oasr_main": {
+    "S": 1,
+    "D": 0,
+    "I": 0,
+    "H": 55,
+    "N": 56,
+    "edits": 1,
+    "wer": 0.017857142857142856
+   },
+   "oasr_p3z": {
+    "S": 1,
+    "D": 0,
+    "I": 0,
+    "H": 55,
+    "N": 56,
+    "edits": 1,
+    "wer": 0.017857142857142856
+   },
+   "base_q8_edits": 9,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.057348,
+   "enc_s": 3.460295,
+   "dec_s": 0.098112,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 70,
+      "n": 87,
+      "survival": 0.8045977011494253
+     },
+     "1": {
+      "matched": 63,
+      "n": 76,
+      "survival": 0.8289473684210527
+     },
+     "2": {
+      "matched": 61,
+      "n": 69,
+      "survival": 0.8840579710144928
+     },
+     "3": {
+      "matched": 47,
+      "n": 51,
+      "survival": 0.9215686274509803
+     },
+     "4": {
+      "matched": 33,
+      "n": 35,
+      "survival": 0.9428571428571428
+     },
+     "5": {
+      "matched": 15,
+      "n": 15,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 70,
+     "n": 87,
+     "survival": 0.8045977011494253
+    }
+   },
+   "first_preview_s": 1.2190000000409782,
+   "first_commit_s": 1.2190000000409782,
+   "late_feed_count": 156
+  },
+  {
+   "key": "test-clean:1699",
+   "ref": "HE HIMSELF RECITED THE SAME PASSAGE IN FRENCH AND POLITELY POINTED OUT THE PARTS IN WHICH HE THOUGHT THAT I HAD IMPROVED ON THE ORIGINAL",
+   "audio_s": 8.83,
+   "hypothesis": "He himself recited the same passage in French and politely pointed out the parts in which he thought that I had improved on the original",
+   "final_hyp_with_p3z": "He himself recited the same passage in French and politely pointed out the parts in which he thought that I had improved on the original",
+   "oasr_main": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 25,
+    "N": 25,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 25,
+    "N": 25,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 0,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.01956,
+   "enc_s": 1.032818,
+   "dec_s": 0.034374,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 25,
+      "n": 31,
+      "survival": 0.8064516129032258
+     },
+     "1": {
+      "matched": 21,
+      "n": 25,
+      "survival": 0.84
+     },
+     "2": {
+      "matched": 19,
+      "n": 22,
+      "survival": 0.8636363636363636
+     },
+     "3": {
+      "matched": 13,
+      "n": 15,
+      "survival": 0.8666666666666667
+     },
+     "4": {
+      "matched": 10,
+      "n": 11,
+      "survival": 0.9090909090909091
+     },
+     "5": {
+      "matched": 3,
+      "n": 3,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 25,
+     "n": 31,
+     "survival": 0.8064516129032258
+    }
+   },
+   "first_preview_s": 1.202999999979511,
+   "first_commit_s": 1.202999999979511,
+   "late_feed_count": 49
+  },
+  {
+   "key": "test-clean:1783",
+   "ref": "IT MAY BE THAT A GREAT COLORIST WILL USE HIS UTMOST FORCE OF COLOR AS A SINGER HIS FULL POWER OF VOICE BUT LOUD OR LOW THE VIRTUE IS IN BOTH CASES ALWAYS IN REFINEMENT NEVER IN LOUDNESS",
+   "audio_s": 14.66,
+   "hypothesis": "It may be that a great colorless will use his utmost force of color as a singer his full power of voice. But, loud or low the virtue is in both cases always in refinement, never in loudness",
+   "final_hyp_with_p3z": "It may be that a great colorless will use his utmost force of color as a singer his full power of voice. But, loud or low the virtue is in both cases always in refinement, never in loudness",
+   "oasr_main": {
+    "S": 1,
+    "D": 0,
+    "I": 0,
+    "H": 37,
+    "N": 38,
+    "edits": 1,
+    "wer": 0.02631578947368421
+   },
+   "oasr_p3z": {
+    "S": 1,
+    "D": 0,
+    "I": 0,
+    "H": 37,
+    "N": 38,
+    "edits": 1,
+    "wer": 0.02631578947368421
+   },
+   "base_q8_edits": 1,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.036682,
+   "enc_s": 1.95628,
+   "dec_s": 0.071631,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 49,
+      "n": 57,
+      "survival": 0.8596491228070176
+     },
+     "1": {
+      "matched": 44,
+      "n": 48,
+      "survival": 0.9166666666666666
+     },
+     "2": {
+      "matched": 37,
+      "n": 41,
+      "survival": 0.9024390243902439
+     },
+     "3": {
+      "matched": 29,
+      "n": 31,
+      "survival": 0.9354838709677419
+     },
+     "4": {
+      "matched": 21,
+      "n": 21,
+      "survival": 1.0
+     },
+     "5": {
+      "matched": 9,
+      "n": 9,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 49,
+     "n": 57,
+     "survival": 0.8596491228070176
+    }
+   },
+   "first_preview_s": 1.202999999979511,
+   "first_commit_s": 1.202999999979511,
+   "late_feed_count": 85
+  },
+  {
+   "key": "test-clean:2033",
+   "ref": "JUST CLOSE THE DOOR SAID HOLMES",
+   "audio_s": 2.15,
+   "hypothesis": "Just close the door, said Holmes",
+   "final_hyp_with_p3z": "Just close the door, said Holmes",
+   "oasr_main": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 6,
+    "N": 6,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 6,
+    "N": 6,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 0,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.00549,
+   "enc_s": 0.307667,
+   "dec_s": 0.025315,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 9,
+      "n": 10,
+      "survival": 0.9
+     },
+     "1": {
+      "matched": 7,
+      "n": 8,
+      "survival": 0.875
+     },
+     "2": {
+      "matched": 5,
+      "n": 5,
+      "survival": 1.0
+     },
+     "3": {
+      "matched": 3,
+      "n": 3,
+      "survival": 1.0
+     },
+     "4": {
+      "matched": 2,
+      "n": 2,
+      "survival": 1.0
+     },
+     "5": {
+      "matched": 1,
+      "n": 1,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 9,
+     "n": 10,
+     "survival": 0.9
+    }
+   },
+   "first_preview_s": 1.202999999979511,
+   "first_commit_s": 1.187999999965541,
+   "late_feed_count": 12
+  },
+  {
+   "key": "test-clean:2140",
+   "ref": "BUT THE MORE FORGETFULNESS HAD THEN PREVAILED THE MORE POWERFUL WAS THE FORCE OF REMEMBRANCE WHEN SHE AWOKE",
+   "audio_s": 6.65,
+   "hypothesis": "But the more forgetfulness had then prevailed, the more powerful was the force of remembrance when she awoke",
+   "final_hyp_with_p3z": "But the more forgetfulness had then prevailed, the more powerful was the force of remembrance when she awoke",
+   "oasr_main": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 18,
+    "N": 18,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 18,
+    "N": 18,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 0,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.013975,
+   "enc_s": 0.783992,
+   "dec_s": 0.026209,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 22,
+      "n": 25,
+      "survival": 0.88
+     },
+     "1": {
+      "matched": 20,
+      "n": 23,
+      "survival": 0.8695652173913043
+     },
+     "2": {
+      "matched": 17,
+      "n": 19,
+      "survival": 0.8947368421052632
+     },
+     "3": {
+      "matched": 14,
+      "n": 14,
+      "survival": 1.0
+     },
+     "4": {
+      "matched": 11,
+      "n": 11,
+      "survival": 1.0
+     },
+     "5": {
+      "matched": 4,
+      "n": 4,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 22,
+     "n": 25,
+     "survival": 0.88
+    }
+   },
+   "first_preview_s": 1.1869999999762513,
+   "first_commit_s": 1.1869999999762513,
+   "late_feed_count": 34
+  },
+  {
+   "key": "test-clean:2189",
+   "ref": "FORTHWITH ALL RAN TO THE OPENING OF THE TENT TO SEE WHAT MIGHT BE AMISS BUT MASTER WILL WHO PEEPED OUT FIRST NEEDED NO MORE THAN ONE GLANCE",
+   "audio_s": 8.3,
+   "hypothesis": "Forthwith all ran to the opening of the tent to see what might be amiss but Master Will, who peeped out first needed no more than one glance",
+   "final_hyp_with_p3z": "Forthwith all ran to the opening of the tent to see what might be amiss but Master Will, who peeped out first needed no more than one glance",
+   "oasr_main": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 28,
+    "N": 28,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 28,
+    "N": 28,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 0,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.016832,
+   "enc_s": 1.004547,
+   "dec_s": 0.035928,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 27,
+      "n": 29,
+      "survival": 0.9310344827586207
+     },
+     "1": {
+      "matched": 27,
+      "n": 28,
+      "survival": 0.9642857142857143
+     },
+     "2": {
+      "matched": 23,
+      "n": 24,
+      "survival": 0.9583333333333334
+     },
+     "3": {
+      "matched": 17,
+      "n": 17,
+      "survival": 1.0
+     },
+     "4": {
+      "matched": 13,
+      "n": 13,
+      "survival": 1.0
+     },
+     "5": {
+      "matched": 8,
+      "n": 8,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 27,
+     "n": 29,
+     "survival": 0.9310344827586207
+    }
+   },
+   "first_preview_s": 1.1869999999762513,
+   "first_commit_s": 1.1869999999762513,
+   "late_feed_count": 46
+  },
+  {
+   "key": "test-clean:237",
+   "ref": "FROM TIME TO TIME A FLEECY TUFT OF MIST WITH YET SOME GLEAMING LIGHT LEFT UPON IT DROPS DOWN UPON THE DENSE FLOOR OF GREY AND LOSES ITSELF IN THE OPAQUE AND IMPENETRABLE MASS",
+   "audio_s": 12.56,
+   "hypothesis": "From time to time, a fleecy tuft of mists, with yet some gleaming light left upon it, drops down upon the dense floor of grey, and loses itself in the opaque and impenetrable mass",
+   "final_hyp_with_p3z": "From time to time, a fleecy tuft of mists, with yet some gleaming light left upon it, drops down upon the dense floor of grey, and loses itself in the opaque and impenetrable mass",
+   "oasr_main": {
+    "S": 1,
+    "D": 0,
+    "I": 0,
+    "H": 33,
+    "N": 34,
+    "edits": 1,
+    "wer": 0.029411764705882353
+   },
+   "oasr_p3z": {
+    "S": 1,
+    "D": 0,
+    "I": 0,
+    "H": 33,
+    "N": 34,
+    "edits": 1,
+    "wer": 0.029411764705882353
+   },
+   "base_q8_edits": 1,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.031293,
+   "enc_s": 1.490464,
+   "dec_s": 0.052799,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 52,
+      "n": 55,
+      "survival": 0.9454545454545454
+     },
+     "1": {
+      "matched": 48,
+      "n": 50,
+      "survival": 0.96
+     },
+     "2": {
+      "matched": 36,
+      "n": 37,
+      "survival": 0.972972972972973
+     },
+     "3": {
+      "matched": 29,
+      "n": 30,
+      "survival": 0.9666666666666667
+     },
+     "4": {
+      "matched": 18,
+      "n": 18,
+      "survival": 1.0
+     },
+     "5": {
+      "matched": 9,
+      "n": 9,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 52,
+     "n": 55,
+     "survival": 0.9454545454545454
+    }
+   },
+   "first_preview_s": 1.2040000000270084,
+   "first_commit_s": 1.2040000000270084,
+   "late_feed_count": 66
+  },
+  {
+   "key": "test-clean:2442",
+   "ref": "WITH MANY QUALIFICATIONS WITH MORE QUALIFICATIONS AS THE PATRIARCHAL TRADITION HAS GRADUALLY WEAKENED THE GENERAL RULE IS FELT TO BE RIGHT AND BINDING THAT WOMEN SHOULD CONSUME ONLY FOR THE BENEFIT OF THEIR MASTERS",
+   "audio_s": 12.61,
+   "hypothesis": "with many qualifications, with more qualifications as the patriarchal tradition has gradually weakened, the general rule is felt to be right and binding that women should consume only for the benefit of their masters",
+   "final_hyp_with_p3z": "with many qualifications, with more qualifications as the patriarchal tradition has gradually weakened, the general rule is felt to be right and binding that women should consume only for the benefit of their masters",
+   "oasr_main": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 34,
+    "N": 34,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 34,
+    "N": 34,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 0,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.032682,
+   "enc_s": 1.485573,
+   "dec_s": 0.054365,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 43,
+      "n": 55,
+      "survival": 0.7818181818181819
+     },
+     "1": {
+      "matched": 39,
+      "n": 48,
+      "survival": 0.8125
+     },
+     "2": {
+      "matched": 34,
+      "n": 38,
+      "survival": 0.8947368421052632
+     },
+     "3": {
+      "matched": 27,
+      "n": 28,
+      "survival": 0.9642857142857143
+     },
+     "4": {
+      "matched": 18,
+      "n": 19,
+      "survival": 0.9473684210526315
+     },
+     "5": {
+      "matched": 7,
+      "n": 8,
+      "survival": 0.875
+     }
+    },
+    "pooled": {
+     "matched": 43,
+     "n": 55,
+     "survival": 0.7818181818181819
+    }
+   },
+   "first_preview_s": 1.2179999999934807,
+   "first_commit_s": 1.2179999999934807,
+   "late_feed_count": 69
+  },
+  {
+   "key": "test-clean:2526",
+   "ref": "THANK YOU DORCAS DEAR",
+   "audio_s": 1.91,
+   "hypothesis": "Thank you, Dorcas, dear.",
+   "final_hyp_with_p3z": "Thank you, Dorcas, dear.",
+   "oasr_main": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 4,
+    "N": 4,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 4,
+    "N": 4,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 0,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.004673,
+   "enc_s": 0.243207,
+   "dec_s": 0.025525,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 8,
+      "n": 8,
+      "survival": 1.0
+     },
+     "1": {
+      "matched": 6,
+      "n": 6,
+      "survival": 1.0
+     },
+     "2": {
+      "matched": 5,
+      "n": 5,
+      "survival": 1.0
+     },
+     "3": {
+      "matched": 4,
+      "n": 4,
+      "survival": 1.0
+     },
+     "4": {
+      "matched": 2,
+      "n": 2,
+      "survival": 1.0
+     },
+     "5": {
+      "matched": 2,
+      "n": 2,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 8,
+     "n": 8,
+     "survival": 1.0
+    }
+   },
+   "first_preview_s": 1.1880000000237487,
+   "first_commit_s": 1.1880000000237487,
+   "late_feed_count": 12
+  },
+  {
+   "key": "test-clean:2528",
+   "ref": "AND HE ADDED SOMETHING STILL LESS COMPLIMENTARY",
+   "audio_s": 3.48,
+   "hypothesis": "And he added something still less complimentary",
+   "final_hyp_with_p3z": "And he added something still less complimentary",
+   "oasr_main": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 7,
+    "N": 7,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 7,
+    "N": 7,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 0,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.006469,
+   "enc_s": 0.375315,
+   "dec_s": 0.012363,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 5,
+      "n": 8,
+      "survival": 0.625
+     },
+     "1": {
+      "matched": 5,
+      "n": 8,
+      "survival": 0.625
+     },
+     "2": {
+      "matched": 5,
+      "n": 6,
+      "survival": 0.8333333333333334
+     },
+     "3": {
+      "matched": 5,
+      "n": 6,
+      "survival": 0.8333333333333334
+     },
+     "4": {
+      "matched": 3,
+      "n": 3,
+      "survival": 1.0
+     },
+     "5": {
+      "matched": 2,
+      "n": 2,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 5,
+     "n": 8,
+     "survival": 0.625
+    }
+   },
+   "first_preview_s": 1.202999999979511,
+   "first_commit_s": 1.187999999965541,
+   "late_feed_count": 19
+  },
+  {
+   "key": "test-clean:421",
+   "ref": "SHE HAD ANOTHER WEIGHT ON HER MIND THIS CHRISTMAS",
+   "audio_s": 3.01,
+   "hypothesis": "She had another weight on her mind this Christmas",
+   "final_hyp_with_p3z": "She had another weight on her mind this Christmas",
+   "oasr_main": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 9,
+    "N": 9,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 9,
+    "N": 9,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 0,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.006504,
+   "enc_s": 0.308646,
+   "dec_s": 0.013846,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 11,
+      "n": 12,
+      "survival": 0.9166666666666666
+     },
+     "1": {
+      "matched": 10,
+      "n": 11,
+      "survival": 0.9090909090909091
+     },
+     "2": {
+      "matched": 8,
+      "n": 9,
+      "survival": 0.8888888888888888
+     },
+     "3": {
+      "matched": 5,
+      "n": 5,
+      "survival": 1.0
+     },
+     "4": {
+      "matched": 4,
+      "n": 4,
+      "survival": 1.0
+     },
+     "5": {
+      "matched": 2,
+      "n": 2,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 11,
+     "n": 12,
+     "survival": 0.9166666666666666
+    }
+   },
+   "first_preview_s": 1.1869999999762513,
+   "first_commit_s": 1.1869999999762513,
+   "late_feed_count": 17
+  },
+  {
+   "key": "test-clean:422",
+   "ref": "BUT ANNE HAD BEGUN TO SUFFER JUST BEFORE THE HOLIDAYS AND CHARLOTTE WATCHED OVER HER YOUNGER SISTERS WITH THE JEALOUS VIGILANCE OF SOME WILD CREATURE THAT CHANGES HER VERY NATURE IF DANGER THREATENS HER YOUNG",
+   "audio_s": 11.95,
+   "hypothesis": "But Anne had begun to suffer just before the holidays and Charlotte watched over her younger sisters with a jealous vigilance of some wild creature that changes her very nature if danger threatens her young",
+   "final_hyp_with_p3z": "But Anne had begun to suffer just before the holidays and Charlotte watched over her younger sisters with a jealous vigilance of some wild creature that changes her very nature if danger threatens her young",
+   "oasr_main": {
+    "S": 1,
+    "D": 0,
+    "I": 0,
+    "H": 34,
+    "N": 35,
+    "edits": 1,
+    "wer": 0.02857142857142857
+   },
+   "oasr_p3z": {
+    "S": 1,
+    "D": 0,
+    "I": 0,
+    "H": 34,
+    "N": 35,
+    "edits": 1,
+    "wer": 0.02857142857142857
+   },
+   "base_q8_edits": 2,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.03084,
+   "enc_s": 1.410807,
+   "dec_s": 0.057,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 47,
+      "n": 55,
+      "survival": 0.8545454545454545
+     },
+     "1": {
+      "matched": 45,
+      "n": 50,
+      "survival": 0.9
+     },
+     "2": {
+      "matched": 38,
+      "n": 41,
+      "survival": 0.926829268292683
+     },
+     "3": {
+      "matched": 29,
+      "n": 31,
+      "survival": 0.9354838709677419
+     },
+     "4": {
+      "matched": 20,
+      "n": 21,
+      "survival": 0.9523809523809523
+     },
+     "5": {
+      "matched": 9,
+      "n": 10,
+      "survival": 0.9
+     }
+    },
+    "pooled": {
+     "matched": 47,
+     "n": 55,
+     "survival": 0.8545454545454545
+    }
+   },
+   "first_preview_s": 1.202999999979511,
+   "first_commit_s": 1.202999999979511,
+   "late_feed_count": 71
+  },
+  {
+   "key": "test-clean:717",
+   "ref": "THE CAT GROWLED SOFTLY PICKED UP THE PRIZE IN HER JAWS AND TROTTED INTO THE BUSHES TO DEVOUR IT",
+   "audio_s": 6.75,
+   "hypothesis": "The cat growled softly, picked up the prize in her jaws, and trotted into the bushes to devour it",
+   "final_hyp_with_p3z": "The cat growled softly, picked up the prize in her jaws, and trotted into the bushes to devour it",
+   "oasr_main": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 19,
+    "N": 19,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 19,
+    "N": 19,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 0,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.015544,
+   "enc_s": 0.75109,
+   "dec_s": 0.062165,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 24,
+      "n": 27,
+      "survival": 0.8888888888888888
+     },
+     "1": {
+      "matched": 21,
+      "n": 23,
+      "survival": 0.9130434782608695
+     },
+     "2": {
+      "matched": 18,
+      "n": 19,
+      "survival": 0.9473684210526315
+     },
+     "3": {
+      "matched": 14,
+      "n": 14,
+      "survival": 1.0
+     },
+     "4": {
+      "matched": 10,
+      "n": 10,
+      "survival": 1.0
+     },
+     "5": {
+      "matched": 4,
+      "n": 4,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 24,
+     "n": 27,
+     "survival": 0.8888888888888888
+    }
+   },
+   "first_preview_s": 1.2339999999967404,
+   "first_commit_s": 1.2339999999967404,
+   "late_feed_count": 41
+  },
+  {
+   "key": "test-clean:796",
+   "ref": "HE SAT DOWN WEAK BEWILDERED AND ONE THOUGHT WAS UPPERMOST ZORA",
+   "audio_s": 5.39,
+   "hypothesis": "He sat down, weak, bewildered, and one thought was uppermost. Sora",
+   "final_hyp_with_p3z": "He sat down, weak, bewildered, and one thought was uppermost. Sora",
+   "oasr_main": {
+    "S": 1,
+    "D": 0,
+    "I": 0,
+    "H": 10,
+    "N": 11,
+    "edits": 1,
+    "wer": 0.09090909090909091
+   },
+   "oasr_p3z": {
+    "S": 1,
+    "D": 0,
+    "I": 0,
+    "H": 10,
+    "N": 11,
+    "edits": 1,
+    "wer": 0.09090909090909091
+   },
+   "base_q8_edits": 1,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.009736,
+   "enc_s": 0.62911,
+   "dec_s": 0.018882,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 13,
+      "n": 16,
+      "survival": 0.8125
+     },
+     "1": {
+      "matched": 13,
+      "n": 16,
+      "survival": 0.8125
+     },
+     "2": {
+      "matched": 10,
+      "n": 12,
+      "survival": 0.8333333333333334
+     },
+     "3": {
+      "matched": 8,
+      "n": 9,
+      "survival": 0.8888888888888888
+     },
+     "4": {
+      "matched": 4,
+      "n": 5,
+      "survival": 0.8
+     },
+     "5": {
+      "matched": 3,
+      "n": 3,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 13,
+     "n": 16,
+     "survival": 0.8125
+    }
+   },
+   "first_preview_s": 1.187999999965541,
+   "first_commit_s": 1.187999999965541,
+   "late_feed_count": 33
+  },
+  {
+   "key": "test-clean:974",
+   "ref": "ON ARRIVING AT HOME AT MY OWN RESIDENCE I FOUND THAT OUR SALON WAS FILLED WITH A BRILLIANT COMPANY",
+   "audio_s": 6.25,
+   "hypothesis": "On arriving at home at my own residence, I found that our salon was filled with a brilliant company",
+   "final_hyp_with_p3z": "On arriving at home at my own residence, I found that our salon was filled with a brilliant company",
+   "oasr_main": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 19,
+    "N": 19,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 19,
+    "N": 19,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 0,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.018039,
+   "enc_s": 0.751008,
+   "dec_s": 0.031684,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 24,
+      "n": 27,
+      "survival": 0.8888888888888888
+     },
+     "1": {
+      "matched": 22,
+      "n": 24,
+      "survival": 0.9166666666666666
+     },
+     "2": {
+      "matched": 21,
+      "n": 22,
+      "survival": 0.9545454545454546
+     },
+     "3": {
+      "matched": 16,
+      "n": 16,
+      "survival": 1.0
+     },
+     "4": {
+      "matched": 11,
+      "n": 11,
+      "survival": 1.0
+     },
+     "5": {
+      "matched": 5,
+      "n": 5,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 24,
+     "n": 27,
+     "survival": 0.8888888888888888
+    }
+   },
+   "first_preview_s": 1.1880000000237487,
+   "first_commit_s": 1.1880000000237487,
+   "late_feed_count": 34
+  },
+  {
+   "key": "test-other:1122",
+   "ref": "SO THEN THE RINGMASTER HE MADE A LITTLE SPEECH AND SAID HE HOPED THERE WOULDN'T BE NO DISTURBANCE AND IF THE MAN WOULD PROMISE HE WOULDN'T MAKE NO MORE TROUBLE HE WOULD LET HIM RIDE IF HE THOUGHT HE COULD STAY ON THE HORSE",
+   "audio_s": 13.71,
+   "hypothesis": "So then, the Ringmaster, he made a little speech and said he hoped there wouldn't be no disturbance, and if the man would promise he wouldn't make no more trouble, he would let him ride if he thought he could stay on the horse",
+   "final_hyp_with_p3z": "So then, the Ringmaster, he made a little speech and said he hoped there wouldn't be no disturbance, and if the man would promise he wouldn't make no more trouble, he would let him ride if he thought he could stay on the horse",
+   "oasr_main": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 46,
+    "N": 46,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 46,
+    "N": 46,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 0,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.032565,
+   "enc_s": 1.726014,
+   "dec_s": 0.060985,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 50,
+      "n": 54,
+      "survival": 0.9259259259259259
+     },
+     "1": {
+      "matched": 48,
+      "n": 51,
+      "survival": 0.9411764705882353
+     },
+     "2": {
+      "matched": 42,
+      "n": 43,
+      "survival": 0.9767441860465116
+     },
+     "3": {
+      "matched": 31,
+      "n": 32,
+      "survival": 0.96875
+     },
+     "4": {
+      "matched": 17,
+      "n": 18,
+      "survival": 0.9444444444444444
+     },
+     "5": {
+      "matched": 10,
+      "n": 10,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 50,
+     "n": 54,
+     "survival": 0.9259259259259259
+    }
+   },
+   "first_preview_s": 1.2040000000270084,
+   "first_commit_s": 1.2040000000270084,
+   "late_feed_count": 74
+  },
+  {
+   "key": "test-other:1342",
+   "ref": "MURDOCH SENT ONE OF THE MEN TO PICK UP A SECOND SQUAD OF SIX AND THEN A THIRD",
+   "audio_s": 5.55,
+   "hypothesis": "Hardock sent one of the men to pick up a second squad of six and then a third",
+   "final_hyp_with_p3z": "Hardock sent one of the men to pick up a second squad of six and then a third",
+   "oasr_main": {
+    "S": 1,
+    "D": 0,
+    "I": 0,
+    "H": 17,
+    "N": 18,
+    "edits": 1,
+    "wer": 0.05555555555555555
+   },
+   "oasr_p3z": {
+    "S": 1,
+    "D": 0,
+    "I": 0,
+    "H": 17,
+    "N": 18,
+    "edits": 1,
+    "wer": 0.05555555555555555
+   },
+   "base_q8_edits": 1,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.015157,
+   "enc_s": 0.6641,
+   "dec_s": 0.022183,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 20,
+      "n": 25,
+      "survival": 0.8
+     },
+     "1": {
+      "matched": 18,
+      "n": 23,
+      "survival": 0.782608695652174
+     },
+     "2": {
+      "matched": 16,
+      "n": 19,
+      "survival": 0.8421052631578947
+     },
+     "3": {
+      "matched": 12,
+      "n": 15,
+      "survival": 0.8
+     },
+     "4": {
+      "matched": 7,
+      "n": 9,
+      "survival": 0.7777777777777778
+     },
+     "5": {
+      "matched": 5,
+      "n": 6,
+      "survival": 0.8333333333333334
+     }
+    },
+    "pooled": {
+     "matched": 20,
+     "n": 25,
+     "survival": 0.8
+    }
+   },
+   "first_preview_s": 1.202999999979511,
+   "first_commit_s": 1.1880000000237487,
+   "late_feed_count": 30
+  },
+  {
+   "key": "test-other:193",
+   "ref": "LET HIM BE CARRIED TO PRISON FOR TROUBLING THE DIVINE SERVICE",
+   "audio_s": 4.46,
+   "hypothesis": "Let him be carried to prison for troubling the divine service",
+   "final_hyp_with_p3z": "Let him be carried to prison for troubling the divine service",
+   "oasr_main": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 11,
+    "N": 11,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 11,
+    "N": 11,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 0,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.009569,
+   "enc_s": 0.477766,
+   "dec_s": 0.020421,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 15,
+      "n": 18,
+      "survival": 0.8333333333333334
+     },
+     "1": {
+      "matched": 14,
+      "n": 15,
+      "survival": 0.9333333333333333
+     },
+     "2": {
+      "matched": 11,
+      "n": 12,
+      "survival": 0.9166666666666666
+     },
+     "3": {
+      "matched": 8,
+      "n": 8,
+      "survival": 1.0
+     },
+     "4": {
+      "matched": 6,
+      "n": 6,
+      "survival": 1.0
+     },
+     "5": {
+      "matched": 4,
+      "n": 4,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 15,
+     "n": 18,
+     "survival": 0.8333333333333334
+    }
+   },
+   "first_preview_s": 1.172000000020489,
+   "first_commit_s": 1.172000000020489,
+   "late_feed_count": 25
+  },
+  {
+   "key": "test-other:2713",
+   "ref": "THOU AMIABLE ONE",
+   "audio_s": 2.25,
+   "hypothesis": "Thou amiable one",
+   "final_hyp_with_p3z": "Thou amiable one",
+   "oasr_main": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 3,
+    "N": 3,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 3,
+    "N": 3,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 0,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.002187,
+   "enc_s": 0.261569,
+   "dec_s": 0.005651,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 2,
+      "n": 3,
+      "survival": 0.6666666666666666
+     },
+     "1": {
+      "matched": 2,
+      "n": 2,
+      "survival": 1.0
+     },
+     "2": {
+      "matched": 2,
+      "n": 2,
+      "survival": 1.0
+     },
+     "3": {
+      "matched": 2,
+      "n": 2,
+      "survival": 1.0
+     },
+     "4": {
+      "matched": 0,
+      "n": 0,
+      "survival": null
+     },
+     "5": {
+      "matched": 0,
+      "n": 0,
+      "survival": null
+     }
+    },
+    "pooled": {
+     "matched": 2,
+     "n": 3,
+     "survival": 0.6666666666666666
+    }
+   },
+   "first_preview_s": 1.202999999979511,
+   "first_commit_s": 1.202999999979511,
+   "late_feed_count": 13
+  },
+  {
+   "key": "test-other:381",
+   "ref": "A MAN OF GIANT SIZE AND HERCULEAN STRENGTH HAD LAID ASIDE HIS PIPE AND SLOWLY RISING TO HIS FEET SEIZED THE SCOUNDREL IN HIS POWERFUL GRASP",
+   "audio_s": 9.95,
+   "hypothesis": "A man of giant size and Herculean strength had laid aside his pipe and slowly rising to his feet, seized the scoundrel in his powerful grasp",
+   "final_hyp_with_p3z": "A man of giant size and Herculean strength had laid aside his pipe and slowly rising to his feet, seized the scoundrel in his powerful grasp",
+   "oasr_main": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 26,
+    "N": 26,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 26,
+    "N": 26,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 0,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.030062,
+   "enc_s": 1.265165,
+   "dec_s": 0.097677,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 26,
+      "n": 36,
+      "survival": 0.7222222222222222
+     },
+     "1": {
+      "matched": 23,
+      "n": 29,
+      "survival": 0.7931034482758621
+     },
+     "2": {
+      "matched": 22,
+      "n": 26,
+      "survival": 0.8461538461538461
+     },
+     "3": {
+      "matched": 15,
+      "n": 17,
+      "survival": 0.8823529411764706
+     },
+     "4": {
+      "matched": 12,
+      "n": 13,
+      "survival": 0.9230769230769231
+     },
+     "5": {
+      "matched": 4,
+      "n": 5,
+      "survival": 0.8
+     }
+    },
+    "pooled": {
+     "matched": 26,
+     "n": 36,
+     "survival": 0.7222222222222222
+    }
+   },
+   "first_preview_s": 1.1719999999622814,
+   "first_commit_s": 1.1719999999622814,
+   "late_feed_count": 57
+  },
+  {
+   "key": "test-other:534",
+   "ref": "WITH HER IMMENSE SYMPATHY FOR REFORM SHE FOUND HERSELF SO OFTEN WISHING THAT REFORMERS WERE A LITTLE DIFFERENT",
+   "audio_s": 7.06,
+   "hypothesis": "With immense empathy for reform, she found herself so often wishing that reformers were a little different",
+   "final_hyp_with_p3z": "With her immense sympathy for reform, she found herself so often wishing that reformers were a little different.",
+   "oasr_main": {
+    "S": 1,
+    "D": 1,
+    "I": 0,
+    "H": 16,
+    "N": 18,
+    "edits": 2,
+    "wer": 0.1111111111111111
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 18,
+    "N": 18,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 2,
+   "z1_stock": true,
+   "refine_s": 0.332388,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.013486,
+   "enc_s": 0.818579,
+   "dec_s": 0.028556,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 17,
+      "n": 21,
+      "survival": 0.8095238095238095
+     },
+     "1": {
+      "matched": 14,
+      "n": 17,
+      "survival": 0.8235294117647058
+     },
+     "2": {
+      "matched": 13,
+      "n": 16,
+      "survival": 0.8125
+     },
+     "3": {
+      "matched": 12,
+      "n": 14,
+      "survival": 0.8571428571428571
+     },
+     "4": {
+      "matched": 7,
+      "n": 8,
+      "survival": 0.875
+     },
+     "5": {
+      "matched": 3,
+      "n": 4,
+      "survival": 0.75
+     }
+    },
+    "pooled": {
+     "matched": 17,
+     "n": 21,
+     "survival": 0.8095238095238095
+    }
+   },
+   "first_preview_s": 1.202999999979511,
+   "first_commit_s": 1.202999999979511,
+   "late_feed_count": 43
+  },
+  {
+   "key": "test-other:550",
+   "ref": "THEY WERE HER SISTERS THEY WERE HER OWN AND THE DAY OF THEIR DELIVERY HAD DAWNED",
+   "audio_s": 5.87,
+   "hypothesis": "Deborah has sisters. They were her own. And the day of their delivery had dawned",
+   "final_hyp_with_p3z": "Deborah has sisters. They were her own. And the day of their delivery had dawned",
+   "oasr_main": {
+    "S": 2,
+    "D": 1,
+    "I": 0,
+    "H": 13,
+    "N": 16,
+    "edits": 3,
+    "wer": 0.1875
+   },
+   "oasr_p3z": {
+    "S": 2,
+    "D": 1,
+    "I": 0,
+    "H": 13,
+    "N": 16,
+    "edits": 3,
+    "wer": 0.1875
+   },
+   "base_q8_edits": 3,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.015816,
+   "enc_s": 0.740319,
+   "dec_s": 0.032675,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 16,
+      "n": 22,
+      "survival": 0.7272727272727273
+     },
+     "1": {
+      "matched": 15,
+      "n": 19,
+      "survival": 0.7894736842105263
+     },
+     "2": {
+      "matched": 13,
+      "n": 16,
+      "survival": 0.8125
+     },
+     "3": {
+      "matched": 10,
+      "n": 10,
+      "survival": 1.0
+     },
+     "4": {
+      "matched": 7,
+      "n": 7,
+      "survival": 1.0
+     },
+     "5": {
+      "matched": 3,
+      "n": 3,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 16,
+     "n": 22,
+     "survival": 0.7272727272727273
+    }
+   },
+   "first_preview_s": 1.1880000000237487,
+   "first_commit_s": 1.1880000000237487,
+   "late_feed_count": 32
+  },
+  {
+   "key": "test-other:597",
+   "ref": "HERMON LISTENED TO THE PAIR IN SILENCE",
+   "audio_s": 2.97,
+   "hypothesis": "How mom listened to the pair in silence",
+   "final_hyp_with_p3z": "How mom listened to the pair in silence",
+   "oasr_main": {
+    "S": 1,
+    "D": 0,
+    "I": 1,
+    "H": 6,
+    "N": 7,
+    "edits": 2,
+    "wer": 0.2857142857142857
+   },
+   "oasr_p3z": {
+    "S": 1,
+    "D": 0,
+    "I": 1,
+    "H": 6,
+    "N": 7,
+    "edits": 2,
+    "wer": 0.2857142857142857
+   },
+   "base_q8_edits": 1,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.008166,
+   "enc_s": 0.320141,
+   "dec_s": 0.013794,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 8,
+      "n": 11,
+      "survival": 0.7272727272727273
+     },
+     "1": {
+      "matched": 7,
+      "n": 10,
+      "survival": 0.7
+     },
+     "2": {
+      "matched": 6,
+      "n": 9,
+      "survival": 0.6666666666666666
+     },
+     "3": {
+      "matched": 6,
+      "n": 7,
+      "survival": 0.8571428571428571
+     },
+     "4": {
+      "matched": 4,
+      "n": 4,
+      "survival": 1.0
+     },
+     "5": {
+      "matched": 1,
+      "n": 1,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 8,
+     "n": 11,
+     "survival": 0.7272727272727273
+    }
+   },
+   "first_preview_s": 1.1880000000237487,
+   "first_commit_s": 1.1880000000237487,
+   "late_feed_count": 17
+  },
+  {
+   "key": "test-other:656",
+   "ref": "AND HE ANSWERED I AM THE CHAMBERLAIN OF THE EMIR OF DAMASCUS KING SHARRKAN SON OF OMAR BIN AL NU'UMAN LORD OF BAGHDAD AND OF THE LAND OF KHORASAN AND I BRING TRIBUTE AND PRESENTS FROM HIM TO HIS FATHER IN BAGHDAD",
+   "audio_s": 17.81,
+   "hypothesis": "And he answered, I am the chamberlain of the Emir of the Damascus, King Sharkan, son of Omar bin al-Numan Lord of Baghdad, and of the land of Korasan. And I bring tribute and presents from him to his father in Baghdad",
+   "final_hyp_with_p3z": "And he answered, I am the chamberlain of the Emir of the Damascus, King Sharkan, son of Omar bin al-Numan Lord of Baghdad, and of the land of Korasan. And I bring tribute and presents from him to his father in Baghdad",
+   "oasr_main": {
+    "S": 3,
+    "D": 1,
+    "I": 1,
+    "H": 39,
+    "N": 43,
+    "edits": 5,
+    "wer": 0.11627906976744186
+   },
+   "oasr_p3z": {
+    "S": 3,
+    "D": 1,
+    "I": 1,
+    "H": 39,
+    "N": 43,
+    "edits": 5,
+    "wer": 0.11627906976744186
+   },
+   "base_q8_edits": 5,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.042415,
+   "enc_s": 2.085745,
+   "dec_s": 0.066853,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 54,
+      "n": 68,
+      "survival": 0.7941176470588235
+     },
+     "1": {
+      "matched": 52,
+      "n": 59,
+      "survival": 0.8813559322033898
+     },
+     "2": {
+      "matched": 42,
+      "n": 46,
+      "survival": 0.9130434782608695
+     },
+     "3": {
+      "matched": 36,
+      "n": 40,
+      "survival": 0.9
+     },
+     "4": {
+      "matched": 23,
+      "n": 24,
+      "survival": 0.9583333333333334
+     },
+     "5": {
+      "matched": 12,
+      "n": 12,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 54,
+     "n": 68,
+     "survival": 0.7941176470588235
+    }
+   },
+   "first_preview_s": 1.1869999999762513,
+   "first_commit_s": 1.1869999999762513,
+   "late_feed_count": 104
+  },
+  {
+   "key": "test-other:988",
+   "ref": "I HAVE MY HEAP OF OLD IRON AT THE BOTTOM OF THE GARDEN",
+   "audio_s": 3.1,
+   "hypothesis": "I have my heap of old iron at the bottom of the garden.",
+   "final_hyp_with_p3z": "I have my heap of old iron at the bottom of the garden.",
+   "oasr_main": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 13,
+    "N": 13,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "oasr_p3z": {
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "H": 13,
+    "N": 13,
+    "edits": 0,
+    "wer": 0.0
+   },
+   "base_q8_edits": 0,
+   "z1_stock": false,
+   "refine_s": 0.0,
+   "empty": false,
+   "loop_4gram": false,
+   "preview_decode_s": 0.009657,
+   "enc_s": 0.380974,
+   "dec_s": 0.016608,
+   "preview_survival": {
+    "by_horizon": {
+     "0": {
+      "matched": 14,
+      "n": 16,
+      "survival": 0.875
+     },
+     "1": {
+      "matched": 14,
+      "n": 15,
+      "survival": 0.9333333333333333
+     },
+     "2": {
+      "matched": 12,
+      "n": 13,
+      "survival": 0.9230769230769231
+     },
+     "3": {
+      "matched": 10,
+      "n": 10,
+      "survival": 1.0
+     },
+     "4": {
+      "matched": 7,
+      "n": 7,
+      "survival": 1.0
+     },
+     "5": {
+      "matched": 3,
+      "n": 3,
+      "survival": 1.0
+     }
+    },
+    "pooled": {
+     "matched": 14,
+     "n": 16,
+     "survival": 0.875
+    }
+   },
+   "first_preview_s": 1.2189999999827705,
+   "first_commit_s": 1.2189999999827705,
+   "late_feed_count": 17
+  }
+ ]
+}
