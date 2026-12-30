@@ -76,6 +76,12 @@
           <p class="section-kicker">INPUT</p>
           <h2 id="inputTitle">Start a session</h2>
           <p class="control-copy">One utterance at a time. Audio stays on this machine.</p>
+          <label class="file-label" for="configSelect">Recognition mode</label>
+          <select id="configSelect" class="config-select">
+            <option value="Q8A6_DEVL_utt" selected>Best accuracy · DEVL final at stop</option>
+            <option value="Q8A6_dual_preview">Fast preview · no EOS refinement</option>
+          </select>
+          <p class="field-note config-note">Applies to the next microphone or file session.</p>
           <div class="primary-actions">
             <button id="micButton" class="button button-primary" type="button">
               <span class="mic-icon" aria-hidden="true"></span>Start microphone

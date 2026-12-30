@@ -5,6 +5,7 @@
   const ui = {
     status: $("status"), statusText: $("statusText"), sessionLabel: $("sessionLabel"),
     streamState: $("streamState"), micButton: $("micButton"), stopButton: $("stopButton"),
+    configSelect: $("configSelect"),
     fileInput: $("fileInput"), fileButton: $("fileButton"), muteFile: $("muteFile"),
     demoButton: $("demoButton"), demoNotice: $("demoNotice"),
     committedText: $("committedText"), previewText: $("previewText"), finalText: $("finalText"),
@@ -45,6 +46,7 @@
   function updateControls() {
     const busy = Boolean(sid) || ["starting", "live", "stopping", "demo"].includes(mode);
     ui.micButton.disabled = busy;
+    ui.configSelect.disabled = busy;
     ui.fileInput.disabled = busy;
     ui.fileButton.disabled = busy || !(ui.fileInput.files && ui.fileInput.files.length);
     ui.stopButton.disabled = mode !== "live";
@@ -400,7 +402,7 @@
     setStatus("Starting the local engine session…", "starting");
     const response = await fetch("/api/start", {
       method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({config: "Q8A6_dual_preview"})
+      body: JSON.stringify({config: ui.configSelect.value})
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok || !payload.sid) throw new Error(payload.error || `session start failed (${response.status})`);

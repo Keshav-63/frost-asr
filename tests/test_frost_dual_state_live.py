@@ -93,7 +93,10 @@ def test_ui_has_accessible_controls_and_separate_dual_state_regions():
             self.ids = set()
             self.labels_for = set()
             self.buttons = []
+            self.select_options = {}
+            self.selected_options = []
             self._button = None
+            self._select_id = None
 
         def handle_starttag(self, tag, attrs):
             attrs = dict(attrs)
@@ -101,6 +104,12 @@ def test_ui_has_accessible_controls_and_separate_dual_state_regions():
                 self.ids.add(attrs["id"])
             if tag == "label" and "for" in attrs:
                 self.labels_for.add(attrs["for"])
+            if tag == "select":
+                self._select_id = attrs.get("id")
+            if tag == "option" and self._select_id:
+                self.select_options.setdefault(self._select_id, []).append(attrs.get("value"))
+                if "selected" in attrs:
+                    self.selected_options.append(attrs.get("value"))
             if tag == "button":
                 self._button = []
             if tag in {"section", "div", "span", "output"} and attrs.get("aria-live"):
@@ -114,12 +123,18 @@ def test_ui_has_accessible_controls_and_separate_dual_state_regions():
             if tag == "button" and self._button is not None:
                 self.buttons.append(" ".join("".join(self._button).split()))
                 self._button = None
+            if tag == "select":
+                self._select_id = None
 
     parser = PageParser()
     parser.feed((ROOT / "web_ui" / "dual_state_live.html").read_text(encoding="utf-8"))
     assert {"micButton", "stopButton", "fileInput", "fileButton", "demoButton",
             "committedText", "previewText", "finalText", "eventLog", "status"} <= parser.ids
-    assert {"fileInput"} <= parser.labels_for
+    assert {"fileInput", "configSelect"} <= parser.labels_for
+    assert parser.select_options == {
+        "configSelect": ["Q8A6_DEVL_utt", "Q8A6_dual_preview"],
+    }
+    assert parser.selected_options == ["Q8A6_DEVL_utt"]
     assert "Start microphone" in parser.buttons
     assert "Stop" in parser.buttons
     assert "Play audio file" in parser.buttons

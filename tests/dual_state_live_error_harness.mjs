@@ -36,7 +36,7 @@ function makeElement(tag = "div", id = "") {
 function setup(options = {}) {
   const all = [];
   const ids = [
-    "status", "statusText", "sessionLabel", "streamState", "micButton", "stopButton",
+    "status", "statusText", "sessionLabel", "streamState", "micButton", "stopButton", "configSelect",
     "fileInput", "fileButton", "muteFile", "demoButton", "demoNotice", "committedText",
     "previewText", "finalText", "finalBadge", "transcriptText", "emptyState",
     "transcriptDisplay", "audioTime", "eventCount", "tokenCount", "eventLog",
@@ -47,6 +47,7 @@ function setup(options = {}) {
     all.push(element);
     return [id, element];
   }));
+  byId.get("configSelect").value = "Q8A6_DEVL_utt";
   const empty = makeElement("li", "eventEmpty");
   all.push(empty);
   byId.get("eventLog").appendChild(empty);
@@ -324,4 +325,61 @@ test("fileSource.onended flushes 100% of remaining samples before stop", async (
     if (call.url.startsWith("/api/audio")) uploadedBytes += call.init.body.byteLength;
   }
   assert.equal(uploadedBytes, 1600 * 2);
+});
+
+test("microphone defaults to DEVL and locks then restores the mode selector", async () => {
+  const env = setup({fetch: async (url, init, extra) => {
+    if (url === "/api/start") return response(200, {sid: "session-1"});
+    if (url.startsWith("/api/audio")) return response(200, {queued: 1});
+    if (url.startsWith("/api/stop")) {
+      extra.eventSources[0].emit({event_type: "done"});
+      return response(200, {ok: true});
+    }
+    throw new Error(`unexpected ${url}`);
+  }});
+  const selector = env.byId.get("configSelect");
+  assert.equal(selector.value, "Q8A6_DEVL_utt");
+  await env.api.startMicrophone();
+  try {
+    const start = env.calls.find(call => call.url === "/api/start");
+    assert.equal(JSON.parse(start.init.body).config, "Q8A6_DEVL_utt");
+    assert.equal(selector.disabled, true);
+    await env.api.stopSession();
+    await flush();
+    assert.equal(env.api.getState().sid, null);
+    assert.equal(selector.disabled, false);
+  } finally {
+    if (env.api.getState().sid) env.eventSources[0].emit({event_type: "done"});
+    await flush();
+  }
+});
+
+test("file sessions honor the selected fast-preview mode", async () => {
+  const env = setup();
+  const selector = env.byId.get("configSelect");
+  selector.value = "Q8A6_dual_preview";
+  env.byId.get("fileInput").files = [{name: "mode.wav", arrayBuffer: async () => new ArrayBuffer(8)}];
+  await env.api.playAudioFile();
+  try {
+    const start = env.calls.find(call => call.url === "/api/start");
+    assert.equal(JSON.parse(start.init.body).config, "Q8A6_dual_preview");
+    assert.equal(selector.disabled, true);
+    env.eventSources[0].emit({event_type: "done"});
+    await flush();
+    assert.equal(selector.disabled, false);
+  } finally {
+    if (env.api.getState().sid) env.eventSources[0].emit({event_type: "done"});
+    await flush();
+  }
+});
+
+test("synthetic demo locks the selector without starting ASR", async () => {
+  const env = setup();
+  const selector = env.byId.get("configSelect");
+  env.api.runDemo();
+  assert.equal(selector.disabled, true);
+  assert.equal(env.calls.filter(call => call.url === "/api/start").length, 0);
+  await new Promise(resolve => setTimeout(resolve, 1500));
+  assert.equal(env.calls.filter(call => call.url === "/api/start").length, 0);
+  assert.equal(selector.disabled, false);
 });
