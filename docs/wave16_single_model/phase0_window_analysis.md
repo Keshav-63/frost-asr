@@ -1,5 +1,7 @@
 # Phase 0 — offline window curve and what it implies for Exp 1.1 (DERIVED)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Measured: `results/wave16_offline_window_curve.json` (Step 0.3, stock offline whole-prefix path).
 
 Threads=2 medians: 0.64 s → 74.9 ms, 0.96 → 125.2, 1.28 → 129.7, 1.60 → 160.6, 2.00 → 166.9,

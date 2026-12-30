@@ -1,5 +1,7 @@
 # Exp 1.2 (M2-S2) — Minimum-Phase DWConv Harness
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Date: 2026-12-23
 Status: **implementation + static weight surgery + pure tests complete; ORT accuracy arms NOT run**.
 

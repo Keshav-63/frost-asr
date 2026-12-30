@@ -21,7 +21,7 @@ The locked evaluation uses 139 unique clips and 3,817 reference words. On that s
 |---|---|---:|---:|
 | `Q8A6_DEVL_utt` | Best final accuracy | **1.965%** | — |
 | `Q8A6_dual_preview` | Fast preview, no EOS | 4.847% | 3.432% |
-| `Q8H8_N8_16_P3Z` | Balanced conditional refinement | 3.484% | **2.987%** |
+| `Q8H8_N8_16_P3Z` | Balanced conditional refinement | 3.484% | 2.987% |
 | `Q8H14_N8_16_P3Z` | Stronger no-EOS streaming | 3.144% | 2.777% |
 
 `Q8H14_N8_16_P3Z` is the best no-always-on-EOS alternative in that subset; `Q8H8_N8_16_P3Z` trades some accuracy for earlier preview and lower latency. Neither replaces `Q8A6_DEVL_utt` when always-on final refinement is acceptable.

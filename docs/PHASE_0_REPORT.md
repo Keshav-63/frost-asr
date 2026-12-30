@@ -1,5 +1,7 @@
 # Phase 0 Report — Triage and attribution
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Gate G0: PASS (completeness). Scientific verdict: NEGATIVE on rescuability**
 (see `docs/ATTRIBUTION_REPORT.md` for full tables).
 

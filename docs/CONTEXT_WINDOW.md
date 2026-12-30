@@ -1,5 +1,7 @@
 # Context-Window Commit Engine (no-training path that works)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 ## Method
 
 Buffered overlap-and-commit over the **unchanged** sherpa IndicConformer graph

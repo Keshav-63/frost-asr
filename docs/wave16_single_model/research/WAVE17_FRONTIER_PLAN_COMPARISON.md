@@ -1,5 +1,7 @@
 # Independent review — Wave-17 JMT-FIR / TBC / TDT-EBD plan
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Reference: `docs/wave17_single_model/WAVE17_JMT_FIR_AND_TDT_EBD_PLAN.md`.
 Compared against `docs/wave16_single_model/TRAINING_FREE_STREAMING_RESEARCH_SYNTHESIS.md`.
 

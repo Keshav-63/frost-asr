@@ -1,5 +1,7 @@
 # Static DQL calibration test — Parakeet 0.6B int8 encoder
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Repo untouched. Temp dir: `%LOCALAPPDATA%\Temp\opencode\dql_static` (only scripts + small JSON/NPZ kept; all model copies deleted).
 
 ## What was done

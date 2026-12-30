@@ -1,5 +1,7 @@
 # H01/H02 onset repair (Wave-13, 2026-12-22)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Status: H01 run completed on cached running-norm mels (`sample282_runmels.npz`) by swarm worker shell (worker hit usage limit after the run completed; report assembled from `h01_feature_dump.json`, `h01_replay_*.json`, `h01_full.log`). No repo edits. threads=2, one encoder session, total 846 s.
 
 ## H01 Stage A — onset-gate feature dump (282 utts; 31 collapse fallbacks, 251 non-fallback)

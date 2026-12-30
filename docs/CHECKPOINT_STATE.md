@@ -37,9 +37,9 @@ Dataset: `test-clean` 2,620 utterances + `test-other` 2,939 utterances, 5,559 to
 
 \* OASR-normalized grapheme CER is a diagnostic, not an official leaderboard column.
 
-## Real 1× paced22
+## Work-conserving 1× paced22
 
-22 locked clips, 627 reference words, 1× streaming pace.
+22 locked clips, 627 reference words, work-conserving 1× stream clock.
 
 | Output | OASR WER | Edits | OASR-normalized CER* |
 |---|---:|---:|---:|
@@ -72,7 +72,7 @@ The previous v1 total RTF of 0.27656 double-counted decode phases. Superseded an
 ## Artifacts
 
 - `results/frost_full_libri_devl_eval.json` — full test-clean/test-other summary.
-- `results/frost_paced22_devl_eval.json` — real 1× paced22 summary.
+- `results/frost_paced22_devl_eval.json` — work-conserving 1× paced22 summary.
 - `results/frost_full_libri_devl_combined.json` — combined summary, identity check, pacing details, timing correction.
 - `experiments/frost_full_libri_devl_eval.py` — resumable evaluation harness with strict legacy-hash compatibility.
 - `results/frost_devl_live_server_smoke.json` — real localhost DEVL lifecycle smoke.
@@ -82,7 +82,7 @@ The previous v1 total RTF of 0.27656 double-counted decode phases. Superseded an
 
 - 37 focused Python live/preview tests pass.
 - 13 browser error/recovery scenarios pass.
-- JavaScript syntax, focused Ruff checks, and DEVL harness unit tests pass.
+- JavaScript syntax and focused Ruff checks pass.
 - Real server smoke confirms `Q8A6_DEVL_utt`, `eos_mode=always`, `eos_refined=true`, `done`, session release, and lock release.
 
 ## Limits

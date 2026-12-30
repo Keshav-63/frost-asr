@@ -1,5 +1,7 @@
 # FROST-ASR — Swarm Synthesis Draft (results tables first)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Sources: `results/*.json`, `docs/*.md`, `experiments/*.py`, `frost/*.py`, git log (`e969b30`, `e3b58fe`, `16cb11c`, `d203b68`). Normaliser `frost.wer` (NFKC + lowercase, punctuation→space, combining marks kept) unless stated. `[from agent report]` = figure/verdict not verifiable in repo files. `—` = not measured / not applicable in source file.
 
 ## 1. Headline systems

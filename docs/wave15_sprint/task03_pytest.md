@@ -1,5 +1,7 @@
 # Task 0.3 — clean pytest checkpoint (MEASURED)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Command: `python -m pytest tests -q --tb=short` (repo root, 2026-12-23 ~01:55 IST, quiet host,
 no heavy benchmark running concurrently).
 

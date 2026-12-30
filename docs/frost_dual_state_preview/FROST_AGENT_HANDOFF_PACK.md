@@ -45,7 +45,7 @@ node --test tests/dual_state_live_error_harness.mjs
 node --check web_ui/dual_state_live.js
 ```
 
-The focused suite currently has 37 Python tests and 13 browser-harness scenarios. Repository-wide pytest collection includes older Linux-only or external-checkpoint tests and is not currently a clean green command on Windows.
+The focused suite currently has 37 Python tests and 13 browser-harness scenarios. Repository-wide pytest collection is not currently clean on Windows: it includes Linux-only modules, missing external checkpoints, and import-path shadowing from another local checkout.
 
 ## Evaluation notes
 

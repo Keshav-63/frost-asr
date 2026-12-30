@@ -1,5 +1,7 @@
 # Phase 4 Report — Model bench (Tier S)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Gate H4 verdict: PASS on RTF (≤0.5), FAIL on strict RSS ≤450 MB for the session
 config (496 MB measured; offline decode 343 MB passes). Fits the 842 MiB VM.**
 

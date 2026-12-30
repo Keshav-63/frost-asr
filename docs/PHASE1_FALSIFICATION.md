@@ -1,5 +1,7 @@
 # Phase 1 — Falsification results (measured 2026-12-13, VM keshav-dev-vm)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Question: can frozen, globally-contextual encoders be streamed by caching
 state and selectively repairing history? All numbers below are
 **MEASURED-LOCAL** (this repo, VM, 1 thread) unless marked otherwise.

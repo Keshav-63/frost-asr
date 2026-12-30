@@ -1,5 +1,7 @@
 # Exp 2A — Mid-utterance synthetic-silence / fade-to-noise-floor tail pad (MEASURED, KILL)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Run: `experiments/exp2a_tailpad.py --datasets libri90,long27,canaries --variants all --whole-hidden 10`
 (129 utterances × 8 pad variants + unpadded mean-halo control, 17:24 finish; `results/exp2a_tailpad.json`).
 Positive deltas below are improvements vs the same utterance unpadded; **negative = worse**.

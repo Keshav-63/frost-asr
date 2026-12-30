@@ -14,7 +14,8 @@ These pages are kept for provenance. They describe earlier U24 conversion work, 
 - [`VALIDATION_REPORT.md`](frost_dual_state_preview/VALIDATION_REPORT.md) — earlier mechanism validation and measured limitations.
 - [`AGENT_HANDOFF_PACK_2026-12-29.md`](history/AGENT_HANDOFF_PACK_2026-12-29.md) — internal research prompts and artifact inventory from the recovery work.
 - [`EVALUATION_CONTRACT_WAVE17.md`](history/EVALUATION_CONTRACT_WAVE17.md) — wave-17 evaluation contract before its current concise form.
-- [`FROST_Q8A6_EXECUTION_RESULTS_2026-12-29.md`](history/FROST_Q8A6_EXECUTION_RESULTS_2026-12-29.md) — locked-subset results before the full LibriSpeech and paced22 runs.
+- [`FROST_Q8A6_EXECUTION_RESULTS_2026-12-29.md`](history/FROST_Q8A6_EXECUTION_RESULTS_2026-12-29.md) — stages 1–4 and locked-subset results before the full LibriSpeech and paced22 runs.
+- [`LIVE_SERVER_2026-12-30.md`](history/LIVE_SERVER_2026-12-30.md) — earlier live-server guide with detailed browser verification notes.
 
 ## Research waves and earlier notes
 

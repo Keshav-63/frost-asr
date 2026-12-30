@@ -1,5 +1,7 @@
 # P0 Attribution Report — model error vs decoder error vs wrapper error
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Gate G0 verdict: PASS (completeness) with a NEGATIVE rescuability result.**
 A0/A1 measured rows and the rescuability table exist below. The scientific
 verdict is unfavourable to the planned hotword fix on clip 1: most correct

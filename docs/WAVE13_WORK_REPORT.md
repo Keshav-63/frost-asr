@@ -1,5 +1,7 @@
 # Wave-13 sprint work report (2026-12-22)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Status: execution of the evidence-ranked Wave-13 roadmap after the external-report audits (`docs/FROST_ASR_EXTERNAL_RESEARCH_AUDIT.md`). Zero-ORT rescores use the official OASR-component scorer (`experiments/score_earnings22_official.py`: vendored EnglishTextNormalizer + kaldialign `merge_compounds=True`) unless labelled legacy Whisper proxy. Official OASR components on Earnings22-Cleaned-AA-chunked are **not** a verified AA-WER v2.2 submission. `desktop/` and `docs/wave13_research/` remain untracked by design.
 
 ## 1. Earnings22 final-pass digit gate — PASS, integrated (opt-in)

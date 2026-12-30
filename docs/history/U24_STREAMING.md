@@ -4,10 +4,10 @@
 
 **Training-free state-cached streaming inference for NVIDIA Parakeet-TDT-0.6B-v2 (int8 ONNX) on CPU.**
 
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/python-%3E%3D3.11-3776AB.svg?logo=python&logoColor=white)](pyproject.toml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](../../LICENSE)
+[![Python](https://img.shields.io/badge/python-%3E%3D3.11-3776AB.svg?logo=python&logoColor=white)](../../pyproject.toml)
 [![Runtime](https://img.shields.io/badge/runtime-ONNX%20Runtime%20CPU-005CED.svg)](https://onnxruntime.ai/)
-[![Tests](https://img.shields.io/badge/tests-162%20passed-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-162%20passed-brightgreen.svg)](../../tests/)
 
 FROST-ASR converts the frozen offline **Parakeet-TDT-0.6B-v2** int8 encoder into a true **state-cached streaming encoder** by rewriting the ONNX graph in memory — **no fine-tuning, no retraining, and no modification of the original weights**. The result runs comfortably faster than real time on a 2-core laptop CPU and is designed for **live captions, dictation, and meeting notes** where final text arrives with roughly a 2–3 second trailing lag.
 
@@ -27,11 +27,11 @@ FROST-ASR converts the frozen offline **Parakeet-TDT-0.6B-v2** int8 encoder into
 
 Frost is intentionally benchmarked and reported conservatively:
 
-- **Effective text** on the committed full runs includes the collapse-fallback safety net (31 of 5,559 utterances, 0.56%) and, when `final_pass="smart"` is enabled, a stop-time whole-file refinement on 44.4% of utterances (digits or ≥ 6 s; 69.0% of audio). **Pure 1-pass streaming** is always reported alongside it (2.436% / 3.885% / 3.159%). With wave-14 `rescue="auto"` those 31 collapses are recovered in-stream and the whole-file fallback count drops to 0 on validated subsets; full LibriSpeech has not yet been re-run with rescue (projection in [`docs/WAVE14_RESCUE_REPORT.md`](docs/WAVE14_RESCUE_REPORT.md)).
+- **Effective text** on the committed full runs includes the collapse-fallback safety net (31 of 5,559 utterances, 0.56%) and, when `final_pass="smart"` is enabled, a stop-time whole-file refinement on 44.4% of utterances (digits or ≥ 6 s; 69.0% of audio). **Pure 1-pass streaming** is always reported alongside it (2.436% / 3.885% / 3.159%). With wave-14 `rescue="auto"` those 31 collapses are recovered in-stream and the whole-file fallback count drops to 0 on validated subsets; full LibriSpeech has not yet been re-run with rescue (projection in [`docs/WAVE14_RESCUE_REPORT.md`](../../docs/WAVE14_RESCUE_REPORT.md)).
 - **Not officially ranked** on the Hugging Face Open ASR Leaderboard (full multi-domain OASR evaluation has not been run).
 - **Not a sub-500 ms voice-agent engine** — 1.92 s lookahead places it in the ~2–3 s trailing-lag tier. Its strongest claim is **accuracy per CPU cycle**, not the lowest latency.
 
-See [`docs/RANKING_AFTER_FULL_LIBRI.md`](docs/RANKING_AFTER_FULL_LIBRI.md) for the full positioning analysis and [`docs/CHECKPOINT_STATE.md`](docs/CHECKPOINT_STATE.md) for the current verified checkpoint.
+See [`docs/RANKING_AFTER_FULL_LIBRI.md`](RANKING_U24_AFTER_FULL_LIBRI.md) for the full positioning analysis and [`docs/CHECKPOINT_STATE.md`](CHECKPOINT_STATE_2026-12-21.md) for the current verified checkpoint.
 
 ---
 
@@ -63,7 +63,7 @@ Chunked streaming through `StatefulParakeetSession.feed_audio` (unpaced), `U24` 
 | **Combined** | **5,559** | **10.745 h** | **2.535%** | **0.902%** | **3.159%** |
 
 - vs baseline effective: **−0.140 / −0.250 / −0.195 pp** WER, **−0.094 pp** CER; Whisper edits 2,889 → 2,683 (−206 net; 274 utts helped, 133 hurt); `frost.wer` 1.982% / 3.587% / 2.784%; fallback set unchanged (31), 0 empty hypotheses.
-- Cost: stop-time refinement adds ≈ **+0.04–0.05 RTF** on average (≈ +27% wall on a paired 120-utt check; 69% of audio refined); clean-window streaming-only e2e RTF 0.138–0.146 / enc 0.127–0.135. The full run's raw wall timing was inflated by host contention (total RTF 0.2445, streaming-only 0.1902) and is not directly comparable to the baseline's quiet 0.1460 — see [`docs/LIBRI_FULL_BENCH_SMART_REPORT.md`](docs/LIBRI_FULL_BENCH_SMART_REPORT.md) for clean slices and the paired timing check.
+- Cost: stop-time refinement adds ≈ **+0.04–0.05 RTF** on average (≈ +27% wall on a paired 120-utt check; 69% of audio refined); clean-window streaming-only e2e RTF 0.138–0.146 / enc 0.127–0.135. The full run's raw wall timing was inflated by host contention (total RTF 0.2445, streaming-only 0.1902) and is not directly comparable to the baseline's quiet 0.1460 — see [`docs/LIBRI_FULL_BENCH_SMART_REPORT.md`](../../docs/LIBRI_FULL_BENCH_SMART_REPORT.md) for clean slices and the paired timing check.
 
 **Wave-14 online collapse rescue (`rescue="auto"`, in-stream local replay — full real run pending):** a confirmed Z1 collapse restores the snapshot 2 chunks before the first zero chunk and replays the already-received normalized mel with mean conv-halo for the rest of the utterance (escalating once to 4 chunks before the zero run if the replay still shows ≥3 zero-token chunks). No whole-file pass runs unless post-rescue validation fails.
 
@@ -77,7 +77,7 @@ Chunked streaming through `StatefulParakeetSession.feed_audio` (unpaced), `U24` 
 | **Combined** | **2.7296%** (2,889/105,841) | **2.7343%** (2,894/105,841) | **+0.0047 pp** |
 | Pure streaming (before) | 3.1595% (3,344/105,841) | **2.7343%** | **−0.4252 pp** |
 
-- Cost: 5 snapshots × ~25 MB ≈ 125 MB peak during an utterance; local replay ≈ 13.6 s extra encoder time over the 31 utts' 463 s audio (~2.9% on those utts, ≈0.0004 encoder RTF corpus-wide). Details, T1-A validation and statistics: [`docs/WAVE14_RESCUE_REPORT.md`](docs/WAVE14_RESCUE_REPORT.md).
+- Cost: 5 snapshots × ~25 MB ≈ 125 MB peak during an utterance; local replay ≈ 13.6 s extra encoder time over the 31 utts' 463 s audio (~2.9% on those utts, ≈0.0004 encoder RTF corpus-wide). Details, T1-A validation and statistics: [`docs/WAVE14_RESCUE_REPORT.md`](../../docs/WAVE14_RESCUE_REPORT.md).
 
 ### Earnings22-Cleaned-AA-chunked (`ArtificialAnalysis/Earnings22-Cleaned-AA-chunked`)
 
@@ -97,7 +97,7 @@ Chunked streaming through `StatefulParakeetSession.feed_audio` (unpaced), `U24` 
 - **For Earnings22 effective accuracy keep `rescue="off"`** — baseline 7.645% pooled / 7.663% duration-weighted OASR, i.e. +0.36 pp pooled / +0.37 pp duration-weighted over its own offline per-chunk 7.281% / 7.294% in OASR terms (legacy Whisper proxy 8.061% vs offline 7.573%, +0.48 pp).
 - **Wave-14 rescue full run (`results/earnings22_aa_rescue_v1.json`):** triggered on exactly the 64 baseline collapse chunks (0 false triggers); 44 accepted rescues (41 one-stage, 3 two-stage), 20 failed validation and fell back whole-file (trailing zero run 2–7). Fallbacks 64 → 20 and streaming error improves 8.496% → 7.762% OASR pooled, but **effective WER is +0.117 pp worse** (+0.129 pp duration-weighted) than the fallback baseline because rescued streaming output is less accurate than whole-file fallback on hard 20–30 s chunks (regression concentrated in parent `4474955`: 8.726% → 9.424%).
 - Legacy Whisper-normalized proxy (previous method) is kept for continuity: baseline 8.061%, pure 8.885%, rescue 8.164%, offline 7.573%.
-- **AA-WER v2.2 caveat:** AA publishes the cleaned corpus, chunking and duration-weighted methodology plus normalizer rules, but not the custom normalizer code. OASR official scoring on AA's cleaned corpus with AA's aggregation is the closest reproducible official-component result; it is **not** a verified/submitted AA-WER v2.2 leaderboard number. Full analysis: [`docs/EARNINGS22_AA_REPORT.md`](docs/EARNINGS22_AA_REPORT.md).
+- **AA-WER v2.2 caveat:** AA publishes the cleaned corpus, chunking and duration-weighted methodology plus normalizer rules, but not the custom normalizer code. OASR official scoring on AA's cleaned corpus with AA's aggregation is the closest reproducible official-component result; it is **not** a verified/submitted AA-WER v2.2 leaderboard number. Full analysis: [`docs/EARNINGS22_AA_REPORT.md`](../../docs/EARNINGS22_AA_REPORT.md).
 
 ### Collapse research and opt-in conv-halo presets (wave 10–11)
 
@@ -320,16 +320,16 @@ web_ui/                        browser page + audio worklet for the live server
 
 Key documents:
 
-- [`docs/CHECKPOINT_STATE.md`](docs/CHECKPOINT_STATE.md) — current defaults, baseline numbers, rollback
-- [`docs/FROST_ASR_COMPLETE_RESEARCH_COMPENDIUM.md`](docs/FROST_ASR_COMPLETE_RESEARCH_COMPENDIUM.md) — complete project compendium (architecture, all waves, benchmarks, negative ledger, roadmap)
-- [`docs/WAVE13_WORK_REPORT.md`](docs/WAVE13_WORK_REPORT.md) — 2026-12-22 Wave-13 sprint results (digit gate, text views, H04/H15/BO-CMVN/H01 outcomes)
-- [`docs/LIBRI_FULL_BENCH_REPORT.md`](docs/LIBRI_FULL_BENCH_REPORT.md) — full LibriSpeech benchmark details (`final_pass=off` baseline)
-- [`docs/LIBRI_FULL_BENCH_SMART_REPORT.md`](docs/LIBRI_FULL_BENCH_SMART_REPORT.md) — full LibriSpeech with `final_pass="smart"` (2.535% effective WER, timing caveats, paired check)
-- [`docs/WAVE14_RESCUE_REPORT.md`](docs/WAVE14_RESCUE_REPORT.md) — wave-14 online collapse rescue (local rewind + conv-halo; real-audio validation, statistics, full-Libri projection)
-- [`docs/RANKING_AFTER_FULL_LIBRI.md`](docs/RANKING_AFTER_FULL_LIBRI.md) — honest peer comparison and caveats
-- [`docs/EARNINGS22_AA_REPORT.md`](docs/EARNINGS22_AA_REPORT.md) — Earnings22 AA-chunked results + offline baseline
-- [`docs/WAVE10_HALO_REPORT.md`](docs/WAVE10_HALO_REPORT.md), [`docs/WAVE11_COLLAPSE_REPORT.md`](docs/WAVE11_COLLAPSE_REPORT.md), [`docs/WAVE11_TINY_REPORT.md`](docs/WAVE11_TINY_REPORT.md) — collapse root cause and halo research
-- [`docs/WAVE11_KV_REPORT.md`](docs/WAVE11_KV_REPORT.md) — KV/memory/startup stack (validated, not yet integrated)
+- [`docs/CHECKPOINT_STATE.md`](CHECKPOINT_STATE_2026-12-21.md) — current defaults, baseline numbers, rollback
+- [`docs/FROST_ASR_COMPLETE_RESEARCH_COMPENDIUM.md`](../../docs/FROST_ASR_COMPLETE_RESEARCH_COMPENDIUM.md) — complete project compendium (architecture, all waves, benchmarks, negative ledger, roadmap)
+- [`docs/WAVE13_WORK_REPORT.md`](../../docs/WAVE13_WORK_REPORT.md) — 2026-12-22 Wave-13 sprint results (digit gate, text views, H04/H15/BO-CMVN/H01 outcomes)
+- [`docs/LIBRI_FULL_BENCH_REPORT.md`](../../docs/LIBRI_FULL_BENCH_REPORT.md) — full LibriSpeech benchmark details (`final_pass=off` baseline)
+- [`docs/LIBRI_FULL_BENCH_SMART_REPORT.md`](../../docs/LIBRI_FULL_BENCH_SMART_REPORT.md) — full LibriSpeech with `final_pass="smart"` (2.535% effective WER, timing caveats, paired check)
+- [`docs/WAVE14_RESCUE_REPORT.md`](../../docs/WAVE14_RESCUE_REPORT.md) — wave-14 online collapse rescue (local rewind + conv-halo; real-audio validation, statistics, full-Libri projection)
+- [`docs/RANKING_AFTER_FULL_LIBRI.md`](RANKING_U24_AFTER_FULL_LIBRI.md) — honest peer comparison and caveats
+- [`docs/EARNINGS22_AA_REPORT.md`](../../docs/EARNINGS22_AA_REPORT.md) — Earnings22 AA-chunked results + offline baseline
+- [`docs/WAVE10_HALO_REPORT.md`](../../docs/WAVE10_HALO_REPORT.md), [`docs/WAVE11_COLLAPSE_REPORT.md`](../../docs/WAVE11_COLLAPSE_REPORT.md), [`docs/WAVE11_TINY_REPORT.md`](../../docs/WAVE11_TINY_REPORT.md) — collapse root cause and halo research
+- [`docs/WAVE11_KV_REPORT.md`](../../docs/WAVE11_KV_REPORT.md) — KV/memory/startup stack (validated, not yet integrated)
 
 ---
 
@@ -346,4 +346,4 @@ Key documents:
 
 ## License
 
-Apache License 2.0 — see [`LICENSE`](LICENSE). Model weights (NVIDIA Parakeet-TDT-0.6B-v2) are not part of this repository; refer to their upstream distribution and license.
+Apache License 2.0 — see [`LICENSE`](../../LICENSE). Model weights (NVIDIA Parakeet-TDT-0.6B-v2) are not part of this repository; refer to their upstream distribution and license.

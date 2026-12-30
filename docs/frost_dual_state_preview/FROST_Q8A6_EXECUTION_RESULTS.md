@@ -1,6 +1,6 @@
 # Q8/A6 dual-state results
 
-This page summarises the measured `Q8/A6` dual-state work. The earlier locked-only version is preserved at [`../history/FROST_Q8A6_EXECUTION_RESULTS_2026-12-29.md`](../history/FROST_Q8A6_EXECUTION_RESULTS_2026-12-29.md).
+This page summarises the measured `Q8/A6` dual-state work. The earlier stage 1–4 and locked-subset report is preserved at [`../history/FROST_Q8A6_EXECUTION_RESULTS_2026-12-29.md`](../history/FROST_Q8A6_EXECUTION_RESULTS_2026-12-29.md).
 
 ## Current recommended mode
 
@@ -9,7 +9,7 @@ This page summarises the measured `Q8/A6` dual-state work. The earlier locked-on
 | Evaluation | Stable streaming OASR WER | DEVL-final OASR WER | Notes |
 |---|---:|---:|---|
 | Full LibriSpeech, 5,559 utts | 5.2409% | **2.0795%** | Final matches archived offline outputs 5,559/5,559 |
-| Real 1× paced22, 627 words | 5.7416% | **2.2329%** | Final matches full-run utterances 22/22 |
+| Work-conserving 1× paced22, 627 words | 5.7416% | **2.2329%** | Final matches full-run utterances 22/22; all clips had late feeds |
 
 Full-set final edits are 2,201 / 105,841; stable edits are 5,547. Final outputs have zero empty transcripts and zero loop-4-grams. OASR-normalized CER is 0.9081% final / 2.9917% stable as a diagnostic, not an official leaderboard column.
 

@@ -1,5 +1,7 @@
 # E22 final-pass gates: official OASR rescore + leave-one-parent-out (Wave-13 P0 / roadmap #1)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 - Generated (UTC): 2026-12-22T07:40:53.794770+00:00
 - Scorer: `experiments/score_earnings22_official.py` — `score_run(...)`: vendored OASR/Whisper EnglishTextNormalizer + `kaldialign.edit_distance(..., merge_compounds=True)`; also legacy plain-word Levenshtein proxy and `frost.wer`.
 - Zero model: all figures are text/checkpoint rescoring with stdlib + existing scorer. Repo tracked files untouched.

@@ -1,5 +1,7 @@
 # Phase 5 MCR-TDT LoRA blueprint and cloud launch gate
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Status on 2026-12-23: code + CPU reference tests only. No training, checkpoint
 download, GPU inference, ONNX export, `heavy_eval.lock`, commit, or push was
 performed.** This is the fenced deliverable for

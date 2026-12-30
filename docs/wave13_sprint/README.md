@@ -1,5 +1,7 @@
 # Wave-13 sprint artifacts (2026-12-22)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Durable copies of the reports and summary JSONs produced by the 2026-12-22 Wave-13 execution sprint. Scripts live in `experiments/wave13_sprint/`; raw checkpoints/logs/parts remain machine-local under `%LOCALAPPDATA%\Temp\opencode\wave13_work\`.
 
 | Report | Result | Status |

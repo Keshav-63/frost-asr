@@ -27,7 +27,7 @@ Stop with **Ctrl+C**. The server holds `heavy_eval.lock` for its lifetime; do no
 - One Q8/A6 encoder session, one incremental TDT decoder, two ONNX Runtime threads.
 - Graph patching happens in memory; `--cache-dir` is rejected.
 - Binding is loopback-only; non-loopback `--host` values are rejected.
-- One active utterance at a time. Terminal event buffers remain replayable for 30 seconds after release. An unexpected SSE disconnect stops the active utterance after a two-second reconnect grace unless the browser returns.
+- One active utterance at a time, with idle cleanup. Terminal event buffers remain replayable for 30 seconds after release. An unexpected SSE disconnect stops the active utterance after a two-second reconnect grace unless the browser returns; the idle TTL remains the fallback when no SSE was connected.
 - Stable decoding runs first. Preview decoding speculates on the already-computed A6 lookahead rows via TDT snapshot/restore; it does not add an encoder pass, second ASR model, training, or runtime teacher.
 - In `Q8A6_DEVL_utt`, Stop runs one same-model full-utterance encode and batch TDT decode, then replaces the authoritative final text. This adds finalization time. `Q8A6_dual_preview` skips that refinement.
 
@@ -41,18 +41,18 @@ Stop with **Ctrl+C**. The server holds `heavy_eval.lock` for its lifetime; do no
 | `POST /api/stop?sid=<sid>` | Flush audio and tail state, then finalize the utterance. |
 | `GET /api/status?sid=<sid>` | Active session and ownership state. |
 | `GET /` | Console page. |
-| `GET /dual_state_live.css`, `/dual_state_live.js`, `/frost-capture.worklet.js` | Console assets and audio capture. |
+| `GET /dual_state_live.css`, `/dual_state_live.js`, `/frost-capture.worklet.js` | Console assets and AudioWorklet capture; ScriptProcessor fallback remains available. |
 
 ### Events
 
 - `started` — session and mode metadata.
 - `words_committed` — full stable `text`, new `tokens`, `revisable: false`.
-- `preview_updated` — `committed_text`, revisable `preview_text`, `visible_text`, frame provenance, `revisable: true`.
+- `preview_updated` — `committed_text`, revisable `preview_text`, `visible_text`, frame provenance, `revisable: true`. Empty previews are valid on tails and uncovered regions.
 - `segment_finalized` — authoritative `text`, token count, and compute/audio stats.
 - `error` — surfaced worker failure.
 - `done` — session cleanup complete.
 
-Stable commits precede their corresponding preview events. Preview decoding never mutates stable decoder state. Nonterminal next-core ranges keep their full Q8 extent; only terminal chunks emitted by `encoder.finish()` are clamped to the utterance extent. `alignment_clock` is `model_clock`; these timestamps are not acoustic word-end measurements.
+Stable commits precede their corresponding preview events. Preview decoding never mutates stable decoder state. Nonterminal next-core ranges keep their full Q8 extent; only terminal chunks emitted by `encoder.finish()` are clamped to the utterance extent, before SSE serialization. When live decoding is active, `event_wall_s` is read after stable decoding and again after preview decoding. `alignment_clock` is `model_clock`; these timestamps are not acoustic word-end measurements.
 
 ## Verification
 
@@ -66,6 +66,8 @@ node --check web_ui/dual_state_live.js
 Current results: **37 Python tests** and **13 browser-harness scenarios** pass. They cover event ordering, state isolation, terminal clamping, decoding clocks, PCM/resampling behavior, worker cleanup, SSE replay/disconnect handling, mode validation, loopback/memory-only guards, static routes, accessible controls, and mobile zoom behavior.
 
 `results/frost_devl_live_server_smoke.json` records a real `Q8A6_DEVL_utt` lifecycle run: 100 ms of digital silence produced `eos_mode=always`, `eos_refined=true`, `text_source=eos_single_shot_utt`, `done`, `active=null`, and lock release. It is a lifecycle check, not accuracy or latency evidence.
+
+Earlier browser verification exercised the synthetic demo, a 1.4 s silence WAV through the file input (nine SSE events), simulated microphone denial and recovery, and layouts at 1440×1000 and 390×844 with no horizontal overflow. The fresh-tab console showed zero errors and failed requests.
 
 ## Limits
 

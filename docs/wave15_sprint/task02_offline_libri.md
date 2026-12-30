@@ -1,5 +1,7 @@
 # Task 0.2 — Full LibriSpeech offline int8 anchor (MEASURED)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Source: `experiments/offline_libri_bench.py` → `results/libri_full_offline_int8.json`
 (full checkpoint: `%LOCALAPPDATA%\Temp\opencode\wave15\libri_offline_ckpt`, 5,559/5,559 rows,
 verified by `wave15/task02_verify.json`; git `a47ad26` + untracked bench script).

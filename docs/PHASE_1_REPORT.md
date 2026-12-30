@@ -1,5 +1,7 @@
 # Phase 1 Report — English logit path
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Gate G1 verdict: FAIL on strict ≥99.5% token match (95.6% measured);
 PASS via the spec's documented-explained-difference clause, with a measured
 frontend WER tax of +1.98 pts that P3 frontend work must eliminate.**

@@ -1,5 +1,7 @@
 # Layer-0 KV-cache attention surgery spec + equivalence results (Parakeet 0.6B v2 encoder.int8.onnx)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 All artifacts in `C:\Users\Keshav suthar\AppData\Local\Temp\opencode\kvcache_proto\`. No repo edits.
 
 ## 1. Model facts (original graph, 6118 nodes, opset 17, ir 8)

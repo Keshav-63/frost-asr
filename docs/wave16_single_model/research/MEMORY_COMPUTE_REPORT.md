@@ -1,3 +1,5 @@
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 ## Bottom line
 
 - **No verified training-free ASR result exists for pruning this exact Parakeet 0.6B by enough to guarantee both lower RTF/RAM and ≤2.53% Libri90 WER.** The evidence is from LLM compression or ASR pruning that requires retraining.

@@ -1,5 +1,7 @@
 # Q8/A6 Dual-State Preview Validation Report
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Date:** 2026-12-28  
 **Verdict:** **PASS — proceed to developer SDK design**  
 **Scope:** 30-clip `dev_screen`, 239.86 s audio, no training and no locked evaluation

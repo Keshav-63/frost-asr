@@ -1,5 +1,7 @@
 # H04 rescue-vs-whole-file evidence selector (Wave-13, 2026-12-22)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Status: zero-ORT text/checkpoint analysis (no repo edits, no ORT/inference). Official OASR scorer = `experiments/score_earnings22_official.py` (vendored EnglishTextNormalizer + kaldialign `merge_compounds=True`); primary metric OASR pooled + AA duration-weighted on Earnings22-Cleaned-AA-chunked (341 chunks, 6 parents, 15,396 ref words). Legacy proxy never mixed with OASR. `h04_lib.py` fast scorer reproduces official per-parent/pooled edits exactly.
 
 ## Triggers and field verification (MEASURED)

@@ -1,5 +1,7 @@
 # Exp 1C — Progressive Commit / Micro-LocalAgreement / Anti-Flicker
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Implemented a standalone, standard-library-only policy for Exp 1A/1B speculative token records. It maintains per-utterance committed and mutable-preview transcripts, commits the held-back LCP of the last K consecutive provisional tails, folds settled spine deltas without duplication, rejects provisional un-commits (and raises `SpineConflictError` for contradictory spine overlap), debounces preview replacements/deletions, enforces per-token and whole-window rewrite budgets, exposes the requested counters plus diagnostic counters, supports reset and direct Exp 1B record adaptation, joins SentencePiece `▁` pieces with Frost's exact rule, and provides a pure `fold_committed_spine` passthrough that preserves token records and object identity. Authoritative agreement/spine commits are never blocked by preview anti-flicker budgets; any visible correction is still counted. **MEASURED (pure units only):** `python -m pytest tests/test_local_agreement.py -q` completed with **23 passed in 0.53 s**. No ORT/model inference, heavy lock, package installation, benchmark, commit, or push was performed; token-survival and real replay flicker rates remain **not measured**.
 
 ## Files

@@ -1,5 +1,7 @@
 # Engine v1 — what exists, what it honestly is
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 API (target from blueprint, now real for sherpa backends):
 
 ```python

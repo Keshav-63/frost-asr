@@ -1,5 +1,7 @@
 # Conv-cache + subsampling-cache graph surgery (Parakeet 0.6B v2 encoder.int8.onnx) — temp report
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 All artifacts in `C:\Users\Keshav suthar\AppData\Local\Temp\opencode\convsub` (no repo edits; no big onnx copies left, ~19 MB total).
 Real audio: `testing_video_english_16k.wav`; mel from `preenc/mel_full.npy` (128x4338, 543 frames full; clip48 = first 384 mel = 3.84 s / 48 encoder frames; clip50 = 400 mel / 50 frames tail test).
 

@@ -55,7 +55,7 @@ Full LibriSpeech `test-clean` + `test-other`, 5,559 utterances / 10.745 hours. W
 - Final empty outputs: **0**. Final loop-4-grams: **0**. Stable empty outputs: **3**.
 - DEVL-final transcripts match the archived same-model offline outputs on **5,559 / 5,559** utterances.
 
-On the real 1× paced 22-clip subset (627 reference words):
+On the work-conserving 1× paced22 subset (627 reference words; all 22 clips had late feeds):
 
 | Output | OASR WER | OASR-normalized CER* |
 |---|---:|---:|
@@ -71,7 +71,7 @@ Paced22 final transcripts match the same utterances in the full run on **22 / 22
 - Corrected combined full-set compute RTF: **0.2670** (streaming **0.2006**; Stop-time EOS refinement adds **0.0664**).
 - Paced22 EOS refinement: **722 ms p50 / 1,328 ms p95**.
 - Preview lag is reported on the model clock, not against independently aligned acoustic word endings.
-- All 22 paced clips had late feeds (1,475 total). This is a work-conserving real-time run, not proof of perfect deadline adherence on this host.
+- 1,475 late feeds were recorded across the 22 paced clips. This is a work-conserving run, not proof of perfect deadline adherence on this host.
 
 ## How it works
 

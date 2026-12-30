@@ -23,7 +23,7 @@ Developers and researchers testing local streaming transcription on a laptop or 
 ## Verified capability
 
 - Full LibriSpeech (5,559 utterances): **5.2409%** stable streaming OASR WER and **2.0795%** DEVL-final OASR WER.
-- Real 1× paced22 subset: **5.7416%** stable and **2.2329%** final OASR WER.
+- Work-conserving 1× paced22 subset: **5.7416%** stable and **2.2329%** final OASR WER. All 22 clips had late feeds.
 - DEVL-final transcripts match the archived same-model offline outputs on all 5,559 full-set utterances and all 22 paced clips.
 - Preview and stable timings are model-clock measurements; they are not acoustic word-end latency.
 
