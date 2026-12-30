@@ -14,6 +14,7 @@ python -m experiments.frost_dual_state_live_server `
 
 Open **http://127.0.0.1:8766/** in Chrome or Edge.
 
+- **Recognition mode**: the selector defaults to **Best accuracy · DEVL final at stop** (`Q8A6_DEVL_utt`). Choose **Fast preview · no EOS refinement** (`Q8A6_dual_preview`) to use the previous behavior. The selection applies to the next microphone or file session and is locked while that session is active.
 - **Start microphone**: grant microphone access, speak, then select **Stop**.
 - **Play audio file**: choose a browser-decodable audio file. It is streamed to the engine in real time; local playback can be muted.
 - **Run interface demo**: renders five explicitly synthetic browser events. The demo uses no audio and no ASR; its labels are not transcription results.
@@ -28,14 +29,15 @@ Stop the server with **Ctrl+C**. The server holds `heavy_eval.lock` for its whol
 - Memory-only patched graph construction; `--cache-dir` is rejected.
 - Loopback-only binding; non-loopback `--host` values are rejected.
 - One active utterance at a time, with idle cleanup. Terminal event buffers remain replayable for 30 seconds after active-session release, so fast initialization failures are still visible to the browser. An unexpected SSE disconnect stops the active utterance after a two-second reconnect grace unless the client returns; idle TTL remains the fallback when no SSE was connected.
-- The stable core is decoded first. The already-computed A6 lookahead rows are then speculated with TDT snapshot/restore for the revisable preview. There is no second encoder pass, second ASR model, training, or runtime teacher.
+- The stable core is decoded first. The already-computed A6 lookahead rows are then speculated with TDT snapshot/restore for the revisable preview. Preview speculation adds no second encoder pass, second ASR model, training, or runtime teacher.
+- With `Q8A6_DEVL_utt` selected, Stop runs the existing same-model full-utterance EOS refinement once and replaces the authoritative final transcript. This adds finalization time; fast-preview mode leaves EOS refinement off.
 - The existing U24 live server and validated dual-state evaluation adapter are unchanged.
 
 ## Browser API
 
 | Route | Contract |
 |---|---|
-| `POST /api/start` | JSON `{}` or `{"config":"Q8A6_dual_preview"}`; returns a session `sid`. |
+| `POST /api/start` | JSON `{}` retains the API default `Q8A6_dual_preview`. The browser sends its selected mode, such as `{"config":"Q8A6_DEVL_utt"}`; returns a session `sid`. |
 | `POST /api/audio?sid=<sid>&sr=16000` | Binary little-endian PCM16 mono. The server resamples non-16 kHz input; maximum request size is 1 MiB. |
 | `GET /api/events?sid=<sid>` | Server-sent events until `done`. |
 | `POST /api/stop?sid=<sid>` | Flush audio/tail state and finalize the utterance. |
@@ -68,7 +70,7 @@ node --check web_ui/dual_state_live.js
 
 **Latest result: 37 passed.** The live tests cover event order/state isolation, terminal-only clamping before serialization, separate stable/preview completion clocks, stable decoder timing, PCM odd-byte/empty/resampling behavior through the worker, full worker tail/stats/active release, fast-failure SSE replay, disconnect and idle cleanup, fixed start validation, loopback/memory-only launch guards, static routes and Host checks, accessible UI controls, and mobile zoom/hover behavior.
 
-`tests/dual_state_live_error_harness.mjs` runs seven additional real-JavaScript async scenarios inside the pytest wrapper: upload failure, stop failure, late `done`, slow microphone permission, file playback cleanup, inactive EventSource recovery, and missing microphone support.
+`tests/dual_state_live_error_harness.mjs` runs 13 real-JavaScript scenarios inside the pytest wrapper: upload failure, stop failure, late `done`, slow microphone permission, file playback cleanup, inactive EventSource recovery, missing microphone support, raw-DSP fallback, stereo downmix behavior, complete tail upload, DEVL-default microphone start, selected fast-preview file start, selector locking/restoration, and synthetic-demo isolation.
 
 ### Real server smoke
 
@@ -81,6 +83,8 @@ started → words_committed → preview_updated → segment_finalized → done
 ```
 
 Post-checks passed: 1,600 samples queued, terminal preview range clamped to `[2, 2]`, stable decoder time included in stats, preview completion clock not earlier than commit, `/favicon.ico` returned 204, and `/api/status` returned `active: null` after completion. A second real 1.4 s silence stream verified that the nonterminal next-core range remains `[8, 16)` instead of being clamped to partial audio, with ordered commit/preview completion clocks. These are tiny-clip lifecycle tests, not latency or throughput benchmarks.
+
+DEVL selector lifecycle artifact: `results/frost_devl_live_server_smoke.json`. An explicit `Q8A6_DEVL_utt` session received the same 1,600-sample digital-silence input and produced `started.config=Q8A6_DEVL_utt`, `eos_mode=always`, `segment_finalized.stats.eos_refined=true`, `text_source=eos_single_shot_utt`, `done`, and `active=null`. The managed server shutdown released `heavy_eval.lock`. The transcript from this tiny silence input is not recognition-accuracy evidence; this check covers only the DEVL request/finalization lifecycle.
 
 ### Browser checks
 

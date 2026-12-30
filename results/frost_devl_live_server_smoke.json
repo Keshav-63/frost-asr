@@ -1,0 +1,116 @@
+{
+ "schema": "frost.devl_live_server_smoke.v1",
+ "evidence_label": "MEASURED_LIFECYCLE_ONLY",
+ "config": "Q8A6_DEVL_utt",
+ "input": "1600 PCM16 samples (100 ms digital silence at 16 kHz)",
+ "checks": {
+  "started_config_devl": true,
+  "eos_mode_always": true,
+  "eos_refined": true,
+  "text_source_eos_single_shot_utt": true,
+  "done_received": true,
+  "active_released": true,
+  "audio_samples_queued_1600": true
+ },
+ "events": [
+  {
+   "event_type": "started",
+   "sid": "51035be299a0",
+   "config": "Q8A6_DEVL_utt",
+   "normalizer": "running_aligned_Q8_A6_eos_utt",
+   "preview": "revisable_A6_same_encoder",
+   "eos_mode": "always",
+   "alignment_clock": "model_clock",
+   "graph_opts": [
+    "linpos_cache",
+    "linpos_pt",
+    "dw_exact",
+    "nomask",
+    "pre_nomask",
+    "conv_halo"
+   ]
+  },
+  {
+   "event_type": "words_committed",
+   "segment_id": "51035be299a0",
+   "revision": 0,
+   "revisable": false,
+   "text": "",
+   "visible_text": "",
+   "tokens": [],
+   "event_wall_s": 0.18800000000192085,
+   "alignment_clock": "model_clock",
+   "gate_eligible": false
+  },
+  {
+   "event_type": "preview_updated",
+   "segment_id": "51035be299a0",
+   "revision": 0,
+   "revisable": true,
+   "text": "",
+   "tokens": [],
+   "encoder_start": 2,
+   "encoder_end": 2,
+   "next_core_start": 2,
+   "next_core_end": 2,
+   "event_wall_s": 0.18800000000192085,
+   "alignment_clock": "model_clock",
+   "gate_eligible": false,
+   "committed_text": "",
+   "preview_text": "",
+   "visible_text": ""
+  },
+  {
+   "event_type": "segment_finalized",
+   "segment_id": "51035be299a0",
+   "revision": 1,
+   "revisable": false,
+   "text": "Mm.",
+   "visible_text": "Mm.",
+   "final_token_count": 3,
+   "event_wall_s": 0.18800000000192085,
+   "alignment_clock": "model_clock",
+   "gate_eligible": false,
+   "text_source": "eos_single_shot_utt",
+   "stats": {
+    "audio_s": 0.11,
+    "wall_s": 0.234,
+    "chunks": 1,
+    "tokens": 0,
+    "enc_s": 0.050417,
+    "dec_s": 0.001514,
+    "preview_decode_s": 0.0,
+    "eos_refine_s": 0.043971,
+    "eos_refined": true,
+    "compute_rtf": 0.871844,
+    "alignment_clock": "model_clock",
+    "resampler": {
+     "backend": "passthrough",
+     "sr_in": 16000,
+     "target_sr": 16000,
+     "warnings": []
+    }
+   }
+  },
+  {
+   "event_type": "done"
+  }
+ ],
+ "status_after_done": {
+  "active": null,
+  "mine": false
+ },
+ "notes": "Lifecycle smoke only; no speech accuracy, acoustic-latency, or production-readiness claim.",
+ "server_shutdown": "sentinel",
+ "heavy_lock_released": true,
+ "server_log_tail": [
+  "[lock] acquired after 0.0s",
+  "[dual-live] engine ready in 10.5s",
+  "[dual-live] open http://127.0.0.1:8767/ (Ctrl+C to stop)",
+  "[live] start sid=51035be299a0 config=Q8A6_DEVL_utt normalizer=running provisional={'requested': True, 'enabled': True, 'active': True, 'config': 'A6_same_encoder', 'reason': None} final_pass=always",
+  "C:\\Users\\Keshav suthar\\AppData\\Local\\Temp\\opencode\\worktrees\\frost-dual-state-streaming\\experiments\\exp1a_lookahead.py:460: UserWarning: lookahead=6 (< 20) is experimental/unreliable: A=16 lookahead collapses on several 10-20 s clips even with L=128 / unlimited cache; use U24 (A=24) or A>=20",
+  "  super().__init__(*args, **kwargs)",
+  "[live] stop sid=51035be299a0",
+  "[lock] released"
+ ]
+}
