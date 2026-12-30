@@ -1,5 +1,7 @@
 # Training-Free Word-Level Streaming ASR — Seven-Track Research Synthesis
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Top line:** None of the seven research tracks found a validated training-free route to append-only,
 near-offline text at 0.30–0.56 s lag while also meeting the i3 compute target. The highest-value
 untested v2-derived path is **deadline-correct measurement + fused tail-refresh sliding prefix (RTS)**;

@@ -1,5 +1,7 @@
 # **Deep Research Audit and Architecture Monograph for keshav-63/frost-asr**
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 > **Provenance (saved to repo 2026-12-22):** originally produced by an external research agent as
 > `Downloads/Frost-ASR Streaming Conversion Research.md` from the repository archive manifest
 > (commit `64ad9a4`, 634 entries) and published literature. Per its own §1.1, it did **not**

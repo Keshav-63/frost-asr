@@ -1,5 +1,7 @@
 # MT-KV + RelPos single-max — Libri90 re-run (MEASURED, parity exact, large speed recovery)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 `experiments/mtkv_proto.py --dataset libri90 --parity --relpos-single-max` → `results/mtkv_libri90_single_max.json`
 (90/90 utts, 2026-12-23 18:06). Baseline for comparison: `results/mtkv_libri90.json` (same harness, flag off).
 

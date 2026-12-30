@@ -1,5 +1,7 @@
 # Task 0.1c — paired alternating `off` vs `digit` timing (MEASURED)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 `experiments/paired_digit_timing.py --limit 40 --reps 2` → `results/earnings22_digit_paired_timing.json`
 (40 Earnings22 chunks × 2 arms × 2 reps = 80 complete pairs, alternating off/digit then digit/off,
 same quiet window, U24 threads=2 rescue=off; run finished 15:00:52, 2026-12-23).

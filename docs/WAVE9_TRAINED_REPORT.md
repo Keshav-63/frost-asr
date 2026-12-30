@@ -1,5 +1,7 @@
 # Wave-9 trained-component / hybrid streaming research (temp report)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Scope:** can pretrained *trained-streaming* components, fast offline models, or a hybrid/cascade give Frost lower display latency and/or better accuracy/speed while the **final committed path stays the Frost U24 conversion**?
 **Temp-only research (no repo edits).** Artifacts: `%LOCALAPPDATA%\Temp\opencode\wave9_trained\` (`REPORT.md`, `components_table.json`, `bench_native.json`, `native_6clips.json`, `bench_p110_whole.json`, `sim_p110_draft*.json`, `sim_p110_visible_eval.json`, `cascade_analysis.json`, scripts). Downloaded models (469 MB) and the audio cache were **deleted after benchmarking** (disk hit 0.07 GB free on the shared laptop); URLs/sizes are in `components_table.json` so they can be re-fetched (~1 MB/s here).
 **Machine / method:** Intel i3-1115G4 (2 cores / 4 threads), 8 GB RAM, Windows 11, onnxruntime 1.22.0, sherpa-onnx 2.0.4, **threads=2**, 100 ms ticks, greedy decoding, shared `heavy_eval.lock` (mkdir + heartbeat) held for every timed run. Multi-agent host with 5+ concurrent wave-9 agents → timings ±20–40 %.

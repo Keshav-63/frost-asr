@@ -1,5 +1,7 @@
 # External Ranking & Positioning Assessments (User-provided chat, imported 2026-12-19)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 > **Provenance:** This document records three external AI-agent assessments pasted by the
 > user on 2026-12-19 from a separate chat comparing Frost-ASR (U24) to the global
 > streaming STT landscape. They are **external opinions/secondary claims**, not our own

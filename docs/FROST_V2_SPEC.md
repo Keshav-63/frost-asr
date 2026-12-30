@@ -1,5 +1,7 @@
 # FROST v2 — Decoupled Streaming + Accuracy Stack
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Status: design specification for the coding agent. Supersedes the architecture sections of
 `FROST_COMPLETE.md`. Every target below is a **hypothesis with a kill gate**, not a result.
 Numbers marked `[doc]` come from `FROST_COMPLETE.md`. Numbers marked `[est]` are arithmetic

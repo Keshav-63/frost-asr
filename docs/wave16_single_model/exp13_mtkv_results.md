@@ -1,5 +1,7 @@
 # Exp 1.3 (M2-S3) — MT-KV paced 5-clock + optimization arms (MEASURED so far)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 `experiments/exp13_mtkv_opt.py --arms baseline,vad,q8_reuse` (22 paced utterances per arm at rate=1.0;
 `results/wave16_exp13_mtkv_opt.json`). Resumed from the pre-break checkpoint.
 

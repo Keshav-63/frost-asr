@@ -1,5 +1,7 @@
 # Latency sweep: stateful streaming Parakeet-0.6B-v2 encoder (temp-only research)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Generated 2026-12-17 22:21:06 in `%LOCALAPPDATA%\Temp\opencode\latency_sweep\` (no repo edits; no large ONNX written; models built in memory; shared `heavy_eval.lock`; threads=2, arena on; one encoder ORT session at a time; dynamic DQL).
 
 All numbers use `frost.stream.stateful_encoder` (Q=core frames, A=attention lookahead, L=128 chunk_full left window, W=128 bounded KV slice), utterance-normalized mel (`mel_frontend(audio)` fed via `feed_mel` in live cadence blocks), incremental greedy TDT, `frost.wer` normalizer (marks kept). Libri subset = clean 60 + other 30 stride sample. Long set = known-7 clips + 20 out-of-set long clips from `stateful_harden/probe_long.json`.

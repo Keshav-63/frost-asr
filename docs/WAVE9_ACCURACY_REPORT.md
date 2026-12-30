@@ -1,5 +1,7 @@
 # Wave-9 accuracy frontier — closing the streaming-vs-offline gap (Parakeet-0.6B-v2, stateful U24)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Temp-only research (no repo edits). Artifacts: `%LOCALAPPDATA%\Temp\opencode\wave9_acc\` (scripts, logs, JSONs, `REPORT.md`). Heavy ORT under shared `heavy_eval.lock` (heartbeat), threads=2, model built in memory, one encoder session at a time. All numbers use `frost.wer` normaliser (marks kept), utterances normalised with whole-utterance per-feature pop-norm mel (the harness convention behind the quoted U24 numbers), incremental greedy TDT.
 
 **Current system (quoted in brief, reproduced fresh where noted):** fixed U24 stateful streaming (Q=16 core frames, A=24 lookahead frames, L=128 left window, W=128 bounded KV slice, dynamic DQL) — Libri 60+30 clean 2.63 / other 3.13 WER (CER 1.10 / 1.08); Libri 180 clean 2.46 / other 3.31 (CER 0.96 / 1.54); TV 3.66 / 1.00; Monsoon6 6.38 / 2.43; matched whole single-shot 60+30 2.54 / 2.31, TV 1.22, Monsoon6 6.38; rare long-clip greedy-TDT collapses handled by streaming detector + whole-file fallback.

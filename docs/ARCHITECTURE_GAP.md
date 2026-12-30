@@ -1,5 +1,7 @@
 # Architecture Gap Analysis — Offline Conformer → Streaming (no training)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Synthesis of: measured replica results (this repo), NeMo/icefall/sherpa source
 reverse-engineering, and 15 research agents (simul-whisper, emission policies,
 continual transformers, cache-aware export, HF model hunts, quantization,

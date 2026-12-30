@@ -11,6 +11,8 @@ status: "Master synthesis. This file supersedes no source document; every claim 
 
 # FROST-ASR — Complete Research Compendium
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 > **One-document rule:** a reader who reads only this file must be able to reconstruct the whole project — what was tried, wave by wave; the exact measured numbers; what was adopted, rejected, or shelved, and why; the complete current architecture; the benchmark tables; the consolidated negative-results ledger; and the ranked open roadmap. Nothing in this file may be quoted as a new measurement: numbers are *carried* from the cited source documents and result JSONs, with the label that source earned.
 
 ---

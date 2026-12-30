@@ -1,5 +1,7 @@
 # Exp 1B — MT-KV first full runs: parity PASS, speed not yet competitive (MEASURED)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Runs: `experiments/mtkv_proto.py --parity` on the 12 standing canaries and Libri90
 (`results/mtkv_canaries.json`, `results/mtkv_libri90.json`; rows in `wave15/mtkv_*_ckpt`).
 Config: Q_tick=4, Q_commit=16, A_commit=24, A_min=6; warmup probes E=10..38, steady 28/32/36,

@@ -1,5 +1,7 @@
 # Wave-11 KV-cache / state representation compression and memory/startup optimization (temp-only)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Date:** 2026-12-19 · **Scope:** temp-only research, no repo edits. All artifacts in `%LOCALAPPDATA%\Temp\opencode\wave11_kv\` (`REPORT.md`, `summary.json` + per-experiment JSONs). Heavy ORT ran under the shared `heavy_eval.lock` (mkdir, 5 s poll, 5 s heartbeat, stale 15 min), `threads=2`, one encoder session at a time; model graphs built in memory; disk-cache tests wrote 653 MB temporarily and the cache was deleted afterwards. Box: Intel i3-1115G4 (2C/4T), 8 GB RAM, Windows 11, Python 3.11, onnxruntime 1.22.0 CPU EP, onnx 1.23.2.
 
 ## 0. TL;DR

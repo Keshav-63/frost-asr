@@ -1,5 +1,7 @@
 # Full LibriSpeech Benchmark — Frost U24 Streaming (test-clean + test-other, full)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Date: 2026-12-19. Engine: repo head `c0027f7` (block-causal RunningNormalizer + zero-output
 fallback guard; built on Wave-10 P0 `523d42f`). Harness: `experiments/full_libri_bench.py`.
 Corrected summary JSON: `results/libri_full_bench_fixed.json`.

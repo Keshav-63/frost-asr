@@ -1,5 +1,7 @@
 # Phase 6 Report — Live UX
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Smoke verdict: PASS.** `mic_client.py --wav testing_video_english_16k.wav
 --realtime --itn` (default server = EN VAD session, Parakeet-110M):
 

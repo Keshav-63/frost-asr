@@ -1,5 +1,7 @@
 # Wave-9 Synthesis — Deep Architecture, Math, Engine & SOTA Swarm
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Date: 2026-12-19. Base system: Frost stateful streaming conversion of frozen
 Parakeet-TDT-0.6B-v2 int8 (`U24`: Q=16 core, A=24 lookahead = 1.92 s, L=128 left
 window, W=128 bounded KV, exact graph opts `linpos_cache + dw_exact + nomask`,

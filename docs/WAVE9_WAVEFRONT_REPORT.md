@@ -1,5 +1,7 @@
 # Wave-9 — Layer-wavefront streaming & lookahead recycling (temp-only research)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Scope: training-free architecture/execution schedules for the verified U24 streaming Parakeet-0.6B-v2 encoder
 (Q=16 core frames, A=24 lookahead frames, E=Q+A=40, L=128 left window, W=128 bounded KV, chunk_full mask,
 attention lookahead keys visible). No repo edits. All artifacts in

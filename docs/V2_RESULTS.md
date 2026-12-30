@@ -1,5 +1,7 @@
 # FROST v2 Results — Decision (P7)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Plain statement (spec §9/P7): sub-second committed text at offline accuracy was
 NOT reached, and will not be reached without training.** Bounded-lag streaming
 (ghost <1 s, commits at pauses / ~3 s on long-form) at near-offline accuracy was

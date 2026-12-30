@@ -1,5 +1,7 @@
 # PACED token-emission latency harness
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 ## Status
 
 Implemented code and pure tests only. **No ONNX Runtime/model inference was run, `heavy_eval.lock` was not acquired, no packages were installed, and no tracked files were edited.** Real U24/U24H14 wall-clock numbers are therefore **NOT_MEASURED** in this report; the harness writes `MEASURED` only for a real run, `SIMULATED` for fake-session runs, and `NOT_MEASURED` for dry-runs.

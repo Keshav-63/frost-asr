@@ -1,5 +1,7 @@
 # Internal review — adversarial feasibility audit
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Source report: `research/ADVERSARIAL_FEASIBILITY_AUDIT.md` (Neon DeepSeek max-effort track).
 
 ## Confirmed reinterpretation of Exp 1.1

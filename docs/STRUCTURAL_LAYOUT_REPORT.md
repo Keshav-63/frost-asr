@@ -1,5 +1,7 @@
 # LLM-Style Document Structure for Frost-ASR Transcripts
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Spoken-structure cue audit, structural view prototype, streaming/word-preservation validation, latency, and optional LLM add-on contract**
 
 - **Date:** 2026-12-17

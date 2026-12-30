@@ -1,5 +1,7 @@
 # Phase 3 Report — Streaming shell (StreamSessionV2)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Gate verdicts: H2 FAIL (fallback triggered) · H3 borderline · H5 NOT RUN · H6 PASS by construction.**
 
 ## What was built

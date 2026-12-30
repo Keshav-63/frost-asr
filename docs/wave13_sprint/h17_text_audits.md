@@ -1,5 +1,7 @@
 # H17 Earnings22 text audits: acronym, ticker consensus, rare-word, boundary (Wave-13, 2026-12-22)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Status: zero-ORT text/checkpoint analysis completed by swarm worker + main-agent follow-up (boundary audit and production-rule verification). Official OASR-component scorer (`experiments/score_earnings22_official.py` via `scoring_fast.py` with baseline cache; baseline verified: OASR pooled 7.645% / dw 7.663%, 1177 edits, legacy 1241). Primary metric OASR pooled + duration-weighted; legacy secondary. No AA-WER v2.2 claim.
 
 ## Results (MEASURED)

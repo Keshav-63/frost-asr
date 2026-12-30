@@ -1,5 +1,7 @@
 # Exp 2E — tiny-Q negative control + H14 chunk-0 ramp (MEASURED, canaries)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 `experiments/exp2e_negative_control.py` on the 12 standing canaries (84 tiny/clean rows + 12 H14 rows;
 `results/exp2e_tiny_canaries.json`, `results/exp2e_h14_canaries.json`). Resumed from checkpoint after
 a disk-full abort; no rows lost. "Collapse" is the harness detector (`zero_speech_tail_cancelled`),

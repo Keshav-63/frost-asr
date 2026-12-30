@@ -1,5 +1,7 @@
 # Task 0.4 / O-01 — Full-LibriSpeech `rescue="auto"` validation + free feature dump (MEASURED, PASS)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Run: `experiments/full_libri_bench.py --final-pass off --rescue auto --threads 2 --feature-dump …`
 (fresh checkpoint `wave15/libri_rescue_ckpt`, started 12:47, finished 14:36 IST, 129.2 min wall).
 Results: `results/libri_full_rescue.json`; regression verification: `results/libri_full_rescue_verify.json`.

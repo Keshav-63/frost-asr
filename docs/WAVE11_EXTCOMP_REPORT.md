@@ -1,5 +1,7 @@
 # Wave-11 Extra-Components Research — usable external components / cross-model integration for Frost
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Date:** 2026-12-19 (session 12:20–13:40) · **Scope:** temp-only, **no repo edits**. All artifacts under `%LOCALAPPDATA%\Temp\opencode\wave11_extcomp\` (this REPORT.md, `components_table.json`, `report.json`, `turn_endpoint_replay.json`, `eou_vad_analysis.json`, `crossmodel_analysis.json`, `final_pass_router_sweep.json`, `local_agreement_analysis.json`, `smartturn_probe.json`, `mv_eval_summary.json`, `vad_timing.json`, `vad_segment_stats.json`, scripts + unit tests).
 
 **Host / method:** Intel i3-1115G4 (2C/4T), 8 GB RAM, Windows 11, onnxruntime 1.22.0, sherpa-onnx 2.0.4, Python 3.11. Shared host: other wave-11 agents kept `heavy_eval.lock` busy for the whole session (heartbeat updated continuously), so **no U24 / EOU-194MB model was re-run here**; all new measurements use small models (≤ 150 MB: Moonshine runtime tiny/small, Silero 2.2 MB, TEN VAD 0.32 MB, Smart-Turn 8.7 MB) or **re-use of stored wave-9/10 per-clip traces** (EOU tokens, U24 stream/whole hypotheses, p110/Kroko/EOU transcripts, p110 tail drafts). Timings are from a contended 2-core host → treat as ±20–40 %; WER/CER = `frost.wer` (NFKC, lowercase, punctuation stripped, marks kept, no number normalization; same convention as wave-9/10).

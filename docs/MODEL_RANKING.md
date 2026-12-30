@@ -1,5 +1,7 @@
 # Model Ranking for THIS VM (1-core / 842 MiB / 2.7 GB disk free)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Systematic hunt (HF API index + monid web search, Dec 2026) ranked by:
 fits-this-VM first (download ≤ ~1 GB, peak RSS ≤ ~750 MB, 1-thread RTF ≤ 1),
 then measured WER here (same clips, `frost.wer` normaliser — marks kept),

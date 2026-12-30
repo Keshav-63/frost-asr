@@ -1,5 +1,7 @@
 # Internal review — Future-Marginalized TDT Transport (FMT)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Source proposal: `research/FMT_KIMI_REPORT.md` (Kimi max-effort research track).
 This review separates the useful mechanism from unvalidated latency and posterior claims.
 

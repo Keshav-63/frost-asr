@@ -1,5 +1,7 @@
 # Internal review — memory and compute research track
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Source report: `research/MEMORY_COMPUTE_REPORT.md`.
 
 ## Role in the combined plan

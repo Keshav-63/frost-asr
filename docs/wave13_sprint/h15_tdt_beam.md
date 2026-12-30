@@ -1,5 +1,7 @@
 # H15 corrected frame-synchronous TDT beam + TDT-SAFE logging (Wave-13, 2026-12-22)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Status: stored-frame decoder-only experiment completed by swarm worker (interrupted by model maintenance before final write-up; this report is assembled from saved logs/parts). No encoder run; small TDT joiner/predictor ORT sessions, threads=1. Metrics are legacy Whisper (`whisper`) edits on LibriSpeech stored frames unless stated; no OASR Libri run exists.
 
 ## Parity and greedy anchors (MEASURED)

@@ -1,5 +1,7 @@
 # Phase 2 Report — Decoder stack on whole-file logits (B0b)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Gate G2 verdict: PASS (narrow) via word-spotter; LM component FAILED and disabled.**
 Frozen config: prefix beam (alpha=0) + CTC-WS boost=5. LM alpha>0 rejected on dev.
 

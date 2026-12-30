@@ -1,5 +1,7 @@
 # Internal review — architecture conversion research track
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Source report: `research/ARCHITECTURE_CONVERSION_REPORT.md`.
 
 ## Immediate verdict for the training-free project

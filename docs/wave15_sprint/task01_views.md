@@ -1,5 +1,7 @@
 # Task 0.1 (extension) — Official OASR scoring of `digit + §8.2 views` (zero-ORT)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Status: MEASURED (2026-12-22/23).** Zero-ORT text/scoring only. No model/ORT inference, no git commit/push, no existing tracked code/docs/tests modified.
 
 - Script: `experiments/score_earnings22_digit_views.py`

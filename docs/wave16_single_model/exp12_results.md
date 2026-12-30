@@ -1,5 +1,7 @@
 # Exp 1.2 (M2-S2) — minimum-phase DWConv spectral factorization (MEASURED, full protocol, KILL)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Run: `experiments/exp12_minphase_dwconv.py eval` — all **3,264 rows** (4 arms × A∈{0,2,4,6} ×
 {causal,offline} × 102 utterances). `results/wave16_exp12_minphase.json`, verdict **KILL**.
 

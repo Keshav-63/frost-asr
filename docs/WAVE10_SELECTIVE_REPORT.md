@@ -1,5 +1,7 @@
 # Wave-10 P1 — Latency Protocols: Burst-Aligned Lookahead Ramp, A32 Free-Burst Test, Selective A20→A24 Escalation
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Date:** 2026-12-19 · **Temp-only, no repo edits** · Directory: `C:\Users\Keshav suthar\AppData\Local\Temp\opencode\wave10_sel\`
 
 Model/harness: frozen Parakeet-TDT-0.6B-v2 int8 stateful streaming, Q=16, L=128, W=128, `chunk_full`, utterance-normalized mel, incremental greedy TDT, one in-memory ORT encoder session at a time, threads=2, shared `heavy_eval.lock` (5 s poll, 20 s heartbeat, stale 15 min).

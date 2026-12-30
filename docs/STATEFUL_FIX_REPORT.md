@@ -1,5 +1,7 @@
 # Long-utterance streaming truncations & long-audio cost — root cause + runner-side fix
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Generated 2026-12-17 18:58 — temp-only artifacts in `C:\Users\Keshav suthar\AppData\Local\Temp\opencode\stateful_fix` (no repo edits; combined `lookahead_q=16` graph built as in-memory bytes only; one encoder ORT session at a time; shared `heavy_eval.lock` held with heartbeat around every build/eval; threads=2, arena on; `frost.wer` marks-kept; incremental greedy TDT). Dynamic-DQL unless labelled static.
 
 ## TL;DR

@@ -1,5 +1,7 @@
 # Phase 5 Report — Hindi / Hinglish port
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Gate H7 verdict: FAIL for the v2 shell on Hindi long-form. Hindi stays on
 VAD-segment (best) / ctxwin (short/dense) routes, both already shipped.**
 

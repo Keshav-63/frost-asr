@@ -1,5 +1,7 @@
 # FROST-ASR — Complete Architecture & Working Document
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 *Self-contained verification document. Every number below is either measured on the
 project VM (noted) or explicitly labelled published/external. Repo root:
 `C:\Users\Keshav suthar\Desktop\frost-asr` (local Windows), VM mirror `~/frost-asr`.*

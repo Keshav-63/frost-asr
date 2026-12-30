@@ -1,5 +1,7 @@
 # Wave-10 P0 Integration Report — exact graph transforms, runtime, Z1 alert, final pass, UI
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Date: 2026-12-19. Integration cycle for the wave-9 P0 roadmap (`docs/WAVE9_SYNTHESIS.md` §3).
 Repo files changed: `frost/stream/stateful_encoder.py`, `experiments/stateful_live_server.py`,
 `experiments/stateful_stream_cli.py`, `tests/test_stateful_encoder.py`.

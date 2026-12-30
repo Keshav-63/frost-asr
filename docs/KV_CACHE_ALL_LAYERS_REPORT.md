@@ -1,5 +1,7 @@
 # All-24-layer KV-cache attention surgery + verification (temp artifacts only, no repo edits)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Dir: `C:\Users\Keshav suthar\AppData\Local\Temp\opencode\kvcache_all\`
 
 ## 1. Patched model (all 24 layers)

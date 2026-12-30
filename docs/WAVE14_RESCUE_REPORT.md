@@ -1,5 +1,7 @@
 # Wave-14 — Online collapse rescue (local rewind + conv-halo quarantine)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Date: 2026-12-21. Engine: `frost/stream/stateful_encoder.py` (wave-14 changes on top of `4e376c5`).
 Tests: **162 passed** (`python -m pytest tests -q`, 97 s on the reference machine).
 Status: integrated, validated on real-audio running-normalizer subsets; full LibriSpeech has **not**

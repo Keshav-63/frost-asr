@@ -1,46 +1,36 @@
 # Product
 
-<!-- impeccable:product-schema 1 -->
+## What Frost is
 
-## Platform
+Frost is a local English speech-to-text engine built on frozen NVIDIA Parakeet-TDT-0.6B-v2 (INT8 ONNX). It runs on CPU and exposes a localhost web console for microphone and audio-file transcription.
 
-web
+The interface keeps three states separate:
 
-## Users
+- **Preview:** revisable text based on lookahead frames already computed by the encoder.
+- **Committed:** stable text that will not be rewritten during the utterance.
+- **Final:** the authoritative transcript produced when the user stops.
 
-**Explicit-brief assumption:** Developers evaluating Frost ASR locally, primarily on a laptop, who need to inspect real-time word delivery rather than only final transcript metrics.
+## Who it is for
 
-## Product Purpose
+Developers and researchers testing local streaming transcription on a laptop or small CPU machine, especially when they need to inspect how partial text changes before final output.
 
-Frost provides local English speech transcription with an immediate revisable preview, stable committed text, and an authoritative finalized transcript. The current task is a localhost web server for hands-on microphone and audio-file testing without model training.
+## Current recommended path
 
-## Positioning
+- Use `Q8A6_DEVL_utt` for the best measured final accuracy. It performs one same-model full-utterance refinement at Stop.
+- Use `Q8A6_dual_preview` when faster finalization matters more than final accuracy; it leaves EOS refinement off.
+- Start the browser console with `experiments.frost_dual_state_live_server`.
 
-**Explicit-brief assumption:** Frost's distinction is honest dual-state streaming: fast visible hypotheses remain visually and programmatically separate from stable and final output, with measured timing and revision metadata rather than a claim that every early word is final.
+## Verified capability
 
-## Operating Context
+- Full LibriSpeech (5,559 utterances): **5.2409%** stable streaming OASR WER and **2.0795%** DEVL-final OASR WER.
+- Work-conserving 1× paced22 subset: **5.7416%** stable and **2.2329%** final OASR WER. All 22 clips had late feeds.
+- DEVL-final transcripts match the archived same-model offline outputs on all 5,559 full-set utterances and all 22 paced clips.
+- Preview and stable timings are model-clock measurements; they are not acoustic word-end latency.
 
-- Local browser microphone capture and user-supplied audio-file playback.
-- One active utterance at a time on the developer's machine.
-- Existing validated Q8/A6 dev_screen evidence is available; live microphone quality and acoustic word-end lag are not yet measured.
+## Constraints and non-goals
 
-## Capabilities and Constraints
-
-- One approximately 0.6B encoder + decoder + joiner at inference; no training, runtime teacher, second ASR model, or extra encoder pass for lookahead preview.
-- Preview text is revisable; committed and finalized text are separate event classes.
-- ONNX Runtime 1.22.0, two threads, one encoder session, and `heavy_eval.lock` held for the live ORT server lifetime.
-- Localhost-only HTTP/SSE interface. No production deployment, authentication model, locked evaluation, or acoustic-latency claim is included in this task.
-- Preview and stable timings remain model-clock unless independent acoustic alignment is later added.
-
-## Evidence on Hand
-
-- `results/frost_q8a6_dual_state_preview.json`: 30/30 final identities, 4.0625% OASR, RTF 0.133607, preview lag 0.313 s p50 / 0.48865 s p95.
-- `docs/frost_dual_state_preview/VALIDATION_REPORT.md`: validated mechanism, limitations, horizon survival, coverage, and visible revisions.
-- `experiments/stateful_live_server.py`: existing microphone capture, resampling, session lifecycle, and SSE pattern to reuse.
-
-## Product Principles
-
-- Show preview, committed, and finalized states honestly.
-- Reuse the measured single-model mechanism rather than introducing another model.
-- Make local developer testing direct: open a page, start audio, inspect events and final text.
-- Do not turn exploratory validation into production accuracy or latency promises.
+- One frozen model at inference; no training, second ASR model, or runtime teacher.
+- ONNX Runtime 1.22.0, two threads, one encoder session at a time, memory-only graph construction.
+- Localhost-only developer console; no authentication, multi-user serving, or production SLA.
+- No official multi-domain Open ASR Leaderboard submission or rank.
+- Preview text may change. Committed and final states are the stable outputs.

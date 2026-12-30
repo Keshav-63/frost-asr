@@ -1,5 +1,7 @@
 # Wave-15 execution sprint artifacts
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Reports from executing `docs/FROST_NEXT_FRONTIER_RESEARCH_PLAN.md` (2026-12-23).
 
 - `task05_normalizer.md` — generalized `RunningNormalizer.set_encoder_geometry` + read-only `preview_normalize` (for MT-KV).

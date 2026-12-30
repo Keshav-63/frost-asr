@@ -1,5 +1,7 @@
 # Architecture / Graph-Level Conversion of Offline Conformer-TDT to Streaming
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Track:** Wave 16 single-model research, deep-research track 4 of 5  
 **Date:** 2026-12-25  
 **Scope:** Research synthesis and architecture-conversion design only. No ORT runs, model downloads, repository changes, or new experiments were performed for this report.

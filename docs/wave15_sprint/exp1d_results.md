@@ -1,5 +1,7 @@
 # Exp 1D.1 — RelPos single-max slice ORT parity + prefix-miss elimination (MEASURED, PASS)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 `experiments/exp1d_parity.py --datasets canaries,libri90 --libri-limit 3` → `results/exp1d_relpos_parity.json`
 (15 utterances: 12 canaries + 3 Libri90; two independent cold encoder arms, sequential; 2026-12-23 15:07).
 

@@ -1,5 +1,7 @@
 # Phase 3 — Tail-recompute experiments (measured 2026-12-13, VM)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 ## Per-layer tail recompute (`frost/tail_encoder.py`)
 
 Manual replica of transformers v5 WhisperEncoderLayer (pre-norm) with

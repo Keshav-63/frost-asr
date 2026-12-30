@@ -1,5 +1,7 @@
 # H14 (`U24H14`) integration handoff — 2026-12-23
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 ## Exact exp2e mechanism mirrored
 
 `experiments/exp2e_negative_control.py` does **not** run a Q16/A16 normalizer ramp. Its `run_direct` first normalizes the complete raw mel with `RunningNormalizer.set_encoder_geometry(16, 24)`, then preloads that normalized mel into a U24 encoder. Immediately before each `_run_chunk`, it sets:

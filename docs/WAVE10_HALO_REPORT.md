@@ -1,5 +1,7 @@
 # Wave-10 P1 Halo Research — Mean-Halo Conv Right Pad, Halo-Pyramid Budgets, Per-Layer Attention-Mask Simulation
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Temp-only; no repo edits.** Directory: `%LOCALAPPDATA%\Temp\opencode\wave10_halo\`
 Heavy ORT runs serialized under the shared `%LOCALAPPDATA%\Temp\opencode\heavy_eval.lock` (mkdir lock, 5 s poll,
 30 s heartbeat, stale >15 min break), `threads=2`, graph built in memory, one encoder session at a time.

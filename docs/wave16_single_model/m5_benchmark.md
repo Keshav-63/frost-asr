@@ -1,5 +1,7 @@
 # Wave-16 M5 — Single-Model Native Streaming Sibling Benchmark (Phase 4)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Generated: 2026-12-25T02:18:07+05:30 by `experiments/exp41_sibling_stream_bench.py report`.
 
 Ground-truth CPU/RAM/WER benchmark of NVIDIA's single-model native streaming FastConformers (`nemotron-speech-streaming-en-0.6b` INT8 at 160 ms and 560 ms, `parakeet-unified-en-0.6b` streaming export) on this laptop, via `sherpa-onnx 2.0.4`, for apples-to-apples comparison against the measured `parakeet-tdt-0.6b-v2` (`U24` / `U24H14`) numbers.

@@ -1,5 +1,7 @@
 # Exp 3A (stage 1) — Q16/A96 exact-cone vs U24 control (MEASURED, KILL on U5 hidden gate)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 `experiments/exp3a_exact_cone.py --geometries q16a96,u24` on canaries + long27 + 30 Libri90 utts
 (69 rows per geometry; `results/exp3a_cone_q16a96_u24.json`).
 

@@ -1,5 +1,7 @@
 # Task 0.5 — Generalized `RunningNormalizer` geometry + read-only `preview_normalize`
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 ## What changed
 
 Only two files touched (no commits/pushes, no ORT/model inference, no pip installs):

@@ -1,5 +1,7 @@
 # Frost Q8/A6 Dual-State Streaming — Zero-ORT Deep-Research & Accuracy Recovery Report
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Top-line summary:** On `dev_screen` (30 clips, 640 official OASR words), `Q8/A6` (`mean` conv-halo) achieves `0.313 s` p50 model-clock preview lag at `0.1336–0.1416 RTF` without extra encoder passes, but `75%` of its `+16`-edit gap vs `U24` (`26` vs `10` edits, `4.0625%` vs `1.5625%`) comes from two specific failure modes: one true mid-utterance `Z1` blank-run collapse (`test-clean:1460`, `+6` edits) and `ch00` onset errors in the first `1.12 s` window (`+6` edits across `test-other:550/534/1342`), while zero-ORT preview-to-stable text reuse (`P1`) rescues at most `2/26` edits (`KILL`). The highest-value training-free single-model path keeps `Q8/A6` preview untouched and pairs **frontend bug fixes (`P2`)**, **Tier-B `DEVL`-style same-model whole-utterance verification (`single_shot_encode` costs only `0.0634 RTF`, so `Q8/A6` + `100%` EOS verification stays at `~0.197 RTF <= 0.20`)**, and targeted `Q8/A6` onset/graph probes (`Q8-H14` chunk-0 warm-up, `Exp 2C`, `IAR`/mean-offset, `mask_tail4_L18_23` / `H02`, `Q8/A6` `mean_tailgate`).
 
 ---

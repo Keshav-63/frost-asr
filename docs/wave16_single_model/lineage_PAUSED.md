@@ -1,5 +1,7 @@
 # Wave 16 lineage probe — PAUSED (2026-12-24)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Paused by user request. No probe process, download, or ORT inference is running. No git commit/push was made.
 
 ## Complete

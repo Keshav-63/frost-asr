@@ -1,5 +1,7 @@
 # Second external research report — structured digest and provenance
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 > **Status:** digest of a second external research report pasted by the user in chat on 2026-12-22.
 > The raw report was not supplied as a file. It is itself from another AI research agent and contains
 > meta-commentary/prompt scaffolding (e.g. "Mode 1 vs Mode 2", source-id citations that are not

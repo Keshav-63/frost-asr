@@ -1,5 +1,7 @@
 # Combined stateful streaming Parakeet-0.6B-v2 encoder — build, verification, streaming WER/CER
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Temp dir: `C:\Users\Keshav suthar\AppData\Local\Temp\opencode\combined_stream\` (no repo edits, no big onnx
 on disk; model built as in-memory bytes, deleted after session creation). Threads = 2 (intra_op=2,
 inter_op=1) for all ORT encoder/decoder/joiner sessions. Shared `heavy_eval.lock` used for all evals.

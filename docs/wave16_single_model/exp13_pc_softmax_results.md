@@ -1,5 +1,7 @@
 # Exp 1.3 PC-Softmax + Mean-Field v_bg (MEASURED, KILL both variants)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 `experiments/exp13_pc_softmax_probe.py --ort-adapter experiments.exp13c_pc_softmax_graph:create_executor
 --targets q8a6,mtkv_h6 --variants v0,mean_field` → `results/wave16_exp13_pc_softmax.json`.
 

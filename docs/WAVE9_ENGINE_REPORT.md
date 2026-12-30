@@ -1,5 +1,7 @@
 # Wave-9 Engine / Kernel Optimization Round 2 — Exact-Output Study
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Temp-only research (`%LOCALAPPDATA%\Temp\opencode\wave9_engine\`; **no repo edits**, no large ONNX written to disk;
 all heavy ORT under shared `heavy_eval.lock` with heartbeat; threads=2 unless stated).
 Artifacts: `REPORT.md`, `optimizations.json` (requested optimization table + configs + headroom + EP notes),

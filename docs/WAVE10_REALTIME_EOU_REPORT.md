@@ -1,5 +1,7 @@
 # Wave-10 P1 — NVIDIA Parakeet-Realtime-EOU-120M-v1 int8 ONNX: trained streaming test
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Date:** 2026-12-19 · **Scope:** temp-only research, **no repo edits** · **Artifacts:** `%LOCALAPPDATA%\Temp\opencode\wave10_realtime\` (`REPORT.md`, `components_table.json`, `model_availability.json`, `summary_metrics.json`, `bench_imb_t2.json`, `bench_imb_t1.json`, scripts; models/data cleaned after run, see §8).
 
 **Machine / method:** Intel i3-1115G4 (2 cores / 4 threads), 8 GB RAM, Windows 11, onnxruntime 1.22.0 CPU EP, Python 3.11, **threads=2** main run + **threads=1** comparison, inter-op 1, `ORT_ENABLE_ALL`, shared `heavy_eval.lock` (mkdir + heartbeat) held for every ORT run. 100 ms tick timeline is an **event-time simulation from measured per-chunk ORT time** (same method as wave-9 p110 draft), not a slept real-time run. Host was shared with other agents; raw timing windows were contended (see §3.3) so quiet-subset estimates are reported alongside raw numbers. WER/CER = `frost.wer` (NFKC, lowercased, punctuation stripped, **marks kept, no number normalization**).

@@ -1,5 +1,7 @@
 # Graph-Level Optimizations for the Stateful Streaming Encoder (U24)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Temp-only research (no repo edits; everything in `%LOCALAPPDATA%\Temp\opencode\graph_opt\`).
 Models built in memory only (`frost.stream.stateful_encoder.build_patched_model(lookahead_q=16)` + in-memory
 graph transforms; no large ONNX written to disk). All heavy ORT work ran under the shared `heavy_eval.lock`

@@ -1,5 +1,7 @@
 # BO-CMVN leading-silence screen (Wave-13, 2026-12-22)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Status: ORT screen completed by main agent using temp harness (`bo_cmvn_screen.py`, `bo_cmvn_normalizer.py`, threads=2). Component priors are a closed-form calibration module from 12 held-out LibriSpeech test-clean clips (idx 150+221k, k=0..11; 7,965 frames; speech occupancy 0.896), disjoint from eval slices 0..89; no weights/ONNX changed. Suites ran in 94.3 s (sil24) + 183.4 s (other30) = 277.7 s wall. One OOM abort during suite transition was recovered by resume (records are append-only/resumable). Original temp LibriSpeech parquet cache was absent; a compact 30+30-row cache was restored from `openslr/librispeech_asr` and verified 30/30 clean + 30/30 other against wave-12 baseline uid+ref+duration.
 
 ## Results (MEASURED mean WER %; pooled in json)

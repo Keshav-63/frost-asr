@@ -1,5 +1,7 @@
 # FROST v3 — Research Layer (innovations on top of the v2 shell)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Status: design addendum to `FROST_V2_SPEC.md`. Everything here is a **hypothesis with a kill gate**.
 Nothing is a result. If an idea fails its gate, it is deleted and the failure is written up.
 

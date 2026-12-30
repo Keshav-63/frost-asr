@@ -1,5 +1,7 @@
 # Wave-11 — Attention Statistics & Layer/Head-Specific Streaming Windows (Parakeet-TDT-0.6B-v2, frozen U24)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Date:** 2026-12-19 · **Temp-only; no repo edits.** Workspace: `%LOCALAPPDATA%\Temp\opencode\wave11_attn\`
 **Protocol:** heavy ORT under shared `%LOCALAPPDATA%\Temp\opencode\heavy_eval.lock` (mkdir acquire / rmdir release, 5 s poll, 20 s heartbeat, stale >15 min break), `threads=2`, in-memory graph build, one encoder session at a time, Q=16, L=128, W=128, whole-utterance pop-norm mel, incremental greedy TDT, `frost.wer` normaliser. Base graph = repo `stateful_encoder._build_patched_model_ex(graph_opts=("linpos_cache","dw_exact"))` (masked base) + runtime-selectable mean-halo weights + **per-head mask inputs** `attn_mask` / `attn_mask_l1..23` of shape `[B,8,T_new,T_total]` + optional probability taps `probs_k = /layers.k/self_attn/Where_1_output_0`.
 
