@@ -1,0 +1,324 @@
+{
+ "schema": "frost.full_libri_devl_eval.v1",
+ "evidence_label": "MEASURED",
+ "mode": "Q8A6_DEVL_utt",
+ "complete": true,
+ "run_signature": {
+  "schema": "frost.full_libri_devl_eval.v1",
+  "mode": "Q8A6_DEVL_utt",
+  "core_q": 8,
+  "lookahead": 6,
+  "chunk0_a": 6,
+  "normalizer": "running_aligned_Q8_A6",
+  "halo": "mean",
+  "left_cache": 128,
+  "cache_window": 128,
+  "graph_opts": [
+   "linpos_cache",
+   "linpos_pt",
+   "dw_exact",
+   "nomask",
+   "pre_nomask",
+   "conv_halo"
+  ],
+  "eos": "always_single_shot_utterance_norm_batch_tdt",
+  "threads": 2,
+  "ort_version": "1.22.0",
+  "encoder_sha256": "92a10bd9c23936ea0566c29f963bc57c2a5df4261b6a8921c39abea66557ca8b",
+  "joiner_sha256": "77a29f3e5ac7d37074e0af465391b80f314015d5b97f0f90c6c7767f1d56f428",
+  "script_sha256": "e70bbfc559ac68727a5eefb30cc0c093f3797f8d28ceb4f217fe80ced903ead4",
+  "checkpoint_tag": "ckpt"
+ },
+ "primary_scorer": "hf_open_asr_leaderboard",
+ "scorer_notes": {
+  "oasr_wer": "EnglishTextNormalizer + kaldialign merge_compounds=True; pooled micro",
+  "oasr_cer": "Same OASR normalizer + kaldialign over graphemes; component diagnostic, not an official OASR column",
+  "raw_hf": "jiwer.process_words + wer_default; separate diagnostic only",
+  "latency": "model_clock; gate_eligible=false; no independent acoustic alignment"
+ },
+ "splits": {
+  "paced22": {
+   "n_clips": 22,
+   "stable": {
+    "oasr": {
+     "scorer": "hf_open_asr_leaderboard",
+     "implementation": "EnglishTextNormalizer + kaldialign.edit_distance(merge_compounds=True)",
+     "normalizer_revision": "huggingface/open_asr_leaderboard@fc2f8dd5a42b",
+     "pooled_wer": 0.05741626794258373,
+     "pooled_wer_percent": 5.741626794258373,
+     "macro_utt_wer": 0.04883888816108635,
+     "macro_utt_wer_percent": 4.883888816108635,
+     "S": 13,
+     "D": 22,
+     "I": 1,
+     "H": 592,
+     "N": 627,
+     "edits": 36,
+     "n_utts": 22,
+     "n_empty_ref": 0,
+     "align_manifests_crosscheck": {
+      "match": true,
+      "sub": 13,
+      "del": 22,
+      "ins": 1,
+      "total": 36,
+      "ref_len": 627
+     }
+    },
+    "oasr_cer": {
+     "scorer": "oasr_normalized_cer",
+     "implementation": "EnglishTextNormalizer + kaldialign.edit_distance(graphemes, merge_compounds=False)",
+     "normalizer_revision": "huggingface/open_asr_leaderboard@fc2f8dd5a42b",
+     "official_oasr_leaderboard_column": false,
+     "pooled_cer": 0.03943044906900329,
+     "pooled_cer_percent": 3.9430449069003286,
+     "macro_utt_cer_percent": 3.361414557810723,
+     "S": 13,
+     "D": 89,
+     "I": 6,
+     "H": 2637,
+     "N": 2739,
+     "edits": 108,
+     "n_utts": 22
+    },
+    "hf_wer": {
+     "scorer": "hf_wer",
+     "implementation": "jiwer.process_words",
+     "jiwer_version": "4.0.0",
+     "transform": "wer_default",
+     "pooled_wer": 0.9904306220095693,
+     "pooled_wer_percent": 99.04306220095694,
+     "macro_utt_wer": 0.9921684107046626,
+     "macro_utt_wer_percent": 99.21684107046626,
+     "S": 593,
+     "D": 27,
+     "I": 1,
+     "H": 7,
+     "N": 627,
+     "edits": 621,
+     "n_utts": 22,
+     "n_empty_ref": 0
+    },
+    "whisper_proxy": {
+     "pooled_wer": 0.06060606060606061,
+     "pooled_cer": 0.039473684210526314,
+     "edits": 38,
+     "ref_words": 627,
+     "cer_edits": 132,
+     "ref_chars": 3344,
+     "macro_utt_wer": 0.050587139909338094,
+     "n_scored_utt": 22,
+     "empty_hyp": 0,
+     "empty_ref": 0
+    },
+    "frost": {
+     "corpus_wer": 0.06995230524642289,
+     "corpus_cer": 0.04763313609467456
+    }
+   },
+   "final": {
+    "oasr": {
+     "scorer": "hf_open_asr_leaderboard",
+     "implementation": "EnglishTextNormalizer + kaldialign.edit_distance(merge_compounds=True)",
+     "normalizer_revision": "huggingface/open_asr_leaderboard@fc2f8dd5a42b",
+     "pooled_wer": 0.022328548644338118,
+     "pooled_wer_percent": 2.2328548644338118,
+     "macro_utt_wer": 0.020628046714950787,
+     "macro_utt_wer_percent": 2.0628046714950785,
+     "S": 12,
+     "D": 1,
+     "I": 1,
+     "H": 614,
+     "N": 627,
+     "edits": 14,
+     "n_utts": 22,
+     "n_empty_ref": 0,
+     "align_manifests_crosscheck": {
+      "match": true,
+      "sub": 12,
+      "del": 1,
+      "ins": 1,
+      "total": 14,
+      "ref_len": 627
+     }
+    },
+    "oasr_cer": {
+     "scorer": "oasr_normalized_cer",
+     "implementation": "EnglishTextNormalizer + kaldialign.edit_distance(graphemes, merge_compounds=False)",
+     "normalizer_revision": "huggingface/open_asr_leaderboard@fc2f8dd5a42b",
+     "official_oasr_leaderboard_column": false,
+     "pooled_cer": 0.01058780576852866,
+     "pooled_cer_percent": 1.058780576852866,
+     "macro_utt_cer_percent": 0.7677483735929161,
+     "S": 12,
+     "D": 15,
+     "I": 2,
+     "H": 2712,
+     "N": 2739,
+     "edits": 29,
+     "n_utts": 22
+    },
+    "hf_wer": {
+     "scorer": "hf_wer",
+     "implementation": "jiwer.process_words",
+     "jiwer_version": "4.0.0",
+     "transform": "wer_default",
+     "pooled_wer": 0.9920255183413078,
+     "pooled_wer_percent": 99.20255183413079,
+     "macro_utt_wer": 0.9782032115171652,
+     "macro_utt_wer_percent": 97.82032115171651,
+     "S": 619,
+     "D": 1,
+     "I": 2,
+     "H": 7,
+     "N": 627,
+     "edits": 622,
+     "n_utts": 22,
+     "n_empty_ref": 0
+    },
+    "whisper_proxy": {
+     "pooled_wer": 0.022328548644338118,
+     "pooled_cer": 0.009270334928229665,
+     "edits": 14,
+     "ref_words": 627,
+     "cer_edits": 31,
+     "ref_chars": 3344,
+     "macro_utt_wer": 0.020628046714950787,
+     "n_scored_utt": 22,
+     "empty_hyp": 0,
+     "empty_ref": 0
+    },
+    "frost": {
+     "corpus_wer": 0.02384737678855326,
+     "corpus_cer": 0.009467455621301775
+    }
+   },
+   "timing_and_preview": {
+    "audio_s": 245.69,
+    "wall_s": 269.228435,
+    "mel_s": 0.0,
+    "enc_s": 47.420898,
+    "dec_s": 1.665233,
+    "preview_decode_s": 0.956434,
+    "refine_s": 16.477435,
+    "streaming_compute_s": 50.042565,
+    "asr_only_compute_s": 66.52,
+    "total_compute_s": 66.52,
+    "compute_rtf_streaming": 0.20368173307826937,
+    "compute_rtf_asr_only": 0.2707476901786805,
+    "compute_rtf_total": 0.2707476901786805,
+    "eos_refine_rtf": 0.06706595710041109,
+    "wall_audio_ratio": 1.0958054255362448,
+    "stable_model_clock_lag": {
+     "n": 1256,
+     "mean": 0.878454,
+     "p50": 0.8705,
+     "p95": 1.177,
+     "min": 0.344,
+     "max": 2.069
+    },
+    "first_preview": {
+     "n": 22,
+     "mean": 1.241636,
+     "p50": 1.219,
+     "p95": 1.3877,
+     "min": 1.188,
+     "max": 1.407
+    },
+    "first_commit": {
+     "n": 22,
+     "mean": 1.237318,
+     "p50": 1.219,
+     "p95": 1.38695,
+     "min": 1.187,
+     "max": 1.391
+    },
+    "preview": {
+     "alignment_clock": "model_clock",
+     "gate_eligible": false,
+     "event_count": 397,
+     "token_count": 896,
+     "empty_event_count": 58,
+     "lag_stats": {
+      "n": 896,
+      "mean": 0.360069,
+      "p50": 0.35,
+      "p95": 0.57425,
+      "min": 0.069,
+      "max": 1.509
+     },
+     "survival": {
+      "by_horizon": {
+       "0": {
+        "matched": 767,
+        "n": 896,
+        "survival": 0.8560267857142857
+       },
+       "1": {
+        "matched": 717,
+        "n": 808,
+        "survival": 0.8873762376237624
+       },
+       "2": {
+        "matched": 602,
+        "n": 651,
+        "survival": 0.9247311827956989
+       },
+       "3": {
+        "matched": 473,
+        "n": 499,
+        "survival": 0.9478957915831663
+       },
+       "4": {
+        "matched": 320,
+        "n": 330,
+        "survival": 0.9696969696969697
+       },
+       "5": {
+        "matched": 172,
+        "n": 175,
+        "survival": 0.9828571428571429
+       }
+      },
+      "pooled": {
+       "matched": 767,
+       "n": 896,
+       "survival": 0.8560267857142857
+      }
+     },
+     "encoder_frame_coverage": {
+      "preview_frames": 2196,
+      "next_core_frames": 2908,
+      "fraction": 0.7551581843191196
+     },
+     "visible_revisions": {
+      "visible_snapshots": 397,
+      "changed_snapshots": 339,
+      "retracted_words": 416,
+      "previous_visible_words": 6509,
+      "visible_word_retraction_rate": 0.06391150714395452
+     },
+     "preview_word_wer": null,
+     "preview_word_wer_reason": "no independent acoustic word timeline; survival is not WER"
+    }
+   },
+   "safety": {
+    "z1_stock": 6,
+    "stable_empty": 0,
+    "stable_loop_4gram": 0,
+    "final_empty": 0,
+    "final_loop_4gram": 0
+   },
+   "paired_regressions": {
+    "final_worse_clips": 2,
+    "final_better_clips": 2,
+    "same_clips": 18,
+    "edit_delta_final_minus_stable": -22
+   },
+   "expected_clips": 22,
+   "complete": true
+  }
+ },
+ "checkpoint_rows": 22,
+ "generated_utc": "2026-12-30T06:46:56Z"
+}
