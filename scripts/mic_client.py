@@ -39,21 +39,15 @@ def spawn_server(script: str = "live_envad_server.py") -> subprocess.Popen:
 TOKEN_DELAY_S = 0.025  # visual token-by-token drip for appended provisional words
 
 
-def _resample_to_16k(x: np.ndarray, sr_in: int, n_out: int) -> np.ndarray:
-    """Proper polyphase resample to 16 kHz (linear interp aliases badly and
-    measurably hurts ASR); falls back to linear interp without scipy."""
+def _resample_to_16k(x: np.ndarray, sr_in: int, n_out: int | None = None) -> np.ndarray:
+    """Band-limited resample to 16 kHz (soxr/scipy only; silent linear interp disabled)."""
+    from frost.stream.audio_ingest import resample_offline_16k
+
     if sr_in == 16000 or len(x) == 0:
-        return x[:n_out]
-    try:
-        from math import gcd
-
-        from scipy.signal import resample_poly
-
-        g = gcd(sr_in, 16000)
-        y = resample_poly(x, 16000 // g, sr_in // g)
-    except Exception:  # noqa: BLE001 - scipy missing/broken: linear fallback
-        y = np.interp(np.linspace(0, len(x) - 1, n_out), np.arange(len(x)), x)
-        return y[:n_out]
+        return x if n_out is None else x[:n_out]
+    y = resample_offline_16k(x, int(sr_in), target_sr=16000)
+    if n_out is None:
+        return y
     if len(y) < n_out:
         y = np.pad(y, (0, n_out - len(y)))
     return y[:n_out]
@@ -274,6 +268,10 @@ def stream_mic(proc: subprocess.Popen, device, seconds: float, record_out: str =
     mic_block = 1600
     block_native = max(1, int(round(mic_block * sr_in / 16000)))
     print(f"  [mic] capture native_sr={sr_in} channels={ch_in} block_native={block_native}", flush=True)
+    from frost.stream.audio_ingest import StreamingResampler16k, downmix_stereo_safe
+
+    resampler = StreamingResampler16k(sr_in, target_sr=16000) if sr_in != 16000 else None
+    warned_ch = False
     try:
         with sd.InputStream(samplerate=sr_in, channels=ch_in, dtype="int16",
                             device=idx, blocksize=block_native) as stream:
@@ -282,22 +280,21 @@ def stream_mic(proc: subprocess.Popen, device, seconds: float, record_out: str =
                 if seconds > 0 and time.time() - t0 > seconds:
                     break
                 data, _ = stream.read(block_native)
-                arr = np.asarray(data, dtype=np.float64)
-                x_mono = arr.reshape(-1, ch_in).mean(axis=1) if arr.size else arr.ravel()
-                x = _resample_to_16k(x_mono, sr_in, mic_block)
-                rms = float(np.sqrt(np.mean(x ** 2))) if len(x) else 0.0
+                arr = np.asarray(data, dtype=np.float32)
+                x_mono, dm_info = downmix_stereo_safe(arr.reshape(-1, ch_in) if arr.size else arr.ravel())
+                if dm_info.get("warning") and not warned_ch:
+                    warned_ch = True
+                    print(f"  [mic] WARNING: {dm_info['warning']}", file=sys.stderr, flush=True)
+                x = resampler.process(x_mono) if resampler is not None else x_mono
+                if len(x) == 0:
+                    continue
+                rms = float(np.sqrt(np.mean(x ** 2)))
                 n += 1
                 ema_rms = rms if n == 1 else 0.9 * ema_rms + 0.1 * rms
-                # Swarm fix: no adaptive gain at all. EMA AGC pegged to x30 at
-                # every onset (clipping) and pumped between chunks; the model
-                # per-feature-normalizes level anyway. Fixed gain only, never
-                # zero chunks (silence must reach the server intact).
                 quiet_chunks = quiet_chunks + 1 if rms < 40.0 else 0
                 gain = fixed_gain
                 out = np.clip(x * gain, -32767, 32767).astype(np.int16)
                 if n <= 3 or n % 50 == 1:
-                    # Sparse diagnostics only: per-chunk stderr prints break
-                    # the in-place provisional line mid-draw (visible chaos).
                     sent_rms = float(np.sqrt(np.mean(out.astype(np.float64) ** 2)))
                     clip = float(np.mean(np.abs(out) >= 32767)) * 100.0
                     print(f"  [mic] rms={rms:.0f} ema={ema_rms:.0f} gain=x{gain:.1f} sent_rms={sent_rms:.0f} clip={clip:.1f}%"
@@ -309,6 +306,14 @@ def stream_mic(proc: subprocess.Popen, device, seconds: float, record_out: str =
                 proc.stdin.flush()
     except KeyboardInterrupt:
         pass
+    if resampler is not None:
+        tail = resampler.flush()
+        if len(tail):
+            out_tail = np.clip(tail * fixed_gain, -32767, 32767).astype(np.int16)
+            if record_out:
+                recorded.append(out_tail.copy())
+            proc.stdin.write(out_tail.tobytes())
+            proc.stdin.flush()
     if record_out and recorded:
         audio = np.concatenate(recorded)
         with wave.open(record_out, "wb") as w:
@@ -320,15 +325,20 @@ def stream_mic(proc: subprocess.Popen, device, seconds: float, record_out: str =
 
 
 def stream_wav(proc: subprocess.Popen, wav_path: str, realtime: bool) -> None:
+    from frost.stream.audio_ingest import downmix_stereo_safe, resample_offline_16k
+
     with wave.open(wav_path, "rb") as w:
         sr, ch, n = w.getframerate(), w.getnchannels(), w.getnframes()
         raw = w.readframes(n)
-    x = np.frombuffer(raw, dtype=np.int16)
+    x_i16 = np.frombuffer(raw, dtype=np.int16)
+    x_f32 = x_i16.astype(np.float32)
     if ch > 1:
-        x = x.reshape(-1, ch)[:, 0]
+        x_f32, dm_info = downmix_stereo_safe(x_f32.reshape(-1, ch))
+        if dm_info.get("warning"):
+            print(f"  [wav] WARNING: {dm_info['warning']}", file=sys.stderr, flush=True)
     if sr != 16000:
-        idx = np.linspace(0, len(x) - 1, int(len(x) * 16000 / sr))
-        x = np.interp(idx, np.arange(len(x)), x).astype(np.int16)
+        x_f32 = resample_offline_16k(x_f32, int(sr), target_sr=16000)
+    x = np.clip(np.rint(x_f32), -32768, 32767).astype(np.int16)
     print(f"Streaming wav {wav_path} ({len(x)/16000:.1f}s) through Frost session...", flush=True)
     for i in range(0, len(x), CHUNK_SAMPLES):
         chunk = x[i:i + CHUNK_SAMPLES]

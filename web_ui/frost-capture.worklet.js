@@ -52,6 +52,7 @@ class FrostCaptureProcessor extends AudioWorkletProcessor {
     this.filled = 0;
     this.peak = 0;
     this.seq = 0;
+    this.warnedChannel = false;
     this.port.onmessage = (e) => {
       // Port messages and process() are serialized on the audio thread,
       // so flush() can never interleave with a half-copied quantum.
@@ -73,17 +74,68 @@ class FrostCaptureProcessor extends AudioWorkletProcessor {
   }
 
   process(inputs) {
-    const input = inputs && inputs[0] && inputs[0][0];
-    if (!input || !input.length) return true; // disconnected/silent input
+    const chList = inputs && inputs[0];
+    const ch0 = chList && chList[0];
+    if (!ch0 || !ch0.length) return true; // disconnected/silent input
+    const nCh = chList.length;
+    const nFrames = ch0.length;
+    let mono = ch0;
+    if (nCh >= 2 && chList[1] && chList[1].length === nFrames) {
+      let s0 = 0;
+      let s1 = 0;
+      let dot = 0;
+      const ch1 = chList[1];
+      for (let i = 0; i < nFrames; i++) {
+        const a = ch0[i];
+        const b = ch1[i];
+        s0 += a * a;
+        s1 += b * b;
+        dot += a * b;
+      }
+      const r0 = Math.sqrt(s0 / nFrames);
+      const r1 = Math.sqrt(s1 / nFrames);
+      const maxR = r0 > r1 ? r0 : r1;
+      if (maxR > 0) {
+        const minR = r0 < r1 ? r0 : r1;
+        const best = r0 >= r1 ? ch0 : ch1;
+        const bestIdx = r0 >= r1 ? 0 : 1;
+        if (minR < 1e-3 * maxR) {
+          mono = best;
+          if (!this.warnedChannel) {
+            this.warnedChannel = true;
+            this.port.postMessage({
+              type: 'channel_warning',
+              warning: `stereo channel ${1 - bestIdx} near-silent; kept channel ${bestIdx}`,
+            });
+          }
+        } else {
+          const corr = dot / (r0 * r1 * nFrames);
+          if (corr <= -0.2) {
+            mono = best;
+            if (!this.warnedChannel) {
+              this.warnedChannel = true;
+              this.port.postMessage({
+                type: 'channel_warning',
+                warning: `stereo anti-phase detected (corr=${corr.toFixed(3)}); kept channel ${bestIdx}`,
+              });
+            }
+          } else {
+            const mixed = new Float32Array(nFrames);
+            for (let i = 0; i < nFrames; i++) mixed[i] = 0.5 * (ch0[i] + ch1[i]);
+            mono = mixed;
+          }
+        }
+      }
+    }
     let off = 0;
-    while (off < input.length) {
-      const take = Math.min(input.length - off, this.batchSize - this.filled);
+    while (off < nFrames) {
+      const take = Math.min(nFrames - off, this.batchSize - this.filled);
       // Single pass: copy + peak. One 128-sample quantum at a time, no
       // allocation except when a batch fills (then the old buffer is
       // transferred away and replaced). At any sane rate this is a few
       // hundred ns of work against a 2.7-8 ms quantum budget.
       for (let i = 0; i < take; i++) {
-        const v = input[off + i];
+        const v = mono[off + i];
         this.buffer[this.filled + i] = v;
         const a = v < 0 ? -v : v;
         if (a > this.peak) this.peak = a;

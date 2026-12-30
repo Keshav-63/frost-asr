@@ -1,0 +1,2581 @@
+{
+ "tau": 1.25,
+ "layers": [
+  19,
+  20
+ ],
+ "calib_dev_arms": {
+  "Q8A6_TEMP125": {
+   "experiment_id": "Q8A6_TEMP125",
+   "evidence_label": "MEASURED",
+   "config": {
+    "Q": 8,
+    "A": 6,
+    "chunk0_A": 6,
+    "norm": "8/6",
+    "tau": 1.25
+   },
+   "accuracy": {
+    "scorer": "official_oasr",
+    "edits": 12,
+    "S": 10,
+    "D": 1,
+    "I": 1,
+    "N": 242,
+    "wer_percent": 4.958678,
+    "other_scorers_separate": {
+     "raw_hf_wer_percent": 99.170124,
+     "whisper_proxy_wer_percent": 5.785124,
+     "frost_wer_percent": 5.785124,
+     "frost_cer_percent": 2.527646
+    }
+   },
+   "paired_vs_base": {
+    "net_edits_delta": -5,
+    "helped_clips": [
+     [
+      "test-other:681",
+      8,
+      3
+     ]
+    ],
+    "regressed_clips": [],
+    "bootstrap": {
+     "observed_delta_pp": -2.06612,
+     "ci95_low_pp": -7.27295,
+     "ci95_high_pp": 0.0,
+     "p_two_sided_bootstrap": 0.692,
+     "n_boot": 10000,
+     "cluster_unit": "clip (speaker IDs unavailable locally)"
+    }
+   },
+   "compute": {
+    "enc_s": 14.840682,
+    "dec_s": 0.421805,
+    "compute_rtf": 0.162522,
+    "peak_rss_mb": 2448.19
+   },
+   "safety": {
+    "empty_outputs": 0,
+    "loop_4gram": 0,
+    "collapse_rows": 1,
+    "z1_mincore4_rows": 1
+   },
+   "per_clip": [
+    {
+     "key": "test-clean:1285",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "It was the scarlet letter in another form, the scarlet letter endowed with life"
+    },
+    {
+     "key": "test-clean:1451",
+     "base_edits": 2,
+     "edits": 2,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Those thrown into prison for this enterprise and detained some time, he was not discouraged, still continued by his countenance and protection to infuse spirit into the distressed royalists"
+    },
+    {
+     "key": "test-clean:2337",
+     "base_edits": 2,
+     "edits": 2,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Excuse me, said Trot. I neglected to tell you that you're not the Boolaroo anymore."
+    },
+    {
+     "key": "test-clean:420",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "At tea time they were sad and silent, and the meal went away untouched by any of the three"
+    },
+    {
+     "key": "test-clean:653",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "A further stage is recognition"
+    },
+    {
+     "key": "test-other:138",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": true,
+     "z1_mc4": true,
+     "hypothesis": "Upon this he bought me a cotton bag and giving it to me said Take this bag and fill it with pebbles from the beach and go forth with a company of the townsfolk to whom I will give a charge respecting thee"
+    },
+    {
+     "key": "test-other:1495",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Allow this to boil and then add a quart of strong consumption and let all continue boiling for half an hour"
+    },
+    {
+     "key": "test-other:1681",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "That the nun who had died that morning had requested to be buried in the coffin which had served her for a bed, and interred in the vault under the altar of the chapel"
+    },
+    {
+     "key": "test-other:2602",
+     "base_edits": 3,
+     "edits": 3,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Sarah and her brother having again passed by the Tuppy Frank, arrived close to the dilapidated house, which was partly in ruins, and its open cellars formed a kind of gulf, along which the street ran in that direction"
+    },
+    {
+     "key": "test-other:681",
+     "base_edits": 8,
+     "edits": 3,
+     "delta": -5,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Oh my lord, continued the eunuch and Sharazad perceived that the dawn of day and ceased to say her permitted say"
+    }
+   ]
+  },
+  "Q8H14_C0A16_N8_6_TEMP125": {
+   "experiment_id": "Q8H14_C0A16_N8_6_TEMP125",
+   "evidence_label": "MEASURED",
+   "config": {
+    "Q": 8,
+    "A": 6,
+    "chunk0_A": 16,
+    "norm": "8/6",
+    "tau": 1.25
+   },
+   "accuracy": {
+    "scorer": "official_oasr",
+    "edits": 13,
+    "S": 8,
+    "D": 4,
+    "I": 1,
+    "N": 242,
+    "wer_percent": 5.371901,
+    "other_scorers_separate": {
+     "raw_hf_wer_percent": 98.340249,
+     "whisper_proxy_wer_percent": 6.198347,
+     "frost_wer_percent": 6.198347,
+     "frost_cer_percent": 3.791469
+    }
+   },
+   "paired_vs_base": {
+    "net_edits_delta": -4,
+    "helped_clips": [
+     [
+      "test-clean:2337",
+      2,
+      1
+     ],
+     [
+      "test-other:681",
+      8,
+      4
+     ]
+    ],
+    "regressed_clips": [
+     [
+      "test-clean:1451",
+      2,
+      3
+     ]
+    ],
+    "bootstrap": {
+     "observed_delta_pp": -1.65289,
+     "ci95_low_pp": -6.07477,
+     "ci95_high_pp": 0.83333,
+     "p_two_sided_bootstrap": 0.4474,
+     "n_boot": 10000,
+     "cluster_unit": "clip (speaker IDs unavailable locally)"
+    }
+   },
+   "compute": {
+    "enc_s": 14.35242,
+    "dec_s": 0.390949,
+    "compute_rtf": 0.156995,
+    "peak_rss_mb": 2462.97
+   },
+   "safety": {
+    "empty_outputs": 0,
+    "loop_4gram": 0,
+    "collapse_rows": 3,
+    "z1_mincore4_rows": 3
+   },
+   "per_clip": [
+    {
+     "key": "test-clean:1285",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "It was the scarlet letter in another form, the scarlet letter endowed with life"
+    },
+    {
+     "key": "test-clean:1451",
+     "base_edits": 2,
+     "edits": 3,
+     "delta": 1,
+     "z1_stock": true,
+     "z1_mc4": true,
+     "hypothesis": "Though thrown into prison for this enterprise and detained some time, he was not discouraged, by his countenance and protection to infuse spirit into the distressed royalists"
+    },
+    {
+     "key": "test-clean:2337",
+     "base_edits": 2,
+     "edits": 1,
+     "delta": -1,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Excuse me, said Trot. I neglected to tell you that you're not the Boolooroo anymore."
+    },
+    {
+     "key": "test-clean:420",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "At tea time they were sad and silent, and the meal went away untouched by any of the three"
+    },
+    {
+     "key": "test-clean:653",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "A further stage is recognition"
+    },
+    {
+     "key": "test-other:138",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": true,
+     "z1_mc4": true,
+     "hypothesis": "Upon this he bought me a cotton bag, and giving it to me said Take this bag and fill it with pebbles from the beach and go forth with a company of the townsfolk to whom I will give a charge respecting thee"
+    },
+    {
+     "key": "test-other:1495",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Allow this to boil and then add a quart of strong consumption and let all continue boiling for half an hour"
+    },
+    {
+     "key": "test-other:1681",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "That the nun who had died that morning had requested to be buried in the coffin which had served her for a bed, and interred in the vault under the altar of the chapel"
+    },
+    {
+     "key": "test-other:2602",
+     "base_edits": 3,
+     "edits": 3,
+     "delta": 0,
+     "z1_stock": true,
+     "z1_mc4": true,
+     "hypothesis": "Sarah and her brother having again passed by the Tuppy Frank arrived close to the dilapidated house which was partly in ruins and its open cellars formed a kind of gulf along which the street ran in that direction"
+    },
+    {
+     "key": "test-other:681",
+     "base_edits": 8,
+     "edits": 4,
+     "delta": -4,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "O my lord, continued Iunoch and Sharazad perceived that the dawn of day and ceased to say her permitted say"
+    }
+   ]
+  },
+  "Q8H14_C0A16_N8_16_TEMP125": {
+   "experiment_id": "Q8H14_C0A16_N8_16_TEMP125",
+   "evidence_label": "MEASURED",
+   "config": {
+    "Q": 8,
+    "A": 6,
+    "chunk0_A": 16,
+    "norm": "8/16",
+    "tau": 1.25
+   },
+   "accuracy": {
+    "scorer": "official_oasr",
+    "edits": 12,
+    "S": 7,
+    "D": 4,
+    "I": 1,
+    "N": 242,
+    "wer_percent": 4.958678,
+    "other_scorers_separate": {
+     "raw_hf_wer_percent": 98.340249,
+     "whisper_proxy_wer_percent": 4.958678,
+     "frost_wer_percent": 4.958678,
+     "frost_cer_percent": 3.159558
+    }
+   },
+   "paired_vs_base": {
+    "net_edits_delta": -5,
+    "helped_clips": [
+     [
+      "test-clean:2337",
+      2,
+      1
+     ],
+     [
+      "test-other:2602",
+      3,
+      2
+     ],
+     [
+      "test-other:681",
+      8,
+      4
+     ]
+    ],
+    "regressed_clips": [
+     [
+      "test-clean:1451",
+      2,
+      3
+     ]
+    ],
+    "bootstrap": {
+     "observed_delta_pp": -2.06612,
+     "ci95_low_pp": -6.36386,
+     "ci95_high_pp": 0.54652,
+     "p_two_sided_bootstrap": 0.2472,
+     "n_boot": 10000,
+     "cluster_unit": "clip (speaker IDs unavailable locally)"
+    }
+   },
+   "compute": {
+    "enc_s": 14.191873,
+    "dec_s": 0.35435,
+    "compute_rtf": 0.154895,
+    "peak_rss_mb": 2462.97
+   },
+   "safety": {
+    "empty_outputs": 0,
+    "loop_4gram": 0,
+    "collapse_rows": 3,
+    "z1_mincore4_rows": 2
+   },
+   "per_clip": [
+    {
+     "key": "test-clean:1285",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": true,
+     "z1_mc4": false,
+     "hypothesis": "It was the scarlet letter in another form the scarlet letter endowed with life"
+    },
+    {
+     "key": "test-clean:1451",
+     "base_edits": 2,
+     "edits": 3,
+     "delta": 1,
+     "z1_stock": true,
+     "z1_mc4": true,
+     "hypothesis": "Though thrown into prison for this enterprise and detained some time, he was not discouraged, by his countenance and protection, to infuse spirit into the distressed royalists"
+    },
+    {
+     "key": "test-clean:2337",
+     "base_edits": 2,
+     "edits": 1,
+     "delta": -1,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Excuse me, said Trot. I neglected to tell you that you're not the Boolooroo any more."
+    },
+    {
+     "key": "test-clean:420",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "At tea time they were sad and silent, and the meal went away untouched by any of the three"
+    },
+    {
+     "key": "test-clean:653",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "A further stage is recognition"
+    },
+    {
+     "key": "test-other:138",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": true,
+     "z1_mc4": true,
+     "hypothesis": "Upon this he bought me a cotton bag, and giving it to me, said Take this bag and fill it with pebbles from the beach, and go forth with a company of the townsfolk to whom I will give a charge respecting thee"
+    },
+    {
+     "key": "test-other:1495",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Allow this to boil and then add a quart of strong consonant and let all continue boiling for half an hour"
+    },
+    {
+     "key": "test-other:1681",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "That the nun who had died that morning had requested to be buried in the coffin which had served her for a bed, and interred in the vault under the altar of the chapel"
+    },
+    {
+     "key": "test-other:2602",
+     "base_edits": 3,
+     "edits": 2,
+     "delta": -1,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Sarah and her brother having again passed by the Tapi Franc, arrived close to the dilapidated house, which was partly in ruins, and its open cellars formed a kind of gulf, along which the street ran in that direction"
+    },
+    {
+     "key": "test-other:681",
+     "base_edits": 8,
+     "edits": 4,
+     "delta": -4,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "O my lord, continued Iunoch and Sharazad perceived at the dawn of day, and ceased to say her permitted say"
+    }
+   ]
+  }
+ },
+ "dev_screen_arms": {
+  "Q8A6_TEMP125": {
+   "experiment_id": "Q8A6_TEMP125",
+   "evidence_label": "MEASURED",
+   "config": {
+    "Q": 8,
+    "A": 6,
+    "chunk0_A": 6,
+    "norm": "8/6",
+    "tau": 1.25
+   },
+   "accuracy": {
+    "scorer": "official_oasr",
+    "edits": 18,
+    "S": 13,
+    "D": 3,
+    "I": 2,
+    "N": 640,
+    "wer_percent": 2.8125,
+    "other_scorers_separate": {
+     "raw_hf_wer_percent": 99.216301,
+     "whisper_proxy_wer_percent": 3.75,
+     "frost_wer_percent": 3.74415,
+     "frost_cer_percent": 1.257678
+    }
+   },
+   "paired_vs_base": {
+    "net_edits_delta": -8,
+    "helped_clips": [
+     [
+      "test-clean:1460",
+      9,
+      1
+     ],
+     [
+      "test-clean:422",
+      2,
+      1
+     ]
+    ],
+    "regressed_clips": [
+     [
+      "test-other:597",
+      1,
+      2
+     ]
+    ],
+    "bootstrap": {
+     "observed_delta_pp": -1.25,
+     "ci95_low_pp": -3.76215,
+     "ci95_high_pp": 0.36168,
+     "p_two_sided_bootstrap": 0.4672,
+     "n_boot": 10000,
+     "cluster_unit": "clip (speaker IDs unavailable locally)"
+    }
+   },
+   "compute": {
+    "enc_s": 37.515237,
+    "dec_s": 1.171171,
+    "compute_rtf": 0.161287,
+    "peak_rss_mb": 2448.19
+   },
+   "safety": {
+    "empty_outputs": 0,
+    "loop_4gram": 0,
+    "collapse_rows": 1,
+    "z1_mincore4_rows": 0
+   },
+   "per_clip": [
+    {
+     "key": "test-clean:1039",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Or of the habits of our people. It is quite impossible"
+    },
+    {
+     "key": "test-clean:1088",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Men should not speculate about the nature of God"
+    },
+    {
+     "key": "test-clean:1235",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "The sight of you, Bartley, to see you living and happy and successful. Can I never make you understand what that means to me?"
+    },
+    {
+     "key": "test-clean:1397",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Put these playthings all away quick and carefully and we will not let them know anything about your leaving them out"
+    },
+    {
+     "key": "test-clean:1408",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "It is, indeed, true that the importance of tact and skill in the training of the young and of cultivating their reason and securing their affection cannot be overrated"
+    },
+    {
+     "key": "test-clean:1460",
+     "base_edits": 9,
+     "edits": 1,
+     "delta": -8,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "This severity by which Montrose sullied his victories was the result of private animosity against the chieftain, as much as of zeal for the public cause. Argyll collecting three thousand men marched in quest of the enemy who had retired with their plunder and he lay at Inner Lochy, supposing himself still at a considerable distance from them"
+    },
+    {
+     "key": "test-clean:1699",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "He himself recited the same passage in French and politely pointed out the parts in which he thought that I had improved on the original"
+    },
+    {
+     "key": "test-clean:1783",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "It may be that a great colorless will use his utmost force of color as a singer his full power of voice. But, loud or low the virtue is in both cases always in refinement, never in loudness"
+    },
+    {
+     "key": "test-clean:2033",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Just close the door, said Holmes"
+    },
+    {
+     "key": "test-clean:2140",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "But the more forgetfulness had then prevailed, the more powerful was the force of remembrance when she awoke"
+    },
+    {
+     "key": "test-clean:2189",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Forthwith all ran to the opening of the tent to see what might be amiss but Master Will, who peeped out first needed no more than one glance"
+    },
+    {
+     "key": "test-clean:237",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "From time to time, a fleecy tuft of mists, with yet some gleaming light left upon it, drops down upon the dense floor of grey, and loses itself in the opaque and impenetrable mass"
+    },
+    {
+     "key": "test-clean:2442",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "with many qualifications, with more qualifications as the patriarchal tradition has gradually weakened, the general rule is felt to be right and binding that women should consume only for the benefit of their masters"
+    },
+    {
+     "key": "test-clean:2526",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Thank you, Dorcas, dear."
+    },
+    {
+     "key": "test-clean:2528",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "And he added something still less complimentary"
+    },
+    {
+     "key": "test-clean:421",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "She had another weight on her mind this Christmas"
+    },
+    {
+     "key": "test-clean:422",
+     "base_edits": 2,
+     "edits": 1,
+     "delta": -1,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "But Anne had begun to suffer just before the holidays and Charlotte watched over her younger sisters with a jealous vigilance of some wild creature that changes her very nature if danger threatens her young"
+    },
+    {
+     "key": "test-clean:717",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "The cat growled softly, picked up the prize in her jaws, and trotted into the bushes to devour it"
+    },
+    {
+     "key": "test-clean:796",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "He sat down, weak, bewildered, and one thought was uppermost. Sora"
+    },
+    {
+     "key": "test-clean:974",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "On arriving at home at my own residence, I found that our salon was filled with a brilliant company"
+    },
+    {
+     "key": "test-other:1122",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "So then, the Ringmaster, he made a little speech and said he hoped there wouldn't be no disturbance, and if the man would promise he wouldn't make no more trouble, he would let him ride if he thought he could stay on the horse"
+    },
+    {
+     "key": "test-other:1342",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Hardock sent one of the men to pick up a second squad of six and then a third"
+    },
+    {
+     "key": "test-other:193",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Let him be carried to prison for troubling the divine service"
+    },
+    {
+     "key": "test-other:2713",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Thou amiable one"
+    },
+    {
+     "key": "test-other:381",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "A man of giant size and Herculean strength had laid aside his pipe and slowly rising to his feet, seized the scoundrel in his powerful grasp"
+    },
+    {
+     "key": "test-other:534",
+     "base_edits": 2,
+     "edits": 2,
+     "delta": 0,
+     "z1_stock": true,
+     "z1_mc4": false,
+     "hypothesis": "With immense empathy for reform, she found herself so often wishing that reformers were a little different"
+    },
+    {
+     "key": "test-other:550",
+     "base_edits": 3,
+     "edits": 3,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Deborah has sisters. They were her own. And the day of their delivery had dawned"
+    },
+    {
+     "key": "test-other:597",
+     "base_edits": 1,
+     "edits": 2,
+     "delta": 1,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "How mom listened to the pair in silence"
+    },
+    {
+     "key": "test-other:656",
+     "base_edits": 5,
+     "edits": 5,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "And he answered, I am the chamberlain of the Emir of the Damascus, King Sharkan, son of Omar bin al-Numan Lord of Baghdad, and of the land of Korasan. And I bring tribute and presents from him to his father in Baghdad"
+    },
+    {
+     "key": "test-other:988",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "I have my heap of old iron at the bottom of the garden."
+    }
+   ]
+  },
+  "Q8A6_TEMP125_PLUS_P3Z_STOCK": {
+   "experiment_id": "Q8A6_TEMP125_PLUS_P3Z_STOCK",
+   "evidence_label": "MEASURED",
+   "config": {
+    "base": "Q8A6_TEMP125",
+    "eos_verify": "z1_stock_single_shot_utt"
+   },
+   "accuracy": {
+    "scorer": "official_oasr",
+    "edits": 16,
+    "S": 12,
+    "D": 2,
+    "I": 2,
+    "N": 640,
+    "wer_percent": 2.5,
+    "other_scorers_separate": {
+     "raw_hf_wer_percent": 99.216301,
+     "whisper_proxy_wer_percent": 3.4375,
+     "frost_wer_percent": 3.432137,
+     "frost_cer_percent": 1.082188
+    }
+   },
+   "paired_vs_base": {
+    "net_edits_delta": -10,
+    "helped_clips": [
+     [
+      "test-clean:1460",
+      9,
+      1
+     ],
+     [
+      "test-clean:422",
+      2,
+      1
+     ],
+     [
+      "test-other:534",
+      2,
+      0
+     ]
+    ],
+    "regressed_clips": [
+     [
+      "test-other:597",
+      1,
+      2
+     ]
+    ],
+    "bootstrap": {
+     "observed_delta_pp": -1.5625,
+     "ci95_low_pp": -4.09359,
+     "ci95_high_pp": 0.1845,
+     "p_two_sided_bootstrap": 0.2026,
+     "n_boot": 10000,
+     "cluster_unit": "clip (speaker IDs unavailable locally)"
+    }
+   },
+   "compute": {
+    "enc_s": 37.515237,
+    "dec_s": 1.171171,
+    "compute_rtf": 0.161287,
+    "peak_rss_mb": 2448.19
+   },
+   "safety": {
+    "empty_outputs": 0,
+    "loop_4gram": 0,
+    "collapse_rows": 1,
+    "z1_mincore4_rows": 0
+   },
+   "per_clip": [
+    {
+     "key": "test-clean:1039",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Or of the habits of our people. It is quite impossible"
+    },
+    {
+     "key": "test-clean:1088",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Men should not speculate about the nature of God"
+    },
+    {
+     "key": "test-clean:1235",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "The sight of you, Bartley, to see you living and happy and successful. Can I never make you understand what that means to me?"
+    },
+    {
+     "key": "test-clean:1397",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Put these playthings all away quick and carefully and we will not let them know anything about your leaving them out"
+    },
+    {
+     "key": "test-clean:1408",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "It is, indeed, true that the importance of tact and skill in the training of the young and of cultivating their reason and securing their affection cannot be overrated"
+    },
+    {
+     "key": "test-clean:1460",
+     "base_edits": 9,
+     "edits": 1,
+     "delta": -8,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "This severity by which Montrose sullied his victories was the result of private animosity against the chieftain, as much as of zeal for the public cause. Argyll collecting three thousand men marched in quest of the enemy who had retired with their plunder and he lay at Inner Lochy, supposing himself still at a considerable distance from them"
+    },
+    {
+     "key": "test-clean:1699",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "He himself recited the same passage in French and politely pointed out the parts in which he thought that I had improved on the original"
+    },
+    {
+     "key": "test-clean:1783",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "It may be that a great colorless will use his utmost force of color as a singer his full power of voice. But, loud or low the virtue is in both cases always in refinement, never in loudness"
+    },
+    {
+     "key": "test-clean:2033",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Just close the door, said Holmes"
+    },
+    {
+     "key": "test-clean:2140",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "But the more forgetfulness had then prevailed, the more powerful was the force of remembrance when she awoke"
+    },
+    {
+     "key": "test-clean:2189",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Forthwith all ran to the opening of the tent to see what might be amiss but Master Will, who peeped out first needed no more than one glance"
+    },
+    {
+     "key": "test-clean:237",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "From time to time, a fleecy tuft of mists, with yet some gleaming light left upon it, drops down upon the dense floor of grey, and loses itself in the opaque and impenetrable mass"
+    },
+    {
+     "key": "test-clean:2442",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "with many qualifications, with more qualifications as the patriarchal tradition has gradually weakened, the general rule is felt to be right and binding that women should consume only for the benefit of their masters"
+    },
+    {
+     "key": "test-clean:2526",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Thank you, Dorcas, dear."
+    },
+    {
+     "key": "test-clean:2528",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "And he added something still less complimentary"
+    },
+    {
+     "key": "test-clean:421",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "She had another weight on her mind this Christmas"
+    },
+    {
+     "key": "test-clean:422",
+     "base_edits": 2,
+     "edits": 1,
+     "delta": -1,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "But Anne had begun to suffer just before the holidays and Charlotte watched over her younger sisters with a jealous vigilance of some wild creature that changes her very nature if danger threatens her young"
+    },
+    {
+     "key": "test-clean:717",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "The cat growled softly, picked up the prize in her jaws, and trotted into the bushes to devour it"
+    },
+    {
+     "key": "test-clean:796",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "He sat down, weak, bewildered, and one thought was uppermost. Sora"
+    },
+    {
+     "key": "test-clean:974",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "On arriving at home at my own residence, I found that our salon was filled with a brilliant company"
+    },
+    {
+     "key": "test-other:1122",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "So then, the Ringmaster, he made a little speech and said he hoped there wouldn't be no disturbance, and if the man would promise he wouldn't make no more trouble, he would let him ride if he thought he could stay on the horse"
+    },
+    {
+     "key": "test-other:1342",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Hardock sent one of the men to pick up a second squad of six and then a third"
+    },
+    {
+     "key": "test-other:193",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Let him be carried to prison for troubling the divine service"
+    },
+    {
+     "key": "test-other:2713",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Thou amiable one"
+    },
+    {
+     "key": "test-other:381",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "A man of giant size and Herculean strength had laid aside his pipe and slowly rising to his feet, seized the scoundrel in his powerful grasp"
+    },
+    {
+     "key": "test-other:534",
+     "base_edits": 2,
+     "edits": 0,
+     "delta": -2,
+     "z1_stock": true,
+     "z1_mc4": false,
+     "hypothesis": "With her immense sympathy for reform, she found herself so often wishing that reformers were a little different."
+    },
+    {
+     "key": "test-other:550",
+     "base_edits": 3,
+     "edits": 3,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Deborah has sisters. They were her own. And the day of their delivery had dawned"
+    },
+    {
+     "key": "test-other:597",
+     "base_edits": 1,
+     "edits": 2,
+     "delta": 1,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "How mom listened to the pair in silence"
+    },
+    {
+     "key": "test-other:656",
+     "base_edits": 5,
+     "edits": 5,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "And he answered, I am the chamberlain of the Emir of the Damascus, King Sharkan, son of Omar bin al-Numan Lord of Baghdad, and of the land of Korasan. And I bring tribute and presents from him to his father in Baghdad"
+    },
+    {
+     "key": "test-other:988",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "I have my heap of old iron at the bottom of the garden."
+    }
+   ]
+  },
+  "Q8H14_C0A16_N8_6_TEMP125": {
+   "experiment_id": "Q8H14_C0A16_N8_6_TEMP125",
+   "evidence_label": "MEASURED",
+   "config": {
+    "Q": 8,
+    "A": 6,
+    "chunk0_A": 16,
+    "norm": "8/6",
+    "tau": 1.25
+   },
+   "accuracy": {
+    "scorer": "official_oasr",
+    "edits": 15,
+    "S": 13,
+    "D": 1,
+    "I": 1,
+    "N": 640,
+    "wer_percent": 2.34375,
+    "other_scorers_separate": {
+     "raw_hf_wer_percent": 99.059561,
+     "whisper_proxy_wer_percent": 3.28125,
+     "frost_wer_percent": 3.276131,
+     "frost_cer_percent": 1.111436
+    }
+   },
+   "paired_vs_base": {
+    "net_edits_delta": -11,
+    "helped_clips": [
+     [
+      "test-clean:1460",
+      9,
+      2
+     ],
+     [
+      "test-clean:237",
+      1,
+      0
+     ],
+     [
+      "test-other:550",
+      3,
+      0
+     ]
+    ],
+    "regressed_clips": [],
+    "bootstrap": {
+     "observed_delta_pp": -1.71875,
+     "ci95_low_pp": -4.02482,
+     "ci95_high_pp": 0.0,
+     "p_two_sided_bootstrap": 0.084,
+     "n_boot": 10000,
+     "cluster_unit": "clip (speaker IDs unavailable locally)"
+    }
+   },
+   "compute": {
+    "enc_s": 36.469108,
+    "dec_s": 1.172738,
+    "compute_rtf": 0.156933,
+    "peak_rss_mb": 2462.97
+   },
+   "safety": {
+    "empty_outputs": 0,
+    "loop_4gram": 0,
+    "collapse_rows": 2,
+    "z1_mincore4_rows": 1
+   },
+   "per_clip": [
+    {
+     "key": "test-clean:1039",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Or of the habits of our people. It is quite impossible"
+    },
+    {
+     "key": "test-clean:1088",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Men should not speculate about the nature of God"
+    },
+    {
+     "key": "test-clean:1235",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "The sight of you, Bartley, to see you living and happy and successful can I never make you understand what that means to me?"
+    },
+    {
+     "key": "test-clean:1397",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Put these playthings all away quick and carefully and we will not let them know anything about your leaving them out"
+    },
+    {
+     "key": "test-clean:1408",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "It is, indeed, true that the importance of tact and skill in the training of the young and of cultivating their reason and securing their affection cannot be overrated"
+    },
+    {
+     "key": "test-clean:1460",
+     "base_edits": 9,
+     "edits": 2,
+     "delta": -7,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "This severity by Wich Montrose sullied his victories was the result of private animosity against the chieftain, as much as of zeal for the public cause. Argyll collecting three thousand men marched in quest of the enemy who had retired with their plunder and he lay at Inner Lochy, supposing himself still at a considerable distance from them"
+    },
+    {
+     "key": "test-clean:1699",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "He himself recited the same passage in French and politely pointed out the parts in which he thought that I had improved on the original"
+    },
+    {
+     "key": "test-clean:1783",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "It may be that a great colorless will use his utmost force of color as a singer his full power of voice. But, loud or low the virtue is in both cases always in refinement, never in loudness"
+    },
+    {
+     "key": "test-clean:2033",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Just close the door, said Holmes"
+    },
+    {
+     "key": "test-clean:2140",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "But the more forgetfulness had then prevailed, the more powerful was the force of remembrance when she awoke"
+    },
+    {
+     "key": "test-clean:2189",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "forthwith all ran to the opening of the tent to see what might be amiss but master will who peeped out first needed no more than one glance"
+    },
+    {
+     "key": "test-clean:237",
+     "base_edits": 1,
+     "edits": 0,
+     "delta": -1,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "From time to time a fleecy tuft of mist with yet some gleaming light left upon it drops down upon the dense floor of grey and loses itself in the opaque and impenetrable mass"
+    },
+    {
+     "key": "test-clean:2442",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "With many qualifications, with more qualifications as the Patriarchal Tradition has gradually weakened, the general rule is felt to be right and binding that women should consume only for the benefit of their masters"
+    },
+    {
+     "key": "test-clean:2526",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Thank you, Dorcas, dear."
+    },
+    {
+     "key": "test-clean:2528",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "And he added something still less complimentary"
+    },
+    {
+     "key": "test-clean:421",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "She had another weight on her mind this Christmas"
+    },
+    {
+     "key": "test-clean:422",
+     "base_edits": 2,
+     "edits": 2,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "That Anne had begun to suffer just before the holidays, and Charlotte watched over her younger sisters with a jealous vigilance of some wild creature that changes her very nature if danger threatens her young"
+    },
+    {
+     "key": "test-clean:717",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "The cat growled softly, picked up the prize in her jaws, and trotted into the bushes to devour it"
+    },
+    {
+     "key": "test-clean:796",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "He sat down, weak, bewildered, and one thought was uppermost. Sora!"
+    },
+    {
+     "key": "test-clean:974",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "On arriving at home at my own residence, I found that our salon was filled with a brilliant company"
+    },
+    {
+     "key": "test-other:1122",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "So then, the ringmaster, he made a little speech and said he hoped there wouldn't be no disturbance, and if the man would promise he wouldn't make no more trouble, he would let him ride if he thought he could stay on the horse"
+    },
+    {
+     "key": "test-other:1342",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Marduk sent one of the men to pick up a second squad of six and then a third"
+    },
+    {
+     "key": "test-other:193",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Let him be carried to prison for troubling the divine service"
+    },
+    {
+     "key": "test-other:2713",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Thou amiable one"
+    },
+    {
+     "key": "test-other:381",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "A man of giant size and Herculean strength had laid aside his pipe and slowly rising to his feet seized the scoundrel in his powerful grasp"
+    },
+    {
+     "key": "test-other:534",
+     "base_edits": 2,
+     "edits": 2,
+     "delta": 0,
+     "z1_stock": true,
+     "z1_mc4": false,
+     "hypothesis": "With an immense empathy for reform, she found herself so often wishing that reformers were a little different"
+    },
+    {
+     "key": "test-other:550",
+     "base_edits": 3,
+     "edits": 0,
+     "delta": -3,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "They were her sisters they were her own and the day of their delivery had dawned"
+    },
+    {
+     "key": "test-other:597",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Herm listened to the pair in silence"
+    },
+    {
+     "key": "test-other:656",
+     "base_edits": 5,
+     "edits": 5,
+     "delta": 0,
+     "z1_stock": true,
+     "z1_mc4": true,
+     "hypothesis": "And he answered, I am the chamberlain of the emir of the American King Sharkan, son of Omar bin al-Numan Lord of Baghdad, and of the land of Khorasan and I bring tribute and presents from him to his father in Baghdad"
+    },
+    {
+     "key": "test-other:988",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "I have my heap of old iron at the bottom of the garden."
+    }
+   ]
+  },
+  "Q8H14_C0A16_N8_6_TEMP125_PLUS_P3Z_STOCK": {
+   "experiment_id": "Q8H14_C0A16_N8_6_TEMP125_PLUS_P3Z_STOCK",
+   "evidence_label": "MEASURED",
+   "config": {
+    "base": "Q8H14_C0A16_N8_6_TEMP125",
+    "eos_verify": "z1_stock_single_shot_utt"
+   },
+   "accuracy": {
+    "scorer": "official_oasr",
+    "edits": 11,
+    "S": 10,
+    "D": 1,
+    "I": 0,
+    "N": 640,
+    "wer_percent": 1.71875,
+    "other_scorers_separate": {
+     "raw_hf_wer_percent": 99.059561,
+     "whisper_proxy_wer_percent": 2.65625,
+     "frost_wer_percent": 2.652106,
+     "frost_cer_percent": 0.70196
+    }
+   },
+   "paired_vs_base": {
+    "net_edits_delta": -15,
+    "helped_clips": [
+     [
+      "test-clean:1460",
+      9,
+      2
+     ],
+     [
+      "test-clean:237",
+      1,
+      0
+     ],
+     [
+      "test-other:534",
+      2,
+      0
+     ],
+     [
+      "test-other:550",
+      3,
+      0
+     ],
+     [
+      "test-other:656",
+      5,
+      3
+     ]
+    ],
+    "regressed_clips": [],
+    "bootstrap": {
+     "observed_delta_pp": -2.34375,
+     "ci95_low_pp": -4.58716,
+     "ci95_high_pp": -0.46152,
+     "p_two_sided_bootstrap": 0.0094,
+     "n_boot": 10000,
+     "cluster_unit": "clip (speaker IDs unavailable locally)"
+    }
+   },
+   "compute": {
+    "enc_s": 36.469108,
+    "dec_s": 1.172738,
+    "compute_rtf": 0.156933,
+    "peak_rss_mb": 2462.97
+   },
+   "safety": {
+    "empty_outputs": 0,
+    "loop_4gram": 0,
+    "collapse_rows": 2,
+    "z1_mincore4_rows": 1
+   },
+   "per_clip": [
+    {
+     "key": "test-clean:1039",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Or of the habits of our people. It is quite impossible"
+    },
+    {
+     "key": "test-clean:1088",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Men should not speculate about the nature of God"
+    },
+    {
+     "key": "test-clean:1235",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "The sight of you, Bartley, to see you living and happy and successful can I never make you understand what that means to me?"
+    },
+    {
+     "key": "test-clean:1397",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Put these playthings all away quick and carefully and we will not let them know anything about your leaving them out"
+    },
+    {
+     "key": "test-clean:1408",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "It is, indeed, true that the importance of tact and skill in the training of the young and of cultivating their reason and securing their affection cannot be overrated"
+    },
+    {
+     "key": "test-clean:1460",
+     "base_edits": 9,
+     "edits": 2,
+     "delta": -7,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "This severity by Wich Montrose sullied his victories was the result of private animosity against the chieftain, as much as of zeal for the public cause. Argyll collecting three thousand men marched in quest of the enemy who had retired with their plunder and he lay at Inner Lochy, supposing himself still at a considerable distance from them"
+    },
+    {
+     "key": "test-clean:1699",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "He himself recited the same passage in French and politely pointed out the parts in which he thought that I had improved on the original"
+    },
+    {
+     "key": "test-clean:1783",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "It may be that a great colorless will use his utmost force of color as a singer his full power of voice. But, loud or low the virtue is in both cases always in refinement, never in loudness"
+    },
+    {
+     "key": "test-clean:2033",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Just close the door, said Holmes"
+    },
+    {
+     "key": "test-clean:2140",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "But the more forgetfulness had then prevailed, the more powerful was the force of remembrance when she awoke"
+    },
+    {
+     "key": "test-clean:2189",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "forthwith all ran to the opening of the tent to see what might be amiss but master will who peeped out first needed no more than one glance"
+    },
+    {
+     "key": "test-clean:237",
+     "base_edits": 1,
+     "edits": 0,
+     "delta": -1,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "From time to time a fleecy tuft of mist with yet some gleaming light left upon it drops down upon the dense floor of grey and loses itself in the opaque and impenetrable mass"
+    },
+    {
+     "key": "test-clean:2442",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "With many qualifications, with more qualifications as the Patriarchal Tradition has gradually weakened, the general rule is felt to be right and binding that women should consume only for the benefit of their masters"
+    },
+    {
+     "key": "test-clean:2526",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Thank you, Dorcas, dear."
+    },
+    {
+     "key": "test-clean:2528",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "And he added something still less complimentary"
+    },
+    {
+     "key": "test-clean:421",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "She had another weight on her mind this Christmas"
+    },
+    {
+     "key": "test-clean:422",
+     "base_edits": 2,
+     "edits": 2,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "That Anne had begun to suffer just before the holidays, and Charlotte watched over her younger sisters with a jealous vigilance of some wild creature that changes her very nature if danger threatens her young"
+    },
+    {
+     "key": "test-clean:717",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "The cat growled softly, picked up the prize in her jaws, and trotted into the bushes to devour it"
+    },
+    {
+     "key": "test-clean:796",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "He sat down, weak, bewildered, and one thought was uppermost. Sora!"
+    },
+    {
+     "key": "test-clean:974",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "On arriving at home at my own residence, I found that our salon was filled with a brilliant company"
+    },
+    {
+     "key": "test-other:1122",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "So then, the ringmaster, he made a little speech and said he hoped there wouldn't be no disturbance, and if the man would promise he wouldn't make no more trouble, he would let him ride if he thought he could stay on the horse"
+    },
+    {
+     "key": "test-other:1342",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Marduk sent one of the men to pick up a second squad of six and then a third"
+    },
+    {
+     "key": "test-other:193",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Let him be carried to prison for troubling the divine service"
+    },
+    {
+     "key": "test-other:2713",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Thou amiable one"
+    },
+    {
+     "key": "test-other:381",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "A man of giant size and Herculean strength had laid aside his pipe and slowly rising to his feet seized the scoundrel in his powerful grasp"
+    },
+    {
+     "key": "test-other:534",
+     "base_edits": 2,
+     "edits": 0,
+     "delta": -2,
+     "z1_stock": true,
+     "z1_mc4": false,
+     "hypothesis": "With her immense sympathy for reform, she found herself so often wishing that reformers were a little different."
+    },
+    {
+     "key": "test-other:550",
+     "base_edits": 3,
+     "edits": 0,
+     "delta": -3,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "They were her sisters they were her own and the day of their delivery had dawned"
+    },
+    {
+     "key": "test-other:597",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Herm listened to the pair in silence"
+    },
+    {
+     "key": "test-other:656",
+     "base_edits": 5,
+     "edits": 3,
+     "delta": -2,
+     "z1_stock": true,
+     "z1_mc4": true,
+     "hypothesis": "And he answered, I am the chamberlain of the Emir of Damascus, King Sharkan, son of Omar bin al Numan, Lord of Baghdad and of the land of Khorasan and I bring tribute and presents from him to his father in Baghdad."
+    },
+    {
+     "key": "test-other:988",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "I have my heap of old iron at the bottom of the garden."
+    }
+   ]
+  },
+  "Q8H14_C0A16_N8_16_TEMP125": {
+   "experiment_id": "Q8H14_C0A16_N8_16_TEMP125",
+   "evidence_label": "MEASURED",
+   "config": {
+    "Q": 8,
+    "A": 6,
+    "chunk0_A": 16,
+    "norm": "8/16",
+    "tau": 1.25
+   },
+   "accuracy": {
+    "scorer": "official_oasr",
+    "edits": 14,
+    "S": 12,
+    "D": 1,
+    "I": 1,
+    "N": 640,
+    "wer_percent": 2.1875,
+    "other_scorers_separate": {
+     "raw_hf_wer_percent": 99.216301,
+     "whisper_proxy_wer_percent": 3.125,
+     "frost_wer_percent": 3.276131,
+     "frost_cer_percent": 0.965195
+    }
+   },
+   "paired_vs_base": {
+    "net_edits_delta": -12,
+    "helped_clips": [
+     [
+      "test-clean:1460",
+      9,
+      1
+     ],
+     [
+      "test-clean:237",
+      1,
+      0
+     ],
+     [
+      "test-clean:422",
+      2,
+      1
+     ],
+     [
+      "test-other:534",
+      2,
+      1
+     ],
+     [
+      "test-other:550",
+      3,
+      1
+     ],
+     [
+      "test-other:656",
+      5,
+      4
+     ]
+    ],
+    "regressed_clips": [
+     [
+      "test-other:1122",
+      0,
+      1
+     ],
+     [
+      "test-other:597",
+      1,
+      2
+     ]
+    ],
+    "bootstrap": {
+     "observed_delta_pp": -1.875,
+     "ci95_low_pp": -4.37756,
+     "ci95_high_pp": 0.0,
+     "p_two_sided_bootstrap": 0.081,
+     "n_boot": 10000,
+     "cluster_unit": "clip (speaker IDs unavailable locally)"
+    }
+   },
+   "compute": {
+    "enc_s": 35.947693,
+    "dec_s": 0.975816,
+    "compute_rtf": 0.153938,
+    "peak_rss_mb": 2462.97
+   },
+   "safety": {
+    "empty_outputs": 0,
+    "loop_4gram": 0,
+    "collapse_rows": 2,
+    "z1_mincore4_rows": 2
+   },
+   "per_clip": [
+    {
+     "key": "test-clean:1039",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Or of the habits of our people. It is quite impossible"
+    },
+    {
+     "key": "test-clean:1088",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Men should not speculate about the nature of God"
+    },
+    {
+     "key": "test-clean:1235",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "The sight of you, Bartley, to see you living and happy and successful can I never make you understand what that means to me?"
+    },
+    {
+     "key": "test-clean:1397",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Put these playthings all away quick, and carefully, and we will not let them know anything about your leaving them out"
+    },
+    {
+     "key": "test-clean:1408",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "It is, indeed, true that the importance of tact and skill in the training of the young and of cultivating their reason and securing their affection cannot be overrated"
+    },
+    {
+     "key": "test-clean:1460",
+     "base_edits": 9,
+     "edits": 1,
+     "delta": -8,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "This severity by which Montrose sullied his victories was the result of private animosity against the chieftain, as much as of zeal for the public cause. Argyll collecting three thousand men marched in quest of the enemy who had retired with their plunder and he lay at Inner Lochy, supposing himself still at a considerable distance from them"
+    },
+    {
+     "key": "test-clean:1699",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "He himself recited the same passage in French and politely pointed out the parts in which he thought that I had improved on the original"
+    },
+    {
+     "key": "test-clean:1783",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": true,
+     "z1_mc4": true,
+     "hypothesis": "It may be that a great colourless will use his utmost force of colour as a singer his full power of voice but loud or low the virtue is in both cases always in refinement, never in loudness"
+    },
+    {
+     "key": "test-clean:2033",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Just close the door, said Holmes"
+    },
+    {
+     "key": "test-clean:2140",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "But the more forgetfulness had then prevailed, the more powerful was the force of remembrance when she awoke"
+    },
+    {
+     "key": "test-clean:2189",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Forthwith all ran to the opening of the tent to see what might be amiss, but Master Will, who peeped out first, needed no more than one glance"
+    },
+    {
+     "key": "test-clean:237",
+     "base_edits": 1,
+     "edits": 0,
+     "delta": -1,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "From time to time a fleecy tuft of mist, with yet some gleaming light left upon it, drops down upon the dense floor of grey, and loses itself in the opaque and impenetrable mass"
+    },
+    {
+     "key": "test-clean:2442",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "With many qualifications with more qualifications as the Patriarchal Tradition has gradually weakened, the general rule is felt to be right and binding that women should consume only for the benefit of their masters"
+    },
+    {
+     "key": "test-clean:2526",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Thank you, Dorcas, dear"
+    },
+    {
+     "key": "test-clean:2528",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "and he added something still less complimentary"
+    },
+    {
+     "key": "test-clean:421",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "She had another weight on her mind this Christmas"
+    },
+    {
+     "key": "test-clean:422",
+     "base_edits": 2,
+     "edits": 1,
+     "delta": -1,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "But Anne had begun to suffer just before the holidays, and Charlotte watched over her younger sisters with a jealous vigilance of some wild creature that changes her very nature if danger threatens her young,"
+    },
+    {
+     "key": "test-clean:717",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "The cat growled softly, picked up the prize in her jaws, and trotted into the bushes to devour it"
+    },
+    {
+     "key": "test-clean:796",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "He sat down, weak, bewildered, and one thought was uppermost. Sora"
+    },
+    {
+     "key": "test-clean:974",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "On arriving at home at my own residence, I found that our salon was filled with a brilliant company"
+    },
+    {
+     "key": "test-other:1122",
+     "base_edits": 0,
+     "edits": 1,
+     "delta": 1,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "So, then, a ringmaster, he made a little speech, and said he hoped there wouldn't be no disturbance, and if the man would promise he wouldn't make no more trouble, he would let him ride if he thought he could stay on the horse"
+    },
+    {
+     "key": "test-other:1342",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Murdock sent one of the men to pick up a second squad of six, and then a third"
+    },
+    {
+     "key": "test-other:193",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Let him be carried to prison for troubling the divine service"
+    },
+    {
+     "key": "test-other:2713",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Thou amiable one"
+    },
+    {
+     "key": "test-other:381",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "A man of giant size and herculean strength had laid aside his pipe, and slowly rising to his feet, seized the scoundrel in his powerful grasp"
+    },
+    {
+     "key": "test-other:534",
+     "base_edits": 2,
+     "edits": 1,
+     "delta": -1,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "With her immense empathy for reform, she found herself so often wishing that reformers were a little different."
+    },
+    {
+     "key": "test-other:550",
+     "base_edits": 3,
+     "edits": 1,
+     "delta": -2,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "They were her sister they were her own and the day of their delivery had dawned"
+    },
+    {
+     "key": "test-other:597",
+     "base_edits": 1,
+     "edits": 2,
+     "delta": 1,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Her mom listened to the pair in silence"
+    },
+    {
+     "key": "test-other:656",
+     "base_edits": 5,
+     "edits": 4,
+     "delta": -1,
+     "z1_stock": true,
+     "z1_mc4": true,
+     "hypothesis": "And he answered, I am the chamberlain of the Emir of the King Sharkan, son of Omar bin al-Numan, Lord of Baghdad, and of the land of Khorasan and I bring tribute and presents from him to his father in Baghdad"
+    },
+    {
+     "key": "test-other:988",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "I have my heap of old iron at the bottom of the garden."
+    }
+   ]
+  },
+  "Q8H14_C0A16_N8_16_TEMP125_PLUS_P3Z_STOCK": {
+   "experiment_id": "Q8H14_C0A16_N8_16_TEMP125_PLUS_P3Z_STOCK",
+   "evidence_label": "MEASURED",
+   "config": {
+    "base": "Q8H14_C0A16_N8_16_TEMP125",
+    "eos_verify": "z1_stock_single_shot_utt"
+   },
+   "accuracy": {
+    "scorer": "official_oasr",
+    "edits": 13,
+    "S": 11,
+    "D": 1,
+    "I": 1,
+    "N": 640,
+    "wer_percent": 2.03125,
+    "other_scorers_separate": {
+     "raw_hf_wer_percent": 99.216301,
+     "whisper_proxy_wer_percent": 2.96875,
+     "frost_wer_percent": 3.120125,
+     "frost_cer_percent": 0.70196
+    }
+   },
+   "paired_vs_base": {
+    "net_edits_delta": -13,
+    "helped_clips": [
+     [
+      "test-clean:1460",
+      9,
+      1
+     ],
+     [
+      "test-clean:237",
+      1,
+      0
+     ],
+     [
+      "test-clean:422",
+      2,
+      1
+     ],
+     [
+      "test-other:534",
+      2,
+      1
+     ],
+     [
+      "test-other:550",
+      3,
+      1
+     ],
+     [
+      "test-other:656",
+      5,
+      3
+     ]
+    ],
+    "regressed_clips": [
+     [
+      "test-other:1122",
+      0,
+      1
+     ],
+     [
+      "test-other:597",
+      1,
+      2
+     ]
+    ],
+    "bootstrap": {
+     "observed_delta_pp": -2.03125,
+     "ci95_low_pp": -4.49438,
+     "ci95_high_pp": 0.0,
+     "p_two_sided_bootstrap": 0.0588,
+     "n_boot": 10000,
+     "cluster_unit": "clip (speaker IDs unavailable locally)"
+    }
+   },
+   "compute": {
+    "enc_s": 35.947693,
+    "dec_s": 0.975816,
+    "compute_rtf": 0.153938,
+    "peak_rss_mb": 2462.97
+   },
+   "safety": {
+    "empty_outputs": 0,
+    "loop_4gram": 0,
+    "collapse_rows": 2,
+    "z1_mincore4_rows": 2
+   },
+   "per_clip": [
+    {
+     "key": "test-clean:1039",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Or of the habits of our people. It is quite impossible"
+    },
+    {
+     "key": "test-clean:1088",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Men should not speculate about the nature of God"
+    },
+    {
+     "key": "test-clean:1235",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "The sight of you, Bartley, to see you living and happy and successful can I never make you understand what that means to me?"
+    },
+    {
+     "key": "test-clean:1397",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Put these playthings all away quick, and carefully, and we will not let them know anything about your leaving them out"
+    },
+    {
+     "key": "test-clean:1408",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "It is, indeed, true that the importance of tact and skill in the training of the young and of cultivating their reason and securing their affection cannot be overrated"
+    },
+    {
+     "key": "test-clean:1460",
+     "base_edits": 9,
+     "edits": 1,
+     "delta": -8,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "This severity by which Montrose sullied his victories was the result of private animosity against the chieftain, as much as of zeal for the public cause. Argyll collecting three thousand men marched in quest of the enemy who had retired with their plunder and he lay at Inner Lochy, supposing himself still at a considerable distance from them"
+    },
+    {
+     "key": "test-clean:1699",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "He himself recited the same passage in French and politely pointed out the parts in which he thought that I had improved on the original"
+    },
+    {
+     "key": "test-clean:1783",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": true,
+     "z1_mc4": true,
+     "hypothesis": "It may be that a great colouralist will use his utmost force of colour, as a singer his full power of voice but, loud or low, the virtue is in both cases always in refinement never in loudness."
+    },
+    {
+     "key": "test-clean:2033",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Just close the door, said Holmes"
+    },
+    {
+     "key": "test-clean:2140",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "But the more forgetfulness had then prevailed, the more powerful was the force of remembrance when she awoke"
+    },
+    {
+     "key": "test-clean:2189",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Forthwith all ran to the opening of the tent to see what might be amiss, but Master Will, who peeped out first, needed no more than one glance"
+    },
+    {
+     "key": "test-clean:237",
+     "base_edits": 1,
+     "edits": 0,
+     "delta": -1,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "From time to time a fleecy tuft of mist, with yet some gleaming light left upon it, drops down upon the dense floor of grey, and loses itself in the opaque and impenetrable mass"
+    },
+    {
+     "key": "test-clean:2442",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "With many qualifications with more qualifications as the Patriarchal Tradition has gradually weakened, the general rule is felt to be right and binding that women should consume only for the benefit of their masters"
+    },
+    {
+     "key": "test-clean:2526",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Thank you, Dorcas, dear"
+    },
+    {
+     "key": "test-clean:2528",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "and he added something still less complimentary"
+    },
+    {
+     "key": "test-clean:421",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "She had another weight on her mind this Christmas"
+    },
+    {
+     "key": "test-clean:422",
+     "base_edits": 2,
+     "edits": 1,
+     "delta": -1,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "But Anne had begun to suffer just before the holidays, and Charlotte watched over her younger sisters with a jealous vigilance of some wild creature that changes her very nature if danger threatens her young,"
+    },
+    {
+     "key": "test-clean:717",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "The cat growled softly, picked up the prize in her jaws, and trotted into the bushes to devour it"
+    },
+    {
+     "key": "test-clean:796",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "He sat down, weak, bewildered, and one thought was uppermost. Sora"
+    },
+    {
+     "key": "test-clean:974",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "On arriving at home at my own residence, I found that our salon was filled with a brilliant company"
+    },
+    {
+     "key": "test-other:1122",
+     "base_edits": 0,
+     "edits": 1,
+     "delta": 1,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "So, then, a ringmaster, he made a little speech, and said he hoped there wouldn't be no disturbance, and if the man would promise he wouldn't make no more trouble, he would let him ride if he thought he could stay on the horse"
+    },
+    {
+     "key": "test-other:1342",
+     "base_edits": 1,
+     "edits": 1,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Murdock sent one of the men to pick up a second squad of six, and then a third"
+    },
+    {
+     "key": "test-other:193",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Let him be carried to prison for troubling the divine service"
+    },
+    {
+     "key": "test-other:2713",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Thou amiable one"
+    },
+    {
+     "key": "test-other:381",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "A man of giant size and herculean strength had laid aside his pipe, and slowly rising to his feet, seized the scoundrel in his powerful grasp"
+    },
+    {
+     "key": "test-other:534",
+     "base_edits": 2,
+     "edits": 1,
+     "delta": -1,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "With her immense empathy for reform, she found herself so often wishing that reformers were a little different."
+    },
+    {
+     "key": "test-other:550",
+     "base_edits": 3,
+     "edits": 1,
+     "delta": -2,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "They were her sister they were her own and the day of their delivery had dawned"
+    },
+    {
+     "key": "test-other:597",
+     "base_edits": 1,
+     "edits": 2,
+     "delta": 1,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "Her mom listened to the pair in silence"
+    },
+    {
+     "key": "test-other:656",
+     "base_edits": 5,
+     "edits": 3,
+     "delta": -2,
+     "z1_stock": true,
+     "z1_mc4": true,
+     "hypothesis": "And he answered, I am the chamberlain of the Emir of Damascus, King Sharkan, son of Omar bin al Numan, Lord of Baghdad and of the land of Khorasan and I bring tribute and presents from him to his father in Baghdad."
+    },
+    {
+     "key": "test-other:988",
+     "base_edits": 0,
+     "edits": 0,
+     "delta": 0,
+     "z1_stock": false,
+     "z1_mc4": false,
+     "hypothesis": "I have my heap of old iron at the bottom of the garden."
+    }
+   ]
+  }
+ },
+ "locked_eval_run": false,
+ "wall_s": 178.699
+}

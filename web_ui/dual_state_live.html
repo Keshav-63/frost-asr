@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#101418">
+  <title>Frost — Dual-state live transcription</title>
+  <link rel="stylesheet" href="/dual_state_live.css">
+  <script src="/dual_state_live.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to transcription</a>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Frost live transcription home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Frost</span>
+    </a>
+    <span class="topbar-divider" aria-hidden="true"></span>
+    <span class="product-name">Dual-state live</span>
+    <span class="engine-badge"><span class="engine-dot" aria-hidden="true"></span>Q8/A6 · Local</span>
+  </header>
+
+  <main id="main" class="page-shell">
+    <section class="intro" aria-labelledby="pageTitle">
+      <h1 id="pageTitle">Live transcription, with every state in view.</h1>
+      <p class="intro-copy">Use your microphone or an audio file. Watch the revisable preview arrive, stable words commit, and the final transcript settle—without one state pretending to be another.</p>
+    </section>
+
+    <div id="status" class="status-bar" role="status" aria-live="polite" data-state="idle">
+      <span class="status-indicator" aria-hidden="true"></span>
+      <span id="statusText">Ready. Start your microphone or choose an audio file.</span>
+      <span id="sessionLabel" class="session-label">No active session</span>
+    </div>
+
+    <div class="workspace">
+      <section class="transcript-card" aria-labelledby="transcriptTitle">
+        <header class="card-header transcript-header">
+          <div>
+            <p class="section-kicker">OUTPUT</p>
+            <h2 id="transcriptTitle">Live transcript</h2>
+          </div>
+          <span id="streamState" class="state-chip">Idle</span>
+        </header>
+
+        <div id="transcriptDisplay" class="transcript-display" tabindex="0" aria-label="Live transcript. Solid text is committed; muted text is a revisable preview.">
+          <p id="emptyState" class="empty-state">Your transcript will appear here as audio reaches the local engine.</p>
+          <div id="transcriptText" class="transcript-text" hidden>
+            <span id="committedText" class="committed-text"></span><span id="previewText" class="preview-text"></span>
+          </div>
+        </div>
+
+        <div class="transcript-legend" aria-label="Transcript legend">
+          <span><i class="legend-swatch committed-swatch" aria-hidden="true"></i>Committed</span>
+          <span><i class="legend-swatch preview-swatch" aria-hidden="true"></i>Revisable preview</span>
+          <span class="clock-note">Timing: model clock</span>
+        </div>
+
+        <section class="final-panel" aria-labelledby="finalTitle">
+          <div class="final-heading">
+            <h3 id="finalTitle">Final transcript</h3>
+            <span id="finalBadge" class="final-badge">Waiting</span>
+          </div>
+          <p id="finalText" class="final-text" aria-live="polite">The finalized transcript will be preserved here when you stop.</p>
+        </section>
+
+        <dl class="session-metrics" aria-label="Session metrics">
+          <div><dt>Audio sent</dt><dd id="audioTime">0.0 s</dd></div>
+          <div><dt>Events</dt><dd id="eventCount">0</dd></div>
+          <div><dt>Final tokens</dt><dd id="tokenCount">—</dd></div>
+        </dl>
+      </section>
+
+      <aside class="side-column" aria-label="Session controls and event stream">
+        <section class="control-card" aria-labelledby="inputTitle">
+          <p class="section-kicker">INPUT</p>
+          <h2 id="inputTitle">Start a session</h2>
+          <p class="control-copy">One utterance at a time. Audio stays on this machine.</p>
+          <label class="file-label" for="configSelect">Recognition mode</label>
+          <select id="configSelect" class="config-select">
+            <option value="Q8A6_DEVL_utt" selected>Best accuracy · DEVL final at stop</option>
+            <option value="Q8A6_dual_preview">Fast preview · no EOS refinement</option>
+          </select>
+          <p class="field-note config-note">Applies to the next microphone or file session.</p>
+          <div class="primary-actions">
+            <button id="micButton" class="button button-primary" type="button">
+              <span class="mic-icon" aria-hidden="true"></span>Start microphone
+            </button>
+            <button id="stopButton" class="button button-secondary" type="button" disabled>Stop</button>
+          </div>
+          <div class="level-row">
+            <label for="audioLevel">Audio level</label>
+            <div id="audioLevel" class="level-track" role="meter" aria-label="Audio input level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span id="levelFill"></span>
+            </div>
+          </div>
+
+          <div class="control-divider"><span>OR USE A FILE</span></div>
+          <label class="file-label" for="fileInput">Audio file</label>
+          <input id="fileInput" class="file-input" type="file" accept="audio/*">
+          <button id="fileButton" class="button button-secondary button-full" type="button" disabled>Play audio file</button>
+          <label class="mute-option" for="muteFile"><input id="muteFile" type="checkbox">Mute local playback</label>
+          <p class="field-note">Files are decoded in your browser and streamed in real time.</p>
+        </section>
+
+        <section class="demo-card" aria-labelledby="demoTitle">
+          <div>
+            <p class="section-kicker">NO MICROPHONE?</p>
+            <h2 id="demoTitle">Check the interface</h2>
+          </div>
+          <p id="demoNotice">UI demo — synthetic browser events, no ASR and no audio. These labels are not transcription results.</p>
+          <button id="demoButton" class="button button-quiet button-full" type="button">Run interface demo</button>
+        </section>
+
+        <section class="event-card" aria-labelledby="eventTitle">
+          <header class="event-header">
+            <div>
+              <p class="section-kicker">SSE STREAM</p>
+              <h2 id="eventTitle">Event log</h2>
+            </div>
+            <button id="clearLogButton" class="text-button" type="button">Clear</button>
+          </header>
+          <ol id="eventLog" class="event-log" aria-label="Transcription events">
+            <li id="eventEmpty" class="event-empty">Session events will appear here.</li>
+          </ol>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="page-footer">
+      <span>Localhost only</span><span>Preview may revise</span><span>No acoustic-latency measurement</span>
+    </footer>
+  </main>
+</body>
+</html>

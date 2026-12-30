@@ -1,0 +1,274 @@
+{
+  "verdict": "PASS",
+  "server": "http://127.0.0.1:8766/",
+  "request": {
+    "pcm16_mono_samples": 1600,
+    "sample_rate": 16000,
+    "duration_s": 0.1,
+    "content": "digital_silence"
+  },
+  "http": {
+    "favicon_status": 204,
+    "status_before": {
+      "active": null,
+      "mine": false
+    },
+    "audio": {
+      "queued": 1600
+    },
+    "stop": {
+      "ok": true
+    },
+    "status_after": {
+      "active": null,
+      "mine": false
+    }
+  },
+  "event_types": [
+    "started",
+    "words_committed",
+    "preview_updated",
+    "segment_finalized",
+    "done"
+  ],
+  "events": [
+    {
+      "event_type": "started",
+      "sid": "8dab54f1b726",
+      "config": "Q8A6_dual_preview",
+      "normalizer": "running_aligned_Q8_A6",
+      "preview": "revisable_A6_same_encoder",
+      "alignment_clock": "model_clock",
+      "graph_opts": [
+        "linpos_cache",
+        "linpos_pt",
+        "dw_exact",
+        "nomask",
+        "pre_nomask",
+        "conv_halo"
+      ]
+    },
+    {
+      "event_type": "words_committed",
+      "segment_id": "8dab54f1b726",
+      "revision": 0,
+      "revisable": false,
+      "text": "",
+      "visible_text": "",
+      "tokens": [],
+      "event_wall_s": 0.1559999999590218,
+      "alignment_clock": "model_clock",
+      "gate_eligible": false
+    },
+    {
+      "event_type": "preview_updated",
+      "segment_id": "8dab54f1b726",
+      "revision": 0,
+      "revisable": true,
+      "text": "",
+      "tokens": [],
+      "encoder_start": 2,
+      "encoder_end": 2,
+      "next_core_start": 2,
+      "next_core_end": 2,
+      "event_wall_s": 0.1559999999590218,
+      "alignment_clock": "model_clock",
+      "gate_eligible": false,
+      "committed_text": "",
+      "preview_text": "",
+      "visible_text": ""
+    },
+    {
+      "event_type": "segment_finalized",
+      "segment_id": "8dab54f1b726",
+      "revision": 1,
+      "revisable": false,
+      "text": "",
+      "visible_text": "",
+      "final_token_count": 0,
+      "event_wall_s": 0.1559999999590218,
+      "alignment_clock": "model_clock",
+      "gate_eligible": false,
+      "stats": {
+        "audio_s": 0.11,
+        "wall_s": 0.156,
+        "chunks": 1,
+        "tokens": 0,
+        "enc_s": 0.074861,
+        "dec_s": 0.001733,
+        "preview_decode_s": 0.0,
+        "compute_rtf": 0.696315,
+        "alignment_clock": "model_clock"
+      }
+    },
+    {
+      "event_type": "done"
+    }
+  ],
+  "post_review_nonterminal_request": {
+    "pcm16_mono_samples": 22400,
+    "sample_rate": 16000,
+    "duration_s": 1.4,
+    "content": "digital_silence"
+  },
+  "post_review_nonterminal_event_types": [
+    "started",
+    "words_committed",
+    "preview_updated",
+    "words_committed",
+    "preview_updated",
+    "words_committed",
+    "preview_updated",
+    "segment_finalized",
+    "done"
+  ],
+  "post_review_nonterminal_events": [
+    {
+      "event_type": "started",
+      "sid": "f1062b2202fe",
+      "config": "Q8A6_dual_preview",
+      "normalizer": "running_aligned_Q8_A6",
+      "preview": "revisable_A6_same_encoder",
+      "alignment_clock": "model_clock",
+      "graph_opts": [
+        "linpos_cache",
+        "linpos_pt",
+        "dw_exact",
+        "nomask",
+        "pre_nomask",
+        "conv_halo"
+      ]
+    },
+    {
+      "event_type": "words_committed",
+      "segment_id": "f1062b2202fe",
+      "revision": 0,
+      "revisable": false,
+      "text": "",
+      "visible_text": "",
+      "tokens": [],
+      "event_wall_s": 0.14100000000325963,
+      "alignment_clock": "model_clock",
+      "gate_eligible": false
+    },
+    {
+      "event_type": "preview_updated",
+      "segment_id": "f1062b2202fe",
+      "revision": 0,
+      "revisable": true,
+      "text": "",
+      "tokens": [],
+      "encoder_start": 8,
+      "encoder_end": 14,
+      "next_core_start": 8,
+      "next_core_end": 16,
+      "event_wall_s": 0.14100000000325963,
+      "alignment_clock": "model_clock",
+      "gate_eligible": false,
+      "committed_text": "",
+      "preview_text": "",
+      "visible_text": ""
+    },
+    {
+      "event_type": "words_committed",
+      "segment_id": "f1062b2202fe",
+      "revision": 1,
+      "revisable": false,
+      "text": "",
+      "visible_text": "",
+      "tokens": [],
+      "event_wall_s": 0.26600000000325963,
+      "alignment_clock": "model_clock",
+      "gate_eligible": false
+    },
+    {
+      "event_type": "preview_updated",
+      "segment_id": "f1062b2202fe",
+      "revision": 1,
+      "revisable": true,
+      "text": "",
+      "tokens": [],
+      "encoder_start": 16,
+      "encoder_end": 18,
+      "next_core_start": 16,
+      "next_core_end": 18,
+      "event_wall_s": 0.26600000000325963,
+      "alignment_clock": "model_clock",
+      "gate_eligible": false,
+      "committed_text": "",
+      "preview_text": "",
+      "visible_text": ""
+    },
+    {
+      "event_type": "words_committed",
+      "segment_id": "f1062b2202fe",
+      "revision": 2,
+      "revisable": false,
+      "text": "",
+      "visible_text": "",
+      "tokens": [],
+      "event_wall_s": 0.26600000000325963,
+      "alignment_clock": "model_clock",
+      "gate_eligible": false
+    },
+    {
+      "event_type": "preview_updated",
+      "segment_id": "f1062b2202fe",
+      "revision": 2,
+      "revisable": true,
+      "text": "",
+      "tokens": [],
+      "encoder_start": 18,
+      "encoder_end": 18,
+      "next_core_start": 18,
+      "next_core_end": 18,
+      "event_wall_s": 0.26600000000325963,
+      "alignment_clock": "model_clock",
+      "gate_eligible": false,
+      "committed_text": "",
+      "preview_text": "",
+      "visible_text": ""
+    },
+    {
+      "event_type": "segment_finalized",
+      "segment_id": "f1062b2202fe",
+      "revision": 3,
+      "revisable": false,
+      "text": "",
+      "visible_text": "",
+      "final_token_count": 0,
+      "event_wall_s": 0.26600000000325963,
+      "alignment_clock": "model_clock",
+      "gate_eligible": false,
+      "stats": {
+        "audio_s": 1.41,
+        "wall_s": 0.266,
+        "chunks": 3,
+        "tokens": 0,
+        "enc_s": 0.190219,
+        "dec_s": 0.002605,
+        "preview_decode_s": 0.000955,
+        "compute_rtf": 0.137432,
+        "alignment_clock": "model_clock"
+      }
+    },
+    {
+      "event_type": "done"
+    }
+  ],
+  "post_checks": {
+    "terminal_range_clamped_before_sse": true,
+    "nonterminal_next_core_not_clamped_to_partial_audio": [
+      8,
+      16
+    ],
+    "preview_clock_not_before_commit": true,
+    "stable_decoder_time_included": true,
+    "active_session_released": true,
+    "favicon_204": true
+  },
+  "limitations": [
+    "digital silence only; no speech accuracy claim",
+    "event timestamps are model_clock, not acoustic-lag measurements"
+  ]
+}
