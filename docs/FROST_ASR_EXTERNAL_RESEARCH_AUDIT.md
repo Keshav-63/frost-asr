@@ -1,5 +1,7 @@
 # Audit of two external research reports (2026-12-22)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 > **Status:** research/analysis only. No ORT/model inference, benchmarks, training, or pip installs were run for this audit. All FROST-ASR numbers below are **MEASURED** in existing docs/results unless labelled DERIVED or HYPOTHESIS. The two external reports are treated as **untrusted claims/leads** (their author agents did not have access to the inner text of `docs/`, source code, or result payloads, and the second report was supplied only as pasted chat text).
 >
 > **Sources audited**

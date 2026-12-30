@@ -1,5 +1,7 @@
 # Blue-sky research report
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 ## Bottom line
 
 **I do not find a credible training-free route to append-only, near-offline text at 0.30–0.56 s lag under all the stated constraints.** The obstruction is both informational and computational, not another missing hidden-state regression.

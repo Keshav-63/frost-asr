@@ -1,5 +1,7 @@
 # Wave-10 P1 — Per-utterance running-envelope static DQL calibration (I02)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Date:** 2026-12-19. **Temp-only dir:** `%LOCALAPPDATA%\Temp\opencode\wave10_dql\`. **Repo untouched** (no edits to `frost-asr`).
 **Scope:** replace the 222 surviving `DynamicQuantizeLinear` (DQL) nodes of the frozen Parakeet-0.6B-v2 int8
 encoder with runtime-fed `QuantizeLinear` scales/zero-points and drive them from a per-utterance running range

@@ -1,5 +1,7 @@
 # Exp 1.1 (M2-S1) — zero-pad-free sliding-prefix + LA-2 (MEASURED, 1416 rows)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Run: `experiments/exp11_sliding_prefix_la.py --datasets libri90,long27,tv --w-caps 3.2,4.8 --hops 0.48
 --la-k 2 --holdbacks 0 --no-paced` (12 configs × 118 utterances; `results/wave16_exp11_sliding_prefix.json`).
 

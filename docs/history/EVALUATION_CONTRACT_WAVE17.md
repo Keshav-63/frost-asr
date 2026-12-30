@@ -1,5 +1,7 @@
 # Wave-17 Evaluation Contract (Open ASR Leaderboard primary)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 ## Decision
 
 Wave-17 uses the **official Hugging Face Open ASR Leaderboard component protocol as the primary ASR

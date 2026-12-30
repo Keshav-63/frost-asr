@@ -1,5 +1,7 @@
 # Wave-9 Novel Research: Training-free / tiny-trained math & algorithm ideas for streaming conversion of frozen Parakeet-TDT-0.6B-v2
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Temp-only; no repo edits.** Directory: `C:\Users\Keshav suthar\AppData\Local\Temp\opencode\wave9_novel\`
 Date: 2026-12-18 · Host state at probe time: ~0.81 GB free RAM (7.8 GB total), ~4.7 GB free disk. **No heavy ORT session/build was run** (would not fit safely under shared memory; lock not acquired). All empirical probes use saved activations/traces + NumPy.
 

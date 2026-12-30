@@ -1,5 +1,7 @@
 # Wave-9: speculative / early-commit & agreement-gating for zero-accuracy-loss latency
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Temp-only research (no repo edits).** Directory: `C:\Users\Keshav suthar\AppData\Local\Temp\opencode\wave9_spec\`  
 Date: 2026-12-18/19. Data: saved `provisional_display` traces + existing whole-file/fallback evals + ORT confidence probe under `heavy_eval.lock`.
 

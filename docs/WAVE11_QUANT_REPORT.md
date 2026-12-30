@@ -1,5 +1,7 @@
 # Wave-11 — int8 DQL quantization error propagation & mixed-precision audit (math-level)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Scope:** temp-only research; **no repo edits**. Work dir `%LOCALAPPDATA%\Temp\opencode\wave11_quant\` (all scripts, JSONs, raw probe/slice arrays kept there; model never modified on disk). Heavy ORT always under shared `heavy_eval.lock`, threads=2, one session at a time, in-memory graph builds; results JSONs + this report are the deliverable.
 
 ## 0. TL;DR / verdicts

@@ -1,5 +1,7 @@
 # Inference-Engineering Attack on the Stateful Streaming Encoder (U24)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Temp-only research (no repo edits; `%LOCALAPPDATA%\Temp\opencode\inference_eng\`).
 Model built in memory only (`build_patched_model` / `build_patched_encoder_bytes`; no 600 MB ONNX on disk);
 all heavy ORT work ran under the shared `heavy_eval.lock` (heartbeat thread, stale 15 min).

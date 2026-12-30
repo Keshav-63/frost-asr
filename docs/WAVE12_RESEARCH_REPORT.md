@@ -1,5 +1,7 @@
 # Wave-12 Research Report — Frontier Swarm, New Mechanisms, and Negative Results
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Date: 2026-12-20. Status: **in progress / working report** (all numbers from local cached eval assets;
 full LibriSpeech validation intentionally deferred; nothing here changes the default `U24` yet).
 

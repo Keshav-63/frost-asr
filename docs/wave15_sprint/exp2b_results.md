@@ -1,5 +1,7 @@
 # Exp 2B — Non-trained conv-right-pad zoo at A=6 (MEASURED, DIAGNOSTIC)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Run: `experiments/exp2b_pad_zoo.py --datasets libri90,long27,canaries --variants all`
 (129 utts, finished 17:50:40; `results/exp2b_pad_zoo.json`).
 

@@ -1,3 +1,5 @@
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 ﻿# Wave-11 — Root cause of long-clip greedy-TDT blank-run collapse (conv-edge attention lock-on → TDT blank fixed point)
 
 **Temp-only; no repo edits.** Directory: `%LOCALAPPDATA%\Temp\opencode\wave11_collapse\`.

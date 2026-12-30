@@ -1,5 +1,7 @@
 # Wave-15 Phase 1 scaffold — Exp 1A lookahead decode + Exp 1B MT-KV + Exp 1D.1 RelPos slice
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Date: 2026-12-23 (IST). Repo: `C:\Users\Keshav suthar\Desktop\frost-asr`.
 Scope: code scaffolding + pure unit tests only. No tracked file was modified by this agent;
 `frost/stream/stateful_encoder.py` was edited concurrently by the Task 0.5 agent (it landed at

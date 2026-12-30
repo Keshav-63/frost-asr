@@ -1,5 +1,7 @@
 # H14 follow-up — long-47 and Libri90 (MEASURED)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 `experiments/exp2e_negative_control.py --arms h14` on long-47 and Libri90
 (`results/exp2e_h14_long47.json`, `results/exp2e_h14_libri90.json`, 2026-12-23 18:12–18:14).
 

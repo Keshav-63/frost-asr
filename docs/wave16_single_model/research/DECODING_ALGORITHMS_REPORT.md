@@ -1,3 +1,5 @@
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 ## Accounting convention and bottom line
 
 - **Committed text** = append-only, frozen, never edited after emission. Its latency is measured from the word’s acoustic end to its commit time.

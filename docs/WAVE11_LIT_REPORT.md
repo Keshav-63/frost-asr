@@ -1,5 +1,7 @@
 # Wave-11 — Deep Literature & HF/Code Research: Streaming ASR Architecture/Math and Implementable Ideas for Frost (U24)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Date:** 2026-12-19 · **Agent:** wave-11 deep literature & Hugging Face/code research subagent (web-heavy; no repo edits)
 **Deliverables:** `%LOCALAPPDATA%\Temp\opencode\wave11_lit\REPORT.md` (this file) + `refs.json` (58 sources W01–W58) + `src/` (cached HTML→text of 30+ papers, HF cards/configs, NeMo & Transformers code, transcribe.cpp docs, Moonshine runtime code).
 **Repo inputs read (read-only):** `docs/WAVE9_SOTA_REPORT.md`, `docs/WAVE9_SYNTHESIS.md`, `docs/WAVE10_HALO_REPORT.md`, `docs/WAVE10_REALTIME_EOU_REPORT.md`, `docs/WAVE10_INTEGRATION_REPORT.md`, `docs/GLOBAL_RANKING_EXTERNAL_ASSESSMENT.md`, plus targeted greps of `docs/STATIC_DQL_REPORT.md`, `docs/KV_CACHE_SPEC.md`, `docs/LATENCY_SWEEP_REPORT.md`, `docs/WAVE9_NOVEL_REPORT.md`.

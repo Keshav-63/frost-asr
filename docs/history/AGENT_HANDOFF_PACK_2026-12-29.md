@@ -1,5 +1,7 @@
 # Frost Q8/A6 Dual-State Streaming — Agent Handoff Pack
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Target worktree:** `C:\Users\Keshav suthar\AppData\Local\Temp\opencode\worktrees\frost-dual-state-streaming` (commit `f575841`)  
 **Model dir:** `C:\Users\Keshav suthar\Desktop\frost-asr\models-native\parakeet06b-v2`  
 **Split manifest:** `C:\Users\Keshav suthar\AppData\Local\Temp\opencode\wave17\wave17_splits.json` (`split_digest: dae83b8cdabcf751`, `dev_screen` keys SHA-256: `75948128f2c6c49507d9f7f481e41bea34983e6a24c0ff6b4fba1e514fe05183`)  

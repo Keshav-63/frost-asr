@@ -1,5 +1,7 @@
 # Full LibriSpeech — `final_pass="smart"` (test-clean + test-other, full)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Date: 2026-12-20. Engine: repo head `9df71e8` (U24, block-causal running normalizer,
 exact relative-position trim, `final_pass="smart"`). Harness: `experiments/full_libri_bench.py`.
 Summary JSON: `results/libri_full_bench_smart.json`.

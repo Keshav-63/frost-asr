@@ -1,5 +1,7 @@
 # FROST-ASR — Strict Single-Model Non-Streaming → Real-Time Streaming Master Research & Execution Plan
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 > **Date:** 2026-12-23 · **Base repo commit:** `3ff530b2c617a603b6dab7583186e9352b903c90` (`Keshav-63/frost-asr`, `main`)
 > **Hard Leaderboard Constraint:** **ONE SINGLE `~0.6B` MODEL AT INFERENCE TIME** (`1` encoder + `1` decoder + `1` joiner, `≤ 650 MB` int8 ONNX). **NO second runtime model, NO dual-model UI hack, NO ensemble.** **100% Hugging Face Open ASR (`OASR`) & Artificial Analysis (`AA-WER Streaming`) single-model eligible.**
 > **Goal:** Convert non-streaming **`parakeet-tdt-0.6b-v2`** into a **true live word-by-word streaming model** (**`≤ 0.30–0.56 s` live word lag**, instant emission as each word is spoken) while preserving near-offline accuracy (**offline int8 anchor: `2.4471%` Whisper / `2.0795%` OASR on full LibriSpeech; `6.05%` official Open ASR 8-dataset avg**).

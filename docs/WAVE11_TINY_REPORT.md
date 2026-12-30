@@ -1,5 +1,7 @@
 # Wave-11 Tiny Trained Micro-Modules via Closed-Form Regression (no GPU, no backprop)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Temp-only; no repo edits.** Directory: `%LOCALAPPDATA%\Temp\opencode\wave11_tiny\`.
 Heavy ORT runs serialized under the shared `%LOCALAPPDATA%\Temp\opencode\heavy_eval.lock` (mkdir lock, 5 s poll,
 30 s heartbeat, stale >15 min break), `threads=2`, graph built in memory, one encoder session at a time.

@@ -1,5 +1,7 @@
 # FROST-ASR
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Training-free state-cached streaming inference for NVIDIA Parakeet-TDT-0.6B-v2 (int8 ONNX) on CPU.**
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)

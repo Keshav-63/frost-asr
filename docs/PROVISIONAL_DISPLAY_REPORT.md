@@ -1,5 +1,7 @@
 # Display-only provisional stream on top of fixed U24 — simulation report
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Temp-only prototype / research (no repo edits).**  
 Artifacts: `C:\Users\Keshav suthar\AppData\Local\Temp\opencode\provisional_display\`  
 Date: 2026-12-17 · threads=2 (`intra_op=2`, `inter_op=1`) · one shared patched ORT encoder session · `heavy_eval.lock` held for all ORT runs.

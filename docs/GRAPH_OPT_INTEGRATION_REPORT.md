@@ -1,5 +1,7 @@
 # Integration of Bit-Exact Graph Optimizations into `frost.stream.stateful_encoder`
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Implements the combined bit-exact graph optimizations from `docs/GRAPH_OPTIMIZATION_REPORT.md` in
 the repo module and makes them the default for U24 / U16 stateful encoder sessions.
 

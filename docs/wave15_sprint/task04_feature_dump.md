@@ -1,5 +1,7 @@
 # Task 0.4 / Exp 3D — free per-chunk feature dump sidecar
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Status: **code + pure unit tests complete (uncommitted working-tree changes; no ORT/model inference was run).**
 Base commit: `a47ad26` (contains the other agent's `RunningNormalizer.geometry_schedule` / `preview_normalize` / `stats_snapshot` changes; those are intact and untouched).
 

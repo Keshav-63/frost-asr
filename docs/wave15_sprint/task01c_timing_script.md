@@ -1,5 +1,7 @@
 # Task 0.1c — paired `off` / `digit` timing harness
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 ## Run command
 
 From `C:\Users\Keshav suthar\Desktop\frost-asr` (PowerShell), in the quiet timing window:

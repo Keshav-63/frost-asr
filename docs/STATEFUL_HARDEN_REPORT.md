@@ -1,5 +1,7 @@
 # Hardening rare long-clip greedy-TDT collapses — collapse rate, streaming detector, whole-file fallback
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Generated 2026-12-17 19:25 — temp-only in `C:\Users\Keshav suthar\AppData\Local\Temp\opencode\stateful_harden` (no repo edits; `lookahead_q=16` combined graph built as in-memory bytes; one encoder ORT session at a time; `heavy_eval.lock` around builds/evals; threads=2, arena on; `frost.wer` marks-kept; fixed config U24: Q=16, A=24, L=128 chunk_full, KV slice W=128; utterance pop-norm mel harness = prior reports).
 
 ## TL;DR

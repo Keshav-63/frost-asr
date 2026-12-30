@@ -1,5 +1,7 @@
 # Exp 3A stages 2–3 — Q32/A96 and Q24/A48 (MEASURED)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 `results/exp3a_cone_q32a96.json` (69 rows, verdict KILL), `results/exp3a_cone_q24a48.json`
 (69 rows, verdict DIAGNOSTIC — 12-layer partial-cone comparator only). Corpus: canaries + long27 +
 30 Libri90 utts, same aligned-running-mel whole-file reference as stage 1.

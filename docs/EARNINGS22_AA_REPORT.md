@@ -1,5 +1,7 @@
 # Earnings22-Cleaned-AA-chunked Benchmark — Frost U24 Streaming
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Date: 2026-12-19 (baseline) · updated 2026-12-21 (wave-14 rescue full run + official OASR/AA-methodology scoring). Dataset: `ArtificialAnalysis/Earnings22-Cleaned-AA-chunked` (test; 341 chunks, 6 parent earnings calls, 1.917 h / 115.0 min audio, Apache-2.0). Harness: `experiments/earnings22_aa_bench.py`; results: `results/earnings22_aa_bench.json`; per-chunk checkpoint: `results/regression/earnings22_aa_v1/chunks.jsonl.gz`.
 
 ## 2026-12-21 update — wave-14 rescue full run + official OASR / AA-methodology scoring

@@ -1,5 +1,7 @@
 # Causal-CORP tiny calibration smoke — MEASURED KILL
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 ## Scope
 
 This was a deliberately tiny mechanism test requested to avoid a multi-hour calibration:

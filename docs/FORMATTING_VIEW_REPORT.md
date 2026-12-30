@@ -1,5 +1,7 @@
 # Proper Formatting of Parakeet-TDT-0.6B-v2 STT Output
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Native formatting audit, derived formatting-view prototype, zero-latency measurement, and integration contract**
 
 - **Date:** 2026-12-17

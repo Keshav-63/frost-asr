@@ -1,5 +1,7 @@
 # Closed-Form / Training-Free Causalization Beyond Pointwise CORP for Frozen Parakeet-TDT-0.6B-v2
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Track:** Deep-research track 1 of 5 — training-free / closed-form causalization  
 **Date:** 2026-12-25  
 **Scope:** Research synthesis only. No ORT inference, model downloads, repo edits, or git operations.  

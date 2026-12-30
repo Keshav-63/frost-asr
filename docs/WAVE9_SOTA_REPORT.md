@@ -1,5 +1,7 @@
 # Wave-9 SOTA & Literature Survey — Streaming ASR (2023–2026) and What It Means for Frost
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Date:** 2026-12-18 · **Author:** wave-9 research subagent (temp-only; no repo edits)
 **Deliverables:** `%LOCALAPPDATA%\Temp\opencode\wave9_sota\REPORT.md` (this file) + `refs.json` (61 annotated sources with URLs, arXiv IDs, key numbers)
 **Repo inputs read (read-only):** `docs/COMBINED_STREAMING_SWEEP_REPORT.md`, `docs/STATEFUL_VALIDATION_REPORT.md`, `docs/LATENCY_SWEEP_REPORT.md`, `docs/GRAPH_OPT_INTEGRATION_REPORT.md`, `docs/PROVISIONAL_DISPLAY_REPORT.md`

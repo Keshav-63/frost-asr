@@ -1,5 +1,7 @@
 # State-cached streaming Parakeet encoder — cross-dataset validation, causal normalization, latency
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Generated 2026-12-17 17:47 from temp scripts/JSONs in `C:\Users\Keshav suthar\AppData\Local\Temp\opencode\stateful_validate` (no repo edits; combined `lookahead_q=16` graph built in memory bytes, never written to disk; one encoder ORT session at a time; shared `heavy_eval.lock` held around every model load/eval with heartbeat; threads=2, arena on; `frost.wer` marks-kept normalizer; incremental greedy TDT).
 
 Configs: **U24** = Q=16, L=32, chunk_full mask, lookahead A=24 frames (1.92 s), lookahead keys visible; **U16** = same with A=16 frames (1.28 s). Mel frontend: `sherpa_logmel(128, normalize='none')` + whole-utterance per-feature population norm (`combined_lib.mel_frontend`), identical to the prior combined_stream sweep unless stated.

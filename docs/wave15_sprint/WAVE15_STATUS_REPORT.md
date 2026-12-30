@@ -1,5 +1,7 @@
 # FROST-ASR — Next-Frontier execution status (for external research review)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Snapshot: 2026-12-23, HEAD `3ff530b2c617a603b6dab7583186e9352b903c90` (main, pushed).
 Blueprint: `docs/FROST_NEXT_FRONTIER_RESEARCH_PLAN.md`. Detailed reports: `docs/wave15_sprint/*.md`.
 Everything below is **training-free** on the frozen Parakeet-TDT-0.6B-v2 **int8** checkpoint, single

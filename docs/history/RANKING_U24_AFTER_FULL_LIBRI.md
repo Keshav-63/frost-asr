@@ -1,5 +1,7 @@
 # Where Frost U24 Ranks After the Full LibriSpeech Benchmark (2026-12-19)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Frost full-set result (corrected run, commit `c6c3419` / engine `c0027f7`, Whisper
 `EnglishTextNormalizer`, true chunked streaming, U24 = 1.92 s lookahead + 1.28 s
 chunk, 2 CPU threads, int8, zero retraining):

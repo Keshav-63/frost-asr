@@ -1,5 +1,7 @@
 # Frost-ASR Checkpoint — 2026-12-19 baseline + 2026-12-20 `final_pass="smart"` full run + 2026-12-21 wave-14 rescue
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 ## 2026-12-21 update — wave-14 online collapse rescue (local rewind + conv-halo; tests 162 passed)
 
 - Integrated `rescue="auto"|"rewind"|"off"` into `StatefulParakeetSession` (`from_pretrained` default

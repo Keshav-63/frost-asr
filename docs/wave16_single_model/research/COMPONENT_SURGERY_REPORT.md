@@ -1,3 +1,5 @@
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 ## Bottom line
 
 No official model or zero‑training weight swap reliably meets **0.30–0.56 s lag + near‑Parakeet accuracy + low CPU RAM/RTF**:

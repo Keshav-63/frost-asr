@@ -1,5 +1,7 @@
 # Exp 1A — Free lookahead-row speculative decode + WER(h) horizon curve (MEASURED)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Run: `experiments/exp1a_lookahead.py --datasets libri90,long27,tv,canaries --with-offline`
 (4 min on 2026-12-23, U24 single pass, running norm; `results/exp1a_lookahead.json`,
 per-dataset re-pool `results/exp1a_lookahead_by_dataset.json`, rows `wave15/exp1a_ckpt/rows.jsonl`).

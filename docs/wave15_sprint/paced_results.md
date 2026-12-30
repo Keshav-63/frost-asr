@@ -1,5 +1,7 @@
 # Paced wall-clock token latency — U24 vs U24H14 (MEASURED)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 `experiments/paced_token_latency.py` at rate=1.0 (absolute monotonic real-time feed, 100 ms quanta),
 22 utterances (12 canaries + 10 Libri90), 1,187 token events per config, heavy lock held.
 Results: `results/paced_token_latency_u24.json`, `results/paced_token_latency_u24h14.json`.

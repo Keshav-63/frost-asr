@@ -1,5 +1,7 @@
 # Exp 2A + Exp 2B harness scaffold (coding-only)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Date: 2026-12-23  
 Repo: `C:\Users\Keshav suthar\Desktop\frost-asr`
 

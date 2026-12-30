@@ -1,5 +1,7 @@
 # Sweep round 2 — conv/attention lookahead for state-cached streaming Parakeet-0.6B-v2
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Temp dir `C:\Users\Keshav suthar\AppData\Local\Temp\opencode\combined_stream\` (no repo edits, no big onnx;
 model built in memory bytes). Same Libri subset (test-clean 60 + test-other 30, stride sample), `frost.wer`
 normaliser, incremental greedy TDT, threads=2, shared `heavy_eval.lock`, one ORT session at a time.

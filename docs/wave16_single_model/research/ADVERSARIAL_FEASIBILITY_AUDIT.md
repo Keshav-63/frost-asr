@@ -1,5 +1,7 @@
 # Adversarial systems + feasibility audit
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Scope:** strict single-model `parakeet-tdt-0.6b-v2` at inference on the i3-1115G4 2C/4T, 8 GB, ORT 1.22 INT8 stack; 0.30–0.56 s word lag, Libri90 WER ≤4%, RTF ≤0.20, no runtime teacher/sidecar, training-free or closed-form only.  
 **Evidence labels:** external sources are linked; local measurements are from the repo/result artifacts named below. “Fit” means the measured chunk-time fit `T(E)=50.43+3.143·E ms` from `docs/wave13_research/08_exact_compute_runtime_hardware.md`; it is not a measured Q4–Q7 point.
 

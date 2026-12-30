@@ -1,5 +1,7 @@
 # Wave-10 P1 — Lookahead-token compute diet (FFN skip / freeze / asymmetric depth)
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 Temp-only research (no repo edits). All artifacts in
 `%LOCALAPPDATA%\Temp\opencode\wave10_ffndiet\`. Heavy ORT ran under the shared
 `heavy_eval.lock`, threads=2, in-memory model build, one encoder session at a time.

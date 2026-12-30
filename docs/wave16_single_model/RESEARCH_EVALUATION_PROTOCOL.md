@@ -1,5 +1,7 @@
 # Training-Free Streaming Research — Feasibility and Evaluation Protocol
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 This document is the common scorecard for the Wave-16 external research swarm. It does not
 assume that any proposed mechanism works. Its purpose is to reject infeasible ideas cheaply and
 prevent another multi-hour run based only on activation metrics.

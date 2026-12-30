@@ -1,5 +1,7 @@
 # Exp 1.3 (M2-S3) Harness Report — MT-KV Opt, PC-Softmax, LA Sweep
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 **Date:** 2026-12-23  
 **Repo:** `C:\Users\Keshav suthar\Desktop\frost-asr`  
 **Scope executed:** coding + pure unit tests + read-only saved-trace replay only.

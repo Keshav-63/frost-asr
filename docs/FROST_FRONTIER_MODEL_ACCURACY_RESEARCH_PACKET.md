@@ -10,6 +10,8 @@ research_status: "Read-only synthesis of saved artifacts and external primary so
 
 # Frost Q8/A6: Better Accuracy Without Slowing the Fast Visible Preview
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 > **How to use this file:** give the entire Markdown document to the frontier model, together with access to this repository if possible. It is both a research prompt and an evidence packet. A text-only model can reason about it; a tool-using model can verify the artifacts, perform the zero-ORT analyses, and execute explicitly authorized experiments.
 >
 > **Central distinction:** the current system has a fast **revisable preview**, a slower **stable committed transcript**, and a **final transcript**. Improving final accuracy after the preview is plausible. Guaranteeing U24-quality immutable words at preview time is a different and unsupported claim.

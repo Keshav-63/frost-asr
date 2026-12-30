@@ -10,6 +10,8 @@ status: "Executable master plan. All projected gains and untested architectures 
 
 # FROST-ASR — Next-Frontier Research & Execution Plan
 
+> **Historical record.** This page describes an earlier stage and is kept for provenance, not current defaults. Start with `README.md` and `docs/CHECKPOINT_STATE.md` at the repository root.
+
 > **Read this first (Agent Contract):** This document is your self-contained execution blueprint. It builds directly on [FROST_ASR_COMPLETE_RESEARCH_COMPENDIUM.md](file:///C:/Users/Keshav%20suthar/Desktop/frost-asr/docs/FROST_ASR_COMPLETE_RESEARCH_COMPENDIUM.md) and **does not repeat closed negative experiments**. Every phase specifies: **hypothesis, exact math, exact repo files/lines, minimal implementation sketch, benchmark sets, pre-registered pass/kill gates, runtime budget, and exact JSON schema**. Never violate the hard constraints in §1, never mix scorers/normalizers (§1.2), and never claim an unmeasured projection as a result.
 
 ---
