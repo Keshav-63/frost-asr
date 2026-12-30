@@ -50,6 +50,12 @@ from frost.stream import stateful_encoder as se  # noqa: E402
 SPLITS = (("test-clean", "test.clean.parquet", 2620),
           ("test-other", "test.other.parquet", 2939))
 MODE = "Q8A6_DEVL_utt"
+SUMMARY_SCHEMA = "frost.full_libri_devl_eval.v2"
+TIMING_REVISION = "nested_decode_v2"
+LEGACY_SCRIPT_SHA256 = frozenset({
+    "e862694e6f074a9a08cfca63007988103a4628a57fee3d844050daa36ce67569",  # completed full v1
+    "e70bbfc559ac68727a5eefb30cc0c093f3797f8d28ceb4f217fe80ced903ead4",  # completed paced v1
+})
 
 
 def _sha256_file(path: Path) -> str:
@@ -69,7 +75,8 @@ def write_run_signature(ckpt_dir: Path, signature: dict) -> None:
     s3._write_json_atomic(ckpt_dir / "run_signature.json", signature)
 
 
-def check_run_signature(ckpt_dir: Path, signature: dict) -> None:
+def check_run_signature(ckpt_dir: Path, signature: dict) -> dict:
+    """Return the checkpoint's inference signature, allowing only recorded v1 script hashes."""
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     path = ckpt_dir / "run_signature.json"
     if not path.exists():
@@ -77,27 +84,69 @@ def check_run_signature(ckpt_dir: Path, signature: dict) -> None:
         if existing:
             raise RuntimeError(f"checkpoint has rows but no signature: {existing}")
         write_run_signature(ckpt_dir, signature)
-        return
+        return dict(signature)
     old = json.loads(path.read_text(encoding="utf-8"))
-    if old != signature:
-        raise RuntimeError(f"checkpoint belongs to a different run: {old} != {signature}")
+    if old == signature:
+        return old
+    old_config = {k: v for k, v in old.items() if k != "script_sha256"}
+    new_config = {k: v for k, v in signature.items() if k != "script_sha256"}
+    if old.get("script_sha256") in LEGACY_SCRIPT_SHA256 and old_config == new_config:
+        return old
+    raise RuntimeError(f"checkpoint belongs to a different run: {old} != {signature}")
 
 
 def load_checkpoint(ckpt_dir: Path) -> list[dict]:
     rows = []
     for path in sorted(ckpt_dir.glob("*.jsonl")):
-        with path.open("r", encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if not line:
-                    continue
-                try:
-                    rows.append(json.loads(line))
-                except json.JSONDecodeError:
-                    # A killed writer may leave one truncated trailing record.
-                    continue
+        raw = path.read_bytes()
+        lines = raw.splitlines(keepends=True)
+        offset = 0
+        for line_number, line in enumerate(lines, 1):
+            stripped = line.strip()
+            if not stripped:
+                offset += len(line)
+                continue
+            try:
+                row = json.loads(stripped)
+            except json.JSONDecodeError as exc:
+                if any(later.strip() for later in lines[line_number:]):
+                    raise ValueError(
+                        f"malformed non-trailing checkpoint record at {path}:{line_number}") from exc
+                # A killed writer may leave one truncated trailing record. Remove it
+                # before a resume appends another JSON line to the same file.
+                with path.open("r+b") as handle:
+                    handle.truncate(offset)
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                break
+            rows.append(row)
+            offset += len(line)
+        else:
+            if raw and not raw.endswith((b"\n", b"\r")):
+                with path.open("ab") as handle:
+                    handle.write(b"\n")
+                    handle.flush()
+                    os.fsync(handle.fileno())
     return sorted(rows, key=lambda r: (str(r.get("split") or r.get("dataset") or ""),
                                        int(r.get("idx", 0)), str(r.get("key") or "")))
+
+
+def _assembly_complete(rows: list[dict]) -> bool:
+    """Top-level completeness for report assembly; an empty checkpoint is incomplete."""
+    if not rows:
+        return False
+    counts = {}
+    for row in rows:
+        split = str(row.get("split") or row.get("dataset") or "")
+        counts[split] = counts.get(split, 0) + 1
+    full_counts = {split: expected for split, _filename, expected in SPLITS}
+    if not set(counts) <= (set(full_counts) | {"paced22"}):
+        return False
+    if any(split in counts for split in full_counts):
+        if counts.get("paced22", 0) not in (0, 22):
+            return False
+        return all(counts.get(split, 0) == expected for split, expected in full_counts.items())
+    return counts == {"paced22": 22}
 
 
 def oasr_cer_per_utterance(reference: str, hypothesis: str) -> dict:
@@ -162,11 +211,28 @@ def _merge_survival(rows: list[dict]) -> dict:
     return {"by_horizon": by_horizon, "pooled": dict(by_horizon["0"])}
 
 
+def _encoder_timer_includes_decode(row: dict) -> bool:
+    explicit = row.get("encoder_timer_includes_decode")
+    if explicit is not None:
+        return bool(explicit)
+    # v1 unpaced enc.feed_mel/finish timers enclose stream.process(); paced timers do not.
+    return row.get("split") != "paced22"
+
+
 def summarize_timing_and_preview(rows: list[dict]) -> dict:
     fields = ("audio_s", "wall_s", "mel_s", "enc_s", "dec_s", "preview_decode_s", "refine_s")
     out = {name: round(sum(float(r.get(name) or 0.0) for r in rows), 6) for name in fields}
     audio = out["audio_s"]
-    streaming = out["mel_s"] + out["enc_s"] + out["dec_s"] + out["preview_decode_s"]
+    nested = [_encoder_timer_includes_decode(r) for r in rows]
+    if all(nested):
+        streaming = out["mel_s"] + out["enc_s"]
+    elif not any(nested):
+        streaming = out["mel_s"] + out["enc_s"] + out["dec_s"] + out["preview_decode_s"]
+    else:
+        streaming = sum(
+            float(r.get("mel_s") or 0.0) + float(r.get("enc_s") or 0.0)
+            + (0.0 if include else float(r.get("dec_s") or 0.0) + float(r.get("preview_decode_s") or 0.0))
+            for r, include in zip(rows, nested))
     asr_only = streaming + out["refine_s"] - out["mel_s"]
     total = streaming + out["refine_s"]
     out.update({
@@ -304,6 +370,7 @@ def run_unpaced_devl(enc, tdt_dec, sess, audio: np.ndarray, *, split: str, idx: 
         "final_loop_4gram": bool(e2e._loop_4gram(final_text)),
         "collapse_reasons": list(collapse["collapse_reasons"]),
         "mel_s": round(mel_s, 6), "audio_decode_s": round(float(audio_decode_s), 6),
+        "encoder_timer_includes_decode": True,
         "enc_s": round(enc_s, 6), "dec_s": round(float(stream.stable_decode_s), 6),
         "preview_decode_s": round(float(stream.preview_decode_s), 6),
         "refine_s": round(refine_s, 6), "single_shot_s": round(float(rs["refine_s"]), 6),
@@ -350,6 +417,7 @@ def run_paced22(enc, tdt_dec, sess, items_by_key: dict, keys: list[str]) -> list
             "final_loop_4gram": bool(e2e._loop_4gram(final_text)),
             "collapse_reasons": list(collapse["collapse_reasons"]),
             "mel_s": 0.0, "audio_decode_s": 0.0,
+            "encoder_timer_includes_decode": False,
             "enc_s": round(enc_s, 6), "dec_s": round(dec_s, 6),
             "preview_decode_s": round(float(adapter.preview_decode_s), 6),
             "refine_s": round(refine_s, 6), "single_shot_s": round(float(rs["refine_s"]), 6),
@@ -438,7 +506,8 @@ def _model_signature(model_dir: Path, ckpt_tag: str) -> dict:
     }
 
 
-def _write_summary(out_path: Path, signature: dict, rows: list[dict], *, complete: bool) -> dict:
+def _write_summary(out_path: Path, signature: dict, rows: list[dict], *, complete: bool,
+                   inference_signature: dict | None = None) -> dict:
     by_split = {}
     for split, _filename, expected in SPLITS:
         part = [r for r in rows if r.get("split") == split]
@@ -452,11 +521,14 @@ def _write_summary(out_path: Path, signature: dict, rows: list[dict], *, complet
         by_split["paced22"]["expected_clips"] = 22
         by_split["paced22"]["complete"] = len(paced_rows) == 22
     doc = {
-        "schema": "frost.full_libri_devl_eval.v1",
+        "schema": SUMMARY_SCHEMA,
+        "inference_schema": "frost.full_libri_devl_eval.v1",
         "evidence_label": "MEASURED",
         "mode": MODE,
         "complete": complete,
+        "timing_revision": TIMING_REVISION,
         "run_signature": signature,
+        "inference_run_signature": inference_signature or signature,
         "primary_scorer": "hf_open_asr_leaderboard",
         "scorer_notes": {
             "oasr_wer": "EnglishTextNormalizer + kaldialign merge_compounds=True; pooled micro",
@@ -489,15 +561,17 @@ def main(argv=None) -> int:
     ckpt_dir = Path(args.ckpt_dir).resolve()
     out_path = Path(args.out_json).resolve()
     signature = _model_signature(Path(args.model_dir).resolve(), ckpt_dir.name)
-    check_run_signature(ckpt_dir, signature)
+    source_signature = check_run_signature(ckpt_dir, signature)
     existing = load_checkpoint(ckpt_dir)
     done = {(str(r.get("split")), int(r.get("idx"))) for r in existing if r.get("split") != "paced22"}
     paced_done = {str(r.get("key")) for r in existing if r.get("split") == "paced22"}
 
     if args.stage == "assemble":
-        doc = _write_summary(out_path, signature, existing, complete=False)
+        complete = _assembly_complete(existing)
+        doc = _write_summary(out_path, signature, existing, complete=complete,
+                             inference_signature=source_signature)
         print(json.dumps({"rows": len(existing), "out": str(out_path),
-                          "splits": list(doc["splits"])}, indent=2), flush=True)
+                          "splits": list(doc["splits"]), "complete": complete}, indent=2), flush=True)
         return 0
 
     model_dir = Path(args.model_dir).resolve()
@@ -561,13 +635,9 @@ def main(argv=None) -> int:
             gc.collect()
 
     all_rows = load_checkpoint(ckpt_dir)
-    complete = False
-    if args.stage == "full" and args.limit is None:
-        complete = all(sum(1 for r in all_rows if r.get("split") == split) == expected
-                       for split, _fn, expected in SPLITS)
-    elif args.stage == "paced" and args.limit is None:
-        complete = sum(1 for r in all_rows if r.get("split") == "paced22") == 22
-    doc = _write_summary(out_path, signature, all_rows, complete=complete)
+    complete = args.limit is None and _assembly_complete(all_rows)
+    _write_summary(out_path, signature, all_rows, complete=complete,
+                   inference_signature=source_signature)
     peak = round(float(getattr(psutil.Process().memory_info(), "peak_wset",
                                psutil.Process().memory_info().rss)) / 1024 ** 2, 2)
     print(f"DEVL_EVAL_WRITTEN {out_path} new={len(new_rows)} total={len(all_rows)} "

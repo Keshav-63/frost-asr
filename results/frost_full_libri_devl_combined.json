@@ -1,5 +1,5 @@
 {
- "schema": "frost.full_libri_devl_combined.v1",
+ "schema": "frost.full_libri_devl_combined.v2",
  "evidence_label": "MEASURED",
  "mode": "Q8A6_DEVL_utt",
  "complete": true,
@@ -181,12 +181,12 @@
    "dec_s": 238.279108,
    "preview_decode_s": 131.296131,
    "refine_s": 2570.371436,
-   "streaming_compute_s": 8127.521187,
-   "asr_only_compute_s": 10585.249497,
-   "total_compute_s": 10697.892623,
-   "compute_rtf_streaming": 0.21011091783958738,
-   "compute_rtf_asr_only": 0.27364757792734135,
-   "compute_rtf_total": 0.27655960362959814,
+   "streaming_compute_s": 7757.945948,
+   "asr_only_compute_s": 10215.674258,
+   "total_compute_s": 10328.317384,
+   "compute_rtf_streaming": 0.20055673878665803,
+   "compute_rtf_asr_only": 0.264093398874412,
+   "compute_rtf_total": 0.2670054245766688,
    "eos_refine_rtf": 0.06644868579001076,
    "wall_audio_ratio": 0.26810249955530085,
    "stable_model_clock_lag": {
@@ -613,6 +613,27 @@
    "complete": true
   }
  },
- "generated_utc": "2026-12-30T07:26:36Z",
- "all_requested_stages_complete": true
+ "generated_utc": "2026-12-30T08:02:48Z",
+ "all_requested_stages_complete": true,
+ "timing_revision": "nested_decode_v2",
+ "timing_correction": {
+  "finding": "v1 unpaced enc_s timers enclosed stream.process(), so dec_s and preview_decode_s were double-counted in compute sums",
+  "method": "recomputed from unchanged per-utterance checkpoints with no ASR inference",
+  "superseded_full_compute_fields": {
+   "streaming_compute_s": 8127.521187,
+   "asr_only_compute_s": 10585.249497,
+   "total_compute_s": 10697.892623,
+   "compute_rtf_streaming": 0.21011091783958738,
+   "compute_rtf_asr_only": 0.27364757792734135,
+   "compute_rtf_total": 0.27655960362959814
+  },
+  "corrected_full_compute_fields": {
+   "streaming_compute_s": 7757.945948,
+   "asr_only_compute_s": 10215.674258,
+   "total_compute_s": 10328.317384,
+   "compute_rtf_streaming": 0.20055673878665803,
+   "compute_rtf_asr_only": 0.264093398874412,
+   "compute_rtf_total": 0.2670054245766688
+  }
+ }
 }
